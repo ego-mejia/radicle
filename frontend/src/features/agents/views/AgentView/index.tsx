@@ -46,9 +46,7 @@ export function AgentView() {
   return (
     <S.Page>
       <S.Crumbs aria-label={t('nav.breadcrumb')}>
-        <Link to="/admin" search={{ tab: 'agents' }}>
-          {t('agents.title')}
-        </Link>
+        <Link to="/agents">{t('agents.title')}</Link>
         <ChevronRight aria-hidden />
         <span>{agent.display_name}</span>
       </S.Crumbs>
