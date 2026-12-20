@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-/** The suite's left sidebar (Docket and Folio): same width, padding and switch position. */
+/** The app's left sidebar: same width and padding everywhere, in ink (see index.tsx). */
 export const SIDEBAR_WIDTH = '232px';
 
 /** The page grid: the sidebar column, then the content. Drawer under 860px. */
@@ -90,8 +90,11 @@ export const NavLink = styled.a`
 
   &[data-status='active'] {
     background: ${({ theme }) => theme.color.accentSoft};
-    color: ${({ theme }) => (theme.mode === 'dark' ? theme.color.accent : theme.color.onAccent)};
     font-weight: 600;
+
+    svg {
+      color: ${({ theme }) => theme.color.text};
+    }
   }
 
   svg {
