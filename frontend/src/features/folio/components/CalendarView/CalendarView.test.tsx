@@ -14,7 +14,7 @@ function agendaMock() {
 }
 
 describe('CalendarView', () => {
-  it('shows the month with events by category and the Docket milestones', async () => {
+  it('shows the month with events by category and the Milestones', async () => {
     const calls = agendaMock();
     renderWithProviders(<CalendarView calendar={CALENDAR} initial={DECEMBER} />);
     expect(await screen.findByText('Release 2.0')).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe('CalendarView', () => {
     expect(document.querySelector('[data-day="2026-12-16"]')?.textContent).not.toContain(
       'Vacaciones',
     );
-    expect(screen.getByText('Docket milestone')).toBeInTheDocument();
+    expect(screen.getByText('Milestone')).toBeInTheDocument();
     expect(decodeURIComponent(calls[0]?.path ?? '')).toContain('start=');
   });
 
