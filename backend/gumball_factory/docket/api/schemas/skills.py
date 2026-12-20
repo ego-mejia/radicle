@@ -64,6 +64,7 @@ class SkillOut(Output):
     project: str | None = Field(description="Project key it is labeled with")
     created_by: str | None
     approved_version: int | None = Field(description="The version agents load")
+    agents: list[str] = Field(description="Handles of the agents that load it")
     latest: SkillVersionOut | None
     updated_at: UtcDatetime
 
@@ -78,6 +79,7 @@ class SkillOut(Output):
             project=s.project.key if s.project else None,
             created_by=s.created_by.handle if s.created_by else None,
             approved_version=view.approved.number if view.approved else None,
+            agents=view.agents,
             latest=SkillVersionOut.build(view.latest) if view.latest else None,
             updated_at=s.updated_at,
         )
