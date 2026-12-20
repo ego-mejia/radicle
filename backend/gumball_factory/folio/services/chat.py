@@ -57,7 +57,7 @@ FEATURE = "folio_chat"
 OFF = {
     "no_provider": "The docs chat needs an AI provider with a chat model. An instance admin "
     "sets it in Admin, AI provider.",
-    "off": "The docs chat is turned off for Folio in Admin, AI provider.",
+    "off": "The docs chat is turned off for Docs in Admin, AI provider.",
 }
 
 
@@ -147,7 +147,7 @@ async def contact(
         found = [f"@{h}" for h in handles]
         if found:
             return " or ".join(found)
-    return "a Folio admin"
+    return "a Docs admin"
 
 
 def _passages_text(passages: list[retrieval.Passage]) -> str:

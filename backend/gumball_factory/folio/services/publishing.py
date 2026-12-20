@@ -116,7 +116,7 @@ async def publish(
     await access.require_edit(db, user, node)
     if user.kind != UserKind.human:
         raise Forbidden(
-            "Agents don't publish directly: send the page for approval and a Folio admin "
+            "Agents don't publish directly: send the page for approval and a Docs admin "
             "will publish it.",
             code="agents_need_approval",
         )

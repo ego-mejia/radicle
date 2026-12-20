@@ -84,7 +84,7 @@ async def validate_metadata(
         or owner.kind != UserKind.human
         or not (await authz.authorize(db, owner, "folio", "folio.read")).allowed
     ):
-        fail("owner", "an active person who can read Folio")
+        fail("owner", "an active person who can read Docs")
     out["owner"] = owner_handle
 
     audiences = metadata.get("audiences")
@@ -119,7 +119,7 @@ def _docket_fields(
     reader's access, so a milestone renamed later simply stops matching."""
     project = str(metadata.get("docket_project") or "").strip().upper()
     if project and not PROJECT_RE.fullmatch(project):
-        fail("docket_project", "a Docket project key, e.g. PA")
+        fail("docket_project", "a project key, e.g. PA")
     for field in ("docket_milestones", "docket_areas"):
         names = metadata.get(field) or []
         if not isinstance(names, list) or len(names) > MAX_DOCKET_NAMES:

@@ -27,7 +27,7 @@ class DocketAuthz:
         if not isinstance(project, Project):
             return Decision(
                 allowed=False,
-                reason="Docket checks permissions on a project or a ticket.",
+                reason="Permissions are checked on a project or a ticket.",
                 status=404,
                 code="unknown_resource",
             )

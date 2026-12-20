@@ -92,4 +92,4 @@ async def test_readers_need_folio(client: AsyncClient, team: Team) -> None:
     for g in grants:
         await client.delete(f"{API}/admin/grants/{g['id']}", headers=i)
     r = await client.get(f"{API}/plugin-blocks", headers=team.member.headers)
-    assert r.status_code == 404 and "Folio" in r.json()["detail"]
+    assert r.status_code == 404 and "Docs" in r.json()["detail"]

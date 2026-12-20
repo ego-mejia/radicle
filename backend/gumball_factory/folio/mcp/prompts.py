@@ -14,7 +14,7 @@ _ENDING = """
 
 1. Read the draft back with `get_page` and fix anything that reads wrong.
 2. Call `submit_for_publication` with a change note that says where the content came from.
-3. Tell the user it waits for a Folio admin's approval, and check `list_my_submissions`
+3. Tell the user it waits for a Docs admin's approval, and check `list_my_submissions`
    later for the outcome. Never publish any other way.
 """
 
@@ -37,7 +37,7 @@ covering the commits from {since} to {until}, in the Folio space "{space}".
 
 1. Run `git log --no-merges {since}..{until}` in the repository (with `--stat` to see which
    modules each commit touches). Group the commits by area or module, not one by one.
-2. Collect every Docket ticket key the commits mention (like PA-4 in a message, a branch
+2. Collect every ticket key the commits mention (like PA-4 in a message, a branch
    name or a PR title).
 
 ## Write the post

@@ -163,4 +163,4 @@ async def test_permissions(client: AsyncClient, db: AsyncSession, team: Team, do
     assert r.status_code == 422
     await db.execute(delete(FolioGlobalGrant))
     r = await client.get(f"{API}/nodes", headers=team.member.headers)
-    assert r.status_code == 404 and "no access to Folio" in r.json()["detail"]
+    assert r.status_code == 404 and "no access to Docs" in r.json()["detail"]

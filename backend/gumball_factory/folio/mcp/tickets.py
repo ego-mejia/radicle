@@ -10,7 +10,7 @@ from pydantic import Field
 from gumball_factory.folio.mcp.read import NodeId
 from gumball_factory.platform.mcp.api import api
 
-Key = Annotated[str, Field(description="A Docket ticket key, e.g. PA-4")]
+Key = Annotated[str, Field(description="A ticket key, e.g. PA-4")]
 
 
 def _link(link: dict[str, Any]) -> dict[str, Any]:
@@ -37,7 +37,7 @@ def register(server: MCPServer) -> None:
             Field(description="A heading anchor of the page, e.g. conecta-un-agente"),
         ] = None,
     ) -> dict[str, Any]:
-        """Link the page, or one of its sections, to a Docket ticket. Needs edit on the
+        """Link the page, or one of its sections, to a ticket. Needs edit on the
         page; linking the same ticket twice does nothing."""
         body: dict[str, Any] = {"key": key, "anchor": section}
         async with api(ctx) as client:
@@ -99,7 +99,7 @@ def register_build_spec(server: MCPServer) -> None:
     @server.tool()
     async def get_build_spec_items(ctx: Context, id: NodeId) -> list[dict[str, Any]]:
         """The deliverables of a build-spec doc (its deliverables table, or numbered
-        level-3 headings) and, for each one sent to Docket, its ticket's live status."""
+        level-3 headings) and, for each one sent to Tickets, its ticket's live status."""
         async with api(ctx) as client:
             found = await client.call("GET", f"/folio/nodes/{id}/build-spec/items")
         return [_item(i) for i in found["items"]]
@@ -108,11 +108,9 @@ def register_build_spec(server: MCPServer) -> None:
     async def create_tickets_from_build_spec(
         ctx: Context,
         id: NodeId,
-        project: Annotated[str, Field(description="Docket project key, e.g. PA")],
-        area: Annotated[
-            str | None, Field(description="Docket area; tasks and bugs need one")
-        ] = None,
-        milestone: Annotated[str | None, Field(description="Docket milestone name")] = None,
+        project: Annotated[str, Field(description="Project key, e.g. PA")],
+        area: Annotated[str | None, Field(description="Area; tasks and bugs need one")] = None,
+        milestone: Annotated[str | None, Field(description="Milestone name")] = None,
         keys: Annotated[
             list[str] | None,
             Field(description="Deliverables to send, e.g. ['4.1']; omit for every new one"),
@@ -122,7 +120,7 @@ def register_build_spec(server: MCPServer) -> None:
             bool, Field(description="True (the default) only lists what would be created")
         ] = True,
     ) -> dict[str, Any]:
-        """Create one Docket task per deliverable that has no ticket yet, with a link to
+        """Create one ticket per deliverable that has no ticket yet, with a link to
         its section and its criteria as a checklist. Runs as a dry run unless you pass
         dry_run=false; running it again only creates the new deliverables."""
         body: dict[str, Any] = {
