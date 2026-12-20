@@ -279,7 +279,8 @@ def serve(port: int) -> None:
 
     async def startup(sockets: list[socket.socket] | None = None) -> None:
         await original_startup(sockets)
-        print(f"READY http://127.0.0.1:{port}", flush=True)
+        # Approvals is the home page (ADR 0047, D3).
+        print(f"READY http://127.0.0.1:{port}/approvals", flush=True)
 
     server.startup = startup  # type: ignore[method-assign]
     # Uvicorn raises SIGTERM or SIGINT again once it has shut down. Without a handler of our

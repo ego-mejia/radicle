@@ -207,7 +207,7 @@ async def sso_callback(
         user_agent=request.headers.get("user-agent"),
     )
     await db.commit()
-    response = RedirectResponse(saved.get("next") or "/", status_code=302)
+    response = RedirectResponse(saved.get("next") or "/approvals", status_code=302)
     set_session_cookies(response, issued.token, settings)
     response.delete_cookie(STATE_COOKIE, path="/api/v1/auth/sso")
     return response
