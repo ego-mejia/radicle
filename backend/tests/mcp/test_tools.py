@@ -64,6 +64,8 @@ TOOLS = {
     "get_prompt",
     "propose_prompt_version",
     "approve_prompt_version",
+    "add_eval_case",
+    "run_prompt_eval",
     "list_agent_tasks",
     "list_skills",
     "get_skill",
