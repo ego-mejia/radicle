@@ -58,7 +58,12 @@
     "docsPlaces": "Lugares de Docs",
     "newProject": "Nuevo proyecto",
     "firstProject": "Crea tu primer proyecto",
-    "agents": "Agentes"
+    "agents": "Agentes",
+    "approvals": "Por aprobar",
+    "radi": "Radi",
+    "planning": "Planeación",
+    "agentsGroup": "Agentes",
+    "radiMcp": "Radi y MCP"
   },
   "theme": {
     "label": "Tema",

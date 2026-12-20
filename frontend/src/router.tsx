@@ -5,6 +5,7 @@ import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
 import { AgentsView } from './features/agents/views/AgentsView';
 import { ApprovalsView } from './features/approvals/views/ApprovalsView';
+import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
@@ -317,6 +318,12 @@ const approvalsRoute = createRoute({
   component: ApprovalsView,
 });
 
+const planningRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/planning',
+  component: PlanningView,
+});
+
 const promptsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/prompts',
@@ -402,6 +409,7 @@ const routeTree = rootRoute.addChildren([
     agentsRoute,
     agentRoute,
     approvalsRoute,
+    planningRoute,
     promptsRoute,
     skillsRoute,
     skillRoute,

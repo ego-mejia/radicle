@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { OPEN_RADI } from '../../lib/open';
 import type { TourStep } from '../../lib/tour';
 import { Radi, type RadiMood } from '../Radi';
 import { type ChatLine, RadiChat } from '../RadiChat';
@@ -10,6 +11,14 @@ export function Assistant() {
   const [mood, setMood] = useState<RadiMood>('idle');
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [tour, setTour] = useState<TourStep[] | null>(null);
+  useEffect(() => {
+    const show = () => {
+      setTour(null);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_RADI, show);
+    return () => window.removeEventListener(OPEN_RADI, show);
+  }, []);
   return (
     <>
       {open && !tour && (
