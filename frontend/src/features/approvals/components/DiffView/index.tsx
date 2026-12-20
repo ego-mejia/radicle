@@ -7,7 +7,10 @@ export function DiffView({ before, after }: { before: string; after: string }) {
   const { t } = useTranslation();
   return (
     <S.Diff aria-label={t('approvals.changes')}>
-      {diffLines(before, after).map((line, i) => (
+      {(before
+        ? diffLines(before, after)
+        : after.split('\n').map((text) => ({ kind: 'added' as const, text }))
+      ).map((line, i) => (
         <S.Line key={i} $kind={line.kind}>
           <span aria-hidden>
             {line.kind === 'added' ? '+' : line.kind === 'removed' ? '−' : ' '}

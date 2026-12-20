@@ -4,6 +4,7 @@ import { AdminView } from './features/admin/views/AdminView';
 import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
 import { AgentsView } from './features/agents/views/AgentsView';
+import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
@@ -309,6 +310,12 @@ const agentRoute = createRoute({
   }),
 });
 
+const approvalsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/approvals',
+  component: ApprovalsView,
+});
+
 const skillsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/skills',
@@ -384,6 +391,7 @@ const routeTree = rootRoute.addChildren([
     linkChatRoute,
     agentsRoute,
     agentRoute,
+    approvalsRoute,
     skillsRoute,
     skillRoute,
     adminRoute,

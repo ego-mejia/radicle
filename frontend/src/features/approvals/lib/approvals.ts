@@ -1,0 +1,76 @@
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { agentKeys, fetchAgents, fetchPromptVersions } from '../../../services/api/agents';
+import { fetchFolioMe, fetchSubmissions, folioKeys } from '../../../services/api/folio';
+import { fetchSkills, skillKeys } from '../../../services/api/skills';
+
+type Base = { id: string; title: string; who: string | null; at: string; note: string };
+
+/** Something waiting for a person to decide (ADR 0047 D3, ADR 0049). */
+export type Approval =
+  | (Base & { kind: 'prompt'; handle: string; number: number })
+  | (Base & { kind: 'skill'; slug: string; number: number })
+  | (Base & { kind: 'docs'; submission: string });
+
+/** Proposed prompt versions, skill versions in review and, for Docs admins, pages agents sent. */
+export function useApprovals(): { items: Approval[]; isPending: boolean } {
+  const agents = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
+  const skills = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
+  const folio = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe, staleTime: 60_000 });
+  const docsAdmin = folio.data?.role === 'admin';
+  const docs = useQuery({
+    queryKey: folioKeys.submissions('pending'),
+    queryFn: () => fetchSubmissions('pending'),
+    enabled: docsAdmin,
+  });
+  const waiting = (agents.data ?? []).filter((a) => a.prompts_pending > 0);
+  const prompts = useQueries({
+    queries: waiting.map((a) => ({
+      queryKey: agentKeys.prompts(a.handle),
+      queryFn: () => fetchPromptVersions(a.handle),
+    })),
+  });
+
+  const items: Approval[] = [];
+  waiting.forEach((agent, i) => {
+    for (const v of prompts[i]?.data ?? []) {
+      if (v.status !== 'proposed') continue;
+      items.push({
+        kind: 'prompt',
+        id: `prompt:${agent.handle}:${v.number}`,
+        title: agent.display_name,
+        who: v.proposed_by,
+        at: v.created_at,
+        note: v.note,
+        handle: agent.handle,
+        number: v.number,
+      });
+    }
+  });
+  for (const s of skills.data ?? []) {
+    if (s.latest?.status !== 'in_review') continue;
+    items.push({
+      kind: 'skill',
+      id: `skill:${s.slug}:${s.latest.number}`,
+      title: s.name,
+      who: s.latest.created_by,
+      at: s.latest.created_at,
+      note: s.latest.note,
+      slug: s.slug,
+      number: s.latest.number,
+    });
+  }
+  for (const d of docsAdmin ? (docs.data ?? []) : []) {
+    items.push({
+      kind: 'docs',
+      id: `docs:${d.id}`,
+      title: d.title,
+      who: d.submitted_by,
+      at: d.created_at,
+      note: d.change_note ?? '',
+      submission: d.id,
+    });
+  }
+  items.sort((a, b) => b.at.localeCompare(a.at));
+  const isPending = agents.isPending || skills.isPending || prompts.some((q) => q.isPending);
+  return { items, isPending };
+}
