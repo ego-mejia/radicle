@@ -83,7 +83,10 @@ describe('AppNav', () => {
   it('is one sidebar for the whole app: Tickets, Docs, projects and saved views', async () => {
     setup('reader');
     const aside = await screen.findByRole('complementary');
-    expect(within(aside).getByRole('link', { name: /Gumball Factory/ })).toBeInTheDocument();
+    expect(within(aside).getByRole('link', { name: /Gumball Factory/ })).toHaveAttribute(
+      'href',
+      '/approvals',
+    );
     expect(screen.getByRole('link', { name: 'Tickets' })).toHaveAttribute('href', '/tickets');
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/folio');
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/');

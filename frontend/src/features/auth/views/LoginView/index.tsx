@@ -22,7 +22,7 @@ export function LoginView() {
     mutationFn: () => login(email, password),
     onSuccess: async (me) => {
       queryClient.setQueryData(authKeys.me, me);
-      const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
+      const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/approvals';
       await navigate({ to: target });
     },
   });
