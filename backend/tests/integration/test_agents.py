@@ -84,3 +84,30 @@ async def test_standing_tasks(client: AsyncClient, admin: Actor) -> None:
         assert r.status_code == 201
     r = await client.post(url, headers=admin.headers, json={"trigger": "One more", "action": "A"})
     assert r.status_code == 422 and r.json()["type"].endswith("/too_many_tasks")
+
+
+async def test_agent_summary(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    url = "/api/v1/agents/bolt"
+    r = await client.get(url, headers=admin.headers)
+    assert (r.json()["prompt_in_use"], r.json()["prompts_pending"], r.json()["tasks_enabled"]) == (
+        None,
+        0,
+        0,
+    )
+    for body in ("v1", "v2", "v3"):
+        await client.post(f"{url}/prompt-versions", headers=admin.headers, json={"body": body})
+    await client.post(f"{url}/prompt-versions/1/approve", headers=admin.headers)
+    await client.post(f"{url}/prompt-versions/2/approve", headers=admin.headers)
+    for on in (True, False):
+        task = await client.post(
+            f"{url}/tasks", headers=admin.headers, json={"trigger": "Daily", "action": "Check"}
+        )
+        await client.patch(
+            f"{url}/tasks/{task.json()['id']}", headers=admin.headers, json={"enabled": on}
+        )
+    r = await client.get("/api/v1/agents", headers=admin.headers)
+    bolt = r.json()[0]
+    assert (bolt["prompt_in_use"], bolt["prompts_pending"], bolt["tasks_enabled"]) == (2, 1, 1)
+    r = await client.patch(url, headers=admin.headers, json={"role": "Backend"})
+    assert r.json()["prompt_in_use"] == 2 and r.json()["tasks_enabled"] == 1
