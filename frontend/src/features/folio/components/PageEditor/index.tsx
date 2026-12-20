@@ -31,6 +31,7 @@ import { EditorProse } from '../EditorProse';
 import { SelectionAi } from '../SelectionAi';
 import { SelectionComment } from '../SelectionComment';
 import { headingsOf, type DocNode } from '../DocContent/anchors';
+import { BlockButton } from './components/BlockButton';
 import { PageHeader } from './components/PageHeader';
 import { mediaBlocks } from './media';
 import * as S from './style';
@@ -262,6 +263,7 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
               <EditorContent editor={editor} />
             </div>
           </EditorProse>
+          {editor && <BlockButton editor={editor} container={pageEl} />}
           {editor && (
             <SelectionAi editor={editor} nodeId={node.id} space={node.space} onBusy={setAiBusy} />
           )}

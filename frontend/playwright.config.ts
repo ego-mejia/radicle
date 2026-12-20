@@ -27,5 +27,12 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], channel: process.env.PLAYWRIGHT_CHANNEL || undefined },
     },
+    {
+      // The Mac app runs on WebKit; the editor specs run there too.
+      name: 'webkit',
+      // WebKit has no clipboard permissions to grant.
+      use: { ...devices['Desktop Safari'], permissions: [] },
+      testMatch: /suite-folio5-slash/,
+    },
   ],
 });

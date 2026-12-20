@@ -11,6 +11,28 @@ import { pluginBlockItems } from './pluginBlocks';
 
 type Options = { items: BlockItem[] };
 
+/** What may come right before the `/`: a space (Safari and the Mac app often store it as a
+ * non-breaking one), opening quotes and brackets, and punctuation, so "Hola./" opens the menu
+ * too. Letters and digits don't, so paths and dates like a/b or 1/2 stay text. */
+export const SLASH_PREFIXES = [
+  ' ',
+  '\u00a0',
+  '(',
+  '"',
+  "'",
+  '“',
+  '‘',
+  '«',
+  '¿',
+  '¡',
+  '.',
+  ',',
+  ';',
+  ':',
+  '!',
+  '?',
+];
+
 function place(element: HTMLElement, rect: DOMRect | null | undefined) {
   if (!rect) return;
   element.style.position = 'fixed';
@@ -57,6 +79,7 @@ export const SlashCommand = Extension.create<Options>({
         editor: this.editor,
         char: '/',
         allowSpaces: true,
+        allowedPrefixes: SLASH_PREFIXES,
         items: ({ query }) =>
           findBlocks([...this.options.items, ...pluginBlockItems()], query, (key) =>
             i18n.t(`folio.editor.blocks.${key}`),

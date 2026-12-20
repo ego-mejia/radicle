@@ -2011,7 +2011,8 @@
         "sideTitle": "Side heading",
         "rql": "Tickets query (RQL)",
         "rqlHint": "For example: project = PA AND status != Done"
-      }
+      },
+      "insertBlock": "Insert a block (/)"
     },
     "publish": {
       "title": "Publish",
