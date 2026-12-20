@@ -4,7 +4,7 @@ Fecha: 2026-11-01 · Estado: aceptada · Fase 1 del plan de Gumball Factory
 
 ## Contexto
 
-El proyecto deja de llamarse Radicle y pasa a llamarse Gumball Factory, porque va a ser la casa de FruitCrew (organizaciones con tickets, docs, memoria, skills y agentes). El rename va antes de cualquier trabajo nuevo para que todo nazca con el nombre correcto. No cambia el comportamiento.
+El proyecto deja de llamarse Radicle y pasa a llamarse Gumball Factory, porque pasa a ser una empresa de agentes: organizaciones con tickets, docs, memoria, skills y agentes. El rename va antes de cualquier trabajo nuevo para que todo nazca con el nombre correcto. No cambia el comportamiento.
 
 Convenciones: `Gumball Factory` (marca), `gumball-factory` (repo, npm, Docker, CLI, URLs), `gumball_factory` (paquete Python, DB), `GumballFactory` (clases), `gumballFactory` (variables), `GUMBALL_FACTORY` (env vars). Docket, Folio y la mascota Radi no cambian.
 
