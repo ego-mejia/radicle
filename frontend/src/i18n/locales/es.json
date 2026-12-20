@@ -3281,5 +3281,19 @@
     "manifestHelp": "Pega el manifiesto JSON del plugin (ADR 0043). Instalar uno con una key que ya tienes lo actualiza.",
     "manifest": "Manifiesto",
     "notJson": "Eso no es JSON válido. Pega el manifiesto completo, de { a }."
+  },
+  "agents": {
+    "title": "Agentes",
+    "free": "Libre",
+    "inactive": "Desactivado",
+    "workingOn": "Trabajando en",
+    "notFound": "No hay un agente con ese nombre.",
+    "promptVersion": "prompt v{{n}}",
+    "noTickets": "Este agente todavía no tiene tickets.",
+    "viaMcp": "Por MCP:",
+    "tabs": {
+      "label": "Secciones del agente",
+      "tickets": "Tickets"
+    }
   }
 }

@@ -1,0 +1,86 @@
+import { api, unwrap } from './client';
+import type { components } from './schema';
+
+type S = components['schemas'];
+
+export type Agent = S['AgentOut'];
+export type AgentTask = S['AgentTaskOut'];
+export type PromptVersion = S['PromptVersionOut'];
+
+export const agentKeys = {
+  all: ['agents'] as const,
+  detail: (handle: string) => ['agents', handle] as const,
+  tasks: (handle: string) => ['agents', handle, 'tasks'] as const,
+  prompts: (handle: string) => ['agents', handle, 'prompts'] as const,
+};
+
+const path = (handle: string) => ({ params: { path: { handle } } });
+
+export async function fetchAgents(): Promise<Agent[]> {
+  return unwrap(await api.GET('/api/v1/agents'));
+}
+
+export async function fetchAgent(handle: string): Promise<Agent> {
+  return unwrap(await api.GET('/api/v1/agents/{handle}', path(handle)));
+}
+
+export async function patchAgent(
+  handle: string,
+  body: { department?: string; role?: string; color?: string | null },
+): Promise<Agent> {
+  return unwrap(await api.PATCH('/api/v1/agents/{handle}', { ...path(handle), body }));
+}
+
+export async function fetchAgentTasks(handle: string): Promise<AgentTask[]> {
+  return unwrap(await api.GET('/api/v1/agents/{handle}/tasks', path(handle)));
+}
+
+export async function addAgentTask(handle: string, body: { trigger: string; action: string }) {
+  return unwrap(await api.POST('/api/v1/agents/{handle}/tasks', { ...path(handle), body }));
+}
+
+export async function patchAgentTask(
+  handle: string,
+  id: string,
+  body: { trigger?: string; action?: string; enabled?: boolean },
+) {
+  return unwrap(
+    await api.PATCH('/api/v1/agents/{handle}/tasks/{task_id}', {
+      params: { path: { handle, task_id: id } },
+      body,
+    }),
+  );
+}
+
+export async function deleteAgentTask(handle: string, id: string) {
+  const r = await api.DELETE('/api/v1/agents/{handle}/tasks/{task_id}', {
+    params: { path: { handle, task_id: id } },
+  });
+  if (r.error) unwrap(r);
+}
+
+export async function fetchPromptVersions(handle: string): Promise<PromptVersion[]> {
+  return unwrap(await api.GET('/api/v1/agents/{handle}/prompt-versions', path(handle)));
+}
+
+export async function proposePromptVersion(
+  handle: string,
+  body: { body: string; note?: string },
+): Promise<PromptVersion> {
+  return unwrap(
+    await api.POST('/api/v1/agents/{handle}/prompt-versions', { ...path(handle), body }),
+  );
+}
+
+export async function decidePromptVersion(
+  handle: string,
+  number: number,
+  verdict: 'approve' | 'reject',
+): Promise<PromptVersion> {
+  const params = { params: { path: { handle, number } } };
+  return unwrap(
+    verdict === 'approve'
+      ? await api.POST('/api/v1/agents/{handle}/prompt-versions/{number}/approve', params)
+      : await api.POST('/api/v1/agents/{handle}/prompt-versions/{number}/reject', params),
+  );
+}
