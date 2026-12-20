@@ -60,6 +60,19 @@ TOOLS = {
     "approve_inbox_item",
     "discard_inbox_item",
     "mark_inbox_duplicate",
+    "list_approvals",
+    "get_prompt",
+    "propose_prompt_version",
+    "approve_prompt_version",
+    "list_agent_tasks",
+    "list_skills",
+    "get_skill",
+    "create_skill",
+    "update_skill_file",
+    "submit_skill_version",
+    "run_skill_test",
+    "approve_skill_version",
+    "assign_skill",
 }
 
 
