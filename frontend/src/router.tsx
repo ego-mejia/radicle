@@ -16,6 +16,7 @@ import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryVi
 import { ListView } from './features/list/views/ListView';
 import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
+import { TicketsView, type TicketsScope } from './features/mytickets/views/TicketsView';
 import { ProfileView } from './features/profile/views/ProfileView';
 import { ProjectsView } from './features/projects/views/ProjectsView';
 import { SettingsView } from './features/settings/views/SettingsView';
@@ -256,6 +257,16 @@ const ticketRoute = createRoute({
   component: TicketPageView,
 });
 
+const ticketsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/tickets',
+  component: TicketsView,
+  validateSearch: (search: Record<string, unknown>): { scope?: TicketsScope; t?: string } => ({
+    scope: search.scope === 'mine' ? 'mine' : undefined,
+    t: str(search.t),
+  }),
+});
+
 const myTicketsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/me/tickets',
@@ -335,6 +346,7 @@ const routeTree = rootRoute.addChildren([
     milestonesRoute,
     settingsRoute,
     ticketRoute,
+    ticketsRoute,
     myTicketsRoute,
     profileRoute,
     linkChatRoute,

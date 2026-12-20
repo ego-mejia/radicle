@@ -51,7 +51,8 @@
     "reports": "Reports",
     "dashboards": "Dashboards",
     "summary": "Summary",
-    "inbox": "Inbox"
+    "inbox": "Inbox",
+    "tickets": "Tickets"
   },
   "theme": {
     "label": "Theme",
@@ -454,6 +455,26 @@
     "subtitle": "Open tickets assigned to you in every project, most urgent first.",
     "emptyTitle": "Nothing assigned to you",
     "emptyText": "Enjoy the quiet. New work shows up here when someone assigns you."
+  },
+  "ticketsView": {
+    "title": "Tickets",
+    "subtitle_one": "{{count}} open ticket",
+    "subtitle_other": "{{count}} open tickets",
+    "scope": "Which tickets",
+    "scopes": {
+      "open": "All open",
+      "mine": "Mine"
+    },
+    "empty": {
+      "open": {
+        "title": "No open tickets",
+        "text": "Create a ticket, or ask Radi to plan the work with you."
+      },
+      "mine": {
+        "title": "Nothing assigned to you",
+        "text": "Open tickets assigned to you in any project show up here."
+      }
+    }
   },
   "admin": {
     "subtitle": "People, agents and projects of this Gumball Factory instance.",

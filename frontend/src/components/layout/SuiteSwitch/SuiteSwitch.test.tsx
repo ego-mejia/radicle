@@ -24,9 +24,7 @@ describe('SuiteSwitch', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     const docket = await screen.findByRole('menuitem', { name: /Tickets/ });
     expect(docket).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('menuitem', { name: /Docs/ })).toHaveTextContent(
-      'G F',
-    );
+    expect(screen.getByRole('menuitem', { name: /Docs/ })).toHaveTextContent('G F');
     expect(screen.queryByRole('menuitem', { name: /Instance administration/ })).toBeNull();
     await userEvent.keyboard('{Escape}');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -35,9 +33,7 @@ describe('SuiteSwitch', () => {
   it('hides Folio when no grant reaches the user, and offers admin to instance admins', async () => {
     setup(null, true);
     await userEvent.click(await screen.findByRole('button', { name: /Switch app/ }));
-    expect(
-      await screen.findByRole('menuitem', { name: /Tickets/ }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('menuitem', { name: /Tickets/ })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: /Docs/ })).toBeNull();
     expect(screen.getByRole('menuitem', { name: /Instance administration/ })).toBeInTheDocument();
   });
