@@ -63,7 +63,9 @@
     "radi": "Radi",
     "planning": "Planning",
     "agentsGroup": "Agents",
-    "radiMcp": "Radi and MCP"
+    "radiMcp": "Radi and MCP",
+    "mobileNav": "Bottom navigation",
+    "more": "More"
   },
   "theme": {
     "label": "Theme",

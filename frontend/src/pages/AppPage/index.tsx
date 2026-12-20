@@ -4,6 +4,7 @@ import { Outlet, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppNav } from '../../components/layout/AppNav';
+import { MobileBar } from '../../components/layout/MobileBar';
 import { CreateTicketContext, type CreateTicketDefaults } from '../../contexts/createTicket';
 import { CreateTicketModal } from '../../features/tickets/components/CreateTicketModal';
 import { ShortcutsContext } from '../../contexts/shortcuts';
@@ -56,6 +57,7 @@ export function AppPage() {
             </S.Content>
           </S.Main>
         </S.Shell>
+        <MobileBar onMore={() => setNavOpen(true)} />
         {createDefaults && (
           <CreateTicketModal defaults={createDefaults} onClose={() => setCreateDefaults(null)} />
         )}
