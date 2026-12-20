@@ -1,3 +1,4 @@
+import { MOBILE_BAR } from '../../../../components/layout/MobileBar/style';
 import styled, { keyframes } from 'styled-components';
 
 // Staging: the panel grows out of Radi, with a little overshoot.
@@ -11,6 +12,10 @@ export const Panel = styled.section`
   position: fixed;
   right: 20px;
   bottom: 96px;
+
+  @media (max-width: 860px) {
+    bottom: calc(${MOBILE_BAR} + 88px);
+  }
   z-index: 60;
   display: flex;
   flex-direction: column;
