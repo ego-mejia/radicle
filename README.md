@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-63%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-109%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -47,6 +47,7 @@
   - [13. AI agents over MCP](#13-ai-agents-over-mcp)
   - [14. Keyboard, command palette and themes](#14-keyboard-command-palette-and-themes)
   - [15. Folio: your team's docs](#15-folio-your-teams-docs)
+  - [16. Agents, skills and prompts](#16-agents-skills-and-prompts)
 - [Configuration](#%EF%B8%8F-configuration)
 - [Architecture](#%EF%B8%8F-architecture)
 - [Development](#-development)
@@ -371,7 +372,7 @@ claude mcp add --transport http gumball-factory http://localhost:8000/mcp \
 Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
 <details>
-<summary><b>All 52 tools</b></summary>
+<summary><b>All 67 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
@@ -382,6 +383,8 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
 | Planning | `create_area`, `update_area`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_report` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
+| Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `list_agent_tasks` |
+| Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill` |
 
 Resources: `gumball-factory://guide/rql` and `gumball-factory://projects/{key}/schema`. Agents follow the same permission matrix and security levels as people, and can be limited to some of these tools. `GET /api/v1/mcp/tools` lists them with their group and whether they only read.
 
@@ -412,13 +415,13 @@ Switch between light and dark with the moon button, and between English and Span
 
 ### 15. Folio: your team's docs
 
-> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Gumball Factory has a second app now: **Folio**, for documentation. Open the menu on the logo, or press <kbd>g</kbd> <kbd>f</kbd>, and press <kbd>g</kbd> <kbd>d</kbd> to come back to Docket.
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Docs is where your team writes. It sits in the same sidebar as Tickets: click **Docs**.
 
-Docket (the ticket tracker) and Folio share people, groups, agents and the sign-in. Each app opens where you left it.
+In the app it is called **Docs** and the ticket tracker **Tickets**; in the code and the API they are still Folio and Docket. Both share people, groups, agents and the sign-in.
 
 <p align="center"><img src="docs/images/folio-home.png" alt="Folio home" width="900"></p>
 
-- **Navigation.** A fixed sidebar like Docket's, with the app switch in the same place: Home, Search, For you, My tasks, Approvals, Favorites and your spaces. On a phone it opens as a drawer.
+- **Navigation.** The app's one sidebar: Docs opens its home, search, For you, My tasks, Approvals, Favorites and your spaces. On a phone it opens as a drawer.
 - **Home.** A magazine-like front page: the featured doc, the latest announcement, AI Tools, the latest posts, the most read and every space with its doc count. **Write** starts a page or a blog post in any space where you can create.
 - **Spaces.** Each space opens on its front page: what it holds, its pages and folders, who takes part (admins ringed in lime), a search inside the space and its sections: **Specs**, **Architecture decisions**, **Guides** and **Docs**, which space admins can show, hide and reorder. Specs filter by Docket project and then its features; decisions show the current ones first. **Manage** opens the space's pages, permissions, sections and settings. Everyone also has a personal space.
 
@@ -523,6 +526,18 @@ Docket (the ticket tracker) and Folio share people, groups, agents and the sign-
 claude mcp add --transport http gumball-factory-folio https://gumball-factory.example.com/mcp/folio \
   --header "Authorization: Bearer rdc_your_agent_token"
 ```
+
+### 16. Agents, skills and prompts
+
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Agents get work done; you decide what goes live. Everything they propose waits for you in **To approve**.
+
+The sidebar starts with **To approve**, **Radi**, **Planning**, **Tickets** and **Docs**, then the **Agents** group (Agents, Skills and Prompts), your projects and saved views. Counts show what waits for you. Signing in, the logo and the Mac app open **To approve**. On a phone a bottom bar holds To approve, Radi, Planning, Tickets and **More**, which opens the sidebar.
+
+- **To approve.** One inbox for what waits for a person: proposed prompt versions, skill versions in review and Docs pages agents sent to publish. Each item shows its change against what is in use, line by line. Move with <kbd>j</kbd> and <kbd>k</kbd>, approve with <kbd>a</kbd> and reject with <kbd>c</kbd>. Agents read the same list with `list_approvals`.
+- **Agents.** Every agent in a row, with what it is working on. An agent's page has its tickets, its prompt, its MCP permissions and its standing tasks. **New agent** creates one with its token.
+- **Skills.** A skill is a `SKILL.md` with its files: instructions an agent loads to do one kind of work. The catalog filters by state and project. A skill's page shows its instructions, files, agents, versions and last test run. **Edit** saves a draft; **Send to approval** puts it in To approve, and an instance admin approves or rejects it. A switch per agent assigns it. **New skill** starts from a template.
+- **Prompts.** The prompt lab: pick an agent and compare its proposed prompt with the one in use, then approve or reject it. **Test cases** keep an eval set per agent (an input and what a good answer does) and show each version's score, case by case.
+- **Over MCP.** The **Agents and prompts** and **Skills** groups add 15 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
 
 ## ⚙️ Configuration
 
