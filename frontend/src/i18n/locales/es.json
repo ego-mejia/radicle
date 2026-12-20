@@ -2011,7 +2011,8 @@
         "sideTitle": "Encabezado del lado",
         "rql": "Consulta de tickets (RQL)",
         "rqlHint": "Por ejemplo: project = PA AND status != Done"
-      }
+      },
+      "insertBlock": "Insertar un bloque (/)"
     },
     "publish": {
       "title": "Publicar",
