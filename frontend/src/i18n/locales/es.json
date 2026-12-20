@@ -57,7 +57,8 @@
     "savedViews": "Vistas guardadas",
     "docsPlaces": "Lugares de Docs",
     "newProject": "Nuevo proyecto",
-    "firstProject": "Crea tu primer proyecto"
+    "firstProject": "Crea tu primer proyecto",
+    "agents": "Agentes"
   },
   "theme": {
     "label": "Tema",
@@ -3284,9 +3285,30 @@
   },
   "agents": {
     "title": "Agentes",
+    "count_one": "{{count}} agente",
+    "count_other": "{{count}} agentes",
+    "busy_one": "{{count}} trabajando",
+    "busy_other": "{{count}} trabajando",
+    "pending_one": "{{count}} prompt por aprobar",
+    "pending_other": "{{count}} prompts por aprobar",
+    "new": "Nuevo agente",
+    "none": "Todavía no hay agentes. Crea uno desde Admin › Agentes.",
+    "lineup": "Todos los agentes",
+    "noDepartment": "Sin departamento",
+    "working": "trabajando",
     "free": "Libre",
     "inactive": "Desactivado",
     "workingOn": "Trabajando en",
+    "allTools": "Todas",
+    "promptPending_one": "{{count}} versión por aprobar",
+    "promptPending_other": "{{count}} versiones por aprobar",
+    "facts": {
+      "prompt": "Prompt",
+      "permissions": "Permisos",
+      "tasks": "Tareas",
+      "tickets": "Tickets"
+    },
+    "chatNote": "Con los agentes no se chatea: el chat es con Radi. Para ver cómo responde un agente, prueba su prompt.",
     "notFound": "No hay un agente con ese nombre.",
     "promptVersion": "prompt v{{n}}",
     "noTickets": "Este agente todavía no tiene tickets.",
