@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Eye, EyeOff, Plus, Search } from 'lucide-react';
+import { ChevronRight, Eye, EyeOff, Plus, Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useToast } from '../../../../hooks/useToast';
-import type { FolioSpace } from '../../../../services/api/folio';
+import { type FolioSpace, fetchSpaces, folioKeys } from '../../../../services/api/folio';
 import { fetchWatching, setWatching, socialKeys } from '../../../../services/api/folioSocial';
 import {
   fetchSpaceOverview,
@@ -26,8 +26,8 @@ type Props = {
   query?: string;
 };
 
-/** The dark band on top of a space and its sections (RAD-57): title, people, a search
- * limited to the space, and the pills that move between sections. */
+/** The top of a space and its sections (RAD-57, light since ADR 0047): where you are, a switch
+ * to the other spaces, title, people, a search limited to the space, and the section pills. */
 export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -45,6 +45,7 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
     ? t(`folio.sections.${active}.search`)
     : t('folio.spaceHome.search', { space: space.name });
   const isAdmin = space.permissions.includes('admin');
+  const spaces = useQuery({ queryKey: folioKeys.spaces, queryFn: fetchSpaces });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -56,18 +57,37 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
   return (
     <S.Hero>
       <S.Top>
-        {isSection ? (
-          <S.Crumbs aria-label={t('folio.sections.crumbLabel')}>
-            <Link to="/folio/s/$key" params={{ key: space.key }}>
-              {space.name}
-            </Link>
-            <span aria-hidden>/</span>
-            <S.Here aria-current="page">{title}</S.Here>
-          </S.Crumbs>
-        ) : (
-          <S.Kicker>{t('folio.spaceHome.kicker')}</S.Kicker>
-        )}
+        <S.Crumbs aria-label={t('folio.sections.crumbLabel')}>
+          <Link to="/folio">{t('nav.docs')}</Link>
+          <ChevronRight aria-hidden />
+          {isSection ? (
+            <>
+              <Link to="/folio/s/$key" params={{ key: space.key }}>
+                {space.name}
+              </Link>
+              <ChevronRight aria-hidden />
+              <S.Here aria-current="page">{title}</S.Here>
+            </>
+          ) : (
+            <S.Here aria-current="page">{space.name}</S.Here>
+          )}
+        </S.Crumbs>
         <S.Actions>
+          {(spaces.data?.length ?? 0) > 1 && (
+            <S.Switch
+              aria-label={t('folio.spaceHome.switch')}
+              value={space.key}
+              onChange={(e) =>
+                void navigate({ to: '/folio/s/$key', params: { key: e.target.value } })
+              }
+            >
+              {spaces.data!.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.name}
+                </option>
+              ))}
+            </S.Switch>
+          )}
           {!isSection && <FollowButton space={space} />}
           {isAdmin && (
             <S.GhostLink to={`/folio/s/${space.key}/admin`}>

@@ -2906,7 +2906,8 @@
           "editor": "Everyone can write in this space.",
           "admin": "Everyone manages this space."
         }
-      }
+      },
+      "switch": "Switch space"
     },
     "sections": {
       "specs": {
