@@ -11,3 +11,6 @@ coverage.xml
 htmlcov/
 node_modules/
 frontend/dist/
+desktop/build/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
