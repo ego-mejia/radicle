@@ -60,8 +60,8 @@ export const Start = styled(Link)`
 
 export const Cover = styled.div`
   height: 200px;
-  background: ${({ theme }) => theme.color.hero};
-  color: ${({ theme }) => theme.color.accentFill};
+  background: ${({ theme }) => theme.color.accentSoft};
+  color: ${({ theme }) => theme.color.accent};
 
   svg {
     width: 100%;

@@ -11,7 +11,7 @@ import { SpaceHero } from '../../components/SpaceHero';
 import { SpacePortada } from '../../components/SpacePortada';
 import * as S from '../FolioSectionView/style';
 
-/** A space (RAD-57): its dark hero and its portada in bento. "Manage" holds the tree. */
+/** A space: its light header (ADR 0047) and its portada in bento. "Manage" holds the tree. */
 export function FolioSpaceView() {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
@@ -24,12 +24,12 @@ export function FolioSpaceView() {
   const canCreate = space.data.permissions.includes('create');
   return (
     <>
-      <SpaceHero
-        space={space.data}
-        active="all"
-        onWrite={canCreate ? () => setWriting(true) : undefined}
-      />
       <S.Body>
+        <SpaceHero
+          space={space.data}
+          active="all"
+          onWrite={canCreate ? () => setWriting(true) : undefined}
+        />
         <SpacePortada space={key} />
       </S.Body>
       {writing && (

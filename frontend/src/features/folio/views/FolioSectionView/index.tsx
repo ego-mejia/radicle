@@ -35,14 +35,14 @@ export function FolioSectionView({ section }: { section: SpaceSectionKey }) {
   const canCreate = space.data.permissions.includes('create');
   return (
     <>
-      <SpaceHero
-        space={space.data}
-        active={section}
-        onSearch={setQ}
-        query={q}
-        onWrite={canCreate ? () => setWriting(true) : undefined}
-      />
       <S.Body>
+        <SpaceHero
+          space={space.data}
+          active={section}
+          onSearch={setQ}
+          query={q}
+          onWrite={canCreate ? () => setWriting(true) : undefined}
+        />
         {section === 'specs' ? (
           <SpecsTable
             space={key}
