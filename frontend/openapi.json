@@ -15457,6 +15457,14 @@
       },
       "SkillDetail": {
         "properties": {
+          "agents": {
+            "description": "Handles of the agents that load it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -15538,6 +15546,7 @@
           "project",
           "created_by",
           "approved_version",
+          "agents",
           "latest",
           "updated_at",
           "versions"
@@ -15611,6 +15620,14 @@
       },
       "SkillOut": {
         "properties": {
+          "agents": {
+            "description": "Handles of the agents that load it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -15685,6 +15702,7 @@
           "project",
           "created_by",
           "approved_version",
+          "agents",
           "latest",
           "updated_at"
         ],
@@ -37795,6 +37813,107 @@
           }
         },
         "summary": "Get Skill",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skills/{slug}/agents/{handle}": {
+      "delete": {
+        "operationId": "unassign_skill_api_v1_skills__slug__agents__handle__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unassign Skill",
+        "tags": [
+          "skills"
+        ]
+      },
+      "put": {
+        "description": "The agent loads the skill's newest approved version. Instance admins only.",
+        "operationId": "assign_skill_api_v1_skills__slug__agents__handle__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign Skill",
         "tags": [
           "skills"
         ]

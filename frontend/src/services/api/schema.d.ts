@@ -4752,6 +4752,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skills/{slug}/agents/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign Skill
+         * @description The agent loads the skill's newest approved version. Instance admins only.
+         */
+        put: operations["assign_skill_api_v1_skills__slug__agents__handle__put"];
+        post?: never;
+        /** Unassign Skill */
+        delete: operations["unassign_skill_api_v1_skills__slug__agents__handle__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills/{slug}/versions": {
         parameters: {
             query?: never;
@@ -11646,6 +11667,11 @@ export interface components {
         /** SkillDetail */
         SkillDetail: {
             /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
+            /**
              * Approved Version
              * @description The version agents load
              */
@@ -11701,6 +11727,11 @@ export interface components {
         };
         /** SkillOut */
         SkillOut: {
+            /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
             /**
              * Approved Version
              * @description The version agents load
@@ -23997,6 +24028,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkillDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assign_skill_api_v1_skills__slug__agents__handle__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unassign_skill_api_v1_skills__slug__agents__handle__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillOut"];
                 };
             };
             /** @description Validation Error */
