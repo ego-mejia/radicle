@@ -231,6 +231,8 @@ EXEMPT = {
     "/api/v1/users",
     "/api/v1/users/{handle}",
     "/api/v1/users/{handle}/tokens",
+    "/api/v1/agents",
+    "/api/v1/agents/{handle}",
     "/api/v1/groups",
     "/api/v1/groups/{name}",
     "/api/v1/jobs/{job_id}",

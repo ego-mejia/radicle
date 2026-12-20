@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from gumball_factory import __version__
 from gumball_factory.docket.api import (
+    agents,
     assistant,
     attachments,
     audit,
@@ -110,6 +111,7 @@ def create_app() -> FastAPI:
         auth,
         me,
         users,
+        agents,
         projects,
         planning,
         bulk,

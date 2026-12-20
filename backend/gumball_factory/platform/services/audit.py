@@ -25,6 +25,7 @@ ACTIONS = (
     "token.revoke",
     "agent.create",
     "agent.update",
+    "agent.profile_update",
     "project.create",
     "project.update",
     "project.archive",
