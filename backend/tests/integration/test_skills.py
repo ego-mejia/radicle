@@ -30,6 +30,24 @@ async def test_create_list_and_read_a_skill(client: AsyncClient, admin: Actor) -
     mona = await bearer_for_new_human(client, admin, "monica")
     r = await client.get("/api/v1/skills", headers=mona.headers)
     assert [s["slug"] for s in r.json()] == ["import-jira"]
+    r = await client.get("/api/v1/skills/import-jira/versions/1", headers=mona.headers)
+    assert [f["path"] for f in r.json()["files"]] == ["SKILL.md", "scripts/import.py"]
+
+
+async def test_drafts_edit_the_newest_draft(client: AsyncClient, admin: Actor) -> None:
+    body = {"slug": "diagrams", "name": "Diagrams", "files": FILES}
+    await client.post("/api/v1/skills", headers=admin.headers, json=body)
+    files = [*FILES, {"path": "references/shapes.md", "content": "boxes"}]
+    r = await client.post(
+        "/api/v1/skills/diagrams/versions",
+        headers=admin.headers,
+        json={"files": files, "note": "Shapes"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["number"] == 1 and r.json()["note"] == "Shapes"
+    assert len(r.json()["files"]) == 3
+    r = await client.get("/api/v1/skills/diagrams", headers=admin.headers)
+    assert [v["number"] for v in r.json()["versions"]] == [1]
 
 
 async def test_skill_errors(client: AsyncClient, admin: Actor) -> None:
@@ -51,3 +69,45 @@ async def test_skill_errors(client: AsyncClient, admin: Actor) -> None:
     assert r.status_code == 409 and r.json()["type"].endswith("/duplicate_skill")
     r = await client.get("/api/v1/skills/nope", headers=admin.headers)
     assert r.status_code == 404
+    r = await client.get("/api/v1/skills/x/versions/9", headers=admin.headers)
+    assert r.status_code == 404 and r.json()["type"].endswith("/skill_version_not_found")
+
+
+async def test_review_flow_and_test_results(client: AsyncClient, admin: Actor) -> None:
+    bolt = await new_agent(client, admin, "bolt")
+    body = {"slug": "diagrams", "name": "Diagrams", "files": FILES}
+    await client.post("/api/v1/skills", headers=bolt.headers, json=body)
+    url = "/api/v1/skills/diagrams/versions/1"
+    r = await client.post(
+        f"{url}/test-results",
+        headers=bolt.headers,
+        json={"passed": 4, "total": 5, "log": "case 3 failed"},
+    )
+    assert r.status_code == 200 and r.json()["tests_passed"] == 4
+    assert r.json()["test_log"] == "case 3 failed"
+    r = await client.post(f"{url}/submit", headers=bolt.headers)
+    assert r.status_code == 200 and r.json()["status"] == "in_review"
+    # Saving files now starts v2 instead of changing what is in review.
+    r = await client.post(
+        "/api/v1/skills/diagrams/versions", headers=bolt.headers, json={"files": FILES}
+    )
+    assert r.json()["number"] == 2 and r.json()["status"] == "draft"
+
+    r = await client.post(f"{url}/approve", headers=bolt.headers)
+    assert r.status_code == 403 and r.json()["type"].endswith("/skill_decision_forbidden")
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.post(f"{url}/approve", headers=mona.headers)
+    assert r.status_code == 403
+    r = await client.post(f"{url}/approve", headers=admin.headers)
+    assert r.status_code == 200 and r.json()["decided_by"] == "fernando"
+    r = await client.get("/api/v1/skills/diagrams", headers=mona.headers)
+    assert r.json()["approved_version"] == 1 and r.json()["latest"]["number"] == 2
+
+    r = await client.post(f"{url}/reject", headers=admin.headers)
+    assert r.status_code == 409 and r.json()["type"].endswith("/skill_not_in_review")
+    r = await client.post(f"{url}/submit", headers=admin.headers)
+    assert r.status_code == 409 and r.json()["type"].endswith("/skill_not_draft")
+    r = await client.post(
+        f"{url}/test-results", headers=admin.headers, json={"passed": 6, "total": 5}
+    )
+    assert r.status_code == 422
