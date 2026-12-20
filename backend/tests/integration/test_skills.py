@@ -111,3 +111,25 @@ async def test_review_flow_and_test_results(client: AsyncClient, admin: Actor) -
         f"{url}/test-results", headers=admin.headers, json={"passed": 6, "total": 5}
     )
     assert r.status_code == 422
+
+
+async def test_assign_skills_to_agents(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    await new_agent(client, admin, "lupa")
+    body = {"slug": "diagrams", "name": "Diagrams", "files": FILES}
+    await client.post("/api/v1/skills", headers=admin.headers, json=body)
+    url = "/api/v1/skills/diagrams/agents"
+    for handle in ("lupa", "bolt", "bolt"):
+        r = await client.put(f"{url}/{handle}", headers=admin.headers)
+        assert r.status_code == 200, r.text
+    assert r.json()["agents"] == ["bolt", "lupa"]
+    r = await client.delete(f"{url}/lupa", headers=admin.headers)
+    assert r.json()["agents"] == ["bolt"]
+
+    r = await client.put(f"{url}/fernando", headers=admin.headers)
+    assert r.status_code == 404, "a person is not an agent"
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.put(f"{url}/lupa", headers=mona.headers)
+    assert r.status_code == 403
+    r = await client.get("/api/v1/skills", headers=mona.headers)
+    assert r.json()[0]["agents"] == ["bolt"]

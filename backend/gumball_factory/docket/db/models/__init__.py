@@ -54,7 +54,12 @@ from gumball_factory.docket.db.models.projects import (
     Transition,
     TransitionRule,
 )
-from gumball_factory.docket.db.models.skills import Skill, SkillStatus, SkillVersion
+from gumball_factory.docket.db.models.skills import (
+    Skill,
+    SkillAssignment,
+    SkillStatus,
+    SkillVersion,
+)
 from gumball_factory.docket.db.models.sprints import (
     Sprint,
     SprintCommitment,
@@ -140,6 +145,7 @@ __all__ = [
     "SecurityLevelGrant",
     "Session",
     "Skill",
+    "SkillAssignment",
     "SkillStatus",
     "SkillVersion",
     "Sprint",
