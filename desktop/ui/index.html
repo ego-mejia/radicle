@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gumball Factory</title>
+<style>
+  :root { color-scheme: light dark; --bg: #F4F6FA; --ink: #17181B; --muted: #5B6170; --lima: #C6F432; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14161B; --ink: #F2F4F8; --muted: #A3A9B6; } }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; -webkit-user-select: none; }
+  main { text-align: center; max-width: 420px; padding: 24px; }
+  .radi { width: 88px; height: 88px; animation: bob 1.6s ease-in-out infinite; }
+  h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; margin: 20px 0 6px; }
+  p { color: var(--muted); margin: 0; }
+  .bar { width: 160px; height: 4px; border-radius: 2px; margin: 22px auto 0; background: rgba(127,127,127,.18); overflow: hidden; }
+  .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: var(--lima); animation: run 1.2s ease-in-out infinite; }
+  .error .bar { display: none; }
+  .error .radi { animation: none; }
+  code { font: 12px ui-monospace, Menlo, monospace; color: var(--muted); }
+  @keyframes bob { 50% { transform: translateY(-6px); } }
+  @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  @media (prefers-reduced-motion: reduce) { .radi, .bar i { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="radi" aria-hidden="true"><defs><clipPath id="g2c"><circle cx="50" cy="50" r="50"/></clipPath></defs><circle cx="50" cy="50" r="50" fill="#4f7f1d"/><circle clip-path="url(#g2c)" cx="45" cy="44" r="50" fill="#7BC62D"/><path d="M31.12 14.12L31.26 14.57L31.23 15.14L31.04 15.82L30.7 16.61L30.19 17.49L29.54 18.44L28.75 19.43L27.84 20.45L26.84 21.47L25.78 22.45L24.67 23.38L23.55 24.22L22.46 24.95L21.41 25.55L20.45 26L19.59 26.28L18.85 26.4L18.25 26.34L17.81 26.11L17.54 25.72L17.43 25.17L17.5 24.49L17.74 23.69L18.15 22.81L18.71 21.85L19.4 20.86L20.23 19.85L21.15 18.85L22.15 17.89L23.2 16.98L24.27 16.16L25.35 15.43L26.39 14.81L27.38 14.31L28.29 13.94L29.11 13.7L29.81 13.6L30.39 13.64L30.83 13.81Z" fill="#b6e08c" opacity="0.9"/><path d="M38 10.78L37.65 11.42L37.07 11.98L36.35 12.38L35.61 12.54L34.98 12.44L34.56 12.1L34.42 11.57L34.57 10.95L34.98 10.33L35.58 9.8L36.27 9.44L36.95 9.29L37.52 9.38L37.93 9.68L38.1 10.17Z" fill="#b6e08c" opacity="0.9"/><path d="M40.32 41.88L40.14 44.53L39.72 47.14L39.09 49.62L38.24 51.91L37.22 53.95L36.05 55.67L34.75 57.05L33.35 58.06L31.89 58.66L30.39 58.85L28.9 58.62L27.44 58L26.04 56.98L24.76 55.59L23.62 53.88L22.67 51.87L21.94 49.63L21.46 47.2L21.25 44.66L21.32 42.07L21.66 39.5L22.26 37.02L23.08 34.68L24.11 32.55L25.29 30.67L26.58 29.08L27.95 27.81L29.35 26.87L30.76 26.28L32.15 26.06L33.5 26.2L34.77 26.71L35.97 27.58L37.07 28.8L38.04 30.36L38.87 32.23L39.54 34.36L40.01 36.72L40.28 39.25Z" fill="#ffffff"/><path d="M78.68 42.07L78.75 44.66L78.54 47.2L78.06 49.63L77.33 51.87L76.38 53.88L75.24 55.59L73.96 56.98L72.56 58L71.1 58.62L69.61 58.85L68.11 58.66L66.65 58.06L65.25 57.05L63.95 55.67L62.78 53.95L61.76 51.91L60.91 49.62L60.28 47.14L59.86 44.53L59.68 41.88L59.72 39.25L59.99 36.72L60.46 34.36L61.13 32.23L61.96 30.36L62.93 28.8L64.03 27.58L65.23 26.71L66.5 26.2L67.85 26.06L69.24 26.28L70.65 26.87L72.05 27.81L73.42 29.08L74.71 30.67L75.89 32.55L76.92 34.68L77.74 37.02L78.34 39.5Z" fill="#ffffff"/></svg>
+  <h1 id="title">Opening Gumball Factory</h1>
+  <p id="detail">Starting the database and the server.</p>
+  <div class="bar"><i></i></div>
+</main>
+<script>
+  const es = navigator.language.toLowerCase().startsWith('es');
+  const text = es
+    ? { title: 'Abriendo Gumball Factory', detail: 'Arrancando la base de datos y el servidor.',
+        error: 'Gumball Factory no pudo arrancar', log: 'Revisa el registro en' }
+    : { title: 'Opening Gumball Factory', detail: 'Starting the database and the server.',
+        error: 'Gumball Factory could not start', log: 'See the log in' };
+  document.documentElement.lang = es ? 'es' : 'en';
+  document.getElementById('title').textContent = text.title;
+  document.getElementById('detail').textContent = text.detail;
+  window.showError = (message) => {
+    document.body.classList.add('error');
+    document.getElementById('title').textContent = text.error;
+    const detail = document.getElementById('detail');
+    detail.textContent = message + ' ' + text.log + ' ';
+    const code = document.createElement('code');
+    code.textContent = '~/Library/Logs/app.gumballfactory.mac/server.log';
+    detail.appendChild(code);
+  };
+</script>
+</body>
+</html>
