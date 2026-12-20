@@ -44,6 +44,29 @@ async def test_prompt_tools(client: AsyncClient, admin: Actor, mcp_for: McpFor) 
         assert "nobody" in error_text(result)
 
 
+async def test_prompt_eval_tools(client: AsyncClient, admin: Actor, mcp_for: McpFor) -> None:
+    bolt = await new_agent(client, admin, "bolt")
+    async with mcp_for(bolt) as mcp:
+        args = {"agent": "bolt", "body": "Be brief.", "note": "First"}
+        payload(await mcp.call_tool("propose_prompt_version", args))
+        case = {"agent": "bolt", "name": "Tests fail", "input": "PA-4: tests fail"}
+        made = payload(await mcp.call_tool("add_eval_case", case))
+        assert made["name"] == "Tests fail"
+        blank = {**case, "name": " "}
+        assert "name" in error_text(await mcp.call_tool("add_eval_case", blank))
+
+        todo = payload(await mcp.call_tool("run_prompt_eval", {"agent": "bolt", "number": 1}))
+        assert todo["prompt"] == "Be brief." and todo["cases"][0]["id"] == made["id"]
+        done = {"agent": "bolt", "number": 1, "results": [{"case_id": made["id"], "passed": True}]}
+        assert payload(await mcp.call_tool("run_prompt_eval", done)) == {
+            "version": 1,
+            "passed": 1,
+            "total": 1,
+        }
+        missing = {"agent": "bolt", "number": 7}
+        assert "v7" in error_text(await mcp.call_tool("run_prompt_eval", missing))
+
+
 async def test_agent_tasks_tool(client: AsyncClient, admin: Actor, mcp_for: McpFor) -> None:
     bolt = await new_agent(client, admin, "bolt")
     r = await client.post(

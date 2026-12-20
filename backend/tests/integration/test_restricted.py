@@ -548,6 +548,7 @@ READ_TOOLS = {
     "list_approvals": {},
     "get_prompt": {"agent": "agent-backend"},
     "list_agent_tasks": {"agent": "agent-backend"},
+    "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
     "get_skill": {"slug": "nope"},
     "run_skill_test": {"slug": "nope"},
