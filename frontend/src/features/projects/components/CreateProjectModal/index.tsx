@@ -15,9 +15,14 @@ import { AreaDrafts } from '../AreaDrafts';
 import { TemplatePreview } from './components/TemplatePreview';
 import * as S from './style';
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Called with the new project's key instead of opening its board. */
+  onCreated?: (key: string) => void;
+};
 
-export function CreateProjectModal({ open, onOpenChange }: Props) {
+export function CreateProjectModal({ open, onOpenChange, onCreated }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -49,6 +54,7 @@ export function CreateProjectModal({ open, onOpenChange }: Props) {
       await queryClient.invalidateQueries({ queryKey: authKeys.me });
       onOpenChange(false);
       setForm({ key: '', name: '', description_md: '' });
+      if (onCreated) return onCreated(project.key);
       await navigate({ to: '/p/$key/board', params: { key: project.key }, search: {} });
     },
   });

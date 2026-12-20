@@ -70,3 +70,7 @@ export const Another = styled.label`
     accent-color: ${({ theme }) => theme.color.accentFill};
   }
 `;
+
+export const NoticeAction = styled.div`
+  display: flex;
+`;
