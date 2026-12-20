@@ -2,12 +2,23 @@
 
 from mcp.server.mcpserver import MCPServer
 
-from gumball_factory.docket.mcp.tools import bulk, core, files, inbox, planning, sprints, time, work
+from gumball_factory.docket.mcp.tools import (
+    agents,
+    bulk,
+    core,
+    files,
+    inbox,
+    planning,
+    skills,
+    sprints,
+    time,
+    work,
+)
 from gumball_factory.docket.mcp.tools.common import project_schema
 
 __all__ = ["project_schema", "register"]
 
 
 def register(server: MCPServer) -> None:
-    for module in (core, files, time, bulk, work, planning, sprints, inbox):
+    for module in (core, files, time, bulk, work, planning, sprints, inbox, agents, skills):
         module.register(server)

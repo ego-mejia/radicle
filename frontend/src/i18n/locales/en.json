@@ -594,7 +594,9 @@
         "collaboration": "Collaboration",
         "files_and_time": "Files and time",
         "planning": "Planning",
-        "inbox": "Inbox"
+        "inbox": "Inbox",
+        "agents": "Agents and prompts",
+        "skills": "Skills"
       }
     },
     "kinds": {
