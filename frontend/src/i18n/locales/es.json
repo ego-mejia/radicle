@@ -3494,5 +3494,13 @@
       "rejected": "Rechazado."
     },
     "keys": "J y K mueven entre elementos · A aprueba · C rechaza"
+  },
+  "prompts": {
+    "title": "Prompts",
+    "subtitle": "El prompt de cada agente y las versiones que le proponen. Aprueba la que mejora.",
+    "agents": "Agentes",
+    "hasProposal": "Tiene una propuesta",
+    "calm": "{{name}} usa su prompt v{{n}} y no tiene versiones propuestas.",
+    "noPrompt": "{{name}} todavía no tiene un prompt aprobado."
   }
 }

@@ -26,7 +26,7 @@ export const Head = styled.header`
   gap: ${({ theme }) => theme.space.md};
   flex-wrap: wrap;
 
-  > div {
+  > div:first-child {
     flex: 1 1 260px;
     min-width: 0;
   }
