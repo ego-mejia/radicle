@@ -1,0 +1,96 @@
+import { useQuery } from '@tanstack/react-query';
+import { createLink } from '@tanstack/react-router';
+import { BookOpen, Inbox, LayoutDashboard, Shield, Ticket } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useMe } from '../../../hooks/useMe';
+import { useSuiteApps } from '../../../hooks/useSuiteApps';
+import { fetchProjects, projectKeys } from '../../../services/api/projects';
+import { Logo } from '../../icons/Logo';
+import { InkAside } from '../AppSidebar';
+import * as S from '../AppSidebar/style';
+import { ProfileMenu } from './components/ProfileMenu';
+import * as L from './style';
+
+const NavLink = createLink(S.NavLink);
+const SectionLink = createLink(L.SectionLink);
+const OrgLink = createLink(L.Org);
+
+type Props = { open: boolean; onClose: () => void };
+
+/** The one sidebar of the app (ADR 0047, option A): Tickets and Docs, the projects, the
+ * saved views and the person at the bottom. */
+export function AppNav({ open, onClose }: Props) {
+  const { t } = useTranslation();
+  const me = useMe();
+  const apps = useSuiteApps();
+  const { data: projects = [] } = useQuery({
+    queryKey: projectKeys.list(false),
+    queryFn: () => fetchProjects(false),
+  });
+
+  return (
+    <>
+      <S.Scrim $open={open} onClick={onClose} />
+      <InkAside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
+        <OrgLink to="/tickets">
+          <Logo size={26} />
+          <span>{t('app.name')}</span>
+        </OrgLink>
+
+        <S.Section aria-label={t('nav.mainNav')}>
+          <NavLink to="/tickets" data-tour="nav.tickets">
+            <Ticket />
+            <span>{t('nav.tickets')}</span>
+          </NavLink>
+          {apps.includes('folio') && (
+            <NavLink to="/folio" data-tour="nav.docs">
+              <BookOpen />
+              <span>{t('nav.docs')}</span>
+            </NavLink>
+          )}
+        </S.Section>
+
+        <S.Section aria-label={t('nav.projects')}>
+          <SectionLink to="/" activeOptions={{ exact: true }} data-tour="nav.projects">
+            {t('nav.projects')}
+          </SectionLink>
+          {projects.map((project) => (
+            <NavLink
+              key={project.key}
+              to="/p/$key/board"
+              params={{ key: project.key }}
+              search={{}}
+              activeOptions={{ includeSearch: false }}
+            >
+              <S.ProjectKey>{project.key}</S.ProjectKey>
+              <span>{project.name}</span>
+            </NavLink>
+          ))}
+        </S.Section>
+
+        <S.Section aria-label={t('nav.savedViews')}>
+          <S.SectionTitle>{t('nav.savedViews')}</S.SectionTitle>
+          <NavLink to="/me/tickets" search={{ t: undefined }} data-tour="nav.my-tickets">
+            <Inbox />
+            <span>{t('nav.myTickets')}</span>
+          </NavLink>
+          <NavLink to="/dashboards" data-tour="nav.dashboards">
+            <LayoutDashboard />
+            <span>{t('nav.dashboards')}</span>
+          </NavLink>
+        </S.Section>
+
+        <S.Spacer />
+        {me.is_instance_admin && (
+          <S.Section aria-label={t('nav.admin')}>
+            <NavLink to="/admin" search={{ tab: undefined }} data-tour="nav.admin">
+              <Shield />
+              <span>{t('nav.admin')}</span>
+            </NavLink>
+          </S.Section>
+        )}
+        <ProfileMenu />
+      </InkAside>
+    </>
+  );
+}

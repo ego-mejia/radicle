@@ -3,6 +3,7 @@ import { MilestoneCelebration } from '../../features/milestones/components/Miles
 import { Outlet, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppNav } from '../../components/layout/AppNav';
 import { CreateTicketContext, type CreateTicketDefaults } from '../../contexts/createTicket';
 import { CreateTicketModal } from '../../features/tickets/components/CreateTicketModal';
 import { ShortcutsContext } from '../../contexts/shortcuts';
@@ -11,7 +12,6 @@ import { usePreferences } from '../../hooks/usePreferences';
 import { useSuiteShortcuts } from '../../hooks/useSuiteShortcuts';
 import { useThemeMode } from '../../hooks/useThemeMode';
 import { GlobalShortcuts } from './components/GlobalShortcuts';
-import { Sidebar } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import * as S from './style';
 
@@ -48,7 +48,7 @@ export function AppPage() {
       <CreateTicketContext.Provider value={openCreate}>
         <S.SkipLink href="#content">{t('nav.skip')}</S.SkipLink>
         <S.Shell>
-          <Sidebar open={navOpen} onClose={() => setNavOpen(false)} />
+          <AppNav open={navOpen} onClose={() => setNavOpen(false)} />
           <S.Main>
             <Topbar project={routeProject?.toUpperCase()} onMenu={() => setNavOpen(true)} />
             <S.Content id="content" tabIndex={-1}>
