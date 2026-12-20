@@ -7,8 +7,16 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gumball_factory.docket.db.models import Project, Skill, SkillStatus, SkillVersion, User
-from gumball_factory.platform.errors import Conflict, NotFound, ValidationFailed
+from gumball_factory.docket.db.models import (
+    Project,
+    Skill,
+    SkillStatus,
+    SkillVersion,
+    User,
+    UserKind,
+    utcnow,
+)
+from gumball_factory.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
 
 _SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MAX_FILES = 50
@@ -78,6 +86,15 @@ async def get_skill(db: AsyncSession, slug: str) -> SkillView:
     return SkillView(skill, (await _versions(db, [skill]))[skill.id])
 
 
+def get_version(view: SkillView, number: int) -> SkillVersion:
+    version = next((v for v in view.versions if v.number == number), None)
+    if version is None:
+        raise NotFound(
+            f"Skill '{view.skill.slug}' has no v{number}.", code="skill_version_not_found"
+        )
+    return version
+
+
 async def _project(db: AsyncSession, key: str | None) -> Project | None:
     if not key:
         return None
@@ -138,4 +155,65 @@ async def _add_version(
     db.add(version)
     await db.flush()
     await db.refresh(version, ["created_by", "decided_by"])
+    return version
+
+
+async def save_draft(
+    db: AsyncSession, view: SkillView, by: User, files: list[dict[str, Any]], note: str
+) -> SkillVersion:
+    """Edit the newest version while it is a draft; otherwise start a new draft."""
+    latest = view.latest
+    if latest is not None and latest.status is SkillStatus.draft:
+        latest.files = check_files(files)
+        latest.note = note.strip()[:200] or latest.note
+        latest.tests_passed = latest.tests_total = None
+        latest.test_log = latest.tested_at = None
+        await db.flush()
+        return latest
+    return await _add_version(db, view.skill, by, files, note)
+
+
+async def submit(db: AsyncSession, version: SkillVersion) -> SkillVersion:
+    """Send a draft to To approve. Agents load it only once a person approves it."""
+    if version.status is not SkillStatus.draft:
+        raise Conflict(
+            f"v{version.number} is {version.status.value}; only a draft goes to review.",
+            code="skill_not_draft",
+        )
+    version.status = SkillStatus.in_review
+    await db.flush()
+    return version
+
+
+async def decide(
+    db: AsyncSession, version: SkillVersion, by: User, *, approve: bool
+) -> SkillVersion:
+    if by.kind is not UserKind.human or not by.is_instance_admin:
+        raise Forbidden(
+            "Only a person who administers the instance approves or rejects a skill.",
+            code="skill_decision_forbidden",
+        )
+    if version.status is not SkillStatus.in_review:
+        raise Conflict(
+            f"v{version.number} is {version.status.value}; only a version in review is decided.",
+            code="skill_not_in_review",
+        )
+    version.status = SkillStatus.approved if approve else SkillStatus.rejected
+    version.decided_by_id = by.id
+    version.decided_at = utcnow()
+    await db.flush()
+    await db.refresh(version, ["decided_by"])
+    return version
+
+
+async def record_tests(
+    db: AsyncSession, version: SkillVersion, *, passed: int, total: int, log: str
+) -> SkillVersion:
+    """The result the user's Claude sends after running the cases (ADR 0047 D6)."""
+    if total < 0 or not 0 <= passed <= total:
+        raise _invalid("passed must be between 0 and total.", "passed")
+    version.tests_passed, version.tests_total = passed, total
+    version.test_log = log[:20_000]
+    version.tested_at = utcnow()
+    await db.flush()
     return version
