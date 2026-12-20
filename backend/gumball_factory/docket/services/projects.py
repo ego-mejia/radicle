@@ -2,12 +2,14 @@
 
 import re
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gumball_factory.docket.db.models import (
+    Area,
     Group,
     Project,
     ProjectGroupRole,
@@ -60,6 +62,13 @@ def check_description(text: str) -> str:
 
 
 @dataclass(frozen=True)
+class NewArea:
+    name: str
+    color: str | None = None
+    icon: str | None = None
+
+
+@dataclass(frozen=True)
 class ProjectSummary:
     project: Project
     role: ProjectRole
@@ -74,8 +83,10 @@ async def create_project(
     description_md: str = "",
     template_id: uuid.UUID | None = None,
     template_mode: TemplateMode = TemplateMode.linked,
+    areas: Sequence[NewArea] = (),
 ) -> Project:
-    """Create a project with the configuration of a template (Gumball Factory default if none)."""
+    """Create a project with the configuration of a template (Gumball Factory default if none),
+    plus the areas you list, all at once."""
     from gumball_factory.docket.services import templates
 
     if not creator.is_instance_admin:
@@ -97,6 +108,7 @@ async def create_project(
     await db.flush()
     db.add(ProjectMember(project_id=project.id, user_id=creator.id, role=ProjectRole.admin))
     await templates.instantiate(db, project, creator, template_id=template_id, mode=template_mode)
+    await _add_areas(db, project, areas)
     from gumball_factory.docket.services import boards
 
     await boards.create_default_board(db, project, creator)
@@ -104,6 +116,35 @@ async def create_project(
 
     await dashboards.create_project_summary(db, project)
     return project
+
+
+async def _add_areas(db: AsyncSession, project: Project, areas: Sequence[NewArea]) -> None:
+    """The areas asked for at creation. One the template made already takes the new look."""
+    from gumball_factory.docket.services import planning
+
+    seen: set[str] = set()
+    for spec in areas:
+        folded = spec.name.strip().lower()
+        if folded in seen:
+            raise ValidationFailed(
+                f"Area {spec.name.strip()} is listed twice. Give each area its own name.",
+                errors=[{"field": "areas", "message": "duplicate name"}],
+            )
+        seen.add(folded)
+        existing = await db.scalar(
+            select(Area).where(Area.project_id == project.id, func.lower(Area.name) == folded)
+        )
+        if existing is None:
+            await planning.create_area(
+                db, project, name=spec.name, color=spec.color, icon=spec.icon
+            )
+        else:
+            await planning.update_area(
+                db,
+                project,
+                existing,
+                planning.AreaChanges(color=spec.color, icon=spec.icon),
+            )
 
 
 async def list_projects(

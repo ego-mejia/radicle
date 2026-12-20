@@ -149,3 +149,48 @@ async def test_workflows_endpoint(client: AsyncClient, team: Team) -> None:
     r = await client.get(f"{API}/projects/PA/workflows", headers=team.viewer.headers)
     assert r.status_code == 200
     assert [w["type"] for w in r.json()] == ["task", "bug", "draft"]
+
+
+async def test_create_project_with_its_areas(client: AsyncClient, admin: Actor) -> None:
+    r = await client.post(
+        f"{API}/projects",
+        headers=admin.headers,
+        json={
+            "key": "WEB",
+            "name": "Web",
+            "areas": [
+                {"name": "Frontend", "color": "#7764FD", "icon": "palette"},
+                {"name": "Backend", "color": "#4D7C0F", "icon": "server"},
+            ],
+        },
+    )
+    assert r.status_code == 201, r.text
+    areas = {a["name"]: a for a in r.json()["areas"]}
+    assert areas["Frontend"]["color"] == "#7764FD" and areas["Frontend"]["icon"] == "palette"
+    assert areas["Backend"]["icon"] == "server"
+
+
+async def test_create_project_rejects_an_area_listed_twice(
+    client: AsyncClient, admin: Actor
+) -> None:
+    r = await client.post(
+        f"{API}/projects",
+        headers=admin.headers,
+        json={"key": "WEB", "name": "Web", "areas": [{"name": "Docs"}, {"name": "docs "}]},
+    )
+    assert r.status_code == 422
+    assert "listed twice" in r.json()["detail"]
+    # Nothing was created: the project and its areas go in together or not at all.
+    r = await client.get(f"{API}/projects/WEB", headers=admin.headers)
+    assert r.status_code == 404
+
+
+async def test_only_instance_admins_create_projects_with_areas(
+    client: AsyncClient, team: Team
+) -> None:
+    r = await client.post(
+        f"{API}/projects",
+        headers=team.member.headers,
+        json={"key": "WEB", "name": "Web", "areas": [{"name": "Frontend"}]},
+    )
+    assert r.status_code == 403
