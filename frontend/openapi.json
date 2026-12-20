@@ -5676,6 +5676,177 @@
         "title": "EntryPatch",
         "type": "object"
       },
+      "EvalCaseCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "expected": {
+            "default": "",
+            "description": "What a good answer does",
+            "maxLength": 20000,
+            "title": "Expected",
+            "type": "string"
+          },
+          "input": {
+            "description": "What the agent is asked",
+            "maxLength": 20000,
+            "title": "Input",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "input"
+        ],
+        "title": "EvalCaseCreate",
+        "type": "object"
+      },
+      "EvalCaseOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "input": {
+            "title": "Input",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "results": {
+            "description": "The last run per version, newest first",
+            "items": {
+              "$ref": "#/components/schemas/EvalResultOut"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "input",
+          "expected",
+          "created_at",
+          "results"
+        ],
+        "title": "EvalCaseOut",
+        "type": "object"
+      },
+      "EvalCaseResult": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "output": {
+            "default": "",
+            "description": "What the agent answered",
+            "maxLength": 20000,
+            "title": "Output",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "case_id",
+          "passed"
+        ],
+        "title": "EvalCaseResult",
+        "type": "object"
+      },
+      "EvalResultOut": {
+        "properties": {
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "ran_at": {
+            "title": "Ran At",
+            "type": "string"
+          },
+          "version": {
+            "description": "Prompt version number",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "passed",
+          "output",
+          "ran_at"
+        ],
+        "title": "EvalResultOut",
+        "type": "object"
+      },
+      "EvalRun": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EvalCaseResult"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "EvalRun",
+        "type": "object"
+      },
+      "EvalScore": {
+        "properties": {
+          "passed": {
+            "title": "Passed",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Cases with a result for this version",
+            "title": "Total",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "passed",
+          "total"
+        ],
+        "title": "EvalScore",
+        "type": "object"
+      },
       "EventOut": {
         "properties": {
           "actor": {
@@ -22795,6 +22966,150 @@
         ]
       }
     },
+    "/api/v1/agents/{handle}/eval-cases": {
+      "get": {
+        "description": "The agent's eval set, oldest first, with each case's last result per prompt version.",
+        "operationId": "list_eval_cases_api_v1_agents__handle__eval_cases_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvalCaseOut"
+                  },
+                  "title": "Response List Eval Cases Api V1 Agents  Handle  Eval Cases Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Eval Cases",
+        "tags": [
+          "agents"
+        ]
+      },
+      "post": {
+        "description": "Add a case. Instance admins and the agent itself.",
+        "operationId": "add_eval_case_api_v1_agents__handle__eval_cases_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalCaseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalCaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Eval Case",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/eval-cases/{case_id}": {
+      "delete": {
+        "description": "Remove a case and its results. Instance admins only.",
+        "operationId": "delete_eval_case_api_v1_agents__handle__eval_cases__case_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Eval Case",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
     "/api/v1/agents/{handle}/prompt-versions": {
       "get": {
         "description": "Every version of the agent's prompt, newest first. `in_use` marks the one it loads.",
@@ -22940,6 +23255,68 @@
           }
         },
         "summary": "Approve Prompt Version",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/prompt-versions/{number}/eval-results": {
+      "post": {
+        "description": "Keep the results of running the eval set against this version (one per case; a new run\nreplaces the earlier one). Instance admins and the agent itself.",
+        "operationId": "post_eval_results_api_v1_agents__handle__prompt_versions__number__eval_results_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalRun"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvalScore"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Eval Results",
         "tags": [
           "agents"
         ]

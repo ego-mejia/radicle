@@ -7,6 +7,8 @@ from gumball_factory.docket.db.models.access import (
 from gumball_factory.docket.db.models.agents import (
     AgentProfile,
     AgentTask,
+    PromptEvalCase,
+    PromptEvalResult,
     PromptStatus,
     PromptVersion,
 )
@@ -133,6 +135,8 @@ __all__ = [
     "ProjectMember",
     "ProjectRole",
     "ProjectRolePermission",
+    "PromptEvalCase",
+    "PromptEvalResult",
     "PromptStatus",
     "PromptVersion",
     "RemainingMode",
