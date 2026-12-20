@@ -1,0 +1,268 @@
+"""Runs Gumball Factory on one Mac (ADR 0048): a bundled Postgres, the API and the worker.
+
+The Tauri shell starts this process, waits for the `READY <url>` line on stdout and opens
+that URL. Everything lives in the user's Application Support folder.
+"""
+
+import json
+import logging
+import os
+import secrets
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+log = logging.getLogger(__name__)
+
+APP_NAME = "Gumball Factory"
+DB_NAME = "gumball_factory"
+# Fixed ports so the browser origin, cookies and MCP URLs survive restarts. A busy port
+# falls back to a free one, and the new port is remembered.
+APP_PORT = 47800
+DB_PORT = 47801
+CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+
+@dataclass(frozen=True)
+class Paths:
+    data: Path
+
+    @property
+    def pgdata(self) -> Path:
+        return self.data / "postgres"
+
+    @property
+    def logs(self) -> Path:
+        return self.data / "logs"
+
+    @property
+    def attachments(self) -> Path:
+        return self.data / "attachments"
+
+    @property
+    def state(self) -> Path:
+        return self.data / "state.json"
+
+
+def default_paths() -> Paths:
+    override = os.environ.get("GUMBALL_FACTORY_DESKTOP_DATA")
+    if override:
+        return Paths(Path(override))
+    return Paths(Path.home() / "Library" / "Application Support" / APP_NAME)
+
+
+@dataclass(frozen=True)
+class Bundle:
+    """What ships with the app: the backend's migrations, the built SPA and Postgres."""
+
+    backend: Path
+    static: Path
+    postgres_bin: Path
+
+
+def bundle() -> Bundle:
+    frozen = getattr(sys, "_MEIPASS", None)
+    if frozen:
+        # Contents/Resources/server/<exe> next to Contents/Resources/postgres.
+        resources = Path(sys.executable).resolve().parent.parent
+        return Bundle(Path(frozen), Path(frozen) / "static", resources / "postgres" / "bin")
+    repo = Path(__file__).resolve().parents[3]
+    return Bundle(
+        repo / "backend",
+        repo / "frontend" / "dist",
+        repo / "desktop" / "build" / "postgres" / "bin",
+    )
+
+
+def port_is_free(port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+    return True
+
+
+def pick_port(preferred: int) -> int:
+    if port_is_free(preferred):
+        return preferred
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port: int = sock.getsockname()[1]
+        return port
+
+
+def load_state(paths: Paths) -> dict[str, object]:
+    """Ports and secrets for this Mac, created on the first run and kept private (0600)."""
+    state: dict[str, object] = {}
+    if paths.state.is_file():
+        state = json.loads(paths.state.read_text())
+    state.setdefault("db_password", secrets.token_hex(24))
+    state.setdefault("secret_key", secrets.token_hex(32))
+    state["app_port"] = pick_port(int(str(state.get("app_port", APP_PORT))))
+    state["db_port"] = pick_port(int(str(state.get("db_port", DB_PORT))))
+    paths.data.mkdir(parents=True, exist_ok=True)
+    paths.state.write_text(json.dumps(state, indent=2))
+    paths.state.chmod(0o600)
+    return state
+
+
+def server_env(paths: Paths, state: dict[str, object], static_dir: Path) -> dict[str, str]:
+    url = f"http://127.0.0.1:{state['app_port']}"
+    env = {
+        "GUMBALL_FACTORY_DATABASE_URL": (
+            f"postgresql+asyncpg://{DB_NAME}:{state['db_password']}"
+            f"@127.0.0.1:{state['db_port']}/{DB_NAME}"
+        ),
+        "GUMBALL_FACTORY_BASE_URL": url,
+        "GUMBALL_FACTORY_SECRET_KEY": str(state["secret_key"]),
+        "GUMBALL_FACTORY_STORAGE": "local",
+        "GUMBALL_FACTORY_STORAGE_DIR": str(paths.attachments),
+        "GUMBALL_FACTORY_STATIC_DIR": str(static_dir),
+        "GUMBALL_FACTORY_INTERNAL_URL": url,
+    }
+    if CHROME.is_file():
+        env["GUMBALL_FACTORY_CHROMIUM_PATH"] = str(CHROME)
+    return env
+
+
+class Postgres:
+    def __init__(self, bin_dir: Path, paths: Paths, port: int, password: str) -> None:
+        self.bin_dir = bin_dir
+        self.paths = paths
+        self.port = port
+        self.password = password
+
+    def _run(self, *args: str) -> None:
+        subprocess.run([str(self.bin_dir / args[0]), *args[1:]], check=True)  # noqa: S603
+
+    def init(self) -> None:
+        if (self.paths.pgdata / "PG_VERSION").is_file():
+            return
+        with tempfile.NamedTemporaryFile("w", delete=False) as pwfile:
+            pwfile.write(self.password)
+        try:
+            self._run(
+                "initdb", "-D", str(self.paths.pgdata), "-U", DB_NAME, f"--pwfile={pwfile.name}",
+                "--auth=scram-sha-256", "--encoding=UTF8", "--locale=C",
+            )  # fmt: skip
+        finally:
+            os.unlink(pwfile.name)
+
+    def start(self) -> None:
+        self.paths.logs.mkdir(parents=True, exist_ok=True)
+        # TCP on 127.0.0.1 only, no Unix socket: its path would depend on the user's home.
+        options = f"-p {self.port} -k '' -c listen_addresses=127.0.0.1"
+        self._run(
+            "pg_ctl", "-D", str(self.paths.pgdata), "-l", str(self.paths.logs / "postgres.log"),
+            "-w", "-t", "60", "-o", options, "start",
+        )  # fmt: skip
+
+    def ensure_database(self) -> None:
+        import psycopg
+
+        with psycopg.connect(
+            host="127.0.0.1", port=self.port, user=DB_NAME, password=self.password,
+            dbname="postgres", autocommit=True,
+        ) as conn:  # fmt: skip
+            found = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (DB_NAME,))
+            if found.fetchone() is None:
+                conn.execute(f'CREATE DATABASE "{DB_NAME}"')
+
+    def stop(self) -> None:
+        if (self.paths.pgdata / "postmaster.pid").is_file():
+            self._run("pg_ctl", "-D", str(self.paths.pgdata), "-m", "fast", "-w", "stop")
+
+
+def migrate(backend: Path) -> None:
+    from alembic import command
+    from alembic.config import Config
+
+    config = Config(str(backend / "alembic.ini"))
+    config.set_main_option("script_location", str(backend / "migrations"))
+    command.upgrade(config, "head")
+
+
+def worker_command() -> list[str]:
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "worker"]
+    return [sys.executable, "-m", "gumball_factory.desktop", "worker"]
+
+
+def watch_parent(on_exit: threading.Event, poll: float = 1.0) -> None:
+    """Stops the server when the Mac app quits without saying goodbye (crash, kill -9)."""
+    parent = os.getppid()
+
+    def watch() -> None:
+        while not on_exit.is_set():
+            if os.getppid() != parent:
+                on_exit.set()
+            time.sleep(poll)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
+def run(argv: Sequence[str] = ()) -> None:
+    if list(argv[:1]) == ["worker"]:
+        from gumball_factory.cli import main as cli
+
+        cli(["worker", "--concurrency", "2"])
+        return
+    paths = default_paths()
+    state = load_state(paths)
+    files = bundle()
+    os.environ.update(server_env(paths, state, files.static))
+    paths.attachments.mkdir(parents=True, exist_ok=True)
+    pg = Postgres(files.postgres_bin, paths, int(str(state["db_port"])), str(state["db_password"]))
+    pg.init()
+    pg.start()
+    worker: subprocess.Popen[bytes] | None = None
+    try:
+        pg.ensure_database()
+        migrate(files.backend)
+        worker = subprocess.Popen(worker_command())  # noqa: S603
+        serve(int(str(state["app_port"])))
+    finally:
+        if worker is not None:
+            worker.terminate()
+            try:
+                worker.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                worker.kill()
+        pg.stop()
+
+
+def serve(port: int) -> None:
+    import uvicorn
+
+    from gumball_factory.main import app
+
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info"))
+    stop = threading.Event()
+    watch_parent(stop)
+
+    def exit_when_stopped() -> None:
+        stop.wait()
+        server.should_exit = True
+
+    threading.Thread(target=exit_when_stopped, daemon=True).start()
+    original_startup = server.startup
+
+    async def startup(sockets: list[socket.socket] | None = None) -> None:
+        await original_startup(sockets)
+        print(f"READY http://127.0.0.1:{port}", flush=True)
+
+    server.startup = startup  # type: ignore[method-assign]
+    # Uvicorn raises SIGTERM or SIGINT again once it has shut down. Without a handler of our
+    # own that would kill this process before it stops the worker and Postgres.
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, lambda *_: None)
+    server.run()
+    stop.set()
