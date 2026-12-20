@@ -52,7 +52,9 @@
     "dashboards": "Dashboards",
     "summary": "Resumen",
     "inbox": "Buzón",
-    "tickets": "Tickets"
+    "tickets": "Tickets",
+    "docs": "Docs",
+    "savedViews": "Vistas guardadas"
   },
   "theme": {
     "label": "Tema",
