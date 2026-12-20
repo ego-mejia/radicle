@@ -1,0 +1,88 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
+import { ChevronRight, CircleCheck, Clock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { EmptyState } from '../../../../components/ui/EmptyState';
+import { PageSpinner } from '../../../../components/ui/Spinner';
+import { Tabs } from '../../../../components/ui/Tabs';
+import { agentKeys, fetchAgent } from '../../../../services/api/agents';
+import { isApiError } from '../../../../services/api/client';
+import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
+import { AgentFigure } from '../../components/AgentFigure';
+import { TicketsTab } from '../../components/TicketsTab';
+import { AGENT_TABS, type AgentTab } from '../../lib/tabs';
+import * as S from './style';
+
+/** /agents/$handle: the agent's page, with its prompt, permissions, tasks and tickets. */
+export function AgentView() {
+  const { t } = useTranslation();
+  const { handle } = useParams({ from: '/app/agents/$handle' });
+  const { tab = AGENT_TABS[0] } = useSearch({ from: '/app/agents/$handle' });
+  const navigate = useNavigate({ from: '/agents/$handle' });
+  const { data: agent, error } = useQuery({
+    queryKey: agentKeys.detail(handle),
+    queryFn: () => fetchAgent(handle),
+  });
+  const q = `assignee = ${handle} AND category != done ORDER BY updated DESC`;
+  const { data: open } = useQuery({
+    queryKey: ticketKeys.search(q),
+    queryFn: () => searchTickets(q, undefined, 100),
+  });
+
+  if (isApiError(error, 404)) return <EmptyState plant="pot" title={t('agents.notFound')} />;
+  if (!agent) return <PageSpinner />;
+  const tickets = open?.items ?? [];
+  const now = tickets.find((ticket) => ticket.status.category === 'in_progress');
+  const sub = [
+    agent.role,
+    agent.department,
+    agent.prompt_in_use ? t('agents.promptVersion', { n: agent.prompt_in_use }) : null,
+    `@${agent.handle}`,
+  ].filter(Boolean);
+
+  return (
+    <S.Page>
+      <S.Crumbs aria-label={t('nav.breadcrumb')}>
+        <Link to="/admin" search={{ tab: 'agents' }}>
+          {t('agents.title')}
+        </Link>
+        <ChevronRight aria-hidden />
+        <span>{agent.display_name}</span>
+      </S.Crumbs>
+      <S.Head>
+        <AgentFigure color={agent.color} size={64} expression={now ? 'thinking' : 'idle'} />
+        <div>
+          <h1>{agent.display_name}</h1>
+          <p>{sub.join(' · ')}</p>
+          <S.Now>
+            {now ? <Clock aria-hidden /> : <CircleCheck aria-hidden />}
+            {now ? (
+              <span>
+                {t('agents.workingOn')}{' '}
+                <Link to="/t/$key" params={{ key: now.key }}>
+                  {now.key}
+                </Link>{' '}
+                · {now.status.name}
+              </span>
+            ) : (
+              <span>{agent.is_active ? t('agents.free') : t('agents.inactive')}</span>
+            )}
+          </S.Now>
+        </div>
+      </S.Head>
+      <Tabs<AgentTab>
+        label={t('agents.tabs.label')}
+        value={tab}
+        onChange={(next) => void navigate({ search: { tab: next }, replace: true })}
+        tabs={AGENT_TABS.map((id) => ({
+          id,
+          label: t(`agents.tabs.${id}`),
+          count: id === 'tickets' ? tickets.length : undefined,
+        }))}
+      />
+      <div role="tabpanel" aria-label={t(`agents.tabs.${tab}`)}>
+        {tab === 'tickets' && <TicketsTab handle={agent.handle} />}
+      </div>
+    </S.Page>
+  );
+}
