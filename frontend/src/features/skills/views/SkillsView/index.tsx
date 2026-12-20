@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, Code, FileText, FlaskConical, ShieldCheck } from 'lucide-react';
+import { BookOpen, Code, FileText, FlaskConical, Plus, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
+import { NewSkillForm } from '../../components/NewSkillForm';
 import { SkillCard } from '../../components/SkillCard';
 import { skillState, type SkillState } from '../../lib/status';
 import * as S from './style';
@@ -25,6 +27,7 @@ export function SkillsView() {
   const { t } = useTranslation();
   const [state, setState] = useState<SkillState | 'all'>('all');
   const [project, setProject] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const { data: skills, isPending } = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
   const { data: agents = [] } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
 
@@ -46,7 +49,14 @@ export function SkillsView() {
           t('skills.inUse', { count: count('ok') }),
           t('skills.toApprove', { count: count('review') }),
         ].join(' · ')}
+        actions={
+          <Button variant="primary" onClick={() => setAdding(true)} disabled={adding}>
+            <Plus aria-hidden />
+            {t('skills.new.title')}
+          </Button>
+        }
       />
+      {adding && <NewSkillForm onClose={() => setAdding(false)} />}
       <S.Parts aria-label={t('skills.parts.title')}>
         {PARTS.map(({ icon: Icon, path, key }) => (
           <li key={key}>
