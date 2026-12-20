@@ -1,9 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
+import { useErrorMessage } from '../../../../hooks/useErrorMessage';
+import { useMe } from '../../../../hooks/useMe';
+import { useToast } from '../../../../hooks/useToast';
 import { relativeTime } from '../../../../lib/format';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
-import type { SkillDetail } from '../../../../services/api/skills';
+import { assignSkill, skillKeys, type SkillDetail } from '../../../../services/api/skills';
+import { Switch } from '../../../agents/components/TasksTab/style';
 import { AgentFigure } from '../../../agents/components/AgentFigure';
 import * as S from './style';
 
@@ -18,7 +22,18 @@ const TONE = {
 export function SkillSide({ skill }: { skill: SkillDetail }) {
   const { t } = useTranslation();
   const { data: agents = [] } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
-  const using = agents.filter((agent) => skill.agents.includes(agent.handle));
+  const me = useMe();
+  const toast = useToast();
+  const errorMessage = useErrorMessage();
+  const queryClient = useQueryClient();
+  const assign = useMutation({
+    mutationFn: ({ handle, on }: { handle: string; on: boolean }) =>
+      assignSkill(skill.slug, handle, on),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: skillKeys.all }),
+    onError: (e) => toast(errorMessage(e), 'error'),
+  });
+  const admin = me.is_instance_admin;
+  const using = agents.filter((agent) => admin || skill.agents.includes(agent.handle));
   return (
     <S.Side>
       <section aria-label={t('skills.agents')}>
@@ -31,6 +46,14 @@ export function SkillSide({ skill }: { skill: SkillDetail }) {
                 {agent.display_name}
                 <small>{agent.role}</small>
               </div>
+              {admin && (
+                <Switch
+                  checked={skill.agents.includes(agent.handle)}
+                  disabled={assign.isPending}
+                  aria-label={t('skills.assign', { name: agent.display_name })}
+                  onChange={(e) => assign.mutate({ handle: agent.handle, on: e.target.checked })}
+                />
+              )}
             </li>
           ))}
           {using.length === 0 && <small>{t('skills.nobody')}</small>}

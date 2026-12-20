@@ -30,8 +30,8 @@ export const Head = styled.header`
   gap: ${({ theme }) => theme.space.md};
   flex-wrap: wrap;
 
-  > div {
-    flex: 1;
+  > div:first-child {
+    flex: 1 1 320px;
     min-width: 0;
   }
 
@@ -101,15 +101,10 @@ export const When = styled.div`
   }
 `;
 
-export const Instructions = styled.pre`
-  margin: 0;
-  padding: ${({ theme }) => theme.space.lg};
+export const Instructions = styled.div`
+  padding: ${({ theme }) => `${theme.space.sm} ${theme.space.lg}`};
   border: 1px solid ${({ theme }) => theme.color.border};
   border-radius: ${({ theme }) => theme.radius.lg};
   background: ${({ theme }) => theme.color.surface};
-  font-family: ${({ theme }) => theme.fonts.ui};
-  font-size: ${({ theme }) => theme.fontSize.md};
-  line-height: 1.6;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 `;
