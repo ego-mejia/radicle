@@ -54,6 +54,7 @@ export const Base = styled.button<{ $variant: Variant; $size: Size; $block: bool
   font-size: ${({ theme, $size }) => ($size === 'sm' ? theme.fontSize.sm : theme.fontSize.md)};
   font-weight: 600;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background 0.12s,
