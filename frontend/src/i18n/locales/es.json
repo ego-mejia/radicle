@@ -3115,6 +3115,34 @@
         "export": "Exportar",
         "admin": "Admin"
       }
+    },
+    "panel": {
+      "label": "Salud del espacio",
+      "kpi": {
+        "review": "esperan tu aprobación",
+        "outdated": "desactualizadas",
+        "draft": "borradores en curso",
+        "published": "publicadas"
+      },
+      "attention": "Necesitan atención",
+      "allGood": "Todo publicado y al día.",
+      "cols": {
+        "page": "Página",
+        "status": "Estado",
+        "why": "Por qué",
+        "owner": "Responsable",
+        "updated": "Actualizada",
+        "action": "Acción"
+      },
+      "why": {
+        "in_review": "Espera revisión",
+        "outdated": "Venció su verificación",
+        "draft": "Aún sin publicar"
+      },
+      "review": "Revisar",
+      "open": "Abrir",
+      "writers": "Quién escribe",
+      "noWriters": "Por ahora, solo los admins del espacio."
     }
   },
   "notifications": {
