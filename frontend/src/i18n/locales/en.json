@@ -3494,5 +3494,13 @@
       "rejected": "Rejected."
     },
     "keys": "J and K move between items · A approves · C rejects"
+  },
+  "prompts": {
+    "title": "Prompts",
+    "subtitle": "Each agent's prompt and the versions proposed for it. Approve the one that improves.",
+    "agents": "Agents",
+    "hasProposal": "Has a proposal",
+    "calm": "{{name}} uses prompt v{{n}} and has no version proposed.",
+    "noPrompt": "{{name}} has no approved prompt yet."
   }
 }
