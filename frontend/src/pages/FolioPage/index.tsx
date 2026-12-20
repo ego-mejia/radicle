@@ -3,11 +3,11 @@ import { Outlet } from '@tanstack/react-router';
 import { Menu as MenuIcon } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppNav } from '../../components/layout/AppNav';
 import { AppShell } from '../../components/layout/AppSidebar/style';
 import { IconButton } from '../../components/ui/Button';
 import { Radi } from '../../features/assistant/components/Radi';
 import { ChatPanel } from '../../features/folio/components/ChatPanel';
-import { FolioSidebar } from '../../features/folio/components/FolioSidebar';
 import { TopbarSearch } from '../../features/folio/components/TopbarSearch';
 import { WriteButton } from '../../features/folio/components/WriteButton';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
@@ -17,8 +17,8 @@ import { fetchFolioMe, folioKeys } from '../../services/api/folio';
 import { chatKeys, fetchChatAvailability } from '../../services/api/folioChat';
 import * as S from './style';
 
-/** Folio's shell (ADR 0044): the sidebar on the left, as in Docket, and a slim bar with
- * search, notifications and Write over the content. */
+/** Docs' shell: the app's one sidebar on the left (ADR 0047) and a slim bar with search,
+ * notifications and Write over the content. */
 export function FolioPage() {
   const { t } = useTranslation();
   const [navOpen, setNavOpen] = useState(false);
@@ -40,7 +40,7 @@ export function FolioPage() {
     <>
       <S.SkipLink href="#content">{t('nav.skip')}</S.SkipLink>
       <AppShell>
-        <FolioSidebar open={navOpen} onClose={() => setNavOpen(false)} />
+        <AppNav open={navOpen} onClose={() => setNavOpen(false)} />
         <S.Main>
           <S.Bar>
             <S.MenuButton>
