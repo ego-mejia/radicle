@@ -132,4 +132,10 @@ export const Add = styled.form`
     flex: 1;
     min-width: 160px;
   }
+
+  @media (max-width: 520px) {
+    input {
+      flex-basis: 100%;
+    }
+  }
 `;
