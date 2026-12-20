@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
 import { Field, FormError } from '../../../../components/ui/Field';
@@ -10,6 +10,8 @@ import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { authKeys } from '../../../../services/api/auth';
 import { createProject, projectKeys } from '../../../../services/api/projects';
 import { fetchTemplates, templateKeys } from '../../../../services/api/templates';
+import { type AreaDraft, suggestedDrafts, toAreaCreate } from '../../lib/areaDrafts';
+import { AreaDrafts } from '../AreaDrafts';
 import { TemplatePreview } from './components/TemplatePreview';
 import * as S from './style';
 
@@ -23,6 +25,11 @@ export function CreateProjectModal({ open, onOpenChange }: Props) {
   const [form, setForm] = useState({ key: '', name: '', description_md: '' });
   const [templateId, setTemplateId] = useState('');
   const [mode, setMode] = useState<'linked' | 'detached'>('linked');
+  const [areas, setAreas] = useState<AreaDraft[]>([]);
+  // Each time the form opens it suggests three areas, ready to rename or remove.
+  useEffect(() => {
+    if (open) setAreas(suggestedDrafts(t));
+  }, [open, t]);
   const { data: templates = [] } = useQuery({
     queryKey: templateKeys.list(false),
     queryFn: () => fetchTemplates(false),
@@ -31,17 +38,18 @@ export function CreateProjectModal({ open, onOpenChange }: Props) {
   const selected = templateId || templates.find((tpl) => tpl.is_default)?.id || '';
   const mutation = useMutation({
     mutationFn: () =>
-      createProject({ ...form, template_id: selected || null, template_mode: mode }),
+      createProject({
+        ...form,
+        template_id: selected || null,
+        template_mode: mode,
+        areas: toAreaCreate(areas),
+      }),
     onSuccess: async (project) => {
       await queryClient.invalidateQueries({ queryKey: projectKeys.all });
       await queryClient.invalidateQueries({ queryKey: authKeys.me });
       onOpenChange(false);
       setForm({ key: '', name: '', description_md: '' });
-      await navigate({
-        to: '/p/$key/settings',
-        params: { key: project.key },
-        search: { tab: 'areas' },
-      });
+      await navigate({ to: '/p/$key/board', params: { key: project.key }, search: {} });
     },
   });
 
@@ -91,6 +99,9 @@ export function CreateProjectModal({ open, onOpenChange }: Props) {
             pattern="[A-Z][A-Z0-9]{1,9}"
             maxLength={10}
           />
+        </Field>
+        <Field label={t('projects.areas.title')} hint={t('projects.areas.hint')} group>
+          <AreaDrafts value={areas} onChange={setAreas} />
         </Field>
         <Field label={t('templates.template')}>
           <Select

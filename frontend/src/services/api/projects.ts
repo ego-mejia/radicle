@@ -26,6 +26,7 @@ export async function createProject(body: {
   description_md?: string;
   template_id?: string | null;
   template_mode?: 'linked' | 'detached';
+  areas?: { name: string; color?: string | null; icon?: string | null }[];
 }) {
   return unwrap(await api.POST('/api/v1/projects', { body }));
 }
