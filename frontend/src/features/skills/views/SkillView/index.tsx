@@ -42,7 +42,7 @@ export function SkillView() {
       <S.Crumbs aria-label={t('nav.breadcrumb')}>
         <Link to="/agents">{t('agents.title')}</Link>
         <ChevronRight aria-hidden />
-        <span>{t('skills.title')}</span>
+        <Link to="/skills">{t('skills.title')}</Link>
         <ChevronRight aria-hidden />
         <span>{skill.name}</span>
       </S.Crumbs>

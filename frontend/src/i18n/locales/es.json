@@ -3397,6 +3397,37 @@
       "none": "La v{{n}} todavía no tiene pruebas corridas. Pídele a tu Claude que las corra.",
       "ran": "v{{n}} · {{when}}",
       "console": "Consola de la última corrida"
+    },
+    "intro": "Paquetes que un agente carga cuando los necesita",
+    "count_one": "{{count}} skill",
+    "count_other": "{{count}} skills",
+    "inUse_one": "{{count}} en uso",
+    "inUse_other": "{{count}} en uso",
+    "toApprove_one": "{{count}} por aprobar",
+    "toApprove_other": "{{count}} por aprobar",
+    "none": "Todavía no hay skills. Pídele una a tu Claude con create_skill.",
+    "noneFiltered": "Ninguna skill con ese filtro.",
+    "note": "Un agente solo ve las skills que tiene asignadas. Una skill nueva, o una versión nueva, pasa por Por aprobar con sus pruebas.",
+    "parts": {
+      "title": "Qué lleva una skill",
+      "skillMd": "Cuándo usarla y los pasos. El agente la carga por su descripción.",
+      "scripts": "Código en Python que corre aislado, sin red.",
+      "references": "Contexto que el agente lee solo si lo necesita.",
+      "tests": "Casos que deben pasar antes de aprobarla."
+    },
+    "filter": {
+      "state": "Filtrar por estado",
+      "project": "Filtrar por proyecto",
+      "all": "Todas",
+      "ok": "En uso",
+      "review": "Por aprobar",
+      "draft": "Borradores",
+      "anyProject": "Todos los proyectos"
+    },
+    "card": {
+      "tests_one": "{{n}} de {{count}} prueba",
+      "tests_other": "{{n}} de {{count}} pruebas",
+      "untested": "Sin probar"
     }
   }
 }
