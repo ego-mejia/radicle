@@ -36,7 +36,7 @@ describe('FolioSidebar', () => {
     setup('creator');
     const aside = await screen.findByRole('complementary');
     const first = within(aside).getAllByRole('button')[0];
-    expect(first).toHaveAccessibleName(/Folio/);
+    expect(first).toHaveAccessibleName(/Docs/);
     for (const name of ['Home', 'Search', 'For you', 'My tasks', 'Favorites']) {
       expect(screen.getByRole('link', { name: new RegExp(name) })).toBeInTheDocument();
     }
@@ -60,7 +60,7 @@ describe('FolioSidebar', () => {
       'href',
       '/folio/approvals',
     );
-    expect(screen.getByRole('link', { name: 'Folio admin' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Docs admin' })).toHaveAttribute(
       'href',
       '/folio/admin',
     );
@@ -70,7 +70,7 @@ describe('FolioSidebar', () => {
     setup('reader');
     await screen.findByRole('link', { name: 'Ingeniería' });
     expect(screen.queryByRole('link', { name: /Approvals/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Folio admin' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Docs admin' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'New space' })).not.toBeInTheDocument();
   });
 });

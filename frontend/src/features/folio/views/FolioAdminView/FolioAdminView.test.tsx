@@ -63,6 +63,6 @@ describe('FolioAdminView', () => {
     const client = makeClient();
     client.setQueryData(folioKeys.me, { ...admin, role: 'creator' });
     renderWithProviders(<FolioAdminView />, client);
-    expect(await screen.findByText(/Only Folio admins/)).toBeInTheDocument();
+    expect(await screen.findByText(/Only Docs admins/)).toBeInTheDocument();
   });
 });

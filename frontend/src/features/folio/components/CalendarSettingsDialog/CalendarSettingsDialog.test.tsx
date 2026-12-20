@@ -8,7 +8,7 @@ import { CalendarSettingsDialog } from '.';
 const URL = `/api/v1/folio/calendars/${CAL_ID}`;
 
 describe('CalendarSettingsDialog', () => {
-  it('creates a calendar with its Docket projects', async () => {
+  it('creates a calendar with its projects', async () => {
     const calls = mockFetch({ 'POST /api/v1/folio/calendars': { status: 201, body: CALENDAR } });
     const onSaved = vi.fn();
     renderWithProviders(
@@ -16,7 +16,7 @@ describe('CalendarSettingsDialog', () => {
     );
     await userEvent.type(await screen.findByLabelText('Name'), 'Releases');
     await userEvent.selectOptions(screen.getByLabelText('Color'), 'Green');
-    await userEvent.type(screen.getByLabelText('Docket projects'), 'pa, PB');
+    await userEvent.type(screen.getByLabelText('Projects'), 'pa, PB');
     await userEvent.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(CALENDAR));
     expect(calls[0]?.body).toEqual({

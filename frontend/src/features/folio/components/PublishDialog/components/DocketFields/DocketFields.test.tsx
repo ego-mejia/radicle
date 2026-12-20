@@ -41,7 +41,7 @@ describe('DocketFields', () => {
     });
     renderWithProviders(<Form initial={{}} />);
     expect(await screen.findByText('Optional')).toBeVisible();
-    await userEvent.click(screen.getByText('Docket'));
+    await userEvent.click(screen.getByText('Tickets'));
     await screen.findByRole('option', { name: 'PA · ProyectoA' });
     await userEvent.selectOptions(screen.getByLabelText(/^Project/), 'PA');
     await userEvent.click(await screen.findByRole('checkbox', { name: 'V1' }));
