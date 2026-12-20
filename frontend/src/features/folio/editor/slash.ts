@@ -12,8 +12,9 @@ import { pluginBlockItems } from './pluginBlocks';
 type Options = { items: BlockItem[] };
 
 /** What may come right before the `/`: a space (Safari and the Mac app often store it as a
- * non-breaking one), opening quotes and brackets, and punctuation, so "Hola./" opens the menu
- * too. Letters and digits don't, so paths and dates like a/b or 1/2 stay text. */
+ * non-breaking one), opening quotes and brackets, and sentence punctuation, so "Hola./" opens
+ * the menu too. Not a colon, so https:// stays a link, and not letters or digits, so y/o, src/app
+ * and 1/2 stay text. */
 export const SLASH_PREFIXES = [
   ' ',
   '\u00a0',
@@ -28,7 +29,6 @@ export const SLASH_PREFIXES = [
   '.',
   ',',
   ';',
-  ':',
   '!',
   '?',
 ];
@@ -80,6 +80,11 @@ export const SlashCommand = Extension.create<Options>({
         char: '/',
         allowSpaces: true,
         allowedPrefixes: SLASH_PREFIXES,
+        // In code a slash is a path: ./src, a/b.
+        allow: ({ state, range }) => {
+          const $from = state.doc.resolve(range.from);
+          return !$from.parent.type.spec.code && !$from.marks().some((m) => m.type.name === 'code');
+        },
         items: ({ query }) =>
           findBlocks([...this.options.items, ...pluginBlockItems()], query, (key) =>
             i18n.t(`folio.editor.blocks.${key}`),
