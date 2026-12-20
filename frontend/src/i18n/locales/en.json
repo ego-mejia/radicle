@@ -55,7 +55,9 @@
     "tickets": "Tickets",
     "docs": "Docs",
     "savedViews": "Saved views",
-    "docsPlaces": "Docs places"
+    "docsPlaces": "Docs places",
+    "newProject": "New project",
+    "firstProject": "Create your first project"
   },
   "theme": {
     "label": "Theme",

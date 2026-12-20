@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useRouterState } from '@tanstack/react-router';
-import { BookOpen, Inbox, LayoutDashboard, Shield, Ticket } from 'lucide-react';
+import { BookOpen, Inbox, LayoutDashboard, Plus, Shield, Ticket } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CreateProjectModal } from '../../../features/projects/components/CreateProjectModal';
 import { useMe } from '../../../hooks/useMe';
 import { useSuiteApps } from '../../../hooks/useSuiteApps';
 import { fetchProjects, projectKeys } from '../../../services/api/projects';
@@ -27,10 +29,15 @@ export function AppNav({ open, onClose }: Props) {
   const inDocs = useRouterState({
     select: (s) => s.location.pathname === '/folio' || s.location.pathname.startsWith('/folio/'),
   });
-  const { data: projects = [] } = useQuery({
+  const { data: projects = [], isSuccess } = useQuery({
     queryKey: projectKeys.list(false),
     queryFn: () => fetchProjects(false),
   });
+  const [creating, setCreating] = useState(false);
+  const newProject = () => {
+    onClose();
+    setCreating(true);
+  };
 
   return (
     <>
@@ -56,9 +63,28 @@ export function AppNav({ open, onClose }: Props) {
         </S.Section>
 
         <S.Section aria-label={t('nav.projects')}>
-          <SectionLink to="/" activeOptions={{ exact: true }} data-tour="nav.projects">
-            {t('nav.projects')}
-          </SectionLink>
+          <L.SectionHead>
+            <SectionLink to="/" activeOptions={{ exact: true }} data-tour="nav.projects">
+              {t('nav.projects')}
+            </SectionLink>
+            {me.is_instance_admin && (
+              <L.Add
+                type="button"
+                aria-label={t('nav.newProject')}
+                title={t('nav.newProject')}
+                onClick={newProject}
+                data-tour="nav.new-project"
+              >
+                <Plus />
+              </L.Add>
+            )}
+          </L.SectionHead>
+          {isSuccess && projects.length === 0 && me.is_instance_admin && (
+            <L.NavButton as="button" type="button" onClick={newProject}>
+              <Plus />
+              <span>{t('nav.firstProject')}</span>
+            </L.NavButton>
+          )}
           {projects.map((project) => (
             <NavLink
               key={project.key}
@@ -96,6 +122,7 @@ export function AppNav({ open, onClose }: Props) {
         )}
         <ProfileMenu />
       </InkAside>
+      {me.is_instance_admin && <CreateProjectModal open={creating} onOpenChange={setCreating} />}
     </>
   );
 }

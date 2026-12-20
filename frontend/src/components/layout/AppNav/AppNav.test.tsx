@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { folioKeys } from '../../../services/api/folio';
 import { ME, makeClient, mockFetch, renderWithProviders } from '../../../test/renderWithProviders';
@@ -13,11 +13,12 @@ const PROJECTS = [{ key: 'RAD', name: 'Radicle', role: 'admin', archived: false 
 
 type Role = 'admin' | 'creator' | 'reader' | null;
 
-function setup(role: Role, path = '/tickets', instanceAdmin = false) {
+function setup(role: Role, path = '/tickets', instanceAdmin = false, projects = PROJECTS) {
   const folio = role && { handle: 'luis', display_name: 'Luis', kind: 'human', role };
   mockFetch({
     'GET /api/v1/folio/me': folio ? { status: 200, body: folio } : { status: 404, body: {} },
-    'GET /api/v1/projects': { status: 200, body: { items: PROJECTS } },
+    'GET /api/v1/projects': { status: 200, body: { items: projects } },
+    'GET /api/v1/templates': { status: 200, body: { items: [] } },
     'GET /api/v1/folio/spaces': { status: 200, body: { items: SPACES } },
     'GET /api/v1/folio/submissions': { status: 200, body: { items: [{ id: 's1' }] } },
     'GET /api/v1/folio/me/tasks': {
@@ -57,6 +58,27 @@ describe('AppNav', () => {
     await screen.findByRole('link', { name: 'Tickets' });
     expect(screen.queryByRole('link', { name: 'Docs' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
+  });
+
+  it('lets instance admins start a project from the sidebar', async () => {
+    setup('reader', '/tickets', true);
+    fireEvent.click(await screen.findByRole('button', { name: 'New project' }));
+    expect(await screen.findByRole('dialog', { name: 'Create project' })).toBeInTheDocument();
+  });
+
+  it('invites an admin with no projects to create the first one', async () => {
+    setup('reader', '/tickets', true, []);
+    fireEvent.click(await screen.findByRole('button', { name: 'Create your first project' }));
+    expect(await screen.findByRole('dialog', { name: 'Create project' })).toBeInTheDocument();
+  });
+
+  it('shows no project buttons to people who cannot create projects', async () => {
+    setup('reader', '/tickets', false, []);
+    await screen.findByRole('link', { name: 'Projects' });
+    expect(screen.queryByRole('button', { name: 'New project' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Create your first project' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows Admin to instance admins', async () => {
