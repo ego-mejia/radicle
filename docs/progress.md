@@ -944,3 +944,24 @@ Cerrada el 22 de octubre de 2026. Diseño iterado en el canvas de diseño y prob
 - Compatibilidad: variables `RADICLE_*`, cookies viejas, headers `Radicle-*` de webhooks, `window.radicle` en plugins y llaves `radicle.*` de localStorage siguen funcionando.
 - Migración 0066: el usuario system y la plantilla default se renombran (con downgrade).
 - Pasos manuales: renombrar el repo en GitHub, `git remote set-url`, fijar en el `.env` de la instalación viva `COMPOSE_PROJECT_NAME`, `POSTGRES_*` y la imagen viejos, actualizar los clientes MCP y el comando de Slack.
+
+## Gumball Factory: app de Mac (RAD-68)
+
+Cerrada el 20 de diciembre de 2026. ADR 0048 (Tauri con el servidor empaquetado y Postgres incluido). El orden sale de la ADR 0047, que también deja escrita la UI elegida en las maquetas (#472).
+
+- **Servidor (#473):** `gumball_factory.desktop` arranca Postgres en 127.0.0.1, migra, lanza el worker y sirve la API y la SPA. Imprime `READY <url>` para el shell y apaga el worker y Postgres con SIGTERM o si el shell muere. Los puertos fijos son 47800 y 47801.
+- **Shell y build (#474):** Tauri 2 con pantalla de carga de Radi. `desktop/scripts/build-mac.sh` arma la SPA, Postgres 16.16 con pgvector 0.8.0 (solo librerías de macOS), el servidor con PyInstaller, el `.app` y el `.dmg`. Ícono: Radi cel sobre cuadro blanco.
+- **Pruebas:**
+  - El primer arranque tarda 9 s (crea la base y migra hasta 0066); los siguientes, de 4 a 6 s.
+  - `citext`, `pg_trgm` y `vector` activos.
+  - Salir apaga el servidor, el worker y Postgres.
+  - `codesign --verify --deep --strict` pasa. El `.app` pesa 189 MB y el `.dmg` 97 MB (arm64).
+  - Backend: 1,576 pruebas pasan con 95% de cobertura.
+- **Arreglo de paso (#471):** la prueba del recap de milestones tenía la fecha de V1 fija y fallaba desde el 15 de diciembre.
+
+Pendiente:
+
+- Firma con Developer ID y notarización (necesitan la cuenta de Apple del dueño).
+- Exportar a PDF en la app (no lleva el driver de Playwright).
+- Build para Intel o universal.
+- Widgets, barra de menús con el avance de los flows y notificaciones del sistema.

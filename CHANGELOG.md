@@ -4,6 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- App de Mac (RAD-68, ADR 0048): `desktop/scripts/build-mac.sh` arma `Gumball Factory.app` y su `.dmg` con un shell de Tauri, el servidor congelado con PyInstaller y PostgreSQL 16 con pgvector incluido. Corre todo local, con los datos en `~/Library/Application Support/Gumball Factory/`, y la versión con Docker no cambia.
+- La UI de Gumball Factory queda decidida en la ADR 0047 y en `docs/gumball-factory/ui.md`.
+
 ### Changed
 
 - El proyecto se llama Gumball Factory (ADR 0046). Cambian el paquete `gumball_factory`, el comando `gumball-factory`, las variables `GUMBALL_FACTORY_*` (las `RADICLE_*` se siguen leyendo con un aviso en el log), las cookies (la sesión abierta no se pierde), los servidores MCP `gumball-factory` y `gumball-factory-folio` con recursos `gumball-factory://`, los headers `Gumball-Factory-*` de los webhooks (los `Radicle-*` se siguen mandando) y los defaults de base, imagen y volumen. Los tokens siguen empezando con `rdc_`.
