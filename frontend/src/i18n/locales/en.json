@@ -3373,6 +3373,16 @@
     "notFound": "There is no skill with that name.",
     "lines_one": "{{count}} line",
     "lines_other": "{{count}} lines",
+    "agents": "Agents that load it",
+    "nobody": "Nobody uses it yet.",
+    "versions": "Versions",
+    "noNote": "No note",
+    "status": {
+      "draft": "Draft",
+      "in_review": "To approve",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
     "state": {
       "ok": "In use: v{{n}}",
       "review": "To approve",
@@ -3381,6 +3391,12 @@
     "when": "When an agent loads it",
     "whenHint": "It is the description in SKILL.md: the agent reads it and decides whether it needs the skill.",
     "instructions": "Instructions",
-    "files": "Code and files"
+    "files": "Code and files",
+    "tests": {
+      "title": "Tests",
+      "none": "v{{n}} has no test run yet. Ask your Claude to run them.",
+      "ran": "v{{n}} · {{when}}",
+      "console": "Console of the last run"
+    }
   }
 }

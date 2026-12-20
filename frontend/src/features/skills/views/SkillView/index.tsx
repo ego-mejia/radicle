@@ -9,6 +9,8 @@ import { isApiError } from '../../../../services/api/client';
 import { fetchSkill, fetchSkillVersion, skillKeys } from '../../../../services/api/skills';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { SkillFiles } from '../../components/SkillFiles';
+import { SkillSide } from '../../components/SkillSide';
+import { SkillTests } from '../../components/SkillTests';
 import { frontmatter } from '../../lib/frontmatter';
 import { skillState, STATE_TONE } from '../../lib/status';
 import * as S from './style';
@@ -80,8 +82,13 @@ export function SkillView() {
               <SkillFiles files={others} />
             </section>
           )}
+          <section aria-label={t('skills.tests.title')}>
+            <h2>{t('skills.tests.title')}</h2>
+            <SkillTests slug={skill.slug} version={version} />
+          </section>
           <ViaMcp tools={[`get_skill ${skill.slug}`, 'update_skill_file']} />
         </S.Main>
+        <SkillSide skill={skill} />
       </S.Layout>
     </S.Page>
   );
