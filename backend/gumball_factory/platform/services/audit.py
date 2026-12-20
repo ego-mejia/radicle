@@ -32,6 +32,7 @@ ACTIONS = (
     "agent.prompt_propose",
     "agent.prompt_approve",
     "agent.prompt_reject",
+    "skill.create",
     "project.create",
     "project.update",
     "project.archive",

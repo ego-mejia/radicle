@@ -235,6 +235,8 @@ EXEMPT = {
     "/api/v1/agents/{handle}",
     "/api/v1/agents/{handle}/tasks",
     "/api/v1/agents/{handle}/prompt-versions",
+    "/api/v1/skills",
+    "/api/v1/skills/{slug}",
     "/api/v1/groups",
     "/api/v1/groups/{name}",
     "/api/v1/jobs/{job_id}",

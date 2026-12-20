@@ -4711,6 +4711,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Skills
+         * @description Every skill, by name, with its newest version and the one agents load.
+         */
+        get: operations["list_skills_api_v1_skills_get"];
+        put?: never;
+        /**
+         * Create Skill
+         * @description A new skill with its files as draft v1.
+         */
+        post: operations["create_skill_api_v1_skills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skills/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill */
+        get: operations["get_skill_api_v1_skills__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sprints/{sprint_id}": {
         parameters: {
             query?: never;
@@ -11456,6 +11497,125 @@ export interface components {
             unanswered: components["schemas"]["UnansweredQuestionOut"][];
             /** Views */
             views: number;
+        };
+        /** SkillCreate */
+        SkillCreate: {
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** Files */
+            files: components["schemas"]["SkillFile"][];
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key, as a label
+             */
+            project?: string | null;
+            /**
+             * Slug
+             * @description Lowercase with dashes, e.g. import-jira
+             */
+            slug: string;
+            /**
+             * When To Use
+             * @description When an agent loads it
+             * @default
+             */
+            when_to_use?: string;
+        };
+        /** SkillDetail */
+        SkillDetail: {
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["SkillVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key it is labeled with
+             */
+            project: string | null;
+            /** Slug */
+            slug: string;
+            /** Updated At */
+            updated_at: string;
+            /** Versions */
+            versions: components["schemas"]["SkillVersionOut"][];
+            /** When To Use */
+            when_to_use: string;
+        };
+        /** SkillFile */
+        SkillFile: {
+            /** Content */
+            content: string;
+            /**
+             * Path
+             * @description Relative path, e.g. SKILL.md or scripts/run.py
+             */
+            path: string;
+        };
+        /** SkillOut */
+        SkillOut: {
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["SkillVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key it is labeled with
+             */
+            project: string | null;
+            /** Slug */
+            slug: string;
+            /** Updated At */
+            updated_at: string;
+            /** When To Use */
+            when_to_use: string;
+        };
+        /**
+         * SkillStatus
+         * @enum {string}
+         */
+        SkillStatus: "draft" | "in_review" | "approved" | "rejected";
+        /** SkillVersionOut */
+        SkillVersionOut: {
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            status: components["schemas"]["SkillStatus"];
+            /** Tested At */
+            tested_at: string | null;
+            /** Tests Passed */
+            tests_passed: number | null;
+            /** Tests Total */
+            tests_total: number | null;
         };
         /** SnapshotContentOut */
         SnapshotContentOut: {
@@ -23588,6 +23748,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupStatus"];
+                };
+            };
+        };
+    };
+    list_skills_api_v1_skills_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillOut"][];
+                };
+            };
+        };
+    };
+    create_skill_api_v1_skills_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skill_api_v1_skills__slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
