@@ -3294,6 +3294,8 @@
     "tabs": {
       "label": "Agent sections",
       "prompt": "Prompt",
+      "permissions": "Permissions",
+      "tasks": "Tasks",
       "tickets": "Tickets"
     },
     "prompt": {
@@ -3324,6 +3326,24 @@
       "approve": "Approve",
       "reject": "Reject",
       "noVersions": "No versions yet."
+    },
+    "permissions": {
+      "help": "An agent only sees the MCP tools it is allowed."
+    },
+    "tasks": {
+      "now": "Now",
+      "queue": "Queued",
+      "nothingNow": "Nothing in progress.",
+      "nothingQueued": "Nothing queued.",
+      "standing": "Standing tasks",
+      "noStanding": "No standing tasks.",
+      "toggle": "Turn on: {{action}}",
+      "remove": "Remove: {{action}}",
+      "when": "When",
+      "whenHint": "For example: every Monday, 9:00",
+      "what": "What it does",
+      "whatHint": "For example: check the blocked tickets",
+      "add": "Add"
     }
   }
 }

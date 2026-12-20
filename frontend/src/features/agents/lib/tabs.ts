@@ -1,4 +1,4 @@
-export const AGENT_TABS = ['prompt', 'tickets'] as const;
+export const AGENT_TABS = ['prompt', 'permissions', 'tasks', 'tickets'] as const;
 export type AgentTab = (typeof AGENT_TABS)[number];
 
 export const agentTab = (value: unknown): AgentTab | undefined =>
