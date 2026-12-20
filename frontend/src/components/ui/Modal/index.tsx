@@ -28,7 +28,9 @@ export function Modal({ open, onOpenChange, title, children, footer, width = 520
               </IconButton>
             </Dialog.Close>
           </S.Header>
-          <S.Body>{children}</S.Body>
+          <S.Body>
+            <S.Stack>{children}</S.Stack>
+          </S.Body>
           {footer && <S.Footer>{footer}</S.Footer>}
         </S.Content>
       </Dialog.Portal>

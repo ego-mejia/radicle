@@ -20,7 +20,9 @@ export const Content = styled(Dialog.Content)<{ $width: number }>`
   transform: translate(-50%, -50%);
   width: min(${({ $width }) => $width}px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: ${({ theme }) => theme.color.surface};
   border: 1px solid ${({ theme }) => theme.color.border};
   border-radius: ${({ theme }) => theme.radius.lg};
@@ -58,6 +60,7 @@ export const Header = styled.div`
   gap: ${({ theme }) => theme.space.md};
   padding: ${({ theme }) => `${theme.space.lg} ${theme.space.xl}`};
   border-bottom: 1px solid ${({ theme }) => theme.color.border};
+  flex-shrink: 0;
 `;
 
 export const Title = styled(Dialog.Title)`
@@ -66,7 +69,15 @@ export const Title = styled(Dialog.Title)`
   font-weight: 700;
 `;
 
+/** Only the body scrolls, so the title and the buttons stay in view on tall forms. */
 export const Body = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+`;
+
+/** The body's content, at its natural height (a flex child of Body would shrink). */
+export const Stack = styled.div`
   padding: ${({ theme }) => theme.space.xl};
   display: flex;
   flex-direction: column;
@@ -80,6 +91,7 @@ export const Footer = styled.div`
   gap: ${({ theme }) => theme.space.sm};
   padding: ${({ theme }) => `${theme.space.md} ${theme.space.xl}`};
   border-top: 1px solid ${({ theme }) => theme.color.border};
+  flex-shrink: 0;
 `;
 
 export const HiddenTitle = styled(Dialog.Title)`

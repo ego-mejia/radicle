@@ -4,7 +4,9 @@ export const Button = styled.button`
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 60;
+  /* Below the modal overlay (40): an open modal blocks clicks on Radi anyway,
+     and on a phone Radi would cover the modal's buttons. */
+  z-index: 39;
   width: 64px;
   height: 64px;
   padding: 0;
