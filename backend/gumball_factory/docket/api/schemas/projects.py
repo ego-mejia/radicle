@@ -48,6 +48,12 @@ class ProjectCreate(Input):
         default=TemplateMode.linked,
         description="linked: template changes reach the project; detached: edit it freely",
     )
+    areas: list["AreaCreate"] = Field(
+        default_factory=list,
+        max_length=30,
+        description="Areas to create with the project. One the template already has keeps "
+        "its place and takes the color and icon you send.",
+    )
 
 
 class ProjectPatch(Input):
