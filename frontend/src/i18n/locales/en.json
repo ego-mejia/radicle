@@ -3397,6 +3397,37 @@
       "none": "v{{n}} has no test run yet. Ask your Claude to run them.",
       "ran": "v{{n}} · {{when}}",
       "console": "Console of the last run"
+    },
+    "intro": "Packages an agent loads when it needs them",
+    "count_one": "{{count}} skill",
+    "count_other": "{{count}} skills",
+    "inUse_one": "{{count}} in use",
+    "inUse_other": "{{count}} in use",
+    "toApprove_one": "{{count}} to approve",
+    "toApprove_other": "{{count}} to approve",
+    "none": "No skills yet. Ask your Claude for one with create_skill.",
+    "noneFiltered": "No skill matches that filter.",
+    "note": "An agent only sees the skills assigned to it. A new skill, or a new version, goes through approval with its tests.",
+    "parts": {
+      "title": "What a skill holds",
+      "skillMd": "When to use it and the steps. The agent loads it by its description.",
+      "scripts": "Python code that runs isolated, without network.",
+      "references": "Context the agent reads only if it needs it.",
+      "tests": "Cases that must pass before it is approved."
+    },
+    "filter": {
+      "state": "Filter by state",
+      "project": "Filter by project",
+      "all": "All",
+      "ok": "In use",
+      "review": "To approve",
+      "draft": "Drafts",
+      "anyProject": "Any project"
+    },
+    "card": {
+      "tests_one": "{{n}} of {{count}} test",
+      "tests_other": "{{n}} of {{count}} tests",
+      "untested": "Not tested"
     }
   }
 }

@@ -44,7 +44,7 @@ export function Topbar({ project, onMenu }: Props) {
   const ticketKey = segments[0] === 't' ? segments[1]?.toUpperCase() : undefined;
   // Tickets and a ticket's own page sit under Tickets; everything else under Projects.
   const inTickets = segments[0] === 'tickets' || segments[0] === 't';
-  const inAgents = segments[0] === 'agents';
+  const inAgents = segments[0] === 'agents' || segments[0] === 'skills';
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
