@@ -42,6 +42,8 @@ export function Topbar({ project, onMenu }: Props) {
   const segments = pathname.split('/').filter(Boolean);
   const page = segments[0] === 'p' ? PAGES[segments[2] ?? ''] : undefined;
   const ticketKey = segments[0] === 't' ? segments[1]?.toUpperCase() : undefined;
+  // Tickets and a ticket's own page sit under Tickets; everything else under Projects.
+  const inTickets = segments[0] === 'tickets' || segments[0] === 't';
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +69,11 @@ export function Topbar({ project, onMenu }: Props) {
         </IconButton>
       </S.MenuButton>
       <S.Crumbs aria-label={t('nav.breadcrumb')}>
-        <Link to="/">{t('nav.projects')}</Link>
+        {inTickets ? (
+          <Link to="/tickets">{t('nav.tickets')}</Link>
+        ) : (
+          <Link to="/">{t('nav.projects')}</Link>
+        )}
         {current && (
           <>
             <span aria-hidden>/</span>
