@@ -3,12 +3,19 @@
 from typing import Annotated, Any
 
 from mcp.server.mcpserver import Context, MCPServer
-from pydantic import Field
+from pydantic import BaseModel, Field
 
+from gumball_factory.docket.mcp.tools.common import APIErrorMessage
 from gumball_factory.platform.mcp.api import api
 
 Agent = Annotated[str, Field(description="Agent handle, e.g. bolt")]
 Number = Annotated[int, Field(ge=1, description="Version number, e.g. 3")]
+
+
+class EvalResult(BaseModel):
+    case_id: str
+    passed: bool
+    output: str = ""
 
 
 def _version(v: dict[str, Any], *, body: bool = False) -> dict[str, Any]:
@@ -103,6 +110,54 @@ def register(server: MCPServer) -> None:
         async with api(ctx) as client:
             v = await client.call("POST", f"/agents/{agent}/prompt-versions/{number}/{step}")
         return _version(v)
+
+    @server.tool()
+    async def add_eval_case(
+        ctx: Context,
+        agent: Agent,
+        name: Annotated[str, Field(max_length=120)],
+        input: Annotated[str, Field(description="What the agent is asked, e.g. a ticket")],
+        expected: Annotated[str, Field(description="What a good answer does")] = "",
+    ) -> dict[str, Any]:
+        """Add a case to an agent's eval set. run_prompt_eval runs the set against a version."""
+        body = {"name": name, "input": input, "expected": expected}
+        async with api(ctx) as client:
+            case = await client.call("POST", f"/agents/{agent}/eval-cases", json=body)
+        return {"id": case["id"], "name": case["name"]}
+
+    @server.tool()
+    async def run_prompt_eval(
+        ctx: Context,
+        agent: Agent,
+        number: Number,
+        results: Annotated[
+            list[EvalResult] | None,
+            Field(description="One per case: case_id, passed and the agent's output"),
+        ] = None,
+    ) -> dict[str, Any]:
+        """Without results: the version's prompt and the eval cases, to run here, answering each
+        case as the agent would with that prompt. Then call again with the results: the Prompts
+        lab compares versions by them."""
+        async with api(ctx) as client:
+            if results is None:
+                versions = await client.call("GET", f"/agents/{agent}/prompt-versions")
+                version = next((v for v in versions if v["number"] == number), None)
+                if version is None:
+                    raise APIErrorMessage(f"@{agent}'s prompt has no v{number}. See get_prompt.")
+                cases = await client.call("GET", f"/agents/{agent}/eval-cases")
+                return {
+                    "prompt": version["body"],
+                    "cases": [
+                        {k: c[k] for k in ("id", "name", "input", "expected")} for c in cases
+                    ],
+                    "next": "Answer each case with this prompt, judge it, then send results.",
+                }
+            score = await client.call(
+                "POST",
+                f"/agents/{agent}/prompt-versions/{number}/eval-results",
+                json={"results": [r.model_dump() for r in results]},
+            )
+        return dict(score)
 
     @server.tool()
     async def list_agent_tasks(ctx: Context, agent: Agent) -> list[dict[str, Any]]:
