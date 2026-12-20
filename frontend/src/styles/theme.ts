@@ -1,13 +1,16 @@
-// Lime palette tokens from the control document. Components read them through
-// styled-components: `${({ theme }) => theme.color.accent}`.
+// Gumball Factory's identity (ADR 0047, docs/gumball-factory/ui.md): lime #C6F432 with
+// black text on it, cool backgrounds, an ink sidebar, medium corners, Bricolage Grotesque
+// 800 titles and Figtree text. Components read the tokens through styled-components:
+// `${({ theme }) => theme.color.accent}`.
 
 const fonts = {
-  ui: "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  ui: "'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif",
+  title: "'Bricolage Grotesque', 'Figtree', system-ui, -apple-system, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
 };
 
 const space = { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px', xxl: '32px' };
-const radius = { sm: '4px', md: '6px', lg: '10px', full: '999px' };
+const radius = { sm: '6px', md: '8px', lg: '12px', full: '999px' };
 const fontSize = { xs: '11px', sm: '12px', md: '13px', lg: '15px', xl: '18px', xxl: '24px' };
 
 export type ThemeMode = 'light' | 'dark';
@@ -50,16 +53,17 @@ export type Theme = {
 export const lightTheme: Theme = {
   mode: 'light',
   color: {
-    bg: '#F5F6F8',
+    bg: '#F6F8FB',
     surface: '#FFFFFF',
-    surface2: '#F1F2F4',
-    border: '#E5E7EB',
-    text: '#111827',
-    textMuted: '#6B7280',
+    surface2: '#EEF1F6',
+    border: '#E5E9F0',
+    text: '#16171A',
+    textMuted: '#62666D',
+    // Lime as text, darkened until it reads at 4.5:1 on the background.
     accent: '#4D7C0F',
     accentFill: '#C6F432',
-    onAccent: '#1A2E05',
-    accentSoft: '#ECF8C8',
+    onAccent: '#000000',
+    accentSoft: '#EEF9CF',
     danger: '#DC2626',
     warning: '#B45309',
     // Folio's blue and purple status labels.
@@ -87,16 +91,16 @@ export const darkTheme: Theme = {
   ...lightTheme,
   mode: 'dark',
   color: {
-    bg: '#0E0F11',
-    surface: '#17191C',
-    surface2: '#23262A',
-    border: '#2A2D31',
-    text: '#E6E6E6',
-    textMuted: '#7C8591',
+    bg: '#111419',
+    surface: '#14171C',
+    surface2: '#1C2027',
+    border: '#272C34',
+    text: '#E8E8EA',
+    textMuted: '#A0A3A9',
     accent: '#C6F432',
     accentFill: '#C6F432',
-    onAccent: '#1A2E05',
-    accentSoft: '#2A3311',
+    onAccent: '#000000',
+    accentSoft: '#252E10',
     danger: '#F87171',
     warning: '#F5A524',
     info: '#60A5FA',
@@ -113,3 +117,18 @@ export const darkTheme: Theme = {
 };
 
 export const themes: Record<ThemeMode, Theme> = { light: lightTheme, dark: darkTheme };
+
+/** The sidebar is ink in both themes: what is inside it reads this theme instead. */
+export const inkTheme: Theme = {
+  ...darkTheme,
+  color: {
+    ...darkTheme.color,
+    bg: '#17181B',
+    surface: '#17181B',
+    surface2: '#26272B',
+    border: '#2B2C31',
+    text: '#ECECEE',
+    textMuted: '#A3A6AD',
+    accentSoft: '#2B2C31',
+  },
+};
