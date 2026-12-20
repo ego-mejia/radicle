@@ -276,6 +276,45 @@ export interface paths {
         patch: operations["patch_agent_api_v1_agents__handle__patch"];
         trace?: never;
     };
+    "/api/v1/agents/{handle}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Agent Tasks
+         * @description The agent's standing tasks, in order.
+         */
+        get: operations["list_agent_tasks_api_v1_agents__handle__tasks_get"];
+        put?: never;
+        /** Add Agent Task */
+        post: operations["add_agent_task_api_v1_agents__handle__tasks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Agent Task */
+        delete: operations["delete_agent_task_api_v1_agents__handle__tasks__task_id__delete"];
+        options?: never;
+        head?: never;
+        /** Patch Agent Task */
+        patch: operations["patch_agent_task_api_v1_agents__handle__tasks__task_id__patch"];
+        trace?: never;
+    };
     "/api/v1/assistant/chat": {
         parameters: {
             query?: never;
@@ -5659,6 +5698,42 @@ export interface components {
             department?: string | null;
             /** Role */
             role?: string | null;
+        };
+        /** AgentTaskCreate */
+        AgentTaskCreate: {
+            /** Action */
+            action: string;
+            /** Trigger */
+            trigger: string;
+        };
+        /** AgentTaskOut */
+        AgentTaskOut: {
+            /**
+             * Action
+             * @description What the agent does
+             */
+            action: string;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Trigger
+             * @description When it runs, e.g. 'Every Monday, 9:00'
+             */
+            trigger: string;
+        };
+        /** AgentTaskPatch */
+        AgentTaskPatch: {
+            /** Action */
+            action?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Trigger */
+            trigger?: string | null;
         };
         /** AiAvailabilityOut */
         AiAvailabilityOut: {
@@ -13969,6 +14044,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agent_tasks_api_v1_agents__handle__tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_agent_task_api_v1_agents__handle__tasks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTaskCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_task_api_v1_agents__handle__tasks__task_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_agent_task_api_v1_agents__handle__tasks__task_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentTaskPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentTaskOut"];
                 };
             };
             /** @description Validation Error */

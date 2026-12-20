@@ -1,15 +1,17 @@
-"""Agents as the Agents screen shows them (ADR 0049)."""
+"""Agents as the Agents screen shows them: profile and standing tasks (ADR 0049)."""
 
 import re
+import uuid
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gumball_factory.docket.db.models import AgentProfile, User, UserKind
+from gumball_factory.docket.db.models import AgentProfile, AgentTask, User, UserKind
 from gumball_factory.platform.errors import NotFound, ValidationFailed
 
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+MAX_TASKS = 30
 
 
 @dataclass(frozen=True)
@@ -88,3 +90,77 @@ async def update_profile(db: AsyncSession, agent: AgentView, changes: ProfileCha
     db.add(profile)
     await db.flush()
     return AgentView(user=agent.user, profile=profile)
+
+
+async def list_tasks(db: AsyncSession, agent: User) -> list[AgentTask]:
+    rows = await db.scalars(
+        select(AgentTask)
+        .where(AgentTask.agent_id == agent.id)
+        .order_by(AgentTask.position, AgentTask.created_at)
+    )
+    return list(rows)
+
+
+async def add_task(db: AsyncSession, agent: User, *, trigger: str, action: str) -> AgentTask:
+    tasks = await list_tasks(db, agent)
+    if len(tasks) >= MAX_TASKS:
+        raise ValidationFailed(
+            f"An agent can have up to {MAX_TASKS} standing tasks. Remove one first.",
+            code="too_many_tasks",
+        )
+    task = AgentTask(
+        agent_id=agent.id,
+        trigger=_required(trigger, "trigger"),
+        action=_required(action, "action"),
+        position=(tasks[-1].position + 1) if tasks else 0,
+    )
+    db.add(task)
+    await db.flush()
+    return task
+
+
+def _required(value: str, field: str) -> str:
+    value = _text(value, field, 200)
+    if not value:
+        raise ValidationFailed(
+            f"Say {'when the task runs' if field == 'trigger' else 'what the agent does'}.",
+            code="required",
+            errors=[{"field": field, "message": "required"}],
+        )
+    return value
+
+
+async def get_task(db: AsyncSession, agent: User, task_id: uuid.UUID) -> AgentTask:
+    task = await db.scalar(
+        select(AgentTask).where(AgentTask.id == task_id, AgentTask.agent_id == agent.id)
+    )
+    if task is None:
+        raise NotFound(
+            f"@{agent.handle} has no task {task_id}. List them with GET "
+            f"/api/v1/agents/{agent.handle}/tasks.",
+            code="task_not_found",
+        )
+    return task
+
+
+async def update_task(
+    db: AsyncSession,
+    task: AgentTask,
+    *,
+    trigger: str | None = None,
+    action: str | None = None,
+    enabled: bool | None = None,
+) -> AgentTask:
+    if trigger is not None:
+        task.trigger = _required(trigger, "trigger")
+    if action is not None:
+        task.action = _required(action, "action")
+    if enabled is not None:
+        task.enabled = enabled
+    await db.flush()
+    return task
+
+
+async def delete_task(db: AsyncSession, task: AgentTask) -> None:
+    await db.delete(task)
+    await db.flush()
