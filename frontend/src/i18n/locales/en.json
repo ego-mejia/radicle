@@ -179,7 +179,7 @@
     "restrictedTicket": "Restricted ticket",
     "docs": {
       "title": "Docs",
-      "none": "No Folio docs link to this ticket.",
+      "none": "No docs link to this ticket.",
       "kinds": {
         "mention": "mentions it",
         "created_from_text": "created it",
@@ -512,8 +512,8 @@
       "groups": {
         "context": "Context",
         "find_work": "Find work",
-        "folio_read": "Folio: read docs",
-        "folio_write": "Folio: write docs",
+        "folio_read": "Docs: read",
+        "folio_write": "Docs: write",
         "tickets": "Tickets",
         "collaboration": "Collaboration",
         "files_and_time": "Files and time",
@@ -977,8 +977,8 @@
       "move": "Move (transitions)",
       "tags": "Tags",
       "priority": "Priority",
-      "docket": "Go to Docket",
-      "folio": "Go to Folio"
+      "docket": "Go to Tickets",
+      "folio": "Go to Docs"
     }
   },
   "palette": {
@@ -1565,7 +1565,7 @@
   },
   "aiProvider": {
     "title": "AI provider",
-    "help": "One provider for chat and embeddings, shared by Docket and Folio. Without one, everything else keeps working.",
+    "help": "One provider for chat and embeddings, shared by Tickets and Docs. Without one, everything else keeps working.",
     "provider": "Provider",
     "providers": {
       "none": "None",
@@ -1609,13 +1609,13 @@
     "note": "Same session and same users in both apps.",
     "apps": {
       "docket": {
-        "name": "Gumball Factory Docket",
-        "badge": "DOCKET",
+        "name": "Tickets",
+        "badge": "TICKETS",
         "description": "Projects, tickets, sprints and reports"
       },
       "folio": {
-        "name": "Gumball Factory Folio",
-        "badge": "FOLIO",
+        "name": "Docs",
+        "badge": "DOCS",
         "description": "Docs, blog and knowledge"
       }
     }
@@ -1631,10 +1631,10 @@
     },
     "admin": {
       "link": "Admin",
-      "title": "Folio admin",
-      "subtitle": "Global roles decide who reads, creates and administers Folio.",
+      "title": "Docs admin",
+      "subtitle": "Global roles decide who reads, creates and administers Docs.",
       "grants": "Global roles",
-      "help": "A person gets the highest role that reaches them: their own, their groups' or everyone's. Instance admins are always Folio admins. Without any role, Folio is hidden for them.",
+      "help": "A person gets the highest role that reaches them: their own, their groups' or everyone's. Instance admins are always Docs admins. Without any role, Docs is hidden for them.",
       "everyone": "Everyone",
       "kinds": {
         "everyone": "everyone",
@@ -1650,8 +1650,8 @@
       "roleOf": "Role of {{name}}",
       "remove": "Remove the role of {{name}}",
       "saved": "Role saved",
-      "none": "Nobody has a role: Folio is hidden for everyone but instance admins.",
-      "forbidden": "Only Folio admins can manage global roles."
+      "none": "Nobody has a role: Docs is hidden for everyone but instance admins.",
+      "forbidden": "Only Docs admins can manage global roles."
     },
     "homeEditor": {
       "title": "Home",
@@ -1735,7 +1735,7 @@
       },
       "nothingYet": "Nothing published yet.",
       "noSpaces": "No spaces yet.",
-      "emptyTitle": "Folio is waiting for its first doc",
+      "emptyTitle": "Docs is waiting for its first doc",
       "emptyReader": "When someone publishes, it shows up here.",
       "emptyWriter": "Press Write to publish the first one.",
       "write": "Write",
@@ -1917,7 +1917,7 @@
         "data": "Give the chart a table of numbers.",
         "items": "Add at least one milestone.",
         "label": "Choose the label whose pages it lists.",
-        "rql": "Write the Docket query (RQL) to show its tickets."
+        "rql": "Write the tickets query (RQL) to show them."
       },
       "panel": {
         "edit": "Edit",
@@ -1961,7 +1961,7 @@
         "byTitle": "By title",
         "limit": "How many",
         "sideTitle": "Side heading",
-        "rql": "Docket query (RQL)",
+        "rql": "Tickets query (RQL)",
         "rqlHint": "For example: project = PA AND status != Done"
       }
     },
@@ -1982,10 +1982,10 @@
       "cancel": "Cancel",
       "publish": "Publish",
       "sendForApproval": "Send for approval",
-      "approvalNote": "A Folio admin reviews it before it goes live.",
+      "approvalNote": "A Docs admin reviews it before it goes live.",
       "anyway": "Publish anyway",
       "conflict": "Someone published this page after you started this draft. Publishing replaces their version; it stays in the history.",
-      "sent": "Sent for approval: it goes live once a Folio admin approves it.",
+      "sent": "Sent for approval: it goes live once a Docs admin approves it.",
       "done": "Published as version {{version}}",
       "rules": {
         "title": "The title needs 1 to 200 characters.",
@@ -1999,12 +1999,12 @@
         "language": "Choose a language."
       },
       "docket": {
-        "title": "Docket",
+        "title": "Tickets",
         "optional": "Optional",
         "summary_one": "{{project}} · {{count}} link",
         "summary_other": "{{project}} · {{count}} links",
         "project": "Project",
-        "hint": "Docket lists this doc in the milestones and areas you pick.",
+        "hint": "Tickets lists this doc in the milestones and areas you pick.",
         "milestones": "Milestones",
         "areas": "Areas"
       }
@@ -2117,7 +2117,7 @@
     },
     "catalogs": {
       "title": "Catalogs",
-      "tabs": "Folio admin sections",
+      "tabs": "Docs admin sections",
       "roles": "Global roles",
       "names": {
         "doc-types": "Document types",
@@ -2206,7 +2206,7 @@
       "transfer": "Transfer owner",
       "transferTitle": "Transfer the page",
       "newOwner": "New owner",
-      "newOwnerHint": "Their handle, e.g. @ana. They must be able to read Folio.",
+      "newOwnerHint": "Their handle, e.g. @ana. They must be able to read Docs.",
       "transferred": "Now @{{handle}} owns it",
       "done": {
         "verified": "Verified",
@@ -2500,7 +2500,7 @@
     "tickets": {
       "restricted": "Restricted ticket",
       "unassigned": "Unassigned",
-      "table": "Docket tickets",
+      "table": "Tickets",
       "tableEmpty": "No tickets you can see match this query.",
       "tableFailed": "The tickets couldn't load.",
       "key": "Key",
@@ -2528,7 +2528,7 @@
     "buildSpec": {
       "button": "Create tickets",
       "title": "Create tickets from the deliverables",
-      "intro": "One Docket task per deliverable, with a link to its section and its acceptance criteria as a checklist. Deliverables that already have a ticket are skipped.",
+      "intro": "One ticket per deliverable, with a link to its section and its acceptance criteria as a checklist. Deliverables that already have a ticket are skipped.",
       "items": "Deliverables",
       "empty": "No deliverables found. Add a deliverables table (# | Deliverable | Includes | Accepted when) or numbered level-3 headings.",
       "criteria_one": "{{count}} criterion",
@@ -2622,7 +2622,7 @@
         "noViews": "Nobody has read anything in this range.",
         "viewsReaders": "{{views}} views · {{readers}} readers",
         "gaps": "Searched without finding",
-        "gapsHelp": "What people looked for and Folio had no page for: a list of what to document next.",
+        "gapsHelp": "What people looked for and Docs had no page for: a list of what to document next.",
         "noGaps": "Every search found something.",
         "times_one": "{{count}} time",
         "times_other": "{{count}} times",
@@ -2659,7 +2659,7 @@
         "oncall": "On call",
         "other": "Other"
       },
-      "milestone": "Docket milestone",
+      "milestone": "Milestone",
       "event": {
         "new": "New event",
         "edit": "Event",
@@ -2681,7 +2681,7 @@
         "title": "Calendar settings",
         "name": "Name",
         "color": "Color",
-        "projects": "Docket projects",
+        "projects": "Projects",
         "projectsHint": "Keys of the projects whose milestones it shows, like PA",
         "deleteTitle": "Delete this calendar?",
         "deleteMessage": "“{{name}}” and all its events will be deleted. Subscriptions to its feed stop working."
@@ -2813,7 +2813,7 @@
         "markdown": "Markdown"
       },
       "hint": {
-        "pdf": "As it looks in Folio",
+        "pdf": "As it looks in Docs",
         "docx": ".docx",
         "html": "Opens from disk",
         "markdown": "Zip with front matter"
@@ -2900,7 +2900,7 @@
       "favoritesEmpty": "Star a space or a page to find it here.",
       "space": "Space",
       "spaces": "Spaces",
-      "admin": "Folio admin",
+      "admin": "Docs admin",
       "menu": "Open menu"
     },
     "filters": {
@@ -2994,7 +2994,7 @@
     },
     "radi": {
       "name": "Radi",
-      "subtitle": "Help with Folio",
+      "subtitle": "Help with Docs",
       "tools": "What Radi did",
       "writeDraft": "Write a draft with this",
       "draft": "draft",
@@ -3165,7 +3165,7 @@
     "linkConfirm": "Connect my account",
     "linked": "Done: {{name}} now answers with your Gumball Factory account. Go back to the chat and run /gumball-factory again.",
     "rules": "Automation rules",
-    "rulesHelp": "When an event happens, or every hour or day, run actions with your permissions: notify a person or a channel, change a page's status, add a label, create a Docket ticket, archive. A rule never triggers itself in a loop.",
+    "rulesHelp": "When an event happens, or every hour or day, run actions with your permissions: notify a person or a channel, change a page's status, add a label, create a ticket, archive. A rule never triggers itself in a loop.",
     "newRule": "New rule",
     "startFrom": "Start from",
     "blankRule": "A blank rule",
@@ -3187,7 +3187,7 @@
   },
   "plugins": {
     "installed": "Installed plugins",
-    "help": "Plugins bring new blocks for Folio's editor, drawn in a sandbox: no network, no access to the page or to anyone's data. Only instance admins install them.",
+    "help": "Plugins bring new blocks for the Docs editor, drawn in a sandbox: no network, no access to the page or to anyone's data. Only instance admins install them.",
     "none": "No plugins yet. Install the example below, or one from its manifest.",
     "off": "Off",
     "turnOff": "Turn off",
