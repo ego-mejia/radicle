@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { ChevronRight, Target } from 'lucide-react';
+import { ChevronRight, Pencil, Target } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
+import { Button } from '../../../../components/ui/Button';
 import { MarkdownView } from '../../../../components/Markdown/MarkdownView';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageSpinner } from '../../../../components/ui/Spinner';
@@ -10,6 +12,7 @@ import { isApiError } from '../../../../services/api/client';
 import { fetchSkill, fetchSkillVersion, skillKeys } from '../../../../services/api/skills';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { SkillActions } from '../../components/SkillActions';
+import { SkillEditor } from '../../components/SkillEditor';
 import { SkillFiles } from '../../components/SkillFiles';
 import { SkillSide } from '../../components/SkillSide';
 import { SkillTests } from '../../components/SkillTests';
@@ -21,6 +24,7 @@ import * as S from './style';
 export function SkillView() {
   const { t } = useTranslation();
   const { slug } = useParams({ from: '/app/skills/$slug' });
+  const [editing, setEditing] = useState(false);
   const { data: skill, error } = useQuery({
     queryKey: skillKeys.detail(slug),
     queryFn: () => fetchSkill(slug),
@@ -75,17 +79,33 @@ export function SkillView() {
               <small>{t('skills.whenHint')}</small>
             </div>
           </S.When>
-          <section aria-label={t('skills.instructions')}>
-            <h2>{t('skills.instructions')}</h2>
-            <S.Instructions>
-              <MarkdownView readOnly>{body.trim()}</MarkdownView>
-            </S.Instructions>
-          </section>
-          {others.length > 0 && (
-            <section aria-label={t('skills.files')}>
-              <h2>{t('skills.files')}</h2>
-              <SkillFiles files={others} />
-            </section>
+          {editing ? (
+            <SkillEditor
+              slug={skill.slug}
+              files={version.files}
+              onClose={() => setEditing(false)}
+            />
+          ) : (
+            <>
+              <section aria-label={t('skills.instructions')}>
+                <S.SectionHead>
+                  <h2>{t('skills.instructions')}</h2>
+                  <Button size="sm" onClick={() => setEditing(true)}>
+                    <Pencil aria-hidden />
+                    {t('skills.edit.open')}
+                  </Button>
+                </S.SectionHead>
+                <S.Instructions>
+                  <MarkdownView readOnly>{body.trim()}</MarkdownView>
+                </S.Instructions>
+              </section>
+              {others.length > 0 && (
+                <section aria-label={t('skills.files')}>
+                  <h2>{t('skills.files')}</h2>
+                  <SkillFiles files={others} />
+                </section>
+              )}
+            </>
           )}
           <section aria-label={t('skills.tests.title')}>
             <h2>{t('skills.tests.title')}</h2>
