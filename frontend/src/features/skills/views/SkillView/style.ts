@@ -108,3 +108,15 @@ export const Instructions = styled.div`
   background: ${({ theme }) => theme.color.surface};
   overflow-wrap: anywhere;
 `;
+
+export const SectionHead = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.space.sm};
+  margin-bottom: ${({ theme }) => theme.space.sm};
+
+  h2 {
+    margin: 0;
+  }
+`;

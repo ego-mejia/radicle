@@ -3454,6 +3454,17 @@
       "noProject": "No project",
       "create": "Create draft",
       "template": "---\nname: {{slug}}\ndescription: {{description}}\n---\n\n# {{name}}\n\n## Steps\n1. \n\n## Rules\n- If something is unclear, ask with ask_human.\n"
+    },
+    "edit": {
+      "open": "Edit",
+      "title": "Edit the skill",
+      "files": "Files",
+      "newFile": "New file path",
+      "add": "File",
+      "note": "What changes",
+      "notePlaceholder": "What changes in this version",
+      "save": "Save draft",
+      "saved": "Saved as draft v{{n}}. Send it for approval when it is ready."
     }
   }
 }
