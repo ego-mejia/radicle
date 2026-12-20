@@ -3396,7 +3396,10 @@
       "title": "Tests",
       "none": "v{{n}} has no test run yet. Ask your Claude to run them.",
       "ran": "v{{n}} · {{when}}",
-      "console": "Console of the last run"
+      "console": "Console of the last run",
+      "run": "Test",
+      "ask": "Run the tests of the skill {{slug}} v{{n}} with run_skill_test and send the result.",
+      "copied": "Copied. Paste it in your Claude: it runs the cases and the result shows up here."
     },
     "intro": "Packages an agent loads when it needs them",
     "count_one": "{{count}} skill",
@@ -3428,6 +3431,29 @@
       "tests_one": "{{n}} of {{count}} test",
       "tests_other": "{{n}} of {{count}} tests",
       "untested": "Not tested"
+    },
+    "assign": "{{name}} loads it",
+    "actions": {
+      "submit": "Send v{{n}} for approval",
+      "approve": "Approve v{{n}}",
+      "reject": "Reject",
+      "waiting": "v{{n}} waits for approval",
+      "done": {
+        "submit": "v{{n}} went to approval.",
+        "approve": "v{{n}} approved. Agents load it from now on.",
+        "reject": "v{{n}} rejected."
+      }
+    },
+    "new": {
+      "title": "New skill",
+      "name": "Name",
+      "nameHint": "For example: Import from Linear",
+      "description": "What it does and when to use it",
+      "descriptionHint": "Reads the Linear export and creates the tickets",
+      "project": "Project",
+      "noProject": "No project",
+      "create": "Create draft",
+      "template": "---\nname: {{slug}}\ndescription: {{description}}\n---\n\n# {{name}}\n\n## Steps\n1. \n\n## Rules\n- If something is unclear, ask with ask_human.\n"
     }
   }
 }

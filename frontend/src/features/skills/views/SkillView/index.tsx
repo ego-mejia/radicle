@@ -3,11 +3,13 @@ import { Link, useParams } from '@tanstack/react-router';
 import { ChevronRight, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
+import { MarkdownView } from '../../../../components/Markdown/MarkdownView';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { isApiError } from '../../../../services/api/client';
 import { fetchSkill, fetchSkillVersion, skillKeys } from '../../../../services/api/skills';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
+import { SkillActions } from '../../components/SkillActions';
 import { SkillFiles } from '../../components/SkillFiles';
 import { SkillSide } from '../../components/SkillSide';
 import { SkillTests } from '../../components/SkillTests';
@@ -61,6 +63,7 @@ export function SkillView() {
             {skill.project ? ` · ${skill.project}` : ''} · {skill.description}
           </p>
         </div>
+        <SkillActions skill={skill} />
       </S.Head>
       <S.Layout>
         <S.Main>
@@ -74,7 +77,9 @@ export function SkillView() {
           </S.When>
           <section aria-label={t('skills.instructions')}>
             <h2>{t('skills.instructions')}</h2>
-            <S.Instructions>{body.trim()}</S.Instructions>
+            <S.Instructions>
+              <MarkdownView readOnly>{body.trim()}</MarkdownView>
+            </S.Instructions>
           </section>
           {others.length > 0 && (
             <section aria-label={t('skills.files')}>

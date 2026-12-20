@@ -3396,7 +3396,10 @@
       "title": "Pruebas",
       "none": "La v{{n}} todavía no tiene pruebas corridas. Pídele a tu Claude que las corra.",
       "ran": "v{{n}} · {{when}}",
-      "console": "Consola de la última corrida"
+      "console": "Consola de la última corrida",
+      "run": "Probar",
+      "ask": "Corre las pruebas de la skill {{slug}} v{{n}} con run_skill_test y manda el resultado.",
+      "copied": "Copiado. Pégalo en tu Claude: corre los casos y el resultado aparece aquí."
     },
     "intro": "Paquetes que un agente carga cuando los necesita",
     "count_one": "{{count}} skill",
@@ -3428,6 +3431,29 @@
       "tests_one": "{{n}} de {{count}} prueba",
       "tests_other": "{{n}} de {{count}} pruebas",
       "untested": "Sin probar"
+    },
+    "assign": "{{name}} la carga",
+    "actions": {
+      "submit": "Mandar v{{n}} a aprobar",
+      "approve": "Aprobar v{{n}}",
+      "reject": "Rechazar",
+      "waiting": "v{{n}} espera aprobación",
+      "done": {
+        "submit": "v{{n}} pasó a Por aprobar.",
+        "approve": "v{{n}} aprobada. Los agentes la cargan desde ahora.",
+        "reject": "v{{n}} rechazada."
+      }
+    },
+    "new": {
+      "title": "Nueva skill",
+      "name": "Nombre",
+      "nameHint": "Por ejemplo: Importar desde Linear",
+      "description": "Qué hace y cuándo se usa",
+      "descriptionHint": "Lee el export de Linear y crea los tickets",
+      "project": "Proyecto",
+      "noProject": "Sin proyecto",
+      "create": "Crear borrador",
+      "template": "---\nname: {{slug}}\ndescription: {{description}}\n---\n\n# {{name}}\n\n## Pasos\n1. \n\n## Reglas\n- Si algo no está claro, pregunta con ask_human.\n"
     }
   }
 }
