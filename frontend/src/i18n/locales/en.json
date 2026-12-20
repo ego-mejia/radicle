@@ -54,7 +54,8 @@
     "inbox": "Inbox",
     "tickets": "Tickets",
     "docs": "Docs",
-    "savedViews": "Saved views"
+    "savedViews": "Saved views",
+    "docsPlaces": "Docs places"
   },
   "theme": {
     "label": "Theme",
