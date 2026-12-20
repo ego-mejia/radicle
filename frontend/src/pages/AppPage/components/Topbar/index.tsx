@@ -108,7 +108,8 @@ export function Topbar({ project, onMenu }: Props) {
         <Button
           variant="primary"
           onClick={() => openCreate()}
-          title="C"
+          aria-label={t('nav.createTicket')}
+          title={`${t('nav.createTicket')} (C)`}
           data-tour="topbar.create-ticket"
         >
           <Plus />

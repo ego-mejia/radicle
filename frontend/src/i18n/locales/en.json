@@ -206,7 +206,22 @@
     "required": "Required",
     "filesOnCreate_one": "Uploads when the ticket is created",
     "filesOnCreate_other": "{{count}} files upload when the ticket is created",
-    "removeFile": "Remove {{name}}"
+    "removeFile": "Remove {{name}}",
+    "setup": {
+      "noProject": {
+        "title": "Create a project first",
+        "text": "Tickets live in a project. Create one with its areas; what you wrote here stays.",
+        "ask": "Tickets live in a project, and you can't add tickets to any yet. Ask an admin to create one or to add you.",
+        "action": "Create project"
+      },
+      "noArea": {
+        "title": "This project has no areas yet",
+        "text": "Tasks and bugs go in an area. Add one here, with its icon and color.",
+        "ask": "Tasks and bugs go in an area. Ask a project admin to add one in Settings › Areas, or write a draft for now.",
+        "placeholder": "Area name, like Backend",
+        "add": "Add area"
+      }
+    }
   },
   "card": {
     "changeArea": "Change the area",
