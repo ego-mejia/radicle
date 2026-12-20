@@ -68,6 +68,12 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
         await client.post(f"{API}/agents/bot/prompt-versions", headers=i, json={"body": "Brief."})
     await client.post(f"{API}/agents/bot/prompt-versions/1/approve", headers=i)
     await client.post(f"{API}/agents/bot/prompt-versions/2/reject", headers=i)
+    case = await client.post(
+        f"{API}/agents/bot/eval-cases", headers=i, json={"name": "Tests", "input": "Fix it"}
+    )
+    run = {"results": [{"case_id": case.json()["id"], "passed": True}]}
+    await client.post(f"{API}/agents/bot/prompt-versions/1/eval-results", headers=i, json=run)
+    await client.delete(f"{API}/agents/bot/eval-cases/{case.json()['id']}", headers=i)
     files = [{"path": "SKILL.md", "content": "# Diagrams"}]
     await client.post(
         f"{API}/skills", headers=i, json={"slug": "diagrams", "name": "Diagrams", "files": files}

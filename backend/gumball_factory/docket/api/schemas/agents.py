@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
-from gumball_factory.docket.db.models import PromptStatus, PromptVersion
+from gumball_factory.docket.db.models import PromptEvalCase, PromptStatus, PromptVersion
 from gumball_factory.docket.services.agents import AgentView
 from gumball_factory.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -93,3 +93,58 @@ class PromptVersionOut(Output):
 class PromptVersionCreate(Input):
     body: str = Field(max_length=50_000)
     note: str = Field(default="", max_length=200, description="What changes and why")
+
+
+class EvalResultOut(Output):
+    version: int = Field(description="Prompt version number")
+    passed: bool
+    output: str
+    ran_at: UtcDatetime
+
+
+class EvalCaseOut(Output):
+    id: UUID
+    name: str
+    input: str
+    expected: str
+    created_at: UtcDatetime
+    results: list[EvalResultOut] = Field(description="The last run per version, newest first")
+
+    @classmethod
+    def build(cls, case: PromptEvalCase) -> "EvalCaseOut":
+        results = sorted(case.results, key=lambda r: r.version.number, reverse=True)
+        return cls(
+            id=case.id,
+            name=case.name,
+            input=case.input,
+            expected=case.expected,
+            created_at=case.created_at,
+            results=[
+                EvalResultOut(
+                    version=r.version.number, passed=r.passed, output=r.output, ran_at=r.ran_at
+                )
+                for r in results
+            ],
+        )
+
+
+class EvalCaseCreate(Input):
+    name: str = Field(max_length=120)
+    input: str = Field(max_length=20_000, description="What the agent is asked")
+    expected: str = Field(default="", max_length=20_000, description="What a good answer does")
+
+
+class EvalCaseResult(Input):
+    case_id: UUID
+    passed: bool
+    output: str = Field(default="", max_length=20_000, description="What the agent answered")
+
+
+class EvalRun(Input):
+    results: list[EvalCaseResult] = Field(min_length=1, max_length=100)
+
+
+class EvalScore(Output):
+    version: int
+    passed: int
+    total: int = Field(description="Cases with a result for this version")
