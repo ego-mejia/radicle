@@ -57,7 +57,10 @@ export async function removeMember(key: string, handle: string) {
   );
 }
 
-export async function createArea(key: string, body: { name: string; color?: string | null }) {
+export async function createArea(
+  key: string,
+  body: { name: string; color?: string | null; icon?: string | null },
+) {
   return unwrap(await api.POST('/api/v1/projects/{key}/areas', { ...path(key), body }));
 }
 

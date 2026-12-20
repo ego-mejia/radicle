@@ -1,9 +1,14 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../../../i18n';
-import { PROJECT, TICKET } from '../../../../test/fixtures';
-import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
+import { MEMBER_PERMISSIONS, PROJECT, TICKET } from '../../../../test/fixtures';
+import {
+  ME,
+  makeClient,
+  mockFetch,
+  renderWithProviders,
+} from '../../../../test/renderWithProviders';
 import { CreateTicketModal } from '.';
 
 const upload = vi.fn();
@@ -127,5 +132,128 @@ describe('pasting a file before the ticket exists', () => {
       description_md: '![shot.png](/a/1)',
       expected_version: 5,
     });
+  });
+});
+
+describe('when the ticket has nowhere to go yet', () => {
+  beforeEach(() => i18n.changeLanguage('en'));
+
+  const NO_AREAS = {
+    ...SCHEMA,
+    fields: [SCHEMA.fields[0], { ...SCHEMA.fields[1], options: [] }],
+  };
+
+  it('lets an admin create the first project without losing the title', async () => {
+    const admin = { ...ME, is_instance_admin: true, projects: [] };
+    const calls = mockFetch({
+      'GET /api/v1/templates': { status: 200, body: { items: [] } },
+      'POST /api/v1/projects': { status: 201, body: { key: 'WEB', name: 'Web' } },
+      'GET /api/v1/me': {
+        status: 200,
+        body: {
+          ...admin,
+          projects: [{ key: 'WEB', name: 'Web', role: 'admin', permissions: ['ticket.create'] }],
+        },
+      },
+      'GET /api/v1/projects/WEB': { status: 200, body: { ...PROJECT, key: 'WEB' } },
+      'GET /api/v1/projects/WEB/schema': { status: 200, body: SCHEMA },
+    });
+    renderWithProviders(
+      <CreateTicketModal defaults={{}} onClose={() => undefined} />,
+      makeClient(admin),
+    );
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Title *' }), 'Login falla');
+    expect(screen.getByText('Create a project first')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create project' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Create project' });
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Web' } });
+    fireEvent.change(within(dialog).getByLabelText('Key'), { target: { value: 'WEB' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Create project' })).not.toBeInTheDocument(),
+    );
+    expect(await screen.findByRole('option', { name: 'WEB · Web' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Project' })).toHaveValue('WEB');
+    expect(screen.getByRole('textbox', { name: 'Title *' })).toHaveValue('Login falla');
+    expect(screen.queryByText('Create a project first')).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/api/v1/projects' && c.method === 'POST')).toBe(true);
+  });
+
+  it('tells someone who cannot create projects whom to ask, without a button', async () => {
+    mockFetch({});
+    renderWithProviders(
+      <CreateTicketModal defaults={{}} onClose={() => undefined} />,
+      makeClient({ ...ME, projects: [] }),
+    );
+    expect(await screen.findByText(/Ask an admin to create one/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Create project' })).not.toBeInTheDocument();
+  });
+
+  it('adds the first area right in the form and picks it', async () => {
+    let areas: string[] = [];
+    const calls = mockFetch({
+      'GET /api/v1/projects/PA': { status: 200, body: PROJECT },
+      'GET /api/v1/projects/PA/schema': () => ({
+        status: 200,
+        body: { ...NO_AREAS, fields: [SCHEMA.fields[0], { ...SCHEMA.fields[1], options: areas }] },
+      }),
+      'POST /api/v1/projects/PA/areas': (_, body) => {
+        areas = [(body as { name: string }).name];
+        return { status: 201, body: { name: areas[0] } };
+      },
+    });
+    const settings = [
+      { ...ME.projects![0]!, permissions: [...MEMBER_PERMISSIONS, 'project.settings'] },
+    ];
+    renderWithProviders(
+      <CreateTicketModal defaults={{ project: 'PA' }} onClose={() => undefined} />,
+      makeClient({ ...ME, projects: settings }),
+    );
+    expect(await screen.findByText('This project has no areas yet')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Area name' }), 'Backend');
+    await userEvent.click(screen.getByRole('button', { name: 'Add area' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Area *' })).toHaveValue('Backend'),
+    );
+    expect(screen.queryByText('This project has no areas yet')).not.toBeInTheDocument();
+    const post = calls.find((c) => c.method === 'POST')!;
+    expect(post.body).toMatchObject({ name: 'Backend', color: expect.stringMatching(/^#/) });
+  });
+
+  it('shows why the area could not be added', async () => {
+    mockFetch({
+      'GET /api/v1/projects/PA': { status: 200, body: PROJECT },
+      'GET /api/v1/projects/PA/schema': { status: 200, body: NO_AREAS },
+      'POST /api/v1/projects/PA/areas': {
+        status: 409,
+        body: { status: 409, detail: 'Area Backend already exists.', errors: [] },
+      },
+    });
+    const settings = [
+      { ...ME.projects![0]!, permissions: [...MEMBER_PERMISSIONS, 'project.settings'] },
+    ];
+    renderWithProviders(
+      <CreateTicketModal defaults={{ project: 'PA' }} onClose={() => undefined} />,
+      makeClient({ ...ME, projects: settings }),
+    );
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Area name' }), 'Backend');
+    await userEvent.click(screen.getByRole('button', { name: 'Add area' }));
+    expect(await screen.findByText('Area Backend already exists.')).toBeInTheDocument();
+  });
+
+  it('asks members without project settings to get an admin to add an area', async () => {
+    mockFetch({
+      'GET /api/v1/projects/PA': { status: 200, body: PROJECT },
+      'GET /api/v1/projects/PA/schema': { status: 200, body: NO_AREAS },
+    });
+    renderWithProviders(
+      <CreateTicketModal defaults={{ project: 'PA' }} onClose={() => undefined} />,
+    );
+    expect(await screen.findByText(/Ask a project admin/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add area' })).not.toBeInTheDocument();
   });
 });

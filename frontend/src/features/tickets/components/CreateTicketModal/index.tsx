@@ -24,10 +24,13 @@ import {
   type TicketCreate,
   type TicketType,
 } from '../../../../services/api/types';
+import { CreateProjectModal } from '../../../projects/components/CreateProjectModal';
 import { useProject } from '../../../projects/hooks/useProject';
 import { usePendingFiles } from '../../hooks/usePendingFiles';
 import { SchemaFields } from '../SchemaFields';
 import { PendingFiles } from './components/PendingFiles';
+import { QuickArea } from './components/QuickArea';
+import { SetupNotice } from './components/SetupNotice';
 import * as S from './style';
 
 type Props = { defaults: CreateTicketDefaults; onClose: () => void };
@@ -70,6 +73,15 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
   const area = (values.area as string | null) ?? null;
   const missing = missingRequired(fields, values, area);
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
+  // Instead of a dead Create button: say what is missing and, when you can, add it here.
+  const [creatingProject, setCreatingProject] = useState(false);
+  const noProject = writable.length === 0;
+  const areaField = fields.find((f) => f.field === 'area');
+  const noArea =
+    (type === 'task' || type === 'bug') && areaField && (areaField.options ?? []).length === 0;
+  const canAddArea =
+    me.is_instance_admin ||
+    writable.some((p) => p.key === projectKey && p.permissions.includes('project.settings'));
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -162,6 +174,22 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
         }}
       >
         <FormError>{shownError}</FormError>
+        {noProject && (
+          <SetupNotice
+            title={t('create.setup.noProject.title')}
+            text={t(
+              me.is_instance_admin ? 'create.setup.noProject.text' : 'create.setup.noProject.ask',
+            )}
+          >
+            {me.is_instance_admin && (
+              <S.NoticeAction>
+                <Button variant="primary" size="sm" onClick={() => setCreatingProject(true)}>
+                  {t('create.setup.noProject.action')}
+                </Button>
+              </S.NoticeAction>
+            )}
+          </SetupNotice>
+        )}
         <S.Row>
           <Field label={t('create.project')}>
             <Select value={projectKey} onChange={(e) => setProjectKey(e.target.value)}>
@@ -218,6 +246,16 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
             maxLength={255}
           />
         </Field>
+        {noArea && (
+          <SetupNotice
+            title={t('create.setup.noArea.title')}
+            text={t(canAddArea ? 'create.setup.noArea.text' : 'create.setup.noArea.ask')}
+          >
+            {canAddArea && (
+              <QuickArea project={projectKey} onCreated={(name) => set('area', name)} />
+            )}
+          </SetupNotice>
+        )}
         <SchemaFields
           fields={required}
           values={values}
@@ -255,6 +293,13 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
           </S.More>
         )}
       </S.Form>
+      {me.is_instance_admin && (
+        <CreateProjectModal
+          open={creatingProject}
+          onOpenChange={setCreatingProject}
+          onCreated={setProjectKey}
+        />
+      )}
     </Modal>
   );
 }
