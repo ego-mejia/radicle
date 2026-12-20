@@ -1624,26 +1624,6 @@
     "test": "Test connection",
     "saved": "AI provider saved"
   },
-  "suite": {
-    "switch": "Switch app, now {{app}}",
-    "menu": "Gumball Factory apps",
-    "switchTo": "Switch to",
-    "current": "Current app",
-    "admin": "Instance administration",
-    "note": "Same session and same users in both apps.",
-    "apps": {
-      "docket": {
-        "name": "Tickets",
-        "badge": "TICKETS",
-        "description": "Projects, tickets, sprints and reports"
-      },
-      "folio": {
-        "name": "Docs",
-        "badge": "DOCS",
-        "description": "Docs, blog and knowledge"
-      }
-    }
-  },
   "folio": {
     "search": "Search the docs",
     "searchPlaceholder": "Search the docs",
