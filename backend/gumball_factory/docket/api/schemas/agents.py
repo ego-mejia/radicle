@@ -1,4 +1,6 @@
-from pydantic import Field
+from uuid import UUID
+
+from pydantic import ConfigDict, Field
 
 from gumball_factory.docket.services.agents import AgentView
 from gumball_factory.platform.api.schemas import Input, Output, UtcDatetime
@@ -33,3 +35,23 @@ class AgentProfilePatch(Input):
     department: str | None = Field(default=None, max_length=60)
     role: str | None = Field(default=None, max_length=80)
     color: str | None = Field(default=None, description="Hex like #C6F432; null clears it")
+
+
+class AgentTaskOut(Output):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    trigger: str = Field(description="When it runs, e.g. 'Every Monday, 9:00'")
+    action: str = Field(description="What the agent does")
+    enabled: bool
+
+
+class AgentTaskCreate(Input):
+    trigger: str = Field(max_length=200)
+    action: str = Field(max_length=200)
+
+
+class AgentTaskPatch(Input):
+    trigger: str | None = Field(default=None, max_length=200)
+    action: str | None = Field(default=None, max_length=200)
+    enabled: bool | None = None

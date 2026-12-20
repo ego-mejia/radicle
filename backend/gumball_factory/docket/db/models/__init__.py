@@ -4,7 +4,7 @@ from gumball_factory.docket.db.models.access import (
     SecurityLevel,
     SecurityLevelGrant,
 )
-from gumball_factory.docket.db.models.agents import AgentProfile
+from gumball_factory.docket.db.models.agents import AgentProfile, AgentTask
 from gumball_factory.docket.db.models.attachments import Attachment
 from gumball_factory.docket.db.models.boards import (
     Board,
@@ -82,6 +82,7 @@ __all__ = [
     "LINK_LABELS",
     "PRIORITY_ORDER",
     "AgentProfile",
+    "AgentTask",
     "ApiToken",
     "Area",
     "Attachment",
