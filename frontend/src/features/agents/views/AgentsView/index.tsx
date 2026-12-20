@@ -1,18 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import { MessageCircle } from 'lucide-react';
+import { createLink } from '@tanstack/react-router';
+import { MessageCircle, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ButtonLink } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { useMe } from '../../../../hooks/useMe';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentCard } from '../../components/AgentCard';
+import { AgentFigure } from '../../components/AgentFigure';
 import { byDepartment, openTicketsQuery, workloads } from '../../lib/work';
 import * as S from './style';
+
+const MemberLink = createLink(S.Member);
 
 /** /agents: every agent in a row, then their cards by department (ui.md, Agentes). */
 export function AgentsView() {
   const { t } = useTranslation();
+  const me = useMe();
   const { data: agents, isPending } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const handles = (agents ?? []).map((a) => a.handle);
   const q = openTicketsQuery(handles);
@@ -27,6 +34,12 @@ export function AgentsView() {
   const list = agents ?? [];
   const busy = list.filter((a) => work.get(a.handle)?.now).length;
   const pending = list.reduce((n, a) => n + a.prompts_pending, 0);
+  const newAgent = me.is_instance_admin && (
+    <ButtonLink to="/admin" search={{ tab: 'agents' }} variant="primary">
+      <Plus aria-hidden />
+      {t('agents.new')}
+    </ButtonLink>
+  );
 
   return (
     <S.Page>
@@ -39,11 +52,32 @@ export function AgentsView() {
         ]
           .filter(Boolean)
           .join(' · ')}
+        actions={newAgent || undefined}
       />
       {list.length === 0 ? (
         <EmptyState plant="pot" title={t('agents.none')} />
       ) : (
         <>
+          <S.Lineup aria-label={t('agents.lineup')}>
+            {list.map((agent) => (
+              <MemberLink
+                key={agent.handle}
+                to="/agents/$handle"
+                params={{ handle: agent.handle }}
+                search={{}}
+              >
+                <AgentFigure
+                  color={agent.color}
+                  size={72}
+                  expression={work.get(agent.handle)?.now ? 'thinking' : 'idle'}
+                />
+                <b>{agent.display_name}</b>
+                <small>
+                  {work.get(agent.handle)?.now ? t('agents.working') : t('agents.free')}
+                </small>
+              </MemberLink>
+            ))}
+          </S.Lineup>
           {byDepartment(list).map((dept) => (
             <S.Department key={dept.name || '-'} aria-label={dept.name || t('agents.noDepartment')}>
               <h2>

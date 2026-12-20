@@ -1,3 +1,4 @@
+import { createLink } from '@tanstack/react-router';
 import { forwardRef } from 'react';
 import { Base, Icon, type Size, type Variant } from './style';
 
@@ -26,3 +27,18 @@ export const IconButton = forwardRef<HTMLButtonElement, IconProps>(function Icon
 ) {
   return <Icon ref={ref} type={type} aria-label={label} title={label} $active={active} {...rest} />;
 });
+
+type AnchorProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  variant?: Variant;
+  size?: Size;
+};
+
+const AnchorButton = forwardRef<HTMLAnchorElement, AnchorProps>(function AnchorButton(
+  { variant = 'secondary', size = 'md', ...rest },
+  ref,
+) {
+  return <Base as="a" ref={ref} $variant={variant} $size={size} $block={false} {...rest} />;
+});
+
+/** A router link that looks like a button, for actions that open another page. */
+export const ButtonLink = createLink(AnchorButton);
