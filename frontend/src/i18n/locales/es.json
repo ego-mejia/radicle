@@ -3294,6 +3294,8 @@
     "tabs": {
       "label": "Secciones del agente",
       "prompt": "Prompt",
+      "permissions": "Permisos",
+      "tasks": "Tareas",
       "tickets": "Tickets"
     },
     "prompt": {
@@ -3324,6 +3326,24 @@
       "approve": "Aprobar",
       "reject": "Rechazar",
       "noVersions": "Todavía no hay versiones."
+    },
+    "permissions": {
+      "help": "Un agente solo ve las tools de MCP que tiene permitidas."
+    },
+    "tasks": {
+      "now": "Ahora",
+      "queue": "En cola",
+      "nothingNow": "No tiene nada en curso.",
+      "nothingQueued": "No tiene nada en cola.",
+      "standing": "Tareas fijas",
+      "noStanding": "Sin tareas fijas.",
+      "toggle": "Activar: {{action}}",
+      "remove": "Quitar: {{action}}",
+      "when": "Cuándo",
+      "whenHint": "Por ejemplo: cada lunes, 9:00",
+      "what": "Qué hace",
+      "whatHint": "Por ejemplo: revisar los tickets bloqueados",
+      "add": "Agregar"
     }
   }
 }
