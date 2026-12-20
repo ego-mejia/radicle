@@ -3466,5 +3466,33 @@
       "save": "Save draft",
       "saved": "Saved as draft v{{n}}. Send it for approval when it is ready."
     }
+  },
+  "approvals": {
+    "title": "To approve",
+    "subtitle_one": "{{count}} thing waits for a person",
+    "subtitle_other": "{{count}} things wait for a person",
+    "empty": "Nothing waits for approval.",
+    "list": "Waiting for approval",
+    "detail": "What is proposed",
+    "kind": {
+      "prompt": "Prompt",
+      "skill": "Skill",
+      "docs": "Docs page"
+    },
+    "noNote": "No note",
+    "approve": "Approve",
+    "reject": "Reject",
+    "waiting": "A person who is an instance admin decides this.",
+    "promptOf": "{{name}}'s prompt · v{{n}}",
+    "against": "Changes against v{{n}}, the one in use",
+    "first": "First version",
+    "openAgent": "Open {{name}}",
+    "openSkill": "Open {{name}}",
+    "changes": "Changes",
+    "done": {
+      "approved": "Approved.",
+      "rejected": "Rejected."
+    },
+    "keys": "J and K move between items · A approves · C rejects"
   }
 }
