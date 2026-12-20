@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { createLink } from '@tanstack/react-router';
+import { createLink, useRouterState } from '@tanstack/react-router';
 import { BookOpen, Inbox, LayoutDashboard, Shield, Ticket } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../../../hooks/useMe';
@@ -8,6 +8,7 @@ import { fetchProjects, projectKeys } from '../../../services/api/projects';
 import { Logo } from '../../icons/Logo';
 import { InkAside } from '../AppSidebar';
 import * as S from '../AppSidebar/style';
+import { DocsLinks } from './components/DocsLinks';
 import { ProfileMenu } from './components/ProfileMenu';
 import * as L from './style';
 
@@ -18,11 +19,14 @@ const OrgLink = createLink(L.Org);
 type Props = { open: boolean; onClose: () => void };
 
 /** The one sidebar of the app (ADR 0047, option A): Tickets and Docs, the projects, the
- * saved views and the person at the bottom. */
+ * saved views and the person at the bottom. Inside Docs it also lists Docs' own places. */
 export function AppNav({ open, onClose }: Props) {
   const { t } = useTranslation();
   const me = useMe();
   const apps = useSuiteApps();
+  const inDocs = useRouterState({
+    select: (s) => s.location.pathname === '/folio' || s.location.pathname.startsWith('/folio/'),
+  });
   const { data: projects = [] } = useQuery({
     queryKey: projectKeys.list(false),
     queryFn: () => fetchProjects(false),
@@ -48,6 +52,7 @@ export function AppNav({ open, onClose }: Props) {
               <span>{t('nav.docs')}</span>
             </NavLink>
           )}
+          {inDocs && <DocsLinks />}
         </S.Section>
 
         <S.Section aria-label={t('nav.projects')}>

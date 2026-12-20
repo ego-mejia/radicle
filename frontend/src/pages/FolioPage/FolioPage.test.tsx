@@ -22,7 +22,10 @@ describe('FolioPage', () => {
   it('puts the sidebar on the left, search and Write over the content, and Radi', async () => {
     setup('creator');
     const aside = await screen.findByRole('complementary');
-    expect(within(aside).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/folio');
+    expect(await within(aside).findByRole('link', { name: 'Docs' })).toHaveAttribute(
+      'href',
+      '/folio',
+    );
     const bar = screen.getByRole('banner');
     expect(within(bar).getByPlaceholderText('Search the docs')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Ask Radi for help' })).toBeInTheDocument();
