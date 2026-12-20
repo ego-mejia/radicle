@@ -1,9 +1,14 @@
+import { MOBILE_BAR } from '../../../../components/layout/MobileBar/style';
 import styled from 'styled-components';
 
 export const Button = styled.button`
   position: fixed;
   right: 20px;
   bottom: 20px;
+
+  @media (max-width: 860px) {
+    bottom: calc(${MOBILE_BAR} + 12px);
+  }
   /* Below the modal overlay (40): an open modal blocks clicks on Radi anyway,
      and on a phone Radi would cover the modal's buttons. */
   z-index: 39;
