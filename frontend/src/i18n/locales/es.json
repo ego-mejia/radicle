@@ -3466,5 +3466,33 @@
       "save": "Guardar borrador",
       "saved": "Guardado como borrador v{{n}}. Mándalo a aprobar cuando esté listo."
     }
+  },
+  "approvals": {
+    "title": "Por aprobar",
+    "subtitle_one": "{{count}} cosa espera a una persona",
+    "subtitle_other": "{{count}} cosas esperan a una persona",
+    "empty": "Nada espera aprobación.",
+    "list": "Esperan aprobación",
+    "detail": "Lo que se propone",
+    "kind": {
+      "prompt": "Prompt",
+      "skill": "Skill",
+      "docs": "Página de Docs"
+    },
+    "noNote": "Sin nota",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "waiting": "Esto lo decide una persona que administra la instancia.",
+    "promptOf": "Prompt de {{name}} · v{{n}}",
+    "against": "Cambios frente a v{{n}}, la que está en uso",
+    "first": "Primera versión",
+    "openAgent": "Abrir a {{name}}",
+    "openSkill": "Abrir {{name}}",
+    "changes": "Cambios",
+    "done": {
+      "approved": "Aprobado.",
+      "rejected": "Rechazado."
+    },
+    "keys": "J y K mueven entre elementos · A aprueba · C rechaza"
   }
 }
