@@ -50,7 +50,7 @@ async def unavailable(db: AsyncSession, space: FolioSpace) -> Off | None:
 REASONS: dict[Off, str] = {
     "no_provider": "No AI provider with a chat model is configured. An instance admin sets "
     "one in Admin, AI provider.",
-    "off_for_folio": "The editor AI is turned off for Folio in Admin, AI provider.",
+    "off_for_folio": "The editor AI is turned off for Docs in Admin, AI provider.",
     "off_in_space": "The editor AI is turned off in this space. A space admin can turn it on "
     "in the space settings.",
 }

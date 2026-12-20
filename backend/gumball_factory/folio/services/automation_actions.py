@@ -66,7 +66,7 @@ async def add_label(db: AsyncSession, ctx: Context, step: dict[str, Any]) -> str
 
 def _check_ticket(step: dict[str, Any]) -> None:
     if not str(step.get("project", "")).strip():
-        raise _invalid("folio.create_ticket needs the Docket project key.")
+        raise _invalid("folio.create_ticket needs the project key.")
 
 
 async def create_ticket(db: AsyncSession, ctx: Context, step: dict[str, Any]) -> str:
@@ -110,7 +110,7 @@ def register() -> None:
     )
     automation.action("folio.add_label", "Add a label to a page", check=_check_label)(add_label)
     automation.action(
-        "folio.create_ticket", "Create a Docket ticket linked to the page", check=_check_ticket
+        "folio.create_ticket", "Create a ticket linked to the page", check=_check_ticket
     )(create_ticket)
     automation.action("folio.archive", "Archive the page")(archive_page)
     automation.selector("folio.pages")(pages)

@@ -65,7 +65,7 @@ async def docs_for_milestone(db: AsyncSession, user: User, ref: str) -> list[Doc
     found = await docket.get_milestone(db, project, name, user)
     if found is None:
         raise NotFound(
-            f"Milestone {name} not found in {project}, or you can't see it in Docket.",
+            f"Milestone {name} not found in {project}, or you can't see it.",
             code="milestone_not_found",
         )
     return await _docs(db, user, found.project, "docket_milestones", found.name)
@@ -76,7 +76,7 @@ async def docs_for_area(db: AsyncSession, user: User, ref: str) -> list[Doc]:
     found = await docket.get_area(db, project, name, user)
     if found is None:
         raise NotFound(
-            f"Area {name} not found in {project}, or you can't see it in Docket.",
+            f"Area {name} not found in {project}, or you can't see it.",
             code="area_not_found",
         )
     return await _docs(db, user, project, "docket_areas", found)

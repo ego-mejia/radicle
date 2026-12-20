@@ -87,7 +87,7 @@ async def test_restricted_docs_never_reach_the_home(client: AsyncClient, team: T
 async def test_no_folio_role_no_home(client: AsyncClient, db: AsyncSession, team: Team) -> None:
     await db.execute(delete(FolioGlobalGrant))
     r = await client.get(f"{API}/home", headers=team.member.headers)
-    assert r.status_code == 404 and "no access to Folio" in r.json()["detail"]
+    assert r.status_code == 404 and "no access to Docs" in r.json()["detail"]
 
 
 async def test_most_read_comes_from_real_reads(

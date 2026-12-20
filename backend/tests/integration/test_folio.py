@@ -67,7 +67,7 @@ async def test_without_any_grant_folio_is_hidden(client: AsyncClient, board: Tea
     r = await client.delete(f"{API}/admin/grants/{everyone['id']}", headers=i)
     assert r.status_code == 204
     r = await client.get(f"{API}/me", headers=board.member.headers)
-    assert r.status_code == 404 and "no access to Folio" in r.json()["detail"]
+    assert r.status_code == 404 and "no access to Docs" in r.json()["detail"]
 
     r = await client.post(
         f"{API}/admin/grants",

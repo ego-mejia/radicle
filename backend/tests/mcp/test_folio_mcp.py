@@ -29,7 +29,7 @@ async def test_whoami_explains_missing_access(client: AsyncClient, board: Team) 
     grants = (await client.get("/api/v1/folio/admin/grants", headers=i)).json()["items"]
     await client.delete(f"/api/v1/folio/admin/grants/{grants[0]['id']}", headers=i)
     async with folio_mcp(client, board.agent) as folio:
-        assert "no access to Folio" in error_text(await folio.call_tool("whoami"))
+        assert "no access to Docs" in error_text(await folio.call_tool("whoami"))
 
 
 async def test_folio_mcp_rejects_missing_tokens(client: AsyncClient, board: Team) -> None:

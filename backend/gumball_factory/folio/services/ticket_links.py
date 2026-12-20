@@ -60,7 +60,7 @@ async def _ticket(db: AsyncSession, user: User, key: str) -> docket.TicketSummar
     found = (await docket.get_tickets(db, [key], user)).get(key.strip().upper())
     if found is None:
         raise NotFound(
-            f"Ticket {key.strip().upper()} not found, or you can't see it in Docket.",
+            f"Ticket {key.strip().upper()} not found, or you can't see it.",
             code="ticket_not_found",
         )
     return found

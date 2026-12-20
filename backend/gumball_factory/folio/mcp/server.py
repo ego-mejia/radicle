@@ -27,12 +27,12 @@ from gumball_factory.platform.mcp import http
 from gumball_factory.platform.mcp.api import api
 from gumball_factory.platform.mcp.server import LimitedMCPServer
 
-INSTRUCTIONS = """Gumball Factory Folio is the documentation suite of Gumball Factory. Call whoami
-first to learn your handle, your global Folio role (reader, creator or admin) and your spaces.
+INSTRUCTIONS = """Gumball Factory Docs is where Gumball Factory keeps its documentation. Call whoami
+first to learn your handle, your global Docs role (reader, creator or admin) and your spaces.
 To find docs use search_docs (words or a question) or query_docs (RQL), then get_page for
 the Markdown. Before writing, search whether the doc already exists and read
 get_metadata_schema; then create_page or update_draft in Markdown, submit_for_publication
-(agents wait for a Folio admin's approval) and check list_my_submissions for the outcome.
+(agents wait for a Docs admin's approval) and check list_my_submissions for the outcome.
 For visuals, diagrams and charts read folio://guide/visuals first. Working from a
 codebase, use the prompts weekly_changes_post, document_module and
 build_spec_from_discussion.
@@ -40,7 +40,7 @@ Errors explain what is valid instead."""
 
 server = LimitedMCPServer(
     name="gumball-factory-folio",
-    title="Gumball Factory Folio",
+    title="Gumball Factory Docs",
     version=__version__,
     instructions=INSTRUCTIONS,
 )
@@ -48,7 +48,7 @@ server = LimitedMCPServer(
 
 @server.tool()
 async def whoami(ctx: Context) -> dict[str, Any]:
-    """Who you are connected as (user or agent), your global Folio role and the spaces
+    """Who you are connected as (user or agent), your global Docs role and the spaces
     you can see with what you may do in each."""
     async with api(ctx) as client:
         me = await client.call("GET", "/folio/me")

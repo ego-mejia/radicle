@@ -120,7 +120,7 @@ async def list_submissions(
 async def _decide(db: AsyncSession, user: User, submission: FolioSubmission) -> FolioNode:
     if not await can_review(db, user, submission):
         raise Forbidden(
-            "Only Folio admins and the space's admins approve or reject submissions.",
+            "Only Docs admins and the space's admins approve or reject submissions.",
             code="reviewers_only",
         )
     if submission.status != SubmissionStatus.pending:

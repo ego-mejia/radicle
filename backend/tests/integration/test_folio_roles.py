@@ -63,7 +63,7 @@ async def test_no_grant_means_no_access(db: AsyncSession, team: Team) -> None:
     assert await roles.effective_role(db, luis) is None
     decision = await authz.authorize(db, luis, "folio", "folio.read")
     assert not decision.allowed and decision.status == 404
-    assert "no access to Folio" in decision.reason
+    assert "no access to Docs" in decision.reason
 
 
 async def test_provider_checks_the_role_each_permission_needs(db: AsyncSession, team: Team) -> None:

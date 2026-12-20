@@ -52,7 +52,7 @@ async def test_acceptance_an_agent_posts_from_a_repo(
         mine = payload(await folio.call_tool("list_my_submissions", {"status": "pending"}))
         assert [s["title"] for s in mine] == ["Gumball Factory en 5 minutos"]
 
-        # A Folio admin approves it from the queue (REST, as the web app does).
+        # A Docs admin approves it from the queue (REST, as the web app does).
         i = team.instance.headers
         url = f"{API}/submissions/{sent['submission_id']}/approve"
         r = await client.post(url, headers=i, json={})
