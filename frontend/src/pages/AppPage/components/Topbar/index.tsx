@@ -42,9 +42,17 @@ export function Topbar({ project, onMenu }: Props) {
   const segments = pathname.split('/').filter(Boolean);
   const page = segments[0] === 'p' ? PAGES[segments[2] ?? ''] : undefined;
   const ticketKey = segments[0] === 't' ? segments[1]?.toUpperCase() : undefined;
-  // Tickets and a ticket's own page sit under Tickets; everything else under Projects.
-  const inTickets = segments[0] === 'tickets' || segments[0] === 't';
-  const inAgents = segments[0] === 'agents' || segments[0] === 'skills';
+  // The first crumb is the page's section; anything without one sits under Projects.
+  const first = segments[0] ?? '';
+  const section = ['tickets', 't'].includes(first) ? (
+    <Link to="/tickets">{t('nav.tickets')}</Link>
+  ) : ['agents', 'skills', 'prompts'].includes(first) ? (
+    <Link to="/agents">{t('nav.agents')}</Link>
+  ) : first === 'approvals' ? (
+    <Link to="/approvals">{t('approvals.title')}</Link>
+  ) : (
+    <Link to="/">{t('nav.projects')}</Link>
+  );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,13 +78,7 @@ export function Topbar({ project, onMenu }: Props) {
         </IconButton>
       </S.MenuButton>
       <S.Crumbs aria-label={t('nav.breadcrumb')}>
-        {inTickets ? (
-          <Link to="/tickets">{t('nav.tickets')}</Link>
-        ) : inAgents ? (
-          <Link to="/agents">{t('nav.agents')}</Link>
-        ) : (
-          <Link to="/">{t('nav.projects')}</Link>
-        )}
+        {section}
         {current && (
           <>
             <span aria-hidden>/</span>
