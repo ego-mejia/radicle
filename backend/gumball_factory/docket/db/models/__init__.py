@@ -4,7 +4,12 @@ from gumball_factory.docket.db.models.access import (
     SecurityLevel,
     SecurityLevelGrant,
 )
-from gumball_factory.docket.db.models.agents import AgentProfile, AgentTask
+from gumball_factory.docket.db.models.agents import (
+    AgentProfile,
+    AgentTask,
+    PromptStatus,
+    PromptVersion,
+)
 from gumball_factory.docket.db.models.attachments import Attachment
 from gumball_factory.docket.db.models.boards import (
     Board,
@@ -122,6 +127,8 @@ __all__ = [
     "ProjectMember",
     "ProjectRole",
     "ProjectRolePermission",
+    "PromptStatus",
+    "PromptVersion",
     "RemainingMode",
     "Resolution",
     "RuleKind",
