@@ -241,7 +241,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Agents
+         * @description Every agent with its department, role and color.
+         */
+        get: operations["list_agents_api_v1_agents_get"];
         put?: never;
         /**
          * Create Agent
@@ -252,6 +256,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent */
+        get: operations["get_agent_api_v1_agents__handle__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Agent */
+        patch: operations["patch_agent_api_v1_agents__handle__patch"];
         trace?: never;
     };
     "/api/v1/assistant/chat": {
@@ -5597,6 +5619,46 @@ export interface components {
             /** Mcp Url */
             mcp_url: string;
             token: components["schemas"]["TokenCreated"];
+        };
+        /** AgentOut */
+        AgentOut: {
+            /**
+             * Color
+             * @description Hex color of the agent's figure; null uses the default
+             */
+            color: string | null;
+            /** Created At */
+            created_at: string;
+            /**
+             * Department
+             * @description Free text; the Agents screen groups by it
+             */
+            department: string;
+            /** Display Name */
+            display_name: string;
+            /** Handle */
+            handle: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Mcp Tools
+             * @description MCP tools it may call; null means all
+             */
+            mcp_tools: string[] | null;
+            /** Role */
+            role: string;
+        };
+        /** AgentProfilePatch */
+        AgentProfilePatch: {
+            /**
+             * Color
+             * @description Hex like #C6F432; null clears it
+             */
+            color?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Role */
+            role?: string | null;
         };
         /** AiAvailabilityOut */
         AiAvailabilityOut: {
@@ -13801,6 +13863,26 @@ export interface operations {
             };
         };
     };
+    list_agents_api_v1_agents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"][];
+                };
+            };
+        };
+    };
     create_agent_api_v1_agents_post: {
         parameters: {
             query?: never;
@@ -13821,6 +13903,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_api_v1_agents__handle__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_agent_api_v1_agents__handle__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentOut"];
                 };
             };
             /** @description Validation Error */
