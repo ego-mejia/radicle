@@ -15,6 +15,9 @@ class AgentOut(Output):
     role: str
     color: str | None = Field(description="Hex color of the agent's figure; null uses the default")
     mcp_tools: list[str] | None = Field(description="MCP tools it may call; null means all")
+    prompt_in_use: int | None = Field(description="Number of the prompt version it loads")
+    prompts_pending: int = Field(description="Prompt versions waiting for a decision")
+    tasks_enabled: int = Field(description="Standing tasks that are on")
     created_at: UtcDatetime
 
     @classmethod
@@ -28,6 +31,9 @@ class AgentOut(Output):
             role=profile.role if profile else "",
             color=profile.color if profile else None,
             mcp_tools=user.mcp_tools,
+            prompt_in_use=view.prompt_in_use,
+            prompts_pending=view.prompts_pending,
+            tasks_enabled=view.tasks_enabled,
             created_at=user.created_at,
         )
 

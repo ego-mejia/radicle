@@ -5745,8 +5745,23 @@ export interface components {
              * @description MCP tools it may call; null means all
              */
             mcp_tools: string[] | null;
+            /**
+             * Prompt In Use
+             * @description Number of the prompt version it loads
+             */
+            prompt_in_use: number | null;
+            /**
+             * Prompts Pending
+             * @description Prompt versions waiting for a decision
+             */
+            prompts_pending: number;
             /** Role */
             role: string;
+            /**
+             * Tasks Enabled
+             * @description Standing tasks that are on
+             */
+            tasks_enabled: number;
         };
         /** AgentProfilePatch */
         AgentProfilePatch: {
