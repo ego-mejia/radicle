@@ -3373,6 +3373,16 @@
     "notFound": "No hay una skill con ese nombre.",
     "lines_one": "{{count}} línea",
     "lines_other": "{{count}} líneas",
+    "agents": "Agentes que la cargan",
+    "nobody": "Nadie la usa todavía.",
+    "versions": "Versiones",
+    "noNote": "Sin nota",
+    "status": {
+      "draft": "Borrador",
+      "in_review": "Por aprobar",
+      "approved": "Aprobada",
+      "rejected": "Rechazada"
+    },
     "state": {
       "ok": "En uso: v{{n}}",
       "review": "Por aprobar",
@@ -3381,6 +3391,12 @@
     "when": "Cuándo la carga un agente",
     "whenHint": "Es la descripción de SKILL.md: el agente la lee y decide si la necesita.",
     "instructions": "Instrucciones",
-    "files": "Código y archivos"
+    "files": "Código y archivos",
+    "tests": {
+      "title": "Pruebas",
+      "none": "La v{{n}} todavía no tiene pruebas corridas. Pídele a tu Claude que las corra.",
+      "ran": "v{{n}} · {{when}}",
+      "console": "Consola de la última corrida"
+    }
   }
 }
