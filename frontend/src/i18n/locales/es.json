@@ -3367,5 +3367,20 @@
       "whatHint": "Por ejemplo: revisar los tickets bloqueados",
       "add": "Agregar"
     }
+  },
+  "skills": {
+    "title": "Skills",
+    "notFound": "No hay una skill con ese nombre.",
+    "lines_one": "{{count}} línea",
+    "lines_other": "{{count}} líneas",
+    "state": {
+      "ok": "En uso: v{{n}}",
+      "review": "Por aprobar",
+      "draft": "Borrador"
+    },
+    "when": "Cuándo la carga un agente",
+    "whenHint": "Es la descripción de SKILL.md: el agente la lee y decide si la necesita.",
+    "instructions": "Instrucciones",
+    "files": "Código y archivos"
   }
 }
