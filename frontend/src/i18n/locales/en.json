@@ -296,7 +296,34 @@
     },
     "editTitle": "Edit {{key}}",
     "keyFixed": "The key cannot change: ticket keys depend on it.",
-    "saved": "{{key}} saved"
+    "saved": "{{key}} saved",
+    "areas": {
+      "title": "Areas",
+      "hint": "Tasks and bugs go in an area. Pick an icon and a color for each; you can change them later in Settings.",
+      "name": "Area name",
+      "placeholder": "For example: Backend",
+      "unnamed": "New area",
+      "add": "Add area",
+      "remove": "Remove {{name}}",
+      "color": "Color of {{name}}",
+      "colors": {
+        "lime": "Lime",
+        "green": "Green",
+        "teal": "Teal",
+        "blue": "Blue",
+        "violet": "Violet",
+        "magenta": "Magenta",
+        "red": "Red",
+        "orange": "Orange",
+        "amber": "Amber",
+        "gray": "Gray"
+      },
+      "suggested": {
+        "product": "Product",
+        "engineering": "Engineering",
+        "design": "Design"
+      }
+    }
   },
   "board": {
     "filters": "Filters",
