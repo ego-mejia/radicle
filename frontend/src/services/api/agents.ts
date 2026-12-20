@@ -6,12 +6,14 @@ type S = components['schemas'];
 export type Agent = S['AgentOut'];
 export type AgentTask = S['AgentTaskOut'];
 export type PromptVersion = S['PromptVersionOut'];
+export type EvalCase = S['EvalCaseOut'];
 
 export const agentKeys = {
   all: ['agents'] as const,
   detail: (handle: string) => ['agents', handle] as const,
   tasks: (handle: string) => ['agents', handle, 'tasks'] as const,
   prompts: (handle: string) => ['agents', handle, 'prompts'] as const,
+  evals: (handle: string) => ['agents', handle, 'evals'] as const,
 };
 
 const path = (handle: string) => ({ params: { path: { handle } } });
@@ -83,4 +85,19 @@ export async function decidePromptVersion(
       ? await api.POST('/api/v1/agents/{handle}/prompt-versions/{number}/approve', params)
       : await api.POST('/api/v1/agents/{handle}/prompt-versions/{number}/reject', params),
   );
+}
+
+export async function fetchEvalCases(handle: string): Promise<EvalCase[]> {
+  return unwrap(await api.GET('/api/v1/agents/{handle}/eval-cases', path(handle)));
+}
+
+export async function addEvalCase(handle: string, body: S['EvalCaseCreate']): Promise<EvalCase> {
+  return unwrap(await api.POST('/api/v1/agents/{handle}/eval-cases', { ...path(handle), body }));
+}
+
+export async function deleteEvalCase(handle: string, id: string): Promise<void> {
+  const r = await api.DELETE('/api/v1/agents/{handle}/eval-cases/{case_id}', {
+    params: { path: { handle, case_id: id } },
+  });
+  if (r.error) unwrap(r);
 }

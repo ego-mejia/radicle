@@ -3510,6 +3510,27 @@
     "agents": "Agents",
     "hasProposal": "Has a proposal",
     "calm": "{{name}} uses prompt v{{n}} and has no version proposed.",
-    "noPrompt": "{{name}} has no approved prompt yet."
+    "noPrompt": "{{name}} has no approved prompt yet.",
+    "tabs": {
+      "label": "Lab",
+      "compare": "Compare",
+      "cases": "Test cases"
+    },
+    "evals": {
+      "score": "{{passed}} of {{total}} pass",
+      "notRun": "not run yet",
+      "empty": "No test cases yet. Add the situations this agent must get right.",
+      "case": "Case",
+      "actions": "Actions",
+      "expects": "Expects: {{what}}",
+      "pass": "Passes",
+      "fail": "Fails",
+      "remove": "Remove {{name}}",
+      "new": "New case",
+      "name": "Name, e.g. Tests fail",
+      "input": "What the agent is asked, e.g. a ticket",
+      "expected": "What a good answer does",
+      "add": "Add case"
+    }
   }
 }
