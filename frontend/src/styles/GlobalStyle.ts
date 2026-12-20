@@ -27,6 +27,16 @@ export const GlobalStyle = createGlobalStyle`
     -webkit-font-smoothing: antialiased;
   }
 
+  /* App titles in Bricolage Grotesque (ADR 0047); a document's own text stays in Figtree. */
+  h1,
+  h2 {
+    font-family: ${({ theme }) => theme.fonts.title};
+  }
+
+  h1 {
+    font-weight: 800;
+  }
+
   code, kbd, pre {
     font-family: ${({ theme }) => theme.fonts.mono};
     font-variant-ligatures: none;

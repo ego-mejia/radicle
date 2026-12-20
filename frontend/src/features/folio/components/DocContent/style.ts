@@ -41,6 +41,7 @@ export const Flow = styled.div`
 
 export const Heading = styled.h2<{ $level: number }>`
   margin: ${({ theme }) => theme.space.lg} 0 0;
+  font-family: ${({ theme }) => theme.fonts.ui};
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.25;

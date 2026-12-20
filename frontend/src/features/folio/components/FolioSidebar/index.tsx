@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InkAside } from '../../../../components/layout/AppSidebar';
 import * as S from '../../../../components/layout/AppSidebar/style';
 import { SuiteSwitch } from '../../../../components/layout/SuiteSwitch';
 import { Avatar } from '../../../../components/ui/Avatar';
@@ -90,7 +91,7 @@ export function FolioSidebar({ open, onClose }: Props) {
   return (
     <>
       <S.Scrim $open={open} onClick={onClose} />
-      <S.Aside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
+      <InkAside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
         <S.Brand>
           <SuiteSwitch current="folio" />
         </S.Brand>
@@ -200,7 +201,7 @@ export function FolioSidebar({ open, onClose }: Props) {
             },
           ]}
         />
-      </S.Aside>
+      </InkAside>
       <NewSpaceDialog open={newSpace} onOpenChange={setNewSpace} />
     </>
   );
