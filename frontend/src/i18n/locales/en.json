@@ -3115,6 +3115,34 @@
         "export": "Export",
         "admin": "Admin"
       }
+    },
+    "panel": {
+      "label": "Space health",
+      "kpi": {
+        "review": "waiting for your approval",
+        "outdated": "out of date",
+        "draft": "drafts in progress",
+        "published": "published"
+      },
+      "attention": "Needs attention",
+      "allGood": "Everything is published and up to date.",
+      "cols": {
+        "page": "Page",
+        "status": "Status",
+        "why": "Why",
+        "owner": "Owner",
+        "updated": "Updated",
+        "action": "Action"
+      },
+      "why": {
+        "in_review": "Waiting for review",
+        "outdated": "Its verification expired",
+        "draft": "Not published yet"
+      },
+      "review": "Review",
+      "open": "Open",
+      "writers": "Who writes here",
+      "noWriters": "Only the space's admins so far."
     }
   },
   "notifications": {
