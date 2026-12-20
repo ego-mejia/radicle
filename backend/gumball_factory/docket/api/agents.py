@@ -15,8 +15,10 @@ from gumball_factory.docket.api.schemas.agents import (
     AgentTaskCreate,
     AgentTaskOut,
     AgentTaskPatch,
+    PromptVersionCreate,
+    PromptVersionOut,
 )
-from gumball_factory.docket.services import agents
+from gumball_factory.docket.services import agents, prompts
 from gumball_factory.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
 from gumball_factory.platform.services import audit
 
@@ -122,3 +124,64 @@ async def delete_agent_task(handle: str, task_id: UUID, admin: InstanceAdmin, db
         before=before,
     )
     return Response(status_code=204)
+
+
+@router.get("/agents/{handle}/prompt-versions", response_model=list[PromptVersionOut])
+async def list_prompt_versions(handle: str, _: CurrentPrincipal, db: Db) -> list[PromptVersionOut]:
+    """Every version of the agent's prompt, newest first. `in_use` marks the one it loads."""
+    agent = await agents.get_agent(db, handle)
+    versions = await prompts.list_versions(db, agent.user)
+    current = prompts.in_use(versions)
+    return [PromptVersionOut.build(v, in_use=v is current) for v in versions]
+
+
+@router.post("/agents/{handle}/prompt-versions", response_model=PromptVersionOut, status_code=201)
+async def propose_prompt_version(
+    handle: str, body: PromptVersionCreate, principal: CurrentPrincipal, db: Db
+) -> PromptVersionOut:
+    """Propose a new version. It waits in Por aprobar until a person decides."""
+    agent = await agents.get_agent(db, handle)
+    version = await prompts.propose(db, agent.user, principal.user, body=body.body, note=body.note)
+    audit.record(
+        db,
+        principal.user,
+        "agent.prompt_propose",
+        target_type="user",
+        target_id=agent.user.handle,
+        version=version.number,
+        note=version.note,
+    )
+    return PromptVersionOut.build(version, in_use=False)
+
+
+async def _decide(
+    handle: str, number: int, principal: CurrentPrincipal, db: Db, *, approve: bool
+) -> PromptVersionOut:
+    agent = await agents.get_agent(db, handle)
+    version = await prompts.get_version(db, agent.user, number)
+    version = await prompts.decide(db, version, principal.user, approve=approve)
+    audit.record(
+        db,
+        principal.user,
+        "agent.prompt_approve" if approve else "agent.prompt_reject",
+        target_type="user",
+        target_id=agent.user.handle,
+        version=number,
+    )
+    current = prompts.in_use(await prompts.list_versions(db, agent.user))
+    return PromptVersionOut.build(version, in_use=version is current)
+
+
+@router.post("/agents/{handle}/prompt-versions/{number}/approve", response_model=PromptVersionOut)
+async def approve_prompt_version(
+    handle: str, number: int, principal: CurrentPrincipal, db: Db
+) -> PromptVersionOut:
+    """The agent loads this version from now on. Only a person who administers the instance."""
+    return await _decide(handle, number, principal, db, approve=True)
+
+
+@router.post("/agents/{handle}/prompt-versions/{number}/reject", response_model=PromptVersionOut)
+async def reject_prompt_version(
+    handle: str, number: int, principal: CurrentPrincipal, db: Db
+) -> PromptVersionOut:
+    return await _decide(handle, number, principal, db, approve=False)

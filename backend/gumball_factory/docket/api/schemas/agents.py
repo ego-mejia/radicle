@@ -2,6 +2,7 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
+from gumball_factory.docket.db.models import PromptStatus, PromptVersion
 from gumball_factory.docket.services.agents import AgentView
 from gumball_factory.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -55,3 +56,34 @@ class AgentTaskPatch(Input):
     trigger: str | None = Field(default=None, max_length=200)
     action: str | None = Field(default=None, max_length=200)
     enabled: bool | None = None
+
+
+class PromptVersionOut(Output):
+    number: int
+    body: str
+    note: str
+    status: PromptStatus
+    in_use: bool = Field(description="True for the newest approved version")
+    proposed_by: str | None = Field(description="Handle of who proposed it")
+    decided_by: str | None = Field(description="Handle of who approved or rejected it")
+    created_at: UtcDatetime
+    decided_at: UtcDatetime | None
+
+    @classmethod
+    def build(cls, version: PromptVersion, *, in_use: bool) -> "PromptVersionOut":
+        return cls(
+            number=version.number,
+            body=version.body,
+            note=version.note,
+            status=version.status,
+            in_use=in_use,
+            proposed_by=version.proposed_by.handle if version.proposed_by else None,
+            decided_by=version.decided_by.handle if version.decided_by else None,
+            created_at=version.created_at,
+            decided_at=version.decided_at,
+        )
+
+
+class PromptVersionCreate(Input):
+    body: str = Field(max_length=50_000)
+    note: str = Field(default="", max_length=200, description="What changes and why")
