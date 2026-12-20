@@ -89,6 +89,17 @@ Three containers start: `app` (web app, REST API and MCP), `worker` (background 
 > [!TIP]
 > In production, put Gumball Factory behind HTTPS and set `GUMBALL_FACTORY_BASE_URL` to its public URL. Cookies switch to `Secure` on their own.
 
+### On a Mac, without Docker
+
+Gumball Factory also comes as a Mac app (Apple Silicon, macOS 13 or later). It brings its own PostgreSQL and keeps your data in `~/Library/Application Support/Gumball Factory/`. You need Xcode's command line tools, Rust ([rustup](https://rustup.rs)), uv and Node to build it:
+
+```bash
+desktop/scripts/build-mac.sh
+open "desktop/src-tauri/target/release/bundle/dmg/Gumball Factory_0.1.0_aarch64.dmg"
+```
+
+Drag **Gumball Factory** to Applications and open it. The first launch creates the database in about ten seconds and shows the same setup screen. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md).
+
 ## 🟢 Meet Radi
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** That's me! Click me in the bottom-right corner of any page and ask how to do something. My eyes follow your pointer, and I get a little bigger when you hover me.
@@ -397,7 +408,7 @@ Press <kbd>?</kbd> to see every shortcut. The main ones:
 
 Switch between light and dark with the moon button, and between English and Spanish in your profile or from the palette. You can turn shortcuts off in your profile.
 
-**Use it as a desktop app.** Gumball Factory can be installed as its own app, with Radi in the Dock and its own window: in Chrome click **Install** in the address bar, or in Safari choose **File → Add to Dock**.
+**Use it as a desktop app.** On a Mac, build the native app (see [On a Mac, without Docker](#on-a-mac-without-docker)): it runs everything locally, with Radi in the Dock. To keep using a server instead, install it from the browser: in Chrome click **Install** in the address bar, or in Safari choose **File → Add to Dock**.
 
 ### 15. Folio: your team's docs
 
@@ -560,13 +571,14 @@ Business logic lives only in the services: `backend/gumball_factory/platform/ser
 
 | Part | Needs | Commands |
 | --- | --- | --- |
-| Backend | Python 3.12, [uv](https://docs.astral.sh/uv/), Docker (for tests) | `cd backend && uv sync`, `uv run uvicorn gumball-factory.main:app --reload`, `uv run pytest` |
+| Backend | Python 3.12, [uv](https://docs.astral.sh/uv/), Docker (for tests) | `cd backend && uv sync`, `uv run uvicorn gumball_factory.main:app --reload`, `uv run pytest` |
 | Frontend | Node 22, pnpm 9 | `cd frontend && pnpm install`, `pnpm dev` (proxies to `:8000`), `pnpm check` |
 | Local database | Docker | `docker compose up -d db`, then `cd backend && uv run alembic upgrade head` |
+| Mac app | Xcode command line tools, Rust, uv, Node | `desktop/scripts/build-mac.sh` (see [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md)) |
 
 ```bash
 # Run these before every push (GitHub Actions CI is paused for now)
-cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy gumball-factory && uv run pytest --cov
+cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy gumball_factory && uv run pytest --cov
 cd frontend && pnpm check && pnpm build
 scripts/smoke.sh   # builds the image and runs it from scratch on port 8001
 ```
