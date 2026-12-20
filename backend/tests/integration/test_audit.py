@@ -58,6 +58,12 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/agents", headers=i, json={"handle": "bot", "display_name": "Bot"})
     await client.patch(f"{API}/users/bot", headers=i, json={"display_name": "Bot 2"})
     await client.patch(f"{API}/agents/bot", headers=i, json={"role": "Backend"})
+    task = await client.post(
+        f"{API}/agents/bot/tasks", headers=i, json={"trigger": "Daily", "action": "Check main"}
+    )
+    task_url = f"{API}/agents/bot/tasks/{task.json()['id']}"
+    await client.patch(task_url, headers=i, json={"enabled": False})
+    await client.delete(task_url, headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)

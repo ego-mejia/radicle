@@ -48,3 +48,39 @@ async def test_only_admins_change_agents(client: AsyncClient, admin: Actor) -> N
     assert r.status_code == 403
     r = await client.get("/api/v1/agents/bolt", headers=mona.headers)
     assert r.status_code == 200
+
+
+async def test_standing_tasks(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    url = "/api/v1/agents/bolt/tasks"
+    first = await client.post(
+        url,
+        headers=admin.headers,
+        json={"trigger": "When review asks for changes", "action": "Fix the PR"},
+    )
+    assert first.status_code == 201, first.text
+    second = await client.post(
+        url, headers=admin.headers, json={"trigger": "Every morning", "action": "Check main"}
+    )
+    task_id = second.json()["id"]
+
+    r = await client.patch(f"{url}/{task_id}", headers=admin.headers, json={"enabled": False})
+    assert r.status_code == 200 and r.json()["enabled"] is False
+    r = await client.get(url, headers=admin.headers)
+    assert [(t["action"], t["enabled"]) for t in r.json()] == [
+        ("Fix the PR", True),
+        ("Check main", False),
+    ]
+
+    r = await client.patch(f"{url}/{task_id}", headers=admin.headers, json={"action": " "})
+    assert r.status_code == 422 and r.json()["type"].endswith("/required")
+    r = await client.delete(f"{url}/{task_id}", headers=admin.headers)
+    assert r.status_code == 204
+    r = await client.delete(f"{url}/{task_id}", headers=admin.headers)
+    assert r.status_code == 404 and r.json()["type"].endswith("/task_not_found")
+
+    for i in range(29):
+        r = await client.post(url, headers=admin.headers, json={"trigger": f"T{i}", "action": "A"})
+        assert r.status_code == 201
+    r = await client.post(url, headers=admin.headers, json={"trigger": "One more", "action": "A"})
+    assert r.status_code == 422 and r.json()["type"].endswith("/too_many_tasks")
