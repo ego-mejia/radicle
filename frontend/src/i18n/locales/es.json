@@ -3454,6 +3454,17 @@
       "noProject": "Sin proyecto",
       "create": "Crear borrador",
       "template": "---\nname: {{slug}}\ndescription: {{description}}\n---\n\n# {{name}}\n\n## Pasos\n1. \n\n## Reglas\n- Si algo no está claro, pregunta con ask_human.\n"
+    },
+    "edit": {
+      "open": "Editar",
+      "title": "Editar la skill",
+      "files": "Archivos",
+      "newFile": "Ruta del archivo nuevo",
+      "add": "Archivo",
+      "note": "Qué cambia",
+      "notePlaceholder": "Qué cambia en esta versión",
+      "save": "Guardar borrador",
+      "saved": "Guardado como borrador v{{n}}. Mándalo a aprobar cuando esté listo."
     }
   }
 }
