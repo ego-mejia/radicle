@@ -63,7 +63,7 @@ export function AppNav({ open, onClose }: Props) {
     <>
       <S.Scrim $open={open} onClick={onClose} />
       <InkAside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
-        <OrgLink to="/tickets">
+        <OrgLink to="/approvals">
           <Logo size={26} />
           <span>{t('app.name')}</span>
         </OrgLink>

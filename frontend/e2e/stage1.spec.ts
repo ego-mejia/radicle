@@ -58,6 +58,9 @@ test('login after signing out', async () => {
   await expect(page.getByRole('alert')).toHaveText('Invalid email or password.');
   await page.getByLabel('Password').fill(ADMIN.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/approvals$/);
+  await expect(page.getByRole('heading', { name: 'To approve' })).toBeVisible();
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
 });
 
