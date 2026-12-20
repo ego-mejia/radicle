@@ -6,11 +6,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Added
 
+- Agentes, skills y prompts (ADR 0049): página de Agentes con todos en una fila, y por agente sus tickets, su prompt con versiones, sus permisos del MCP y sus tareas fijas. Catálogo de skills (`SKILL.md` con archivos, borradores, revisión, pruebas y asignación por agente). Laboratorio de prompts que compara la versión propuesta con la que está en uso y guarda casos de prueba con el puntaje de cada versión (migración 0072).
+- **Por aprobar** es la página de inicio (ADR 0047, D3): una bandeja para prompts, skills y páginas de Docs, con el cambio línea por línea y los atajos <kbd>j</kbd>, <kbd>k</kbd>, <kbd>a</kbd> y <kbd>c</kbd>. El login, el SSO, el logo y la app de Mac abren ahí.
+- Sidebar completo: Por aprobar, Radi, Planeación, Tickets y Docs, el grupo Agentes (Agentes, Skills, Prompts) con contadores, proyectos y vistas guardadas. En el teléfono, una barra abajo.
+- MCP: 15 tools nuevas en los grupos *Agentes y prompts* y *Skills* (67 en total).
+- Crear un proyecto con sus áreas (color e ícono) en un solo paso, y un aviso que lleva a crearlos cuando quieres un ticket y no hay proyecto o área.
 - App de Mac (RAD-68, ADR 0048): `desktop/scripts/build-mac.sh` arma `Gumball Factory.app` y su `.dmg` con un shell de Tauri, el servidor congelado con PyInstaller y PostgreSQL 16 con pgvector incluido. Corre todo local, con los datos en `~/Library/Application Support/Gumball Factory/`, y la versión con Docker no cambia.
 - La UI de Gumball Factory queda decidida en la ADR 0047 y en `docs/gumball-factory/ui.md`.
 
 ### Changed
 
+- La app dice Tickets y Docs (nunca Docket ni Folio) y tiene un solo sidebar oscuro; ya no hay switch de apps. Identidad de Gumball Factory: tonos fríos, Bricolage y Figtree. Los spaces de Docs tienen encabezado claro con un selector de space y un panel de salud.
 - El proyecto se llama Gumball Factory (ADR 0046). Cambian el paquete `gumball_factory`, el comando `gumball-factory`, las variables `GUMBALL_FACTORY_*` (las `RADICLE_*` se siguen leyendo con un aviso en el log), las cookies (la sesión abierta no se pierde), los servidores MCP `gumball-factory` y `gumball-factory-folio` con recursos `gumball-factory://`, los headers `Gumball-Factory-*` de los webhooks (los `Radicle-*` se siguen mandando) y los defaults de base, imagen y volumen. Los tokens siguen empezando con `rdc_`.
 
 ### Added
@@ -36,6 +42,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 
+- Docs: el menú `/` abre después de signos de puntuación y desde el botón +, y no abre dentro de links ni de código.
 - Folio: el diálogo Escribir se cierra al abrir la página nueva.
 - Folio: importar el mismo export a otro space ya no actualiza las páginas del primero; el PDF de un doc en español sale en español; el botón Exportar de la lectura ya no se encoge; las reglas de ejemplo salen una vez; Slack muestra las negritas de `/radicle`; los bloques de plugins reciben el idioma de quien lee; crear tickets desde un doc arranca en su proyecto de Docket; el panel Docs de un ticket lista cada doc una vez.
 - Folio: las respuestas del chat se guardan (antes se perdían y dejaban una conexión abierta), también si el lector se va en cuanto llegan; los tickets que crea Folio salen en el idioma del doc; la propuesta de reescritura de la IA ya no tapa los botones de comentar y crear ticket; las tareas del editor alinean su texto con la casilla; el menú ⋯ de la página muestra su icono.
