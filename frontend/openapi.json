@@ -149,9 +149,31 @@
             "description": "MCP tools it may call; null means all",
             "title": "Mcp Tools"
           },
+          "prompt_in_use": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of the prompt version it loads",
+            "title": "Prompt In Use"
+          },
+          "prompts_pending": {
+            "description": "Prompt versions waiting for a decision",
+            "title": "Prompts Pending",
+            "type": "integer"
+          },
           "role": {
             "title": "Role",
             "type": "string"
+          },
+          "tasks_enabled": {
+            "description": "Standing tasks that are on",
+            "title": "Tasks Enabled",
+            "type": "integer"
           }
         },
         "required": [
@@ -162,6 +184,9 @@
           "role",
           "color",
           "mcp_tools",
+          "prompt_in_use",
+          "prompts_pending",
+          "tasks_enabled",
           "created_at"
         ],
         "title": "AgentOut",

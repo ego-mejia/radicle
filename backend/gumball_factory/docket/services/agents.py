@@ -2,12 +2,19 @@
 
 import re
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from sqlalchemy import func, select
+from sqlalchemy import Row, Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gumball_factory.docket.db.models import AgentProfile, AgentTask, User, UserKind
+from gumball_factory.docket.db.models import (
+    AgentProfile,
+    AgentTask,
+    PromptStatus,
+    PromptVersion,
+    User,
+    UserKind,
+)
 from gumball_factory.platform.errors import NotFound, ValidationFailed
 
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -18,6 +25,10 @@ MAX_TASKS = 30
 class AgentView:
     user: User
     profile: AgentProfile | None
+    # The summary the Agents page shows on each card.
+    prompt_in_use: int | None = None
+    prompts_pending: int = 0
+    tasks_enabled: int = 0
 
 
 @dataclass(frozen=True)
@@ -29,31 +40,53 @@ class ProfileChanges:
     color: str | None = None
 
 
+def _agents() -> Select[User, AgentProfile | None, int | None, int, int]:
+    """Agents with their profile and summary: prompt in use, prompts waiting, active tasks."""
+    prompts = select(PromptVersion.number).where(PromptVersion.agent_id == User.id)
+    in_use = (
+        prompts.where(PromptVersion.status == PromptStatus.approved)
+        .order_by(PromptVersion.number.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
+    pending = (
+        select(func.count())
+        .where(PromptVersion.agent_id == User.id, PromptVersion.status == PromptStatus.proposed)
+        .scalar_subquery()
+    )
+    tasks = (
+        select(func.count())
+        .where(AgentTask.agent_id == User.id, AgentTask.enabled.is_(True))
+        .scalar_subquery()
+    )
+    return (
+        select(User, AgentProfile, in_use, pending, tasks)
+        .outerjoin(AgentProfile, AgentProfile.user_id == User.id)
+        .where(User.kind == UserKind.agent)
+    )
+
+
+def _view(row: Row[User, AgentProfile | None, int | None, int, int]) -> AgentView:
+    user, profile, in_use, pending, tasks = row
+    return AgentView(user, profile, in_use, pending or 0, tasks or 0)
+
+
 async def list_agents(db: AsyncSession) -> list[AgentView]:
     """Every agent with its profile, active ones first, then by name."""
     rows = await db.execute(
-        select(User, AgentProfile)
-        .outerjoin(AgentProfile, AgentProfile.user_id == User.id)
-        .where(User.kind == UserKind.agent)
-        .order_by(User.is_active.desc(), func.lower(User.display_name), User.handle)
+        _agents().order_by(User.is_active.desc(), func.lower(User.display_name), User.handle)
     )
-    return [AgentView(user=u, profile=p) for u, p in rows]
+    return [_view(row) for row in rows]
 
 
 async def get_agent(db: AsyncSession, handle: str) -> AgentView:
-    row = (
-        await db.execute(
-            select(User, AgentProfile)
-            .outerjoin(AgentProfile, AgentProfile.user_id == User.id)
-            .where(User.handle == handle.lstrip("@"), User.kind == UserKind.agent)
-        )
-    ).first()
+    row = (await db.execute(_agents().where(User.handle == handle.lstrip("@")))).first()
     if row is None:
         raise NotFound(
             f"No agent @{handle.lstrip('@')}. GET /api/v1/agents lists them.",
             code="agent_not_found",
         )
-    return AgentView(user=row[0], profile=row[1])
+    return _view(row)
 
 
 def _text(value: str, field: str, limit: int) -> str:
@@ -89,7 +122,7 @@ async def update_profile(db: AsyncSession, agent: AgentView, changes: ProfileCha
         profile.color = _color(changes.color)
     db.add(profile)
     await db.flush()
-    return AgentView(user=agent.user, profile=profile)
+    return replace(agent, profile=profile)
 
 
 async def list_tasks(db: AsyncSession, agent: User) -> list[AgentTask]:
