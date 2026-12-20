@@ -3457,8 +3457,9 @@ export interface paths {
         put?: never;
         /**
          * Chat Command
-         * @description Slack slash commands (`/gumball-factory search …`, `/gumball-factory ask …`) and Teams outgoing
-         *     webhooks. The answer uses the permissions of the Gumball Factory user behind the sender.
+         * @description Slack slash commands (`/gumball-factory search …`, `/gumball-factory ask …`) and Teams
+         *     outgoing webhooks. The answer uses the permissions of the Gumball Factory user behind the
+         *     sender.
          */
         post: operations["chat_command_api_v1_hooks_chat__integration_id__command_post"];
         delete?: never;
@@ -3817,7 +3818,8 @@ export interface paths {
         put?: never;
         /**
          * Create Project
-         * @description Create a project from a template (Gumball Factory default if none) and make you its admin.
+         * @description Create a project from a template (Gumball Factory default if none), with the areas you
+         *     list, and make you its admin.
          */
         post: operations["create_project_api_v1_projects_post"];
         delete?: never;
@@ -10296,6 +10298,11 @@ export interface components {
         Priority: "highest" | "high" | "medium" | "low" | "lowest";
         /** ProjectCreate */
         ProjectCreate: {
+            /**
+             * Areas
+             * @description Areas to create with the project. One the template already has keeps its place and takes the color and icon you send.
+             */
+            areas?: components["schemas"]["AreaCreate"][];
             /**
              * Description Md
              * @default

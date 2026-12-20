@@ -46,7 +46,8 @@ async def list_projects(
 
 @router.post("", response_model=ProjectDetail, status_code=201)
 async def create_project(body: ProjectCreate, principal: CurrentPrincipal, db: Db) -> ProjectDetail:
-    """Create a project from a template (Gumball Factory default if none) and make you its admin."""
+    """Create a project from a template (Gumball Factory default if none), with the areas you
+    list, and make you its admin."""
     project = await projects.create_project(
         db,
         principal.user,
@@ -55,6 +56,7 @@ async def create_project(body: ProjectCreate, principal: CurrentPrincipal, db: D
         description_md=body.description_md,
         template_id=body.template_id,
         template_mode=body.template_mode,
+        areas=[projects.NewArea(a.name, a.color, a.icon) for a in body.areas],
     )
     audit.record(
         db,
