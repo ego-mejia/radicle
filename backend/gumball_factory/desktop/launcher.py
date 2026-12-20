@@ -18,6 +18,10 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import uvicorn
 
 log = logging.getLogger(__name__)
 
@@ -239,12 +243,30 @@ def run(argv: Sequence[str] = ()) -> None:
         pg.stop()
 
 
-def serve(port: int) -> None:
+# Seconds the server waits for open connections (the MCP client, a browser tab) before it
+# closes them. The Mac app kills the server 15 s after asking it to stop, which would leave
+# Postgres and the worker running.
+SHUTDOWN_GRACE = 5
+
+
+def server_config(port: int) -> "uvicorn.Config":
     import uvicorn
 
     from gumball_factory.main import app
 
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info"))
+    return uvicorn.Config(
+        app,
+        host="127.0.0.1",
+        port=port,
+        log_level="info",
+        timeout_graceful_shutdown=SHUTDOWN_GRACE,
+    )
+
+
+def serve(port: int) -> None:
+    import uvicorn
+
+    server = uvicorn.Server(server_config(port))
     stop = threading.Event()
     watch_parent(stop)
 

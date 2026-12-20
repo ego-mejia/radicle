@@ -87,3 +87,12 @@ def test_postgres_init_start_and_stop_call_the_bundled_tools(
     assert "--auth=scram-sha-256" in calls[0]
     assert "-p 47801 -k '' -c listen_addresses=127.0.0.1" in calls[1]
     assert calls[2][-1] == "stop"
+
+
+def test_server_closes_lingering_connections_before_the_app_kills_it() -> None:
+    config = launcher.server_config(47800)
+    assert config.host == "127.0.0.1"
+    assert config.port == 47800
+    # The Mac app sends SIGTERM and kills the server 15 s later (desktop/src-tauri).
+    assert config.timeout_graceful_shutdown == launcher.SHUTDOWN_GRACE
+    assert launcher.SHUTDOWN_GRACE < 15
