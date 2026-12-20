@@ -7,21 +7,21 @@ export const Trigger = styled.button`
   gap: 10px;
   min-height: 40px;
   padding: 4px 12px 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid ${({ theme }) => theme.color.border};
   border-radius: ${({ theme }) => theme.radius.full};
-  background: rgba(255, 255, 255, 0.06);
-  color: ${({ theme }) => theme.color.heroMuted};
+  background: ${({ theme }) => theme.color.surface};
+  color: ${({ theme }) => theme.color.textMuted};
   font: inherit;
   font-size: ${({ theme }) => theme.fontSize.md};
   cursor: pointer;
 
   &:hover,
   &[data-state='open'] {
-    border-color: rgba(255, 255, 255, 0.35);
+    background: ${({ theme }) => theme.color.surface2};
   }
 
   b {
-    color: ${({ theme }) => theme.color.accentFill};
+    color: ${({ theme }) => theme.color.text};
   }
 `;
 
@@ -35,7 +35,7 @@ export const Ring = styled.span<{ $admin: boolean }>`
   border-radius: ${({ theme }) => theme.radius.full};
   margin-left: -5px;
   box-shadow:
-    0 0 0 2px ${({ theme }) => theme.color.hero},
+    0 0 0 2px ${({ theme }) => theme.color.surface},
     ${({ $admin, theme }) => ($admin ? `0 0 0 4px ${theme.color.accentFill}` : '0 0 0 0 transparent')};
 
   &:first-child {
@@ -55,7 +55,7 @@ export const More = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 2px ${({ theme }) => theme.color.hero};
+  box-shadow: 0 0 0 2px ${({ theme }) => theme.color.surface};
 `;
 
 export const Summary = styled.span`
