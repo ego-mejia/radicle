@@ -261,7 +261,7 @@ def default_grants(space: FolioSpace, creator: User) -> Iterable[FolioSpaceGrant
 async def require_create(db: AsyncSession, user: User, space: FolioSpace) -> None:
     if "create" not in await space_permissions(db, user, space):
         raise Forbidden(
-            f"You can't write in {space.name}: it takes the Folio creator role and the create "
+            f"You can't write in {space.name}: it takes the Docs creator role and the create "
             "permission in the space. A space admin can give it in the space's permissions.",
             code="space_permission_denied",
         )

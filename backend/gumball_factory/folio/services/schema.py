@@ -121,7 +121,7 @@ TICKET_KEY = re.compile(r"^[A-Z][A-Z0-9]{1,9}-\d{1,9}$")
 
 def _check_ticket(path: str, attrs: dict[str, Any]) -> None:
     if not TICKET_KEY.fullmatch(str(attrs.get("key", ""))):
-        raise SchemaError(f"{path}.attrs.key", "is a Docket ticket key in capitals, like PA-4")
+        raise SchemaError(f"{path}.attrs.key", "is a ticket key in capitals, like PA-4")
 
 
 def _check_database_view(path: str, attrs: dict[str, Any]) -> None:

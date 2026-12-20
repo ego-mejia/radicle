@@ -232,4 +232,4 @@ async def test_every_tool_explains_missing_access(
     async with folio_mcp(client, team.agent) as folio:
         for tool, args in calls.items():
             text = error_text(await folio.call_tool(tool, args))
-            assert "no access to Folio" in text, (tool, text)
+            assert "no access to Docs" in text, (tool, text)

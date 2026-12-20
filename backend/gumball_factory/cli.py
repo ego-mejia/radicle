@@ -47,7 +47,7 @@ def _folio(command: str) -> None:
         async with get_sessionmaker()() as db:
             count = await rag.reembed_missing(db)
             await db.commit()
-        print(f"{count} Folio chunks embedded")
+        print(f"{count} Docs chunks embedded")
         await dispose_engine()
 
     asyncio.run(run())
@@ -63,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
         "backfill-snapshots", help="Recompute daily status counts from a date until today"
     )
     snapshots.add_argument("--from", dest="start", required=True, help="YYYY-MM-DD")
-    folio = commands.add_parser("folio", help="Folio maintenance")
+    folio = commands.add_parser("folio", help="Docs maintenance")
     folio_commands = folio.add_subparsers(dest="folio_command", required=True)
     folio_commands.add_parser(
         "reembed", help="Embed search chunks that have no vector yet (after setting a provider)"
