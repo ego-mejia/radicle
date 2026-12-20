@@ -100,6 +100,12 @@ export const Fact = styled.a`
   text-decoration: none;
   min-width: 0;
 
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   b {
     color: ${({ theme }) => theme.color.text};
     font-size: ${({ theme }) => theme.fontSize.lg};

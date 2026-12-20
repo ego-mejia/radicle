@@ -16,8 +16,10 @@ export function AgentFigure({ color, size = 44, expression = 'idle', label }: Pr
     const rig = { ...RIG, body, shade: tint(body, -0.38), light: tint(body, 0.45) };
     const engine = new Engine(rig);
     engine.setExpression(expression);
-    // Let the expression settle so the still frame shows it fully.
-    return renderRadi(rig, engine.step(1), `agent-${id}`);
+    // Let the expression settle in small steps: one big step makes the springs overshoot.
+    let frame = engine.step(1 / 60);
+    for (let i = 0; i < 59; i++) frame = engine.step(1 / 60);
+    return renderRadi(rig, frame, `agent-${id}`);
   }, [body, expression, id]);
   return (
     <S.Figure
