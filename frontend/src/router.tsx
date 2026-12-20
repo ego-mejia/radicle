@@ -3,6 +3,7 @@ import { createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { AdminView } from './features/admin/views/AdminView';
 import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
+import { AgentsView } from './features/agents/views/AgentsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
 import { LoginView } from './features/auth/views/LoginView';
 import { SetupView } from './features/auth/views/SetupView';
@@ -291,6 +292,12 @@ const linkChatRoute = createRoute({
   component: LinkChatView,
 });
 
+const agentsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/agents',
+  component: AgentsView,
+});
+
 const agentRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/agents/$handle',
@@ -361,6 +368,7 @@ const routeTree = rootRoute.addChildren([
     myTicketsRoute,
     profileRoute,
     linkChatRoute,
+    agentsRoute,
     agentRoute,
     adminRoute,
     templateRoute,
