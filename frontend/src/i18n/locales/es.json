@@ -2906,7 +2906,8 @@
           "editor": "Todo el equipo puede escribir en este space.",
           "admin": "Todo el equipo administra este space."
         }
-      }
+      },
+      "switch": "Cambiar de espacio"
     },
     "sections": {
       "specs": {
