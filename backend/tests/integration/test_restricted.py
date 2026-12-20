@@ -544,6 +544,12 @@ READ_TOOLS = {
     "get_report": {"type": "time", "project": "PA"},
     "next_ticket": {"project": "PA"},
     "list_inbox": {"project": "PA"},
+    "list_approvals": {},
+    "get_prompt": {"agent": "agent-backend"},
+    "list_agent_tasks": {"agent": "agent-backend"},
+    "list_skills": {},
+    "get_skill": {"slug": "nope"},
+    "run_skill_test": {"slug": "nope"},
 }
 
 

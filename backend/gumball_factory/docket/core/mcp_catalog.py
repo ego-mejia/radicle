@@ -64,6 +64,23 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "discard_inbox_item",
         "mark_inbox_duplicate",
     ),
+    "agents": (
+        "list_approvals",
+        "get_prompt",
+        "propose_prompt_version",
+        "approve_prompt_version",
+        "list_agent_tasks",
+    ),
+    "skills": (
+        "list_skills",
+        "get_skill",
+        "create_skill",
+        "update_skill_file",
+        "submit_skill_version",
+        "run_skill_test",
+        "approve_skill_version",
+        "assign_skill",
+    ),
 }
 
 TOOLS: tuple[str, ...] = tuple(name for names in GROUPS.values() for name in names)
@@ -94,6 +111,11 @@ READ_ONLY: frozenset[str] = frozenset(
         "get_milestone_progress",
         "get_report",
         "list_inbox",
+        "list_approvals",
+        "get_prompt",
+        "list_agent_tasks",
+        "list_skills",
+        "get_skill",
     }
 )
 
