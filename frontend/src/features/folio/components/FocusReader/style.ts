@@ -111,6 +111,8 @@ export const Kicker = styled.span`
 
 export const Title = styled.h1`
   margin: 0;
+  font-family: ${({ theme }) => theme.fonts.ui};
+  font-weight: 700;
   font-size: 42px;
   line-height: 1.1;
   letter-spacing: -0.025em;

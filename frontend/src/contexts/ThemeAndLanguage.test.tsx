@@ -34,14 +34,14 @@ describe('theme and language', () => {
     expect(document.documentElement.lang).toBe('es');
   });
 
-  it('switches to the dark lime palette and remembers it', async () => {
+  it('switches to the cool dark palette and remembers it', async () => {
     renderWithProviders(<Probe />);
     const button = await screen.findByRole('button', { name: 'toggle' });
     const before = screen.getByTestId('mode').textContent;
     await act(async () => button.click());
     const after = screen.getByTestId('mode').textContent;
     expect(after).not.toBe(before);
-    expect(screen.getByTestId('bg')).toHaveTextContent(after === 'dark' ? '#0E0F11' : '#F5F6F8');
+    expect(screen.getByTestId('bg')).toHaveTextContent(after === 'dark' ? '#111419' : '#F6F8FB');
     expect(localStorage.getItem('gumball-factory.theme')).toBe(after);
   });
 

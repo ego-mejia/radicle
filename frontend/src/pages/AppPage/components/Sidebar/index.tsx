@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, createLink } from '@tanstack/react-router';
 import { FolderKanban, Inbox, LayoutDashboard, LogOut, Shield, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { InkAside } from '../../../../components/layout/AppSidebar';
 import { SuiteSwitch } from '../../../../components/layout/SuiteSwitch';
 import { Avatar } from '../../../../components/ui/Avatar';
 import { Menu } from '../../../../components/ui/Menu';
@@ -33,7 +34,7 @@ export function Sidebar({ open, onClose }: Props) {
   return (
     <>
       <S.Scrim $open={open} onClick={onClose} />
-      <S.Aside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
+      <InkAside $open={open} onClick={(e) => (e.target as HTMLElement).closest('a') && onClose()}>
         <S.Brand>
           <SuiteSwitch current="docket" />
         </S.Brand>
@@ -104,7 +105,7 @@ export function Sidebar({ open, onClose }: Props) {
             },
           ]}
         />
-      </S.Aside>
+      </InkAside>
     </>
   );
 }

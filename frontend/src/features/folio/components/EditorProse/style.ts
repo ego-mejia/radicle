@@ -38,6 +38,8 @@ export const Prose = styled.div`
   h2,
   h3,
   h4 {
+    font-family: ${({ theme }) => theme.fonts.ui};
+    font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.015em;
     margin: ${({ theme }) => theme.space.xl} 0 0;
