@@ -3367,5 +3367,20 @@
       "whatHint": "For example: check the blocked tickets",
       "add": "Add"
     }
+  },
+  "skills": {
+    "title": "Skills",
+    "notFound": "There is no skill with that name.",
+    "lines_one": "{{count}} line",
+    "lines_other": "{{count}} lines",
+    "state": {
+      "ok": "In use: v{{n}}",
+      "review": "To approve",
+      "draft": "Draft"
+    },
+    "when": "When an agent loads it",
+    "whenHint": "It is the description in SKILL.md: the agent reads it and decides whether it needs the skill.",
+    "instructions": "Instructions",
+    "files": "Code and files"
   }
 }
