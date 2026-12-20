@@ -10,6 +10,11 @@ class SkillFile(Input):
     content: str
 
 
+class SkillFileOut(Output):
+    path: str
+    content: str
+
+
 class SkillVersionOut(Output):
     number: int
     status: SkillStatus
@@ -35,6 +40,19 @@ class SkillVersionOut(Output):
             tests_passed=v.tests_passed,
             tests_total=v.tests_total,
             tested_at=v.tested_at,
+        )
+
+
+class SkillVersionDetail(SkillVersionOut):
+    files: list[SkillFileOut]
+    test_log: str | None
+
+    @classmethod
+    def build(cls, v: SkillVersion) -> "SkillVersionDetail":
+        return cls(
+            **SkillVersionOut.build(v).model_dump(),
+            files=[SkillFileOut(**f) for f in v.files],
+            test_log=v.test_log,
         )
 
 
@@ -83,3 +101,14 @@ class SkillCreate(Input):
     when_to_use: str = Field(default="", max_length=1000, description="When an agent loads it")
     project: str | None = Field(default=None, description="Project key, as a label")
     files: list[SkillFile] = Field(max_length=50)
+
+
+class SkillDraft(Input):
+    files: list[SkillFile] = Field(max_length=50)
+    note: str = Field(default="", max_length=200, description="What changes in this version")
+
+
+class SkillTestResult(Input):
+    passed: int = Field(ge=0)
+    total: int = Field(ge=0)
+    log: str = Field(default="", max_length=20_000, description="The console of the run")

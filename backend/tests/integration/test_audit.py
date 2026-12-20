@@ -72,6 +72,14 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(
         f"{API}/skills", headers=i, json={"slug": "diagrams", "name": "Diagrams", "files": files}
     )
+    await client.post(f"{API}/skills/diagrams/versions", headers=i, json={"files": files})
+    v1 = f"{API}/skills/diagrams/versions/1"
+    await client.post(f"{v1}/test-results", headers=i, json={"passed": 1, "total": 1})
+    await client.post(f"{v1}/submit", headers=i)
+    await client.post(f"{v1}/approve", headers=i)
+    await client.post(f"{API}/skills/diagrams/versions", headers=i, json={"files": files})
+    await client.post(f"{API}/skills/diagrams/versions/2/submit", headers=i)
+    await client.post(f"{API}/skills/diagrams/versions/2/reject", headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)
