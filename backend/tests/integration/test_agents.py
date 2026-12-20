@@ -1,0 +1,50 @@
+from httpx import AsyncClient
+
+from tests.conftest import Actor, bearer_for_new_human, new_agent
+
+
+async def test_list_and_get_agents_with_profile(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    await new_agent(client, admin, "atlas")
+    r = await client.patch(
+        "/api/v1/agents/bolt",
+        headers=admin.headers,
+        json={"department": "Backend", "role": "Backend developer", "color": "#f0a33a"},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["color"] == "#F0A33A"
+
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.get("/api/v1/agents", headers=mona.headers)
+    assert r.status_code == 200
+    by_handle = {a["handle"]: a for a in r.json()}
+    assert list(by_handle) == ["atlas", "bolt"]
+    assert by_handle["bolt"]["department"] == "Backend"
+    assert by_handle["atlas"] == {**by_handle["atlas"], "department": "", "role": "", "color": None}
+
+    r = await client.get("/api/v1/agents/@bolt", headers=mona.headers)
+    assert r.json()["role"] == "Backend developer"
+
+    r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"color": None})
+    assert r.json()["color"] is None and r.json()["department"] == "Backend"
+
+
+async def test_agent_errors(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    r = await client.get("/api/v1/agents/nobody", headers=admin.headers)
+    assert r.status_code == 404 and r.json()["type"].endswith("/agent_not_found")
+    r = await client.get("/api/v1/agents/fernando", headers=admin.headers)
+    assert r.status_code == 404, "a human is not an agent"
+    r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"color": "lime"})
+    assert r.status_code == 422 and r.json()["type"].endswith("/invalid_color")
+    r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"tier": "alfa"})
+    assert r.status_code == 422
+
+
+async def test_only_admins_change_agents(client: AsyncClient, admin: Actor) -> None:
+    await new_agent(client, admin, "bolt")
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.patch("/api/v1/agents/bolt", headers=mona.headers, json={"role": "Boss"})
+    assert r.status_code == 403
+    r = await client.get("/api/v1/agents/bolt", headers=mona.headers)
+    assert r.status_code == 200
