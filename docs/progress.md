@@ -965,3 +965,26 @@ Pendiente:
 - Exportar a PDF en la app (no lleva el driver de Playwright).
 - Build para Intel o universal.
 - Widgets, barra de menús con el avance de los flows y notificaciones del sistema.
+
+## Gumball Factory: UI, agentes, skills y prompts
+
+Del 20 de diciembre de 2026. La UI sale de la ADR 0047 y de `docs/gumball-factory/ui.md`; agentes, prompts y skills como datos, de la ADR 0049 (#493). La lista que se revisa en la app de Mac es RAD-157.
+
+- **Identidad y nombres:** sidebar oscuro con tonos fríos, Bricolage y Figtree (#476). La app dice Tickets y Docs (#478, #483), con un solo sidebar para las dos (#480, #481) y sin switch de apps (#482). Tickets abre los tickets abiertos de todos los proyectos (#479).
+- **Proyectos fáciles:** crear un proyecto con sus áreas, color e ícono en un paso (#484, #486), desde el sidebar (#487), y un aviso que lleva a crearlos al querer un ticket sin proyecto o área (#488).
+- **Docs:** el menú `/` abre tras puntuación y desde el botón + (#489, #490); encabezado claro del space con selector (#491) y panel de salud (#492).
+- **Agentes (backend):** perfiles, tareas fijas, versiones del prompt y resumen por agente (#494 a #497). **UI:** página del agente con tickets, Prompt, Permisos y Tareas (#498 a #500) y la página de Agentes con todos en una fila y Nuevo agente (#501 a #503).
+- **Skills:** modelo, borradores, revisión, resultados de pruebas y asignación (#504 a #506). Página de la skill, agentes y versiones, catálogo, acciones (mandar, aprobar, asignar, crear) y editor de archivos (#507 a #511).
+- **Por aprobar:** revisión de un prompt contra el que está en uso (#512) y la bandeja de prompts, skills y páginas de Docs con j/k/a/c (#513). Es la página de inicio: login, SSO, logo y app de Mac (#521).
+- **Prompts:** laboratorio que compara la propuesta de cada agente (#514); set de evaluación por agente con resultados por versión (#518, migración 0072) y su pestaña Casos de prueba (#520).
+- **Navegación:** sidebar completo con Por aprobar, Radi, Planeación, Tickets, Docs y el grupo Agentes con contadores (#515); barra abajo en el teléfono (#516).
+- **MCP:** 15 tools nuevas en los grupos Agentes y prompts y Skills (#517, #519); 67 en total.
+- **Pruebas:** backend 1,599 pasan; frontend 241 archivos de pruebas pasan.
+
+Pendiente:
+
+- Planeación como una página con pestañas (hoy lleva al timeline del primer proyecto).
+- La página Radi y MCP (hoy el link lleva al perfil).
+- Equipos y flujos, con gates y acciones de agentes en Por aprobar (necesitan los flows, RAD-113 a RAD-115).
+- Vistas Flujo, Mapa y Etapas en Tickets; Biblioteca, Panel y Resultado/Código en Docs.
+- La paleta Suave y el chat de Radi con vistas.
