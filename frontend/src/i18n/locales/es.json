@@ -3510,6 +3510,27 @@
     "agents": "Agentes",
     "hasProposal": "Tiene una propuesta",
     "calm": "{{name}} usa su prompt v{{n}} y no tiene versiones propuestas.",
-    "noPrompt": "{{name}} todavía no tiene un prompt aprobado."
+    "noPrompt": "{{name}} todavía no tiene un prompt aprobado.",
+    "tabs": {
+      "label": "Laboratorio",
+      "compare": "Comparar",
+      "cases": "Casos de prueba"
+    },
+    "evals": {
+      "score": "{{passed}} de {{total}} pasan",
+      "notRun": "sin correr",
+      "empty": "Todavía no hay casos. Agrega las situaciones que este agente debe resolver bien.",
+      "case": "Caso",
+      "actions": "Acciones",
+      "expects": "Espera: {{what}}",
+      "pass": "Pasa",
+      "fail": "Falla",
+      "remove": "Quitar {{name}}",
+      "new": "Nuevo caso",
+      "name": "Nombre, por ejemplo: Fallan las pruebas",
+      "input": "Qué se le pide al agente, por ejemplo un ticket",
+      "expected": "Qué hace una buena respuesta",
+      "add": "Agregar caso"
+    }
   }
 }

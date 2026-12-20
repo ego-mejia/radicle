@@ -1,15 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useSearch } from '@tanstack/react-router';
 import { Pencil } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { Tabs } from '../../../../components/ui/Tabs';
 import { agentKeys, fetchAgents, fetchPromptVersions } from '../../../../services/api/agents';
 import { AgentFigure } from '../../../agents/components/AgentFigure';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { PromptReview } from '../../../approvals/components/PromptReview';
+import { EvalCases } from '../../components/EvalCases';
 import * as S from './style';
 
 const PickLink = createLink(S.Pick);
@@ -18,6 +21,7 @@ const PickLink = createLink(S.Pick);
 export function PromptsView() {
   const { t } = useTranslation();
   const { agent: picked }: { agent?: string } = useSearch({ strict: false });
+  const [tab, setTab] = useState<'compare' | 'cases'>('compare');
   const { data: agents, isPending } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const agent =
     agents?.find((a) => a.handle === picked) ??
@@ -31,6 +35,8 @@ export function PromptsView() {
 
   if (isPending) return <PageSpinner />;
   const proposed = versions?.find((v) => v.status === 'proposed');
+  const inUse = versions?.find((v) => v.status === 'approved');
+  const compared = [inUse?.number, proposed?.number].filter((n): n is number => !!n);
   return (
     <S.Page>
       <PageTitle title={t('prompts.title')} subtitle={t('prompts.subtitle')} />
@@ -52,8 +58,19 @@ export function PromptsView() {
               </PickLink>
             ))}
           </S.Picks>
+          <Tabs
+            label={t('prompts.tabs.label')}
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: 'compare', label: t('prompts.tabs.compare') },
+              { id: 'cases', label: t('prompts.tabs.cases') },
+            ]}
+          />
           {!versions ? (
             <PageSpinner />
+          ) : tab === 'cases' ? (
+            <EvalCases key={agent.handle} handle={agent.handle} versions={compared} />
           ) : proposed ? (
             <PromptReview
               key={`${agent.handle}:${proposed.number}`}
