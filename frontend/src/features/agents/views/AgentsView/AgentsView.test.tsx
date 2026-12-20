@@ -57,10 +57,15 @@ describe('AgentsView', () => {
     expect(within(lupa).getByRole('link', { name: /Permissions\s*1/ })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'No department' })).toBeInTheDocument();
     expect(screen.getByText(/3 agents · 1 working · 1 prompt to approve/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'New agent' })).not.toBeInTheDocument();
   });
 
-  it('says how to create one when there are no agents', async () => {
-    setup([], []);
+  it('offers a new agent to admins and an empty state when there are none', async () => {
+    setup([], [], true);
     expect(await screen.findByText(/No agents yet/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'New agent' })).toHaveAttribute(
+      'href',
+      '/admin?tab=agents',
+    );
   });
 });
