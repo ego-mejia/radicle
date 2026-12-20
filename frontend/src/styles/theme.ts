@@ -118,6 +118,23 @@ export const darkTheme: Theme = {
 
 export const themes: Record<ThemeMode, Theme> = { light: lightTheme, dark: darkTheme };
 
+/** Colors people pick for an area. They are saved with the area, so they stay fixed in both
+ * themes; each reads on white and on the dark surface. */
+export const AREA_COLORS = {
+  lime: '#4D7C0F',
+  green: '#7BC62D',
+  teal: '#0E7490',
+  blue: '#1D4ED8',
+  violet: '#7764FD',
+  magenta: '#C026D3',
+  red: '#E11D48',
+  orange: '#EA580C',
+  amber: '#B45309',
+  gray: '#62666D',
+} as const;
+
+export type AreaColorName = keyof typeof AREA_COLORS;
+
 /** The sidebar is ink in both themes: what is inside it reads this theme instead. */
 export const inkTheme: Theme = {
   ...darkTheme,

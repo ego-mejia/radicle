@@ -296,7 +296,34 @@
     },
     "editTitle": "Editar {{key}}",
     "keyFixed": "La key no se puede cambiar: las keys de los tickets dependen de ella.",
-    "saved": "{{key}} guardado"
+    "saved": "{{key}} guardado",
+    "areas": {
+      "title": "Áreas",
+      "hint": "Las tareas y los bugs van en un área. Elige un ícono y un color para cada una; los cambias después en Ajustes.",
+      "name": "Nombre del área",
+      "placeholder": "Por ejemplo: Backend",
+      "unnamed": "Área nueva",
+      "add": "Agregar área",
+      "remove": "Quitar {{name}}",
+      "color": "Color de {{name}}",
+      "colors": {
+        "lime": "Lima",
+        "green": "Verde",
+        "teal": "Turquesa",
+        "blue": "Azul",
+        "violet": "Violeta",
+        "magenta": "Magenta",
+        "red": "Rojo",
+        "orange": "Naranja",
+        "amber": "Ámbar",
+        "gray": "Gris"
+      },
+      "suggested": {
+        "product": "Producto",
+        "engineering": "Desarrollo",
+        "design": "Diseño"
+      }
+    }
   },
   "board": {
     "filters": "Filtros",
