@@ -206,7 +206,22 @@
     "required": "Obligatorio",
     "filesOnCreate_one": "Se sube al crear el ticket",
     "filesOnCreate_other": "{{count}} archivos se suben al crear el ticket",
-    "removeFile": "Quitar {{name}}"
+    "removeFile": "Quitar {{name}}",
+    "setup": {
+      "noProject": {
+        "title": "Primero crea un proyecto",
+        "text": "Los tickets viven en un proyecto. Crea uno con sus áreas; lo que escribiste aquí se queda.",
+        "ask": "Los tickets viven en un proyecto y todavía no puedes crear tickets en ninguno. Pide a un admin que cree uno o que te agregue.",
+        "action": "Crear proyecto"
+      },
+      "noArea": {
+        "title": "Este proyecto aún no tiene áreas",
+        "text": "Las tareas y los bugs van en un área. Agrega una aquí, con su ícono y color.",
+        "ask": "Las tareas y los bugs van en un área. Pide a un admin del proyecto que agregue una en Ajustes › Áreas, o escribe un borrador por ahora.",
+        "placeholder": "Nombre del área, como Backend",
+        "add": "Agregar área"
+      }
+    }
   },
   "card": {
     "changeArea": "Cambiar el área",
