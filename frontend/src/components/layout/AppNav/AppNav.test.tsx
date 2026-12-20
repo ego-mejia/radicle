@@ -16,11 +16,32 @@ type Role = 'admin' | 'creator' | 'reader' | null;
 function setup(role: Role, path = '/tickets', instanceAdmin = false, projects = PROJECTS) {
   const folio = role && { handle: 'luis', display_name: 'Luis', kind: 'human', role };
   mockFetch({
+    'GET /api/v1/agents': {
+      status: 200,
+      body: [{ handle: 'bolt', display_name: 'Bolt', prompts_pending: 1 }],
+    },
+    'GET /api/v1/agents/bolt/prompt-versions': {
+      status: 200,
+      body: [{ number: 2, status: 'proposed', created_at: '2026-12-20T09:00:00Z' }],
+    },
+    'GET /api/v1/skills': {
+      status: 200,
+      body: [
+        {
+          slug: 'jira',
+          name: 'Jira',
+          latest: { number: 1, status: 'in_review', created_at: '2026-12-19T09:00:00Z' },
+        },
+      ],
+    },
     'GET /api/v1/folio/me': folio ? { status: 200, body: folio } : { status: 404, body: {} },
     'GET /api/v1/projects': { status: 200, body: { items: projects } },
     'GET /api/v1/templates': { status: 200, body: { items: [] } },
     'GET /api/v1/folio/spaces': { status: 200, body: { items: SPACES } },
-    'GET /api/v1/folio/submissions': { status: 200, body: { items: [{ id: 's1' }] } },
+    'GET /api/v1/folio/submissions': {
+      status: 200,
+      body: { items: [{ id: 's1', title: 'Week', created_at: '2026-12-18T09:00:00Z' }] },
+    },
     'GET /api/v1/folio/me/tasks': {
       status: 200,
       body: {
@@ -37,6 +58,28 @@ function setup(role: Role, path = '/tickets', instanceAdmin = false, projects = 
 }
 
 describe('AppNav', () => {
+  it('leads with To approve, Radi and Planning and groups the agents with their counts', async () => {
+    setup('reader');
+    const main = await screen.findByRole('navigation', { name: 'Main navigation' });
+    expect(within(main).getByRole('link', { name: 'Planning' })).toHaveAttribute(
+      'href',
+      '/planning',
+    );
+    expect(within(main).getByRole('button', { name: 'Radi' })).toBeInTheDocument();
+    expect(await within(main).findByRole('link', { name: 'To approve 2' })).toHaveAttribute(
+      'href',
+      '/approvals',
+    );
+    const agents = screen.getByRole('navigation', { name: 'Agents' });
+    expect(within(agents).getByRole('link', { name: 'Agents' })).toHaveAttribute('href', '/agents');
+    expect(within(agents).getByRole('link', { name: 'Skills 1' })).toHaveAttribute(
+      'href',
+      '/skills',
+    );
+    expect(within(agents).getByRole('link', { name: 'Prompts 1' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Radi and MCP' })).toHaveAttribute('href', '/me');
+  });
+
   it('is one sidebar for the whole app: Tickets, Docs, projects and saved views', async () => {
     setup('reader');
     const aside = await screen.findByRole('complementary');

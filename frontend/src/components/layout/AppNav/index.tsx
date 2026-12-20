@@ -1,8 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useRouterState } from '@tanstack/react-router';
-import { BookOpen, Inbox, LayoutDashboard, Plus, Shield, Ticket } from 'lucide-react';
+import {
+  Bot,
+  BookOpen,
+  CalendarRange,
+  CircleCheckBig,
+  FlaskConical,
+  Inbox,
+  LayoutDashboard,
+  MessageCircle,
+  Plug,
+  Plus,
+  Puzzle,
+  Shield,
+  Ticket,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useApprovals } from '../../../features/approvals/lib/approvals';
+import { openRadi } from '../../../features/assistant/lib/open';
 import { CreateProjectModal } from '../../../features/projects/components/CreateProjectModal';
 import { useMe } from '../../../hooks/useMe';
 import { useSuiteApps } from '../../../hooks/useSuiteApps';
@@ -20,8 +36,9 @@ const OrgLink = createLink(L.Org);
 
 type Props = { open: boolean; onClose: () => void };
 
-/** The one sidebar of the app (ADR 0047, option A): Tickets and Docs, the projects, the
- * saved views and the person at the bottom. Inside Docs it also lists Docs' own places. */
+/** The one sidebar of the app (ui.md, Navegación, option A): To approve, Radi, Planning,
+ * Tickets and Docs; the Agents group; projects; saved views; Radi and MCP and the person at the
+ * bottom. Inside Docs it also lists Docs' own places. */
 export function AppNav({ open, onClose }: Props) {
   const { t } = useTranslation();
   const me = useMe();
@@ -34,6 +51,9 @@ export function AppNav({ open, onClose }: Props) {
     queryFn: () => fetchProjects(false),
   });
   const [creating, setCreating] = useState(false);
+  const { items: approvals } = useApprovals();
+  const waiting = (kind: string) => approvals.filter((a) => a.kind === kind).length;
+  const count = (n: number) => n > 0 && <L.Count>{n}</L.Count>;
   const newProject = () => {
     onClose();
     setCreating(true);
@@ -49,6 +69,26 @@ export function AppNav({ open, onClose }: Props) {
         </OrgLink>
 
         <S.Section aria-label={t('nav.mainNav')}>
+          <NavLink to="/approvals">
+            <CircleCheckBig />
+            <span>{t('nav.approvals')}</span>
+            {count(approvals.length)}
+          </NavLink>
+          <L.RowButton
+            as="button"
+            type="button"
+            onClick={() => {
+              onClose();
+              openRadi();
+            }}
+          >
+            <MessageCircle />
+            <span>{t('nav.radi')}</span>
+          </L.RowButton>
+          <NavLink to="/planning">
+            <CalendarRange />
+            <span>{t('nav.planning')}</span>
+          </NavLink>
           <NavLink to="/tickets" data-tour="nav.tickets">
             <Ticket />
             <span>{t('nav.tickets')}</span>
@@ -57,9 +97,28 @@ export function AppNav({ open, onClose }: Props) {
             <NavLink to="/folio" data-tour="nav.docs">
               <BookOpen />
               <span>{t('nav.docs')}</span>
+              {count(waiting('docs'))}
             </NavLink>
           )}
           {inDocs && <DocsLinks />}
+        </S.Section>
+
+        <S.Section aria-label={t('nav.agentsGroup')}>
+          <S.SectionTitle>{t('nav.agentsGroup')}</S.SectionTitle>
+          <NavLink to="/agents">
+            <Bot />
+            <span>{t('nav.agents')}</span>
+          </NavLink>
+          <NavLink to="/skills">
+            <Puzzle />
+            <span>{t('skills.title')}</span>
+            {count(waiting('skill'))}
+          </NavLink>
+          <NavLink to="/prompts" search={{}}>
+            <FlaskConical />
+            <span>{t('prompts.title')}</span>
+            {count(waiting('prompt'))}
+          </NavLink>
         </S.Section>
 
         <S.Section aria-label={t('nav.projects')}>
@@ -112,14 +171,18 @@ export function AppNav({ open, onClose }: Props) {
         </S.Section>
 
         <S.Spacer />
-        {me.is_instance_admin && (
-          <S.Section aria-label={t('nav.admin')}>
+        <S.Section aria-label={t('nav.settings')}>
+          <NavLink to="/me">
+            <Plug />
+            <span>{t('nav.radiMcp')}</span>
+          </NavLink>
+          {me.is_instance_admin && (
             <NavLink to="/admin" search={{ tab: undefined }} data-tour="nav.admin">
               <Shield />
               <span>{t('nav.admin')}</span>
             </NavLink>
-          </S.Section>
-        )}
+          )}
+        </S.Section>
         <ProfileMenu />
       </InkAside>
       {me.is_instance_admin && <CreateProjectModal open={creating} onOpenChange={setCreating} />}
