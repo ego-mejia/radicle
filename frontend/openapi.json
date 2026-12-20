@@ -12814,6 +12814,15 @@
       "ProjectCreate": {
         "additionalProperties": false,
         "properties": {
+          "areas": {
+            "description": "Areas to create with the project. One the template already has keeps its place and takes the color and icon you send.",
+            "items": {
+              "$ref": "#/components/schemas/AreaCreate"
+            },
+            "maxItems": 30,
+            "title": "Areas",
+            "type": "array"
+          },
           "description_md": {
             "default": "",
             "title": "Description Md",
@@ -32236,7 +32245,7 @@
     },
     "/api/v1/hooks/chat/{integration_id}/command": {
       "post": {
-        "description": "Slack slash commands (`/gumball-factory search \u2026`, `/gumball-factory ask \u2026`) and Teams outgoing\nwebhooks. The answer uses the permissions of the Gumball Factory user behind the sender.",
+        "description": "Slack slash commands (`/gumball-factory search \u2026`, `/gumball-factory ask \u2026`) and Teams\noutgoing webhooks. The answer uses the permissions of the Gumball Factory user behind the\nsender.",
         "operationId": "chat_command_api_v1_hooks_chat__integration_id__command_post",
         "parameters": [
           {
@@ -33203,7 +33212,7 @@
         ]
       },
       "post": {
-        "description": "Create a project from a template (Gumball Factory default if none) and make you its admin.",
+        "description": "Create a project from a template (Gumball Factory default if none), with the areas you\nlist, and make you its admin.",
         "operationId": "create_project_api_v1_projects_post",
         "requestBody": {
           "content": {
