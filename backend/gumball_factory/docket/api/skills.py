@@ -12,8 +12,8 @@ from gumball_factory.docket.api.schemas.skills import (
     SkillVersionDetail,
     SkillVersionOut,
 )
-from gumball_factory.docket.services import skills
-from gumball_factory.platform.api.deps import CurrentPrincipal, Db
+from gumball_factory.docket.services import agents, skills
+from gumball_factory.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
 from gumball_factory.platform.services import audit
 
 router = APIRouter(tags=["skills"])
@@ -136,3 +136,23 @@ async def record_skill_tests(
         total=body.total,
     )
     return SkillVersionDetail.build(version)
+
+
+async def _assign(slug: str, handle: str, admin: InstanceAdmin, db: Db, *, on: bool) -> SkillOut:
+    view = await skills.get_skill(db, slug)
+    agent = await agents.get_agent(db, handle)
+    await skills.assign(db, view, agent.user, on=on)
+    action = "skill.assign" if on else "skill.unassign"
+    audit.record(db, admin, action, target_type="skill", target_id=slug, agent=agent.user.handle)
+    return SkillOut.build(await skills.get_skill(db, slug))
+
+
+@router.put("/skills/{slug}/agents/{handle}", response_model=SkillOut)
+async def assign_skill(slug: str, handle: str, admin: InstanceAdmin, db: Db) -> SkillOut:
+    """The agent loads the skill's newest approved version. Instance admins only."""
+    return await _assign(slug, handle, admin, db, on=True)
+
+
+@router.delete("/skills/{slug}/agents/{handle}", response_model=SkillOut)
+async def unassign_skill(slug: str, handle: str, admin: InstanceAdmin, db: Db) -> SkillOut:
+    return await _assign(slug, handle, admin, db, on=False)

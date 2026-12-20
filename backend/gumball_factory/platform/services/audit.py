@@ -38,6 +38,8 @@ ACTIONS = (
     "skill.approve",
     "skill.reject",
     "skill.test",
+    "skill.assign",
+    "skill.unassign",
     "project.create",
     "project.update",
     "project.archive",

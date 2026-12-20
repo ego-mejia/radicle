@@ -1,7 +1,7 @@
 """Skills: a folder of files with versions; agents load the newest approved (ADR 0049)."""
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy import func, select
@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from gumball_factory.docket.db.models import (
     Project,
     Skill,
+    SkillAssignment,
     SkillStatus,
     SkillVersion,
     User,
@@ -27,6 +28,7 @@ MAX_BYTES = 500_000
 class SkillView:
     skill: Skill
     versions: list[SkillVersion]  # newest first
+    agents: list[str] = field(default_factory=list)  # handles that load it
 
     @property
     def latest(self) -> SkillVersion | None:
@@ -73,17 +75,31 @@ async def _versions(db: AsyncSession, skills: list[Skill]) -> dict[Any, list[Ski
     return out
 
 
+async def _agents(db: AsyncSession, skills: list[Skill]) -> dict[Any, list[str]]:
+    rows = await db.execute(
+        select(SkillAssignment.skill_id, User.handle)
+        .join(User, User.id == SkillAssignment.agent_id)
+        .where(SkillAssignment.skill_id.in_([s.id for s in skills]))
+        .order_by(User.handle)
+    )
+    out: dict[Any, list[str]] = {s.id: [] for s in skills}
+    for skill_id, handle in rows:
+        out[skill_id].append(handle)
+    return out
+
+
 async def list_skills(db: AsyncSession) -> list[SkillView]:
     skills = list(await db.scalars(select(Skill).order_by(func.lower(Skill.name))))
-    versions = await _versions(db, skills)
-    return [SkillView(s, versions[s.id]) for s in skills]
+    versions, agents = await _versions(db, skills), await _agents(db, skills)
+    return [SkillView(s, versions[s.id], agents[s.id]) for s in skills]
 
 
 async def get_skill(db: AsyncSession, slug: str) -> SkillView:
     skill = await db.scalar(select(Skill).where(Skill.slug == slug))
     if skill is None:
         raise NotFound(f"No skill '{slug}'. GET /api/v1/skills lists them.", code="skill_not_found")
-    return SkillView(skill, (await _versions(db, [skill]))[skill.id])
+    versions, agents = await _versions(db, [skill]), await _agents(db, [skill])
+    return SkillView(skill, versions[skill.id], agents[skill.id])
 
 
 def get_version(view: SkillView, number: int) -> SkillVersion:
@@ -217,3 +233,15 @@ async def record_tests(
     version.tested_at = utcnow()
     await db.flush()
     return version
+
+
+async def assign(db: AsyncSession, view: SkillView, agent: User, *, on: bool) -> None:
+    """Give the skill to an agent, or take it away. Only agents load skills."""
+    if agent.kind is not UserKind.agent:
+        raise _invalid(f"@{agent.handle} is not an agent; only agents load skills.", "agent")
+    row = await db.get(SkillAssignment, (view.skill.id, agent.id))
+    if on and row is None:
+        db.add(SkillAssignment(skill_id=view.skill.id, agent_id=agent.id))
+    elif not on and row is not None:
+        await db.delete(row)
+    await db.flush()
