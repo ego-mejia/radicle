@@ -81,7 +81,7 @@ async def test_the_feed_token(db: AsyncSession, board: Team, releases: FolioCale
     [
         (CalendarData(name=""), "name"),
         (CalendarData(name="X", color="pink"), "colors"),
-        (CalendarData(name="X", docket_projects=["ZZ"]), "No Docket project ZZ"),
+        (CalendarData(name="X", docket_projects=["ZZ"]), "No project ZZ"),
         (CalendarData(name="X", docket_projects=["PA"] * 11), "at most"),
         (CalendarData(), "name"),
     ],

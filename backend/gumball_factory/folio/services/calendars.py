@@ -91,15 +91,14 @@ async def _apply_calendar(
         calendar.color = data.color
     if data.docket_projects is not None:
         if len(data.docket_projects) > PROJECTS_MAX:
-            raise _invalid("docket_projects", f"Show at most {PROJECTS_MAX} Docket projects.")
+            raise _invalid("docket_projects", f"Show at most {PROJECTS_MAX} projects.")
         keys: list[str] = []
         for key in data.docket_projects:
             found = await docket.get_project(db, key, user)
             if found is None:
                 raise _invalid(
                     "docket_projects",
-                    f"No Docket project {key.strip().upper()} you can see. Use a project's key, "
-                    "like PA.",
+                    f"No project {key.strip().upper()} you can see. Use a project's key, like PA.",
                 )
             if found not in keys:
                 keys.append(found)

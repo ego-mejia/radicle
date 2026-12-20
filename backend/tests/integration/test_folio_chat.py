@@ -94,7 +94,7 @@ async def test_who_to_ask_is_the_closest_owner(db: AsyncSession, team: Team, doc
     )
     assert found[0].node_id.hex == docs["deploy"].replace("-", "")
     assert await chat.contact(db, found, None) == f"@{team.member.handle}"
-    assert await chat.contact(db, [], None) == "a Folio admin"
+    assert await chat.contact(db, [], None) == "a Docs admin"
     space = await db.scalar(select(FolioSpace).where(FolioSpace.key == "docs"))
     assert space is not None
     db.add(

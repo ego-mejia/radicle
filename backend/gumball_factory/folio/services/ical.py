@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from gumball_factory.folio.db.calendars import FolioCalendar
 from gumball_factory.folio.services.calendars import Agenda
 
-PRODID = "-//Gumball Factory//Folio calendars//EN"
+PRODID = "-//Gumball Factory//Docs calendars//EN"
 
 
 def escape(text: str) -> str:

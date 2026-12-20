@@ -29,7 +29,7 @@ class FolioAuthz:
         if role is None:
             return Decision(
                 allowed=False,
-                reason="You have no access to Folio. A Folio admin can give you a role in "
+                reason="You have no access to Docs. A Docs admin can give you a role in "
                 "Admin, Global roles.",
                 status=404,
                 code="folio_no_access",
@@ -38,14 +38,14 @@ class FolioAuthz:
         if need is None:
             return Decision(
                 allowed=False,
-                reason=f"Unknown Folio permission '{permission}'.",
+                reason=f"Unknown Docs permission '{permission}'.",
                 status=403,
                 code="unknown_permission",
             )
         if ROLE_RANK[role] < ROLE_RANK[need]:
             return Decision(
                 allowed=False,
-                reason=f"Your Folio role is {role.value}; this needs {need.value}. A Folio admin "
+                reason=f"Your Docs role is {role.value}; this needs {need.value}. A Docs admin "
                 "can change it in Admin, Global roles.",
                 status=403,
                 code="insufficient_role",
