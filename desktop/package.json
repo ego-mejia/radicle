@@ -1,0 +1,12 @@
+{
+  "name": "gumball-factory-desktop",
+  "private": true,
+  "description": "Gumball Factory for Mac: the Tauri shell around the bundled server (ADR 0048)",
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
