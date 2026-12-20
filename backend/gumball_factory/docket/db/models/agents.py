@@ -86,3 +86,45 @@ class PromptVersion(Base):
 
     proposed_by: Mapped[User | None] = relationship(foreign_keys=[proposed_by_id], lazy="joined")
     decided_by: Mapped[User | None] = relationship(foreign_keys=[decided_by_id], lazy="joined")
+
+
+class PromptEvalCase(Base):
+    """One case of an agent's eval set: what it is asked and what a good answer does (ADR 0049).
+    The user's Claude runs the cases against a prompt version and sends the results."""
+
+    __tablename__ = "prompt_eval_cases"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    agent_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(Text)
+    input: Mapped[str] = mapped_column(Text)
+    expected: Mapped[str] = mapped_column(Text, default="", server_default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+
+    results: Mapped[list["PromptEvalResult"]] = relationship(
+        lazy="selectin", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+
+class PromptEvalResult(Base):
+    """The last run of one case against one prompt version."""
+
+    __tablename__ = "prompt_eval_results"
+
+    case_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("prompt_eval_cases.id", ondelete="CASCADE"), primary_key=True
+    )
+    version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("agent_prompt_versions.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    passed: Mapped[bool] = mapped_column(Boolean)
+    output: Mapped[str] = mapped_column(Text, default="", server_default="")
+    ran_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+
+    version: Mapped[PromptVersion] = relationship(lazy="joined")

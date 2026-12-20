@@ -276,6 +276,50 @@ export interface paths {
         patch: operations["patch_agent_api_v1_agents__handle__patch"];
         trace?: never;
     };
+    "/api/v1/agents/{handle}/eval-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Eval Cases
+         * @description The agent's eval set, oldest first, with each case's last result per prompt version.
+         */
+        get: operations["list_eval_cases_api_v1_agents__handle__eval_cases_get"];
+        put?: never;
+        /**
+         * Add Eval Case
+         * @description Add a case. Instance admins and the agent itself.
+         */
+        post: operations["add_eval_case_api_v1_agents__handle__eval_cases_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/eval-cases/{case_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Eval Case
+         * @description Remove a case and its results. Instance admins only.
+         */
+        delete: operations["delete_eval_case_api_v1_agents__handle__eval_cases__case_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/prompt-versions": {
         parameters: {
             query?: never;
@@ -314,6 +358,27 @@ export interface paths {
          * @description The agent loads this version from now on. Only a person who administers the instance.
          */
         post: operations["approve_prompt_version_api_v1_agents__handle__prompt_versions__number__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/prompt-versions/{number}/eval-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Eval Results
+         * @description Keep the results of running the eval set against this version (one per case; a new run
+         *     replaces the earlier one). Instance admins and the agent itself.
+         */
+        post: operations["post_eval_results_api_v1_agents__handle__prompt_versions__number__eval_results_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8021,6 +8086,90 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /** EvalCaseCreate */
+        EvalCaseCreate: {
+            /**
+             * Expected
+             * @description What a good answer does
+             * @default
+             */
+            expected?: string;
+            /**
+             * Input
+             * @description What the agent is asked
+             */
+            input: string;
+            /** Name */
+            name: string;
+        };
+        /** EvalCaseOut */
+        EvalCaseOut: {
+            /** Created At */
+            created_at: string;
+            /** Expected */
+            expected: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Input */
+            input: string;
+            /** Name */
+            name: string;
+            /**
+             * Results
+             * @description The last run per version, newest first
+             */
+            results: components["schemas"]["EvalResultOut"][];
+        };
+        /** EvalCaseResult */
+        EvalCaseResult: {
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            /**
+             * Output
+             * @description What the agent answered
+             * @default
+             */
+            output?: string;
+            /** Passed */
+            passed: boolean;
+        };
+        /** EvalResultOut */
+        EvalResultOut: {
+            /** Output */
+            output: string;
+            /** Passed */
+            passed: boolean;
+            /** Ran At */
+            ran_at: string;
+            /**
+             * Version
+             * @description Prompt version number
+             */
+            version: number;
+        };
+        /** EvalRun */
+        EvalRun: {
+            /** Results */
+            results: components["schemas"]["EvalCaseResult"][];
+        };
+        /** EvalScore */
+        EvalScore: {
+            /** Passed */
+            passed: number;
+            /**
+             * Total
+             * @description Cases with a result for this version
+             */
+            total: number;
+            /** Version */
+            version: number;
+        };
         /** EventOut */
         EventOut: {
             actor: components["schemas"]["UserRef"];
@@ -14543,6 +14692,102 @@ export interface operations {
             };
         };
     };
+    list_eval_cases_api_v1_agents__handle__eval_cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalCaseOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_eval_case_api_v1_agents__handle__eval_cases_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvalCaseCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalCaseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_eval_case_api_v1_agents__handle__eval_cases__case_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_prompt_versions_api_v1_agents__handle__prompt_versions_get: {
         parameters: {
             query?: never;
@@ -14628,6 +14873,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromptVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_eval_results_api_v1_agents__handle__prompt_versions__number__eval_results_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvalRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalScore"];
                 };
             };
             /** @description Validation Error */
