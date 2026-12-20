@@ -64,6 +64,10 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     task_url = f"{API}/agents/bot/tasks/{task.json()['id']}"
     await client.patch(task_url, headers=i, json={"enabled": False})
     await client.delete(task_url, headers=i)
+    for _ in range(2):
+        await client.post(f"{API}/agents/bot/prompt-versions", headers=i, json={"body": "Brief."})
+    await client.post(f"{API}/agents/bot/prompt-versions/1/approve", headers=i)
+    await client.post(f"{API}/agents/bot/prompt-versions/2/reject", headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)

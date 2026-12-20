@@ -13393,6 +13393,113 @@
         "title": "ProjectValues",
         "type": "object"
       },
+      "PromptStatus": {
+        "enum": [
+          "proposed",
+          "approved",
+          "rejected"
+        ],
+        "title": "PromptStatus",
+        "type": "string"
+      },
+      "PromptVersionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 50000,
+            "title": "Body",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "description": "What changes and why",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "PromptVersionCreate",
+        "type": "object"
+      },
+      "PromptVersionOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who approved or rejected it",
+            "title": "Decided By"
+          },
+          "in_use": {
+            "description": "True for the newest approved version",
+            "title": "In Use",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "proposed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who proposed it",
+            "title": "Proposed By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PromptStatus"
+          }
+        },
+        "required": [
+          "number",
+          "body",
+          "note",
+          "status",
+          "in_use",
+          "proposed_by",
+          "decided_by",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "PromptVersionOut",
+        "type": "object"
+      },
       "ProviderButton": {
         "properties": {
           "id": {
@@ -22092,6 +22199,207 @@
           }
         },
         "summary": "Patch Agent",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/prompt-versions": {
+      "get": {
+        "description": "Every version of the agent's prompt, newest first. `in_use` marks the one it loads.",
+        "operationId": "list_prompt_versions_api_v1_agents__handle__prompt_versions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PromptVersionOut"
+                  },
+                  "title": "Response List Prompt Versions Api V1 Agents  Handle  Prompt Versions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Prompt Versions",
+        "tags": [
+          "agents"
+        ]
+      },
+      "post": {
+        "description": "Propose a new version. It waits in Por aprobar until a person decides.",
+        "operationId": "propose_prompt_version_api_v1_agents__handle__prompt_versions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptVersionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Prompt Version",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/prompt-versions/{number}/approve": {
+      "post": {
+        "description": "The agent loads this version from now on. Only a person who administers the instance.",
+        "operationId": "approve_prompt_version_api_v1_agents__handle__prompt_versions__number__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve Prompt Version",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/prompt-versions/{number}/reject": {
+      "post": {
+        "operationId": "reject_prompt_version_api_v1_agents__handle__prompt_versions__number__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Prompt Version",
         "tags": [
           "agents"
         ]

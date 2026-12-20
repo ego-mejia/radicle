@@ -276,6 +276,67 @@ export interface paths {
         patch: operations["patch_agent_api_v1_agents__handle__patch"];
         trace?: never;
     };
+    "/api/v1/agents/{handle}/prompt-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Prompt Versions
+         * @description Every version of the agent's prompt, newest first. `in_use` marks the one it loads.
+         */
+        get: operations["list_prompt_versions_api_v1_agents__handle__prompt_versions_get"];
+        put?: never;
+        /**
+         * Propose Prompt Version
+         * @description Propose a new version. It waits in Por aprobar until a person decides.
+         */
+        post: operations["propose_prompt_version_api_v1_agents__handle__prompt_versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/prompt-versions/{number}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Prompt Version
+         * @description The agent loads this version from now on. Only a person who administers the instance.
+         */
+        post: operations["approve_prompt_version_api_v1_agents__handle__prompt_versions__number__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/prompt-versions/{number}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Prompt Version */
+        post: operations["reject_prompt_version_api_v1_agents__handle__prompt_versions__number__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/tasks": {
         parameters: {
             query?: never;
@@ -10583,6 +10644,51 @@ export interface components {
              */
             tags: string[];
         };
+        /**
+         * PromptStatus
+         * @enum {string}
+         */
+        PromptStatus: "proposed" | "approved" | "rejected";
+        /** PromptVersionCreate */
+        PromptVersionCreate: {
+            /** Body */
+            body: string;
+            /**
+             * Note
+             * @description What changes and why
+             * @default
+             */
+            note?: string;
+        };
+        /** PromptVersionOut */
+        PromptVersionOut: {
+            /** Body */
+            body: string;
+            /** Created At */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Decided By
+             * @description Handle of who approved or rejected it
+             */
+            decided_by: string | null;
+            /**
+             * In Use
+             * @description True for the newest approved version
+             */
+            in_use: boolean;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /**
+             * Proposed By
+             * @description Handle of who proposed it
+             */
+            proposed_by: string | null;
+            status: components["schemas"]["PromptStatus"];
+        };
         /** ProviderButton */
         ProviderButton: {
             /** Id */
@@ -14044,6 +14150,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_prompt_versions_api_v1_agents__handle__prompt_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptVersionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_prompt_version_api_v1_agents__handle__prompt_versions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromptVersionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_prompt_version_api_v1_agents__handle__prompt_versions__number__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_prompt_version_api_v1_agents__handle__prompt_versions__number__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptVersionOut"];
                 };
             };
             /** @description Validation Error */
