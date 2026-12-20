@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createRoute, createRouter, redirect } from '@tanstack/react-router';
 import { AdminView } from './features/admin/views/AdminView';
+import { agentTab, type AgentTab } from './features/agents/lib/tabs';
+import { AgentView } from './features/agents/views/AgentView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
 import { LoginView } from './features/auth/views/LoginView';
 import { SetupView } from './features/auth/views/SetupView';
@@ -289,6 +291,15 @@ const linkChatRoute = createRoute({
   component: LinkChatView,
 });
 
+const agentRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/agents/$handle',
+  component: AgentView,
+  validateSearch: (search: Record<string, unknown>): { tab?: AgentTab } => ({
+    tab: agentTab(search.tab),
+  }),
+});
+
 const adminRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/admin',
@@ -350,6 +361,7 @@ const routeTree = rootRoute.addChildren([
     myTicketsRoute,
     profileRoute,
     linkChatRoute,
+    agentRoute,
     adminRoute,
     templateRoute,
   ]),

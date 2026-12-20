@@ -3281,5 +3281,19 @@
     "manifestHelp": "Paste the plugin's JSON manifest (ADR 0043). Installing one with a key you already have updates it.",
     "manifest": "Manifest",
     "notJson": "That isn't valid JSON. Paste the whole manifest, from { to }."
+  },
+  "agents": {
+    "title": "Agents",
+    "free": "Free",
+    "inactive": "Deactivated",
+    "workingOn": "Working on",
+    "notFound": "There is no agent with that name.",
+    "promptVersion": "prompt v{{n}}",
+    "noTickets": "This agent has no tickets yet.",
+    "viaMcp": "Over MCP:",
+    "tabs": {
+      "label": "Agent sections",
+      "tickets": "Tickets"
+    }
   }
 }
