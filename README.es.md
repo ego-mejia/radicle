@@ -356,7 +356,7 @@ claude mcp add --transport http gumball-factory http://localhost:8000/mcp \
 
 Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) como puente: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
-Hay 52 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación y Buzón. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 67 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, y skills. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 
@@ -383,13 +383,13 @@ Cambia entre claro y oscuro con el botón de la luna, y entre inglés y español
 
 ### 15. Folio: los docs de tu equipo
 
-> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Gumball Factory ya tiene una segunda app: **Folio**, para documentación. Abre el menú del logo o presiona <kbd>g</kbd> <kbd>f</kbd>, y <kbd>g</kbd> <kbd>d</kbd> para regresar a Docket.
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Docs es donde tu equipo escribe. Está en el mismo sidebar que Tickets: haz clic en **Docs**.
 
-Docket (el tracker de tickets) y Folio comparten personas, grupos, agentes y el inicio de sesión. Cada app abre donde la dejaste.
+En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo Folio y Docket. Los dos comparten personas, grupos, agentes y el inicio de sesión.
 
 <p align="center"><img src="docs/images/folio-home.png" alt="Home de Folio" width="900"></p>
 
-- **Navegación.** Un sidebar fijo como el de Docket, con el switch de apps en el mismo lugar: Inicio, Buscar, Para ti, Mis tareas, Aprobaciones, Favoritos y tus spaces. En el teléfono se abre como cajón.
+- **Navegación.** El sidebar único de la app: Docs abre su inicio, búsqueda, Para ti, Mis tareas, Aprobaciones, Favoritos y tus spaces. En el teléfono se abre como cajón.
 - **Home.** Una portada tipo revista: el doc destacado, el último anuncio, AI Tools, los últimos posts, lo más leído y cada space con su número de docs. **Write** empieza una página o un blog post en cualquier space donde puedas crear.
 - **Spaces.** Cada space abre en su portada: qué contiene, sus páginas y carpetas, quién participa (los admins con anillo lima), una búsqueda dentro del space y sus secciones: **Specs**, **Decisiones de arquitectura**, **Guías** y **Documentación**, que los admins del space muestran, esconden y reordenan. Los specs se filtran por proyecto de Docket y luego por sus features; las decisiones muestran primero las vigentes. **Administrar** abre las páginas, permisos, secciones y ajustes del space. Cada persona tiene además su space personal.
 
@@ -494,6 +494,18 @@ Docket (el tracker de tickets) y Folio comparten personas, grupos, agentes y el 
 claude mcp add --transport http gumball-factory-folio https://gumball-factory.example.com/mcp/folio \
   --header "Authorization: Bearer rdc_el_token_del_agente"
 ```
+
+### 16. Agentes, skills y prompts
+
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Los agentes hacen el trabajo; tú decides qué sale. Todo lo que proponen te espera en **Por aprobar**.
+
+El sidebar empieza con **Por aprobar**, **Radi**, **Planeación**, **Tickets** y **Docs**; luego el grupo **Agentes** (Agentes, Skills y Prompts), tus proyectos y tus vistas guardadas. Los contadores dicen qué te espera. Al iniciar sesión, al tocar el logo y al abrir la app de Mac llegas a **Por aprobar**. En el teléfono, una barra abajo tiene Por aprobar, Radi, Planeación, Tickets y **Más**, que abre el sidebar.
+
+- **Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión y páginas de Docs que los agentes mandaron a publicar. Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
+- **Agentes.** Todos los agentes en una fila, con lo que están haciendo. La página de cada uno tiene sus tickets, su prompt, sus permisos del MCP y sus tareas fijas. **Nuevo agente** crea uno con su token.
+- **Skills.** Una skill es un `SKILL.md` con sus archivos: instrucciones que un agente carga para un tipo de trabajo. El catálogo filtra por estado y proyecto. La página de una skill muestra sus instrucciones, archivos, agentes, versiones y su última corrida de pruebas. **Editar** guarda un borrador; **Mandar a aprobación** lo pone en Por aprobar, y un admin de la instancia lo aprueba o lo rechaza. Un switch por agente se la asigna. **Nueva skill** empieza de una plantilla.
+- **Prompts.** El laboratorio de prompts: elige un agente y compara su prompt propuesto con el que está en uso, y apruébalo o recházalo. **Casos de prueba** guarda un set de evaluación por agente (una entrada y qué hace una buena respuesta) y muestra el puntaje de cada versión, caso por caso.
+- **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 15 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
 
 ## ⚙️ Configuración
 
