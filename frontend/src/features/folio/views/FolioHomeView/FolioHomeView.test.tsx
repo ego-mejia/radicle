@@ -41,7 +41,7 @@ describe('FolioHomeView', () => {
     const body = { ...HOME, can_write: true, blocks: [block('search', 0, 0, 12)] };
     mockFetch({ 'GET /api/v1/folio/home': { status: 200, body } });
     renderWithProviders(<FolioHomeView />);
-    expect(await screen.findByText('Folio is waiting for its first doc')).toBeInTheDocument();
+    expect(await screen.findByText('Docs is waiting for its first doc')).toBeInTheDocument();
     expect(screen.getByText('Press Write to publish the first one.')).toBeInTheDocument();
     expect(screen.getByRole('search', { name: 'Search the docs' })).toBeInTheDocument();
   });

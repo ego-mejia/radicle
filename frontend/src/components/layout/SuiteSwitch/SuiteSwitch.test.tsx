@@ -17,14 +17,14 @@ describe('SuiteSwitch', () => {
   it('lists both apps, marks the current one and shows the shortcut of the other', async () => {
     setup(reader);
     const trigger = await screen.findByRole('button', {
-      name: /Switch app, now Gumball Factory Docket/,
+      name: /Switch app, now Tickets/,
     });
-    expect(trigger).toHaveTextContent('DOCKET');
+    expect(trigger).toHaveTextContent('TICKETS');
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const docket = await screen.findByRole('menuitem', { name: /Gumball Factory Docket/ });
+    const docket = await screen.findByRole('menuitem', { name: /Tickets/ });
     expect(docket).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('menuitem', { name: /Gumball Factory Folio/ })).toHaveTextContent(
+    expect(screen.getByRole('menuitem', { name: /Docs/ })).toHaveTextContent(
       'G F',
     );
     expect(screen.queryByRole('menuitem', { name: /Instance administration/ })).toBeNull();
@@ -36,9 +36,9 @@ describe('SuiteSwitch', () => {
     setup(null, true);
     await userEvent.click(await screen.findByRole('button', { name: /Switch app/ }));
     expect(
-      await screen.findByRole('menuitem', { name: /Gumball Factory Docket/ }),
+      await screen.findByRole('menuitem', { name: /Tickets/ }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: /Gumball Factory Folio/ })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /Docs/ })).toBeNull();
     expect(screen.getByRole('menuitem', { name: /Instance administration/ })).toBeInTheDocument();
   });
 });

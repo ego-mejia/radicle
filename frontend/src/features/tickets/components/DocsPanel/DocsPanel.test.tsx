@@ -34,7 +34,7 @@ describe('DocsPanel', () => {
   it('says so when no doc links it, and hides without access to Folio', async () => {
     mockFetch({ 'GET /api/v1/folio/links': { status: 200, body: { items: [] } } });
     const { unmount } = renderWithProviders(<DocsPanel ticketKey="PA-4" />);
-    expect(await screen.findByText('No Folio docs link to this ticket.')).toBeVisible();
+    expect(await screen.findByText('No docs link to this ticket.')).toBeVisible();
     unmount();
     const calls = mockFetch({
       'GET /api/v1/folio/links': { status: 403, body: { status: 403, detail: 'no', errors: [] } },
