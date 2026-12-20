@@ -3293,7 +3293,37 @@
     "viaMcp": "Over MCP:",
     "tabs": {
       "label": "Agent sections",
+      "prompt": "Prompt",
       "tickets": "Tickets"
+    },
+    "prompt": {
+      "body": "Prompt text",
+      "note": "What changes and why",
+      "propose": "Propose version",
+      "proposed": "You proposed v{{n}}. It waits in To approve.",
+      "approved": "v{{n}} is now in use.",
+      "rejected": "You rejected v{{n}}.",
+      "inUse": "In use: v{{n}}",
+      "status": {
+        "proposed": "v{{n}} to approve",
+        "approved": "v{{n}} approved",
+        "rejected": "v{{n}} rejected"
+      },
+      "none": "No approved prompt",
+      "decidedBy": "Decided by @{{who}} · {{when}}",
+      "copy": "Copy",
+      "copied": "Prompt copied.",
+      "newVersion": "New version",
+      "text": "Prompt v{{n}}",
+      "empty": "This agent has no prompt yet. Propose the first version.",
+      "versions": "Versions",
+      "noNote": "No note",
+      "inUseShort": "In use",
+      "toApprove": "To approve",
+      "rejectedShort": "Rejected",
+      "approve": "Approve",
+      "reject": "Reject",
+      "noVersions": "No versions yet."
     }
   }
 }

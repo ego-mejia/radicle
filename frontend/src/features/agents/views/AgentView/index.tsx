@@ -9,6 +9,7 @@ import { agentKeys, fetchAgent } from '../../../../services/api/agents';
 import { isApiError } from '../../../../services/api/client';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentFigure } from '../../components/AgentFigure';
+import { PromptTab } from '../../components/PromptTab';
 import { TicketsTab } from '../../components/TicketsTab';
 import { AGENT_TABS, type AgentTab } from '../../lib/tabs';
 import * as S from './style';
@@ -81,6 +82,7 @@ export function AgentView() {
         }))}
       />
       <div role="tabpanel" aria-label={t(`agents.tabs.${tab}`)}>
+        {tab === 'prompt' && <PromptTab agent={agent} />}
         {tab === 'tickets' && <TicketsTab handle={agent.handle} />}
       </div>
     </S.Page>

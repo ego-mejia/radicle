@@ -3293,7 +3293,37 @@
     "viaMcp": "Por MCP:",
     "tabs": {
       "label": "Secciones del agente",
+      "prompt": "Prompt",
       "tickets": "Tickets"
+    },
+    "prompt": {
+      "body": "Texto del prompt",
+      "note": "Qué cambia y por qué",
+      "propose": "Proponer versión",
+      "proposed": "Propusiste la v{{n}}. Queda en Por aprobar.",
+      "approved": "La v{{n}} quedó en uso.",
+      "rejected": "Rechazaste la v{{n}}.",
+      "inUse": "En uso: v{{n}}",
+      "status": {
+        "proposed": "v{{n}} por aprobar",
+        "approved": "v{{n}} aprobada",
+        "rejected": "v{{n}} rechazada"
+      },
+      "none": "Sin prompt aprobado",
+      "decidedBy": "Decidió @{{who}} · {{when}}",
+      "copy": "Copiar",
+      "copied": "Prompt copiado.",
+      "newVersion": "Nueva versión",
+      "text": "Prompt v{{n}}",
+      "empty": "Este agente todavía no tiene prompt. Propón la primera versión.",
+      "versions": "Versiones",
+      "noNote": "Sin nota",
+      "inUseShort": "En uso",
+      "toApprove": "Por aprobar",
+      "rejectedShort": "Rechazada",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "noVersions": "Todavía no hay versiones."
     }
   }
 }
