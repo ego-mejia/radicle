@@ -68,13 +68,31 @@ export const Add = styled.button`
   }
 `;
 
-/** A sidebar row that is a button instead of a link (Create your first project). */
-export const NavButton = styled(NavLinkBase)`
+/** A sidebar row that is a button instead of a link (Radi). */
+export const RowButton = styled(NavLinkBase)`
   width: 100%;
   border: 0;
   background: none;
   font: inherit;
   text-align: left;
-  color: ${({ theme }) => theme.color.accent};
   cursor: pointer;
+`;
+
+/** The call to action row: Create your first project. */
+export const NavButton = styled(RowButton)`
+  color: ${({ theme }) => theme.color.accent};
+`;
+
+/** How many things wait behind a sidebar row. */
+export const Count = styled.span`
+  margin-left: auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: ${({ theme }) => theme.radius.full};
+  background: ${({ theme }) => theme.color.accentFill};
+  color: ${({ theme }) => theme.color.onAccent};
+  font-size: ${({ theme }) => theme.fontSize.xs};
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 `;
