@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks a pull request against CONTRIBUTING.md: branch named type/short-description,
 # fewer than MAX_LINES changed lines and fewer than MAX_FILES files. Generated files
-# (lockfiles, OpenAPI types) and images do not count.
+# (lockfiles, including Cargo.lock, OpenAPI types) and images do not count.
 # Locally: scripts/pr-size.sh (BASE defaults to origin/main, HEAD and BRANCH to the checkout).
 set -euo pipefail
 
@@ -11,7 +11,7 @@ BRANCH=${BRANCH:-$(git branch --show-current)}
 
 MAX_LINES=${MAX_LINES:-500}
 MAX_FILES=${MAX_FILES:-100}
-IGNORED='(.*/)?(pnpm-lock\.yaml|uv\.lock|openapi\.json|schema\.d\.ts|tsconfig\.tsbuildinfo)$|docs/images/.*|LICENSE$'
+IGNORED='(.*/)?(pnpm-lock\.yaml|Cargo\.lock|uv\.lock|openapi\.json|schema\.d\.ts|tsconfig\.tsbuildinfo)$|docs/images/.*|LICENSE$'
 failed=0
 
 if [[ ! "$BRANCH" =~ ^(feat|minor|fix|refactor|docs)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
