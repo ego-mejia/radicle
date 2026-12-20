@@ -1,5 +1,7 @@
 """The recap behind a milestone's celebration card."""
 
+from datetime import date, timedelta
+
 from httpx import AsyncClient
 
 from tests.conftest import Team, new_ticket
@@ -49,10 +51,18 @@ async def test_recap_counts_the_work_and_the_people(client: AsyncClient, board: 
     assert (body["humans"], body["agents"]) == (3, 1)
     assert body["on_time"] is None and body["project_key"] == "PA"
 
+    # The board's V1 has a fixed target date; move it ahead so the check never goes stale.
+    target = (date.today() + timedelta(days=30)).isoformat()
+    r = await client.patch(
+        f"{API}/projects/PA/milestones/V1",
+        headers=board.admin.headers,
+        json={"target_date": target},
+    )
+    assert r.status_code == 200, r.text
     await finish(client, board, bug["key"], "bug")
     body = (await client.get(RECAP, headers=board.viewer.headers)).json()
     assert body["complete"] is True and body["days"] == 1
-    assert body["on_time"] is True  # target date 2026-12-15
+    assert body["on_time"] is True
     assert body["finished_at"] is not None and len(body["people"]) == 4
 
 
