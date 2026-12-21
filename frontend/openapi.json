@@ -5423,6 +5423,17 @@
             "title": "Space",
             "type": "string"
           },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -5456,7 +5467,8 @@
           "created_at",
           "updated_at",
           "version",
-          "metadata"
+          "metadata",
+          "status"
         ],
         "title": "DocOut",
         "type": "object"
