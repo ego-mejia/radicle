@@ -3,7 +3,7 @@
 import multiprocessing
 import sys
 
-from gumball_factory.desktop.launcher import run
+from radicle.desktop.launcher import run
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()

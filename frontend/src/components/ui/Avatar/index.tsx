@@ -26,7 +26,7 @@ function hueHex(h: number): string {
   return `#${ch(0)}${ch(8)}${ch(4)}`;
 }
 
-/** Initials for people; agents and Gumball Factory itself (system, as Radi) in the sprout art. */
+/** Initials for people; agents and Radicle itself (system, as Radi) in the sprout art. */
 export function Avatar({ handle, name, kind = 'human', size = 22 }: Props) {
   const label = name ? `${name} (@${handle})` : `@${handle}`;
   if (kind !== 'human') {

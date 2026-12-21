@@ -1,4 +1,4 @@
-// Gumball Factory for Mac (ADR 0048). Shows a loading page, starts the bundled server
+// Radicle for Mac (ADR 0048). Shows a loading page, starts the bundled server
 // (Postgres, API and worker), opens it once it prints `READY <url>`, and stops it on quit.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -16,15 +16,15 @@ use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, Webvie
 struct Server(Mutex<Option<Child>>);
 
 fn server_binary(app: &AppHandle) -> PathBuf {
-    // Development: point GUMBALL_FACTORY_SERVER at desktop/build/server/gumball-factory-server.
-    if let Ok(path) = std::env::var("GUMBALL_FACTORY_SERVER") {
+    // Development: point RADICLE_SERVER at desktop/build/server/radicle-server.
+    if let Ok(path) = std::env::var("RADICLE_SERVER") {
         return PathBuf::from(path);
     }
     let resources = app
         .path()
         .resource_dir()
         .expect("the app has a Resources folder");
-    resources.join("server").join("gumball-factory-server")
+    resources.join("server").join("radicle-server")
 }
 
 fn log_file(app: &AppHandle) -> Option<File> {
@@ -93,7 +93,7 @@ fn main() {
         .setup(|app| {
             let window =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("Gumball Factory")
+                    .title("Radicle")
                     .inner_size(1280.0, 820.0)
                     .min_inner_size(900.0, 600.0)
                     // Links that ask for a new window (target=_blank) open in the default browser.
@@ -120,7 +120,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("Gumball Factory could not start")
+        .expect("Radicle could not start")
         .run(|app, event| {
             if let RunEvent::Exit = event {
                 stop_server(app);

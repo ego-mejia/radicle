@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Gumball Factory",
+  "productName": "Radicle",
   "version": "0.1.0",
-  "identifier": "app.gumballfactory.mac",
+  "identifier": "app.radicle.mac",
   "build": {
     "frontendDist": "../ui"
   },

@@ -42,7 +42,7 @@ describe('theme and language', () => {
     const after = screen.getByTestId('mode').textContent;
     expect(after).not.toBe(before);
     expect(screen.getByTestId('bg')).toHaveTextContent(after === 'dark' ? '#111419' : '#F6F8FB');
-    expect(localStorage.getItem('gumball-factory.theme')).toBe(after);
+    expect(localStorage.getItem('radicle.theme')).toBe(after);
   });
 
   it('has every English key in Spanish', async () => {

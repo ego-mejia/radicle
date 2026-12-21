@@ -1,6 +1,6 @@
 import pytest
 
-from gumball_factory.platform.services.markdown import (
+from radicle.platform.services.markdown import (
     extract_mentions,
     parse_checklist,
     set_checklist_item,

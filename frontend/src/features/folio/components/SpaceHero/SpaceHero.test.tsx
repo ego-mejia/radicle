@@ -9,7 +9,7 @@ const SPACE = {
   id: 's1',
   key: 'eng',
   name: 'Ingeniería',
-  description: 'Cómo construimos Gumball Factory.',
+  description: 'Cómo construimos Radicle.',
   kind: 'team',
   icon: null,
   cover_asset_id: null,
