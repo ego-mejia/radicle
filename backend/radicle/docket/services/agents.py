@@ -19,6 +19,19 @@ from radicle.platform.errors import NotFound, ValidationFailed
 
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_TASKS = 30
+# The sprouts an agent's figure can wear (ADR 0050). Leaves is Radi's own.
+SPROUTS = ("leaves", "bolt", "pixels", "magnifier", "feather", "fan")
+# A role suggests a sprout, the same rules as suggestSprout() in the web app.
+_SPROUT_RULES = (
+    (re.compile(r"front|\bui\b|\bux\b|pixel|dise[ñn]o|design"), "pixels"),
+    (re.compile(r"back|\bapi\b|server|servidor|bolt|datos|data"), "bolt"),
+    (re.compile(r"review|revis|\bqa\b|test|prueba|calidad|lupa"), "magnifier"),
+    (re.compile(r"\bdocs?\b|document|writ|escrib|redac|content|feather"), "feather"),
+    (
+        re.compile(r"infra|\bops\b|devops|deploy|despliegue|platform|plataforma|\bsre\b|atlas"),
+        "fan",
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -38,6 +51,22 @@ class ProfileChanges:
     # `set_color` says whether to change it; None then clears it.
     set_color: bool = False
     color: str | None = None
+    # Same for the sprout: None goes back to the one the role suggests.
+    set_sprout: bool = False
+    sprout: str | None = None
+
+
+def suggest_sprout(role: str) -> str:
+    """The sprout a role suggests: Backend gets the bolt, Docs the feather; else leaves."""
+    text = role.lower()
+    return next((kind for rule, kind in _SPROUT_RULES if rule.search(text)), "leaves")
+
+
+def sprout_of(profile: AgentProfile | None) -> str:
+    """The agent's chosen sprout, or the one its role suggests."""
+    if profile is None:
+        return "leaves"
+    return profile.sprout or suggest_sprout(profile.role)
 
 
 def _agents() -> Select[User, AgentProfile | None, int | None, int, int]:
@@ -112,6 +141,16 @@ def _color(value: str | None) -> str | None:
     return value.upper()
 
 
+def _sprout(value: str | None) -> str | None:
+    if value is None or value in SPROUTS:
+        return value
+    raise ValidationFailed(
+        f"'{value}' is not a sprout. Use one of: {', '.join(SPROUTS)}.",
+        code="invalid_sprout",
+        errors=[{"field": "sprout", "message": f"one of {', '.join(SPROUTS)}"}],
+    )
+
+
 async def update_profile(db: AsyncSession, agent: AgentView, changes: ProfileChanges) -> AgentView:
     profile = agent.profile or AgentProfile(user_id=agent.user.id, department="", role="")
     if changes.department is not None:
@@ -120,6 +159,8 @@ async def update_profile(db: AsyncSession, agent: AgentView, changes: ProfileCha
         profile.role = _text(changes.role, "role", 80)
     if changes.set_color:
         profile.color = _color(changes.color)
+    if changes.set_sprout:
+        profile.sprout = _sprout(changes.sprout)
     db.add(profile)
     await db.flush()
     return replace(agent, profile=profile)

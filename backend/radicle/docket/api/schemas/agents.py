@@ -3,7 +3,7 @@ from uuid import UUID
 from pydantic import ConfigDict, Field
 
 from radicle.docket.db.models import PromptEvalCase, PromptStatus, PromptVersion
-from radicle.docket.services.agents import AgentView
+from radicle.docket.services.agents import AgentView, sprout_of
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
@@ -14,6 +14,10 @@ class AgentOut(Output):
     department: str = Field(description="Free text; the Agents screen groups by it")
     role: str
     color: str | None = Field(description="Hex color of the agent's figure; null uses the default")
+    sprout: str = Field(
+        description="Sprout of its figure: leaves, bolt, pixels, magnifier, feather or fan. "
+        "Until someone picks one, the one its role suggests"
+    )
     mcp_tools: list[str] | None = Field(description="MCP tools it may call; null means all")
     prompt_in_use: int | None = Field(description="Number of the prompt version it loads")
     prompts_pending: int = Field(description="Prompt versions waiting for a decision")
@@ -30,6 +34,7 @@ class AgentOut(Output):
             department=profile.department if profile else "",
             role=profile.role if profile else "",
             color=profile.color if profile else None,
+            sprout=sprout_of(profile),
             mcp_tools=user.mcp_tools,
             prompt_in_use=view.prompt_in_use,
             prompts_pending=view.prompts_pending,
@@ -42,6 +47,11 @@ class AgentProfilePatch(Input):
     department: str | None = Field(default=None, max_length=60)
     role: str | None = Field(default=None, max_length=80)
     color: str | None = Field(default=None, description="Hex like #C6F432; null clears it")
+    sprout: str | None = Field(
+        default=None,
+        description="leaves, bolt, pixels, magnifier, feather or fan; null goes back to the "
+        "one its role suggests",
+    )
 
 
 class AgentTaskOut(Output):

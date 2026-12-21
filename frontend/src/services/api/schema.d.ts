@@ -6002,6 +6002,11 @@ export interface components {
             /** Role */
             role: string;
             /**
+             * Sprout
+             * @description Sprout of its figure: leaves, bolt, pixels, magnifier, feather or fan. Until someone picks one, the one its role suggests
+             */
+            sprout: string;
+            /**
              * Tasks Enabled
              * @description Standing tasks that are on
              */
@@ -6018,6 +6023,11 @@ export interface components {
             department?: string | null;
             /** Role */
             role?: string | null;
+            /**
+             * Sprout
+             * @description leaves, bolt, pixels, magnifier, feather or fan; null goes back to the one its role suggests
+             */
+            sprout?: string | null;
         };
         /** AgentTaskCreate */
         AgentTaskCreate: {
