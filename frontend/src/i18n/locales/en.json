@@ -1804,7 +1804,19 @@
       "startWriting": "Start writing",
       "noWritableSpace": "You can't write in any space yet. A space admin can give you the create permission.",
       "forYou": "For you",
-      "docsTitle": "Docs"
+      "docsTitle": "Docs",
+      "projects": "Projects",
+      "projectsCount_one": "{{count}} project",
+      "projectsCount_other": "{{count}} projects",
+      "recent": "Recently changed",
+      "noProjects": "No projects yet.",
+      "noDocs": "When someone writes a page, it shows up here.",
+      "cols": {
+        "page": "Page",
+        "project": "Project",
+        "status": "Status",
+        "updated": "Updated"
+      }
     },
     "space": {
       "title": "Space",

@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import type { Theme } from '../../../../../styles/theme';
+import { spaceTileColor } from '../../../../../features/folio/lib/tile';
 
 /** Docs' places sit under the Docs link, indented like a tree. */
 export const Nested = styled.div`
@@ -11,14 +11,6 @@ export const Nested = styled.div`
   border-left: 1px solid ${({ theme }) => theme.color.border};
 `;
 
-/** A space's tile color, stable per key, from the theme's status hues. */
-function tileColor(theme: Theme, seed: string): string {
-  const hues = [theme.color.accent, theme.color.info, theme.color.violet, theme.color.warning];
-  let sum = 0;
-  for (const ch of seed) sum += ch.charCodeAt(0);
-  return hues[sum % hues.length] ?? theme.color.accent;
-}
-
 export const Tile = styled.span<{ $seed: string }>`
   flex: none;
   width: 22px;
@@ -29,8 +21,8 @@ export const Tile = styled.span<{ $seed: string }>`
   justify-content: center;
   font-size: ${({ theme }) => theme.fontSize.xs};
   font-weight: 700;
-  color: ${({ theme, $seed }) => tileColor(theme, $seed)};
-  background: ${({ theme, $seed }) => `${tileColor(theme, $seed)}22`};
+  color: ${({ theme, $seed }) => spaceTileColor(theme, $seed)};
+  background: ${({ theme, $seed }) => `${spaceTileColor(theme, $seed)}22`};
 `;
 
 export const Count = styled.span`
