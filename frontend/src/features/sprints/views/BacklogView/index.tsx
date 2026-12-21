@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { Select } from '../../../../components/ui/Input';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
@@ -45,7 +46,12 @@ export function BacklogView() {
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const projectKey = key.toUpperCase();
-  const { data: project, isPending: loadingProject, isError } = useProject(projectKey);
+  const {
+    data: project,
+    isPending: loadingProject,
+    error: projectError,
+    refetch: retryProject,
+  } = useProject(projectKey);
   const { data: boards } = useQuery({
     queryKey: boardKeys.list(projectKey),
     queryFn: () => fetchBoards(projectKey),
@@ -91,7 +97,14 @@ export function BacklogView() {
   );
 
   if (loadingProject) return <PageSpinner />;
-  if (isError || !project) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!project)
+    return (
+      <LoadFailed
+        error={projectError}
+        notFound={t('board.notFound')}
+        onRetry={() => void retryProject()}
+      />
+    );
   const isAdmin = can(project, 'sprint.manage');
   const canEdit = can(project, 'ticket.edit');
 

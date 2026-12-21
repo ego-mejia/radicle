@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TicketTable } from '../../../../components/TicketTable';
 import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { currentOrder, withOrder } from '../../../../lib/rqlAssist';
 import { isApiError } from '../../../../services/api/client';
@@ -40,7 +41,12 @@ export function ListView() {
   const filters = decodeFilters(f);
   const groupBy = (GROUP_BYS as string[]).includes(g ?? '') ? (g as GroupBy) : 'none';
   const effective = applyFilters(query, filters);
-  const { data: project, isPending } = useProject(projectKey);
+  const {
+    data: project,
+    isPending,
+    error: projectError,
+    refetch: retryProject,
+  } = useProject(projectKey);
   const { data: fields } = useQuery({
     queryKey: projectKeys.fields(projectKey),
     queryFn: () => fetchSearchFields(projectKey),
@@ -64,7 +70,14 @@ export function ListView() {
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   if (isPending) return <PageSpinner />;
-  if (!project) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!project)
+    return (
+      <LoadFailed
+        error={projectError}
+        notFound={t('board.notFound')}
+        onRetry={() => void retryProject()}
+      />
+    );
 
   const error =
     isApiError(search.error, 422) && search.error.problem.position !== undefined

@@ -83,3 +83,9 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
 export function isApiError(error: unknown, status?: number): error is ApiError {
   return error instanceof ApiError && (status === undefined || error.status === status);
 }
+
+/** The server, its database or the connection failed, as opposed to a bug in the page. */
+export function serverDown(error: unknown): boolean {
+  if (isApiError(error)) return error.status >= 500;
+  return error instanceof TypeError && /fetch|load failed|network/i.test(error.message);
+}

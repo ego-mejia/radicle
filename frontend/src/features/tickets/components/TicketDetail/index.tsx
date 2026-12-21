@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
-import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { useMe } from '../../../../hooks/useMe';
@@ -31,7 +31,7 @@ type Tab = 'comments' | 'history' | 'time';
 export function TicketDetail({ ticketKey }: { ticketKey: string }) {
   const { t } = useTranslation();
   const me = useMe();
-  const { data: ticket, isPending, isError } = useTicket(ticketKey);
+  const { data: ticket, isPending, error, refetch } = useTicket(ticketKey);
   const { data: project } = useProject(projectOf(ticketKey));
   const actions = useTicketActions(ticket);
   const [tab, setTab] = useState<Tab>('comments');
@@ -47,7 +47,10 @@ export function TicketDetail({ ticketKey }: { ticketKey: string }) {
   }, [ticket?.key, ticket?.title]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isPending) return <PageSpinner />;
-  if (isError || !ticket) return <EmptyState plant="seed" title={t('ticket.notFound')} />;
+  if (!ticket)
+    return (
+      <LoadFailed error={error} notFound={t('ticket.notFound')} onRetry={() => void refetch()} />
+    );
 
   const canEdit = may('ticket.edit');
   const mentions = (project?.members ?? []).map((m) => ({

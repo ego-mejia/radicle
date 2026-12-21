@@ -10,7 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { columnCategory } from '../../../../lib/boards';
 import { filterClauses, type BoardFilters as Filters } from '../../../../lib/rql';
@@ -43,7 +43,12 @@ export function BoardView() {
   const navigate = useNavigate({ from: '/p/$key/board' });
   const queryClient = useQueryClient();
   const projectKey = key.toUpperCase();
-  const { data: project, isPending: loadingProject, isError } = useProject(projectKey);
+  const {
+    data: project,
+    isPending: loadingProject,
+    error: projectError,
+    refetch: retryProject,
+  } = useProject(projectKey);
   const { t: openKey, board: boardParam, qf, lane, ...filters } = search;
   const quickFilters = qf ? qf.split(',') : [];
   const { data: fields } = useQuery({
@@ -77,7 +82,14 @@ export function BoardView() {
   });
 
   if (loadingProject) return <PageSpinner />;
-  if (isError || !project) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!project)
+    return (
+      <LoadFailed
+        error={projectError}
+        notFound={t('board.notFound')}
+        onRetry={() => void retryProject()}
+      />
+    );
 
   const canDrag = can(project, 'ticket.transition');
   const isAdmin = can(project, 'board.manage');

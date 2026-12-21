@@ -1,6 +1,6 @@
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { ProjectHeader } from '../../../projects/components/ProjectHeader';
@@ -52,11 +52,14 @@ export function SettingsView() {
   const { key } = useParams({ from: '/app/p/$key/settings' });
   const { tab } = useSearch({ from: '/app/p/$key/settings' });
   const navigate = useNavigate({ from: '/p/$key/settings' });
-  const { data: project, isPending } = useProject(key.toUpperCase());
+  const { data: project, isPending, error, refetch } = useProject(key.toUpperCase());
   const current = (TABS.includes(tab as Tab) ? tab : 'general') as Tab;
 
   if (isPending) return <PageSpinner />;
-  if (!project) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!project)
+    return (
+      <LoadFailed error={error} notFound={t('board.notFound')} onRetry={() => void refetch()} />
+    );
   const isAdmin = can(project, 'project.settings');
   const manageMembers = can(project, 'members.manage');
 
