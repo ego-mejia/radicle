@@ -1,9 +1,10 @@
-// Before the rename to Gumball Factory (ADR 0046) local preferences were saved under
-// "radicle." and "radicle:" keys. Copy them once to the new names so nobody loses their
-// theme, language or board lanes. Imported first in main.tsx, before i18n reads its key.
+// While the app was called Gumball Factory (ADR 0046 to ADR 0050) local preferences were
+// saved under "gumball-factory." and "gumball-factory:" keys. Copy them once to the
+// Radicle names so nobody loses their theme, language or board lanes. Imported first in
+// main.tsx, before i18n reads its key.
 const PREFIXES: [string, string][] = [
-  ['radicle.', 'gumball-factory.'],
-  ['radicle:', 'gumball-factory:'],
+  ['gumball-factory.', 'radicle.'],
+  ['gumball-factory:', 'radicle:'],
 ];
 
 export function migrateLegacyStorage(storage: Storage): void {
