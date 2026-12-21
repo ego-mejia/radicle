@@ -83,7 +83,7 @@ echo "RADICLE_SECRET_KEY=$(openssl rand -hex 32)" >> .env
 docker compose up -d
 ```
 
-Open <http://localhost:8000>. The first visit shows a **setup** screen where you create the instance admin.
+Open <http://localhost:8000>. The first visit shows a **setup** screen where you create the instance admin. People sign in with their email or their handle. Someone forgot their password? On the server run `docker compose exec app radicle reset-password monica`: it asks for the new one twice and closes that person's sessions. An admin can also set it with `PATCH /api/v1/users/monica`.
 
 Three containers start: `app` (web app, REST API and MCP), `worker` (background jobs) and `db` (PostgreSQL 16). The REST API lives at `/api/v1` and its interactive docs at `/api/docs`.
 
@@ -99,7 +99,7 @@ desktop/scripts/build-mac.sh
 open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 ```
 
-Drag **Radicle** to Applications and open it. The first launch creates the database in about ten seconds and shows the same setup screen. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md).
+Drag **Radicle** to Applications and open it while Radi hops on the start screen. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
 ## 🟢 Meet Radi
 

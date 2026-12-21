@@ -990,5 +990,19 @@ Pendiente:
 - Equipos y flujos, con gates y acciones de agentes en Por aprobar (necesitan los flows, RAD-113 a RAD-115).
 - Vistas Flujo, Mapa y Etapas en Tickets; Panel y Resultado/Código en Docs (la portada sencilla reemplazó a la Biblioteca).
 - Los avatares de agentes en tickets y comentarios todavía no traen el color ni el brote del agente: la referencia de usuario de la API no los incluye.
-- La app de Mac tarda en abrir y en cerrar: falta medirlo y decidir el arreglo.
 - La paleta Suave y el chat de Radi con vistas.
+
+## App de Mac: abrir rápido, sin iniciar sesión y Radi cargando
+
+Del 21 de diciembre de 2026, con la ADR 0051 (#533). Tickets RAD-163, RAD-164 y RAD-165.
+
+- **Abrir y cerrar (RAD-163):** el puerto guardado se conserva aunque siga en TIME_WAIT, así que reabrir no pierde la sesión; las migraciones solo corren cuando el bundle trae nuevas; la API se carga mientras arranca Postgres y el worker arranca después; cerrar la ventana la oculta y el Dock la regresa (#534). ⌘Q ya no espera al stream de notificaciones (#538).
+- **Sin iniciar sesión (RAD-164):** llave por arranque y `GET /api/v1/desktop/enter`; la primera vez crea al dueño con el usuario de macOS; contraseña opcional; entrar con usuario o email; `radicle reset-password` (#535). Perfil con Poner contraseña y menú sin Cerrar sesión en la Mac (#536).
+- **Radi cargando (RAD-165):** Radi con brote brinca en la pantalla de arranque, se ve caído si falla y queda quieto con movimiento reducido (#537).
+- **Medido en Radicle.app con los datos de prueba:** ⌘Q 6,3 s → 1,3 s, sin procesos sueltos. Abrir de nuevo, 2,4 a 2,5 s, en el mismo puerto (antes 2,6 s y a veces otro puerto). Con migraciones, 3,4 s (antes 3,6 s). Una instalación nueva queda lista en 3,1 s con el dueño ya dentro.
+- **Pruebas:** backend 1,622 pasan; frontend 246 archivos de pruebas pasan.
+
+Pendiente:
+
+- Arranque en frío ≤1,5 s: cargar la API toma 1,6 s (1 225 modelos y 418 rutas). Necesita cargar las rutas por partes; falta decidirlo.
+- Cerrar con el botón rojo y volver desde el Dock no se pudo probar en automático (la sesión no tiene permiso de accesibilidad); falta que el dueño lo pruebe.
