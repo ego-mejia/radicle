@@ -41,12 +41,14 @@ async def patch_agent(
     handle: str, body: AgentProfilePatch, admin: InstanceAdmin, db: Db
 ) -> AgentOut:
     agent = await agents.get_agent(db, handle)
-    before = AgentOut.from_view(agent).model_dump(include={"department", "role", "color"})
+    before = AgentOut.from_view(agent).model_dump(include={"department", "role", "color", "sprout"})
     changes = agents.ProfileChanges(
         department=body.department,
         role=body.role,
         set_color="color" in body.model_fields_set,
         color=body.color,
+        set_sprout="sprout" in body.model_fields_set,
+        sprout=body.sprout,
     )
     out = AgentOut.from_view(await agents.update_profile(db, agent, changes))
     audit.record(
@@ -56,7 +58,7 @@ async def patch_agent(
         target_type="user",
         target_id=agent.user.handle,
         before=before,
-        after=out.model_dump(include={"department", "role", "color"}),
+        after=out.model_dump(include={"department", "role", "color", "sprout"}),
     )
     return out
 
