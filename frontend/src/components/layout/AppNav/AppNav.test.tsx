@@ -9,7 +9,7 @@ const SPACES = [
   { key: 'ai', name: 'AI Tools', kind: 'team', icon: '🤖' },
   { key: '~luis', name: 'Luis', kind: 'personal', icon: null },
 ];
-const PROJECTS = [{ key: 'RAD', name: 'Radicle', role: 'admin', archived: false }];
+const PROJECTS = [{ key: 'RAD', name: 'Huerto', role: 'admin', archived: false }];
 
 type Role = 'admin' | 'creator' | 'reader' | null;
 
@@ -83,14 +83,14 @@ describe('AppNav', () => {
   it('is one sidebar for the whole app: Tickets, Docs, projects and saved views', async () => {
     setup('reader');
     const aside = await screen.findByRole('complementary');
-    expect(within(aside).getByRole('link', { name: /Gumball Factory/ })).toHaveAttribute(
+    expect(within(aside).getByRole('link', { name: /Radicle/ })).toHaveAttribute(
       'href',
       '/approvals',
     );
     expect(screen.getByRole('link', { name: 'Tickets' })).toHaveAttribute('href', '/tickets');
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/folio');
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/');
-    expect(await screen.findByRole('link', { name: /Radicle/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Huerto/ })).toHaveAttribute(
       'href',
       '/p/RAD/board',
     );

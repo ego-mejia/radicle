@@ -3,14 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * RAD-156, the / menu: it opens at the start of a line, after a space and after punctuation,
  * and the + on an empty line opens it too. Runs in Chromium and in WebKit (the engine of the
- * Mac app). Signs in as the suite's admin; GUMBALL_FACTORY_E2E_EMAIL and _PASSWORD point it at
+ * Mac app). Signs in as the suite's admin; RADICLE_E2E_EMAIL and _PASSWORD point it at
  * another instance's admin.
  */
 test.describe.configure({ mode: 'serial' });
 
 const ADMIN = {
-  email: process.env.GUMBALL_FACTORY_E2E_EMAIL ?? 'fernando@example.com',
-  password: process.env.GUMBALL_FACTORY_E2E_PASSWORD ?? 'e2e-password-1',
+  email: process.env.RADICLE_E2E_EMAIL ?? 'fernando@example.com',
+  password: process.env.RADICLE_E2E_PASSWORD ?? 'e2e-password-1',
 };
 const RUN = Date.now().toString(36).slice(-5);
 
@@ -20,7 +20,7 @@ let space = '';
 async function api<T = unknown>(method: string, url: string, body?: unknown) {
   return admin.evaluate(
     async ({ method, url, body }) => {
-      const csrf = document.cookie.match(/gumball_factory_csrf=([^;]+)/)?.[1] ?? '';
+      const csrf = document.cookie.match(/radicle_csrf=([^;]+)/)?.[1] ?? '';
       const r = await fetch(`/api/v1${url}`, {
         method,
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },

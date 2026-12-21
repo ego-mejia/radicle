@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Gumball Factory",
-  "short_name": "Gumball Factory",
+  "name": "Radicle",
+  "short_name": "Radicle",
   "description": "Ticket tracker for people and AI agents",
   "start_url": "/",
   "scope": "/",

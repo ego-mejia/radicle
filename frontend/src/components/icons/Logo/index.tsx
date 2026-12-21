@@ -1,5 +1,5 @@
 /**
- * Gumball Factory logo: the app icon, Radi sprouting on a lima tile (ADR 0050).
+ * Radicle logo: the app icon, Radi sprouting on a lima tile (ADR 0050).
  */
 import { useId } from 'react';
 import { ICON_ART as A } from './art';
@@ -7,7 +7,7 @@ import { Svg } from './style';
 
 type Props = { size?: number; title?: string };
 
-export function Logo({ size = 32, title = 'Gumball Factory' }: Props) {
+export function Logo({ size = 32, title = 'Radicle' }: Props) {
   const id = useId();
   const tile = `${id}-tile`;
   const seed = `${id}-seed`;
