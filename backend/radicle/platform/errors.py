@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_JSON = "application/problem+json"
@@ -19,7 +20,32 @@ _TITLES = {
     422: "Validation Error",
     429: "Too Many Requests",
     500: "Internal Server Error",
+    503: "Service Unavailable",
 }
+
+# Driver errors that mean Postgres is not answering: stopped, starting or shutting down.
+_DATABASE_DOWN = {
+    "AdminShutdown",  # psycopg: terminating connection due to administrator command
+    "CannotConnectNowError",  # asyncpg: the database system is starting up or shutting down
+    "ConnectionDoesNotExistError",  # asyncpg: the connection closed mid-query
+    "PoolTimeout",  # psycopg_pool: no connection in 30 s
+}
+DATABASE_DOWN_DETAIL = (
+    "The database is not answering. The Mac app starts it again within a few seconds; "
+    "try again then."
+)
+
+
+def database_down(exc: BaseException) -> bool:
+    """True when `exc`, or what caused it, means Postgres is not answering."""
+    seen: BaseException | None = exc
+    while seen is not None:
+        if isinstance(seen, ConnectionError) or type(seen).__name__ in _DATABASE_DOWN:
+            return True
+        if isinstance(seen, DBAPIError) and seen.connection_invalidated:
+            return True
+        seen = seen.__cause__ or seen.__context__
+    return False
 
 
 class ProblemError(Exception):
@@ -123,6 +149,15 @@ def install_error_handlers(app: FastAPI) -> None:
         summary = "; ".join(f"{e['field']}: {e['message']}" for e in errors)
         return problem_response(
             422, f"Invalid request. {summary}", code="validation_error", errors=errors
+        )
+
+    @app.exception_handler(ConnectionError)
+    @app.exception_handler(DBAPIError)
+    async def _database(_: Request, exc: Exception) -> JSONResponse:
+        if not database_down(exc):
+            raise exc
+        return problem_response(
+            503, DATABASE_DOWN_DETAIL, code="database_unavailable", headers={"Retry-After": "5"}
         )
 
     @app.exception_handler(StarletteHTTPException)
