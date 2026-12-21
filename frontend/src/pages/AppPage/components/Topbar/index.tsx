@@ -8,6 +8,7 @@ import { Input } from '../../../../components/ui/Input';
 import { NotificationBell } from '../../../../features/notifications/components/NotificationBell';
 import { useCreateTicket } from '../../../../hooks/useCreateTicket';
 import { useHotkey } from '../../../../hooks/useHotkey';
+import { useSetTheme } from '../../../../hooks/useSetTheme';
 import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { asTicketKey } from '../../../../lib/format';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
@@ -26,7 +27,8 @@ export function Topbar({ project, onMenu }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { mode, setPreference } = useThemeMode();
+  const { mode } = useThemeMode();
+  const setTheme = useSetTheme();
   const openCreate = useCreateTicket();
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -123,7 +125,7 @@ export function Topbar({ project, onMenu }: Props) {
         <NotificationBell />
         <IconButton
           label={mode === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
-          onClick={() => setPreference(mode === 'dark' ? 'light' : 'dark')}
+          onClick={() => setTheme(mode === 'dark' ? 'light' : 'dark')}
         >
           {mode === 'dark' ? <Sun /> : <Moon />}
         </IconButton>
