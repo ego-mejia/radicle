@@ -3387,6 +3387,18 @@
       "what": "What it does",
       "whatHint": "For example: check the blocked tickets",
       "add": "Add"
+    },
+    "sprout": {
+      "label": "Sprout",
+      "saved": "{{name}}'s sprout: {{sprout}}",
+      "kinds": {
+        "leaves": "Two leaves",
+        "bolt": "Bolt",
+        "pixels": "Pixels",
+        "magnifier": "Magnifier",
+        "feather": "Feather",
+        "fan": "Fan"
+      }
     }
   },
   "skills": {

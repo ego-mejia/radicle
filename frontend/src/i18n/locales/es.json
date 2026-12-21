@@ -3387,6 +3387,18 @@
       "what": "Qué hace",
       "whatHint": "Por ejemplo: revisar los tickets bloqueados",
       "add": "Agregar"
+    },
+    "sprout": {
+      "label": "Brote",
+      "saved": "Brote de {{name}}: {{sprout}}",
+      "kinds": {
+        "leaves": "Dos hojas",
+        "bolt": "Rayo",
+        "pixels": "Pixeles",
+        "magnifier": "Lupa",
+        "feather": "Pluma",
+        "fan": "Abanico"
+      }
     }
   },
   "skills": {

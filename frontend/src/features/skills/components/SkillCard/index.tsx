@@ -48,7 +48,13 @@ export function SkillCard({ skill, agents }: { skill: Skill; agents: Agent[] }) 
       <S.Row>
         <S.Figures aria-label={t('skills.agents')}>
           {using.map((agent) => (
-            <AgentFigure key={agent.handle} color={agent.color} role={agent.role} size={26} />
+            <AgentFigure
+              key={agent.handle}
+              color={agent.color}
+              sprout={agent.sprout}
+              role={agent.role}
+              size={26}
+            />
           ))}
           {using.length === 0 && <small>{t('skills.nobody')}</small>}
         </S.Figures>

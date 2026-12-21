@@ -26,10 +26,7 @@ export async function fetchAgent(handle: string): Promise<Agent> {
   return unwrap(await api.GET('/api/v1/agents/{handle}', path(handle)));
 }
 
-export async function patchAgent(
-  handle: string,
-  body: { department?: string; role?: string; color?: string | null },
-): Promise<Agent> {
+export async function patchAgent(handle: string, body: S['AgentProfilePatch']): Promise<Agent> {
   return unwrap(await api.PATCH('/api/v1/agents/{handle}', { ...path(handle), body }));
 }
 
