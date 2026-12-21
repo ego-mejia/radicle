@@ -1,5 +1,6 @@
 import socket
 import stat
+import time
 from pathlib import Path
 
 import pytest
@@ -229,3 +230,63 @@ def test_the_window_enters_with_a_fresh_key_as_this_macs_account(
     assert launcher.owner_identity()[0] == "owner"
     # The key is never logged by uvicorn.
     assert launcher.server_config(47800).access_log is False
+
+
+def test_the_api_import_ends_before_alembic_runs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Alembic importing SQLAlchemy while the API thread imports it crashed every update."""
+    events: list[str] = []
+
+    def slow_import(name: str) -> None:
+        time.sleep(0.2)
+        events.append("api imported")
+
+    class FakePostgres:
+        def __init__(self, *args: object) -> None:
+            pass
+
+        def init(self) -> bool:
+            events.append("pg init")
+            return False
+
+        def start(self) -> None:
+            events.append("pg start")
+
+        def ensure_database(self) -> bool:
+            events.append("ensure database")
+            return False
+
+        def stop(self) -> None:
+            events.append("pg stop")
+
+    class FakeWorker:
+        def start(self) -> None:
+            pass
+
+        def stop(self) -> None:
+            pass
+
+    state = {"app_port": 1, "db_port": 2, "db_password": "pw", "db_name": "radicle"}
+    monkeypatch.setattr(launcher, "default_paths", lambda: Paths(tmp_path))
+    monkeypatch.setattr(launcher, "load_state", lambda paths: state)
+    monkeypatch.setattr(launcher, "bundle", lambda: launcher.Bundle(tmp_path, tmp_path, tmp_path))
+    monkeypatch.setattr(launcher, "server_env", lambda *args: {})
+    monkeypatch.setattr(launcher, "desktop_env", lambda key: {})
+    monkeypatch.setattr(launcher.importlib, "import_module", slow_import)
+    monkeypatch.setattr(launcher, "Postgres", FakePostgres)
+    monkeypatch.setattr(launcher, "Worker", FakeWorker)
+    monkeypatch.setattr(
+        launcher, "migrate_if_needed", lambda *args, **kwargs: events.append("migrate")
+    )
+    monkeypatch.setattr(launcher, "serve", lambda *args, **kwargs: events.append("serve"))
+    launcher.run()
+    assert events == [
+        "pg init",
+        "pg start",
+        "api imported",
+        "ensure database",
+        "migrate",
+        "serve",
+        "pg stop",
+    ]
