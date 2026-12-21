@@ -4,6 +4,8 @@ The Tauri shell starts this process, waits for the `READY <url>` line on stdout 
 that URL. Everything lives in the user's Application Support folder.
 """
 
+import hashlib
+import importlib
 import json
 import logging
 import os
@@ -15,7 +17,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -98,7 +100,13 @@ def bundle() -> Bundle:
 
 
 def port_is_free(port: int) -> bool:
+    """False only when another program listens on the port.
+
+    Binds with SO_REUSEADDR, as uvicorn and Postgres do, so a port the last run left in
+    TIME_WAIT counts as free and the app keeps its origin and its session (ADR 0051, R1).
+    """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind(("127.0.0.1", port))
         except OSError:
@@ -127,10 +135,14 @@ def load_state(paths: Paths) -> dict[str, object]:
     state.setdefault("secret_key", secrets.token_hex(32))
     state["app_port"] = pick_port(int(str(state.get("app_port", APP_PORT))))
     state["db_port"] = pick_port(int(str(state.get("db_port", DB_PORT))))
+    save_state(paths, state)
+    return state
+
+
+def save_state(paths: Paths, state: dict[str, object]) -> None:
     paths.data.mkdir(parents=True, exist_ok=True)
     paths.state.write_text(json.dumps(state, indent=2))
     paths.state.chmod(0o600)
-    return state
 
 
 def server_env(paths: Paths, state: dict[str, object], static_dir: Path) -> dict[str, str]:
@@ -165,9 +177,10 @@ class Postgres:
     def _run(self, *args: str) -> None:
         subprocess.run([str(self.bin_dir / args[0]), *args[1:]], check=True)  # noqa: S603
 
-    def init(self) -> None:
+    def init(self) -> bool:
+        """Create the cluster on the first run. True when it did."""
         if (self.paths.pgdata / "PG_VERSION").is_file():
-            return
+            return False
         with tempfile.NamedTemporaryFile("w", delete=False) as pwfile:
             pwfile.write(self.password)
         try:
@@ -177,6 +190,7 @@ class Postgres:
             )  # fmt: skip
         finally:
             os.unlink(pwfile.name)
+        return True
 
     def start(self) -> None:
         self.paths.logs.mkdir(parents=True, exist_ok=True)
@@ -187,7 +201,8 @@ class Postgres:
             "-w", "-t", "60", "-o", options, "start",
         )  # fmt: skip
 
-    def ensure_database(self) -> None:
+    def ensure_database(self) -> bool:
+        """Create the database if it is missing. True when it did."""
         import psycopg
 
         with psycopg.connect(
@@ -195,8 +210,10 @@ class Postgres:
             dbname="postgres", autocommit=True,
         ) as conn:  # fmt: skip
             found = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (self.name,))
-            if found.fetchone() is None:
-                conn.execute(f'CREATE DATABASE "{self.name}"')
+            if found.fetchone() is not None:
+                return False
+            conn.execute(f'CREATE DATABASE "{self.name}"')
+            return True
 
     def stop(self) -> None:
         if (self.paths.pgdata / "postmaster.pid").is_file():
@@ -210,6 +227,29 @@ def migrate(backend: Path) -> None:
     config = Config(str(backend / "alembic.ini"))
     config.set_main_option("script_location", str(backend / "migrations"))
     command.upgrade(config, "head")
+
+
+def migrations_fingerprint(backend: Path) -> str:
+    """Names and sizes of the bundled migrations: it changes when an update brings new ones."""
+    files = sorted((backend / "migrations" / "versions").glob("*.py"))
+    listing = "\n".join(f"{f.name}:{f.stat().st_size}" for f in files)
+    return hashlib.sha256(listing.encode()).hexdigest()[:16]
+
+
+def migrate_if_needed(
+    backend: Path, paths: Paths, state: dict[str, object], fresh: bool = False
+) -> bool:
+    """Run the migrations only when the app brings new ones (ADR 0051, R2). True when it ran.
+
+    `fresh` says Postgres or the database was just created, so the saved fingerprint lies.
+    """
+    fingerprint = migrations_fingerprint(backend)
+    if not fresh and state.get("migrations") == fingerprint:
+        return False
+    migrate(backend)
+    state["migrations"] = fingerprint
+    save_state(paths, state)
+    return True
 
 
 def worker_command() -> list[str]:
@@ -242,6 +282,9 @@ def run(argv: Sequence[str] = ()) -> None:
     files = bundle()
     os.environ.update(server_env(paths, state, files.static))
     paths.attachments.mkdir(parents=True, exist_ok=True)
+    # Import the API while Postgres starts: both take a few hundred milliseconds (R3).
+    api = threading.Thread(target=importlib.import_module, args=("radicle.main",), daemon=True)
+    api.start()
     pg = Postgres(
         files.postgres_bin,
         paths,
@@ -249,22 +292,38 @@ def run(argv: Sequence[str] = ()) -> None:
         str(state["db_password"]),
         str(state["db_name"]),
     )
-    pg.init()
+    fresh = pg.init()
     pg.start()
-    worker: subprocess.Popen[bytes] | None = None
+    worker = Worker()
     try:
-        pg.ensure_database()
-        migrate(files.backend)
-        worker = subprocess.Popen(worker_command())  # noqa: S603
-        serve(int(str(state["app_port"])))
+        fresh = pg.ensure_database() or fresh
+        migrate_if_needed(files.backend, paths, state, fresh=fresh)
+        api.join()
+        # The worker starts once the API answers, so it doesn't slow the window down (R3).
+        serve(int(str(state["app_port"])), on_ready=worker.start)
     finally:
-        if worker is not None:
-            worker.terminate()
-            try:
-                worker.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                worker.kill()
+        worker.stop()
         pg.stop()
+
+
+class Worker:
+    """The background jobs process, started after the API is ready."""
+
+    def __init__(self) -> None:
+        self.process: subprocess.Popen[bytes] | None = None
+
+    def start(self) -> None:
+        if self.process is None:
+            self.process = subprocess.Popen(worker_command())  # noqa: S603
+
+    def stop(self) -> None:
+        if self.process is None:
+            return
+        self.process.terminate()
+        try:
+            self.process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
 
 
 # Seconds the server waits for open connections (the MCP client, a browser tab) before it
@@ -287,7 +346,7 @@ def server_config(port: int) -> "uvicorn.Config":
     )
 
 
-def serve(port: int) -> None:
+def serve(port: int, on_ready: Callable[[], None] = lambda: None) -> None:
     import uvicorn
 
     server = uvicorn.Server(server_config(port))
@@ -305,6 +364,7 @@ def serve(port: int) -> None:
         await original_startup(sockets)
         # Approvals is the home page (ADR 0047, D3).
         print(f"READY http://127.0.0.1:{port}/approvals", flush=True)
+        on_ready()
 
     server.startup = startup  # type: ignore[method-assign]
     # Uvicorn raises SIGTERM or SIGINT again once it has shut down. Without a handler of our

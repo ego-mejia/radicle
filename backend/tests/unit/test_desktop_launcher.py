@@ -133,3 +133,83 @@ def test_server_closes_lingering_connections_before_the_app_kills_it() -> None:
     # The Mac app sends SIGTERM and kills the server 15 s later (desktop/src-tauri).
     assert config.timeout_graceful_shutdown == launcher.SHUTDOWN_GRACE
     assert launcher.SHUTDOWN_GRACE < 15
+
+
+def test_a_port_left_in_time_wait_is_kept() -> None:
+    """ADR 0051, R1: reopening right after quitting keeps the port, so the session survives."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        port = server.getsockname()[1]
+        client = socket.create_connection(("127.0.0.1", port))
+        conn, _ = server.accept()
+        # The side that closes first keeps the connection in TIME_WAIT on the server's port.
+        conn.close()
+        client.close()
+    assert launcher.pick_port(port) == port
+
+
+def _bundle_with(tmp_path: Path, *names: str) -> Path:
+    versions = tmp_path / "backend" / "migrations" / "versions"
+    versions.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        (versions / name).write_text(f"# {name}\n")
+    return tmp_path / "backend"
+
+
+def test_migrations_run_only_when_the_app_brings_new_ones(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs: list[Path] = []
+    monkeypatch.setattr(launcher, "migrate", runs.append)
+    paths = Paths(tmp_path / "data")
+    state = launcher.load_state(paths)
+    backend = _bundle_with(tmp_path, "0001_a.py")
+    assert launcher.migrate_if_needed(backend, paths, state) is True
+    # Next launch, same app: alembic is skipped.
+    state = launcher.load_state(paths)
+    assert launcher.migrate_if_needed(backend, paths, state) is False
+    # An update with a new migration runs it once.
+    _bundle_with(tmp_path, "0002_b.py")
+    assert launcher.migrate_if_needed(backend, paths, state) is True
+    assert launcher.migrate_if_needed(backend, paths, launcher.load_state(paths)) is False
+    # A database that was just created always migrates.
+    assert launcher.migrate_if_needed(backend, paths, state, fresh=True) is True
+    assert runs == [backend, backend, backend]
+
+
+class _Process:
+    def __init__(self, args: list[str]) -> None:
+        self.args = args
+        self.calls: list[str] = []
+
+    def terminate(self) -> None:
+        self.calls.append("terminate")
+
+    def wait(self, timeout: float) -> int:
+        self.calls.append("wait")
+        return 0
+
+    def kill(self) -> None:  # pragma: no cover - only when wait times out
+        self.calls.append("kill")
+
+
+def test_the_worker_starts_once_and_stops_with_the_server(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    started: list[_Process] = []
+
+    def popen(args: list[str]) -> _Process:
+        started.append(_Process(args))
+        return started[-1]
+
+    monkeypatch.setattr(launcher.subprocess, "Popen", popen)
+    worker = launcher.Worker()
+    worker.stop()  # Never started: nothing to stop.
+    worker.start()
+    worker.start()
+    worker.stop()
+    assert len(started) == 1
+    assert started[0].args == launcher.worker_command()
+    assert started[0].calls == ["terminate", "wait"]
