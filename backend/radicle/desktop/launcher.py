@@ -222,6 +222,8 @@ class Postgres:
 
     def start(self) -> None:
         self.paths.logs.mkdir(parents=True, exist_ok=True)
+        if not self.running():
+            self.clear_strays()
         # TCP on 127.0.0.1 only, no Unix socket: its path would depend on the user's home.
         options = f"-p {self.port} -k '' -c listen_addresses=127.0.0.1"
         self._run(
@@ -255,6 +257,69 @@ class Postgres:
             check=False,
         )
         return status.returncode == 0
+
+    def clear_strays(self) -> list[int]:
+        """Kill what a killed server left behind, and return their pids.
+
+        Its children keep the shared memory, and no new server starts until they exit
+        ("pre-existing shared memory block is still in use"); some never do (RAD-179). Only
+        orphans (parent launchd) whose working directory is this pgdata: never the live
+        server, its children or another cluster.
+        """
+        listed = subprocess.run(
+            ["/bin/ps", "-axo", "pid=,ppid=,command="], capture_output=True, text=True, check=False
+        )
+        orphans = []
+        for line in listed.stdout.splitlines():
+            fields = line.split(None, 2)
+            if len(fields) == 3 and fields[1] == "1" and fields[2].startswith("postgres: "):
+                orphans.append(int(fields[0]))
+        pgdata = self.paths.pgdata.resolve()
+        strays = [pid for pid, cwd in _working_dirs(orphans).items() if cwd == pgdata]
+        for pid in strays:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        if strays:
+            log.warning("Stopped %d Postgres processes a killed server left behind", len(strays))
+            _wait_gone(strays)
+        return strays
+
+
+def _working_dirs(pids: Sequence[int]) -> dict[int, Path]:
+    """Each process's working directory, from lsof (`p<pid>` then `n<path>` lines)."""
+    if not pids:
+        return {}
+    listed = subprocess.run(  # noqa: S603
+        ["/usr/sbin/lsof", "-a", "-d", "cwd", "-Fn", "-p", ",".join(map(str, pids))],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    found: dict[int, Path] = {}
+    pid = 0
+    for line in listed.stdout.splitlines():
+        if line.startswith("p"):
+            pid = int(line[1:])
+        elif line.startswith("n") and pid:
+            found[pid] = Path(line[1:]).resolve()
+    return found
+
+
+def _wait_gone(pids: Sequence[int], timeout: float = 2.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        alive = []
+        for pid in pids:
+            try:
+                os.kill(pid, 0)
+                alive.append(pid)
+            except ProcessLookupError:
+                pass
+        if not alive:
+            return
+        time.sleep(0.05)
 
 
 def migrate(backend: Path) -> None:
