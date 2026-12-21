@@ -4,6 +4,7 @@ import { Grid3x3, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { Select } from '../../../../components/ui/Input';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
@@ -55,7 +56,12 @@ export function InboxView() {
     origin: search.origin as InboxParams['origin'],
     sort: (search.sort as InboxParams['sort']) ?? 'votes',
   };
-  const { data: project, isPending: loadingProject, isError } = useProject(projectKey);
+  const {
+    data: project,
+    isPending: loadingProject,
+    error: projectError,
+    refetch: retryProject,
+  } = useProject(projectKey);
   const { data } = useQuery({
     queryKey: inboxKeys.list(projectKey, params),
     queryFn: () => fetchInbox(projectKey, params),
@@ -98,7 +104,14 @@ export function InboxView() {
   });
 
   if (loadingProject) return <PageSpinner />;
-  if (isError || !project) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!project)
+    return (
+      <LoadFailed
+        error={projectError}
+        notFound={t('board.notFound')}
+        onRetry={() => void retryProject()}
+      />
+    );
   const canTriage = can(project, 'inbox.triage');
   const go = (next: Record<string, string | undefined>) =>
     void navigate({ search: { ...search, ...next } });

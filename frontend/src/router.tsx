@@ -32,6 +32,7 @@ import { TemplateEditorView } from './features/templates/views/TemplateEditorVie
 import { TicketPageView } from './features/tickets/views/TicketPageView';
 import { FolioPrintView } from './features/folio/views/FolioPrintView';
 import { FolioPublicView } from './features/folio/views/FolioPublicView';
+import { RouteError } from './components/ui/RouteError';
 import { AppPage } from './pages/AppPage';
 import { AuthPage } from './pages/AuthPage';
 import { authKeys, fetchMe, fetchSetupStatus } from './services/api/auth';
@@ -425,6 +426,7 @@ export function createAppRouter(queryClient: QueryClient) {
     context: { queryClient },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    defaultErrorComponent: RouteError,
   });
 }
 
