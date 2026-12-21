@@ -3,6 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { LogOut, Moon, Sun, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../../../../../hooks/useMe';
+import { useSetTheme } from '../../../../../hooks/useSetTheme';
 import { useThemeMode } from '../../../../../hooks/useThemeMode';
 import { logout } from '../../../../../services/api/auth';
 import { Avatar } from '../../../../ui/Avatar';
@@ -15,7 +16,8 @@ export function ProfileMenu() {
   const me = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { mode, setPreference } = useThemeMode();
+  const { mode } = useThemeMode();
+  const setTheme = useSetTheme();
 
   const signOut = async () => {
     await logout();
@@ -46,7 +48,7 @@ export function ProfileMenu() {
           key: 'theme',
           label: mode === 'dark' ? t('nav.lightMode') : t('nav.darkMode'),
           icon: mode === 'dark' ? <Sun /> : <Moon />,
-          onSelect: () => setPreference(mode === 'dark' ? 'light' : 'dark'),
+          onSelect: () => setTheme(mode === 'dark' ? 'light' : 'dark'),
         },
         // The Mac app's owner enters without a password, so there is no signing out (ADR 0051).
         ...(me.desktop
