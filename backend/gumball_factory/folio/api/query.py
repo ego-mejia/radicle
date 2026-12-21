@@ -1,7 +1,7 @@
 """Querying docs with RQL over REST (Folio 1.6): GET /api/v1/folio/nodes?q=<rql>."""
 
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import Field
@@ -28,6 +28,7 @@ class DocOut(Output):
     updated_at: UtcDatetime
     version: int | None = Field(description="Published version; null until first published")
     metadata: dict[str, Any] | None = Field(description="Of the published version")
+    status: Literal["draft", "published", "in_review", "verified", "outdated"]
 
 
 @router.get("/nodes", response_model=Page[DocOut])
@@ -63,6 +64,7 @@ async def query_nodes(
                 updated_at=d.node.updated_at,
                 version=d.version.number if d.version else None,
                 metadata=d.version.metadata_ if d.version else None,
+                status=d.node.status.value,
             )
             for d in result.items
         ],

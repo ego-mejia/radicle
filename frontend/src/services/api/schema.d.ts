@@ -7978,6 +7978,11 @@ export interface components {
             slug: string;
             /** Space */
             space: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "in_review" | "verified" | "outdated";
             /** Title */
             title: string;
             /** Updated At */
