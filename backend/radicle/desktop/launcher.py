@@ -4,11 +4,14 @@ The Tauri shell starts this process, waits for the `READY <url>` line on stdout 
 that URL. Everything lives in the user's Application Support folder.
 """
 
+import getpass
 import hashlib
 import importlib
 import json
 import logging
 import os
+import pwd
+import re
 import secrets
 import signal
 import socket
@@ -164,6 +167,31 @@ def server_env(paths: Paths, state: dict[str, object], static_dir: Path) -> dict
     return env
 
 
+def owner_identity() -> tuple[str, str]:
+    """Handle and name for the owner the first launch creates: this Mac's account (ADR 0051)."""
+    login = getpass.getuser()
+    handle = re.sub(r"[^a-z0-9_-]+", "-", login.lower()).strip("-_")[:32]
+    try:
+        name = pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()
+    except KeyError:
+        name = ""
+    return (handle if len(handle) >= 2 else "owner"), (name or login or "Owner")
+
+
+def desktop_env(key: str) -> dict[str, str]:
+    """The window enters with `key`, made on each launch and never written to disk (E1)."""
+    handle, name = owner_identity()
+    return {
+        "RADICLE_DESKTOP_KEY": key,
+        "RADICLE_DESKTOP_USER": handle,
+        "RADICLE_DESKTOP_USER_NAME": name,
+    }
+
+
+def entry_path(key: str) -> str:
+    return f"/api/v1/desktop/enter?key={key}"
+
+
 class Postgres:
     def __init__(
         self, bin_dir: Path, paths: Paths, port: int, password: str, name: str = DB_NAME
@@ -280,7 +308,8 @@ def run(argv: Sequence[str] = ()) -> None:
     paths = default_paths()
     state = load_state(paths)
     files = bundle()
-    os.environ.update(server_env(paths, state, files.static))
+    key = secrets.token_urlsafe(32)
+    os.environ.update(server_env(paths, state, files.static) | desktop_env(key))
     paths.attachments.mkdir(parents=True, exist_ok=True)
     # Import the API while Postgres starts: both take a few hundred milliseconds (R3).
     api = threading.Thread(target=importlib.import_module, args=("radicle.main",), daemon=True)
@@ -300,7 +329,7 @@ def run(argv: Sequence[str] = ()) -> None:
         migrate_if_needed(files.backend, paths, state, fresh=fresh)
         api.join()
         # The worker starts once the API answers, so it doesn't slow the window down (R3).
-        serve(int(str(state["app_port"])), on_ready=worker.start)
+        serve(int(str(state["app_port"])), entry_path(key), on_ready=worker.start)
     finally:
         worker.stop()
         pg.stop()
@@ -342,11 +371,13 @@ def server_config(port: int) -> "uvicorn.Config":
         host="127.0.0.1",
         port=port,
         log_level="info",
+        # No access log: the window's first request carries the launch key (ADR 0051, E6).
+        access_log=False,
         timeout_graceful_shutdown=SHUTDOWN_GRACE,
     )
 
 
-def serve(port: int, on_ready: Callable[[], None] = lambda: None) -> None:
+def serve(port: int, entry: str, on_ready: Callable[[], None] = lambda: None) -> None:
     import uvicorn
 
     server = uvicorn.Server(server_config(port))
@@ -362,8 +393,8 @@ def serve(port: int, on_ready: Callable[[], None] = lambda: None) -> None:
 
     async def startup(sockets: list[socket.socket] | None = None) -> None:
         await original_startup(sockets)
-        # Approvals is the home page (ADR 0047, D3).
-        print(f"READY http://127.0.0.1:{port}/approvals", flush=True)
+        # The entry signs the owner in and lands on Approvals, the home page (ADR 0047, D3).
+        print(f"READY http://127.0.0.1:{port}{entry}", flush=True)
         on_ready()
 
     server.startup = startup  # type: ignore[method-assign]

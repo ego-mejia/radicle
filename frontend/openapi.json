@@ -9955,7 +9955,8 @@
         "additionalProperties": false,
         "properties": {
           "email": {
-            "format": "email",
+            "description": "Email, or the handle (ADR 0051)",
+            "maxLength": 320,
             "title": "Email",
             "type": "string"
           },
@@ -10012,6 +10013,12 @@
             "title": "Created At",
             "type": "string"
           },
+          "desktop": {
+            "default": false,
+            "description": "This is the Mac app: the owner enters without a password (ADR 0051)",
+            "title": "Desktop",
+            "type": "boolean"
+          },
           "display_name": {
             "title": "Display Name",
             "type": "string"
@@ -10030,6 +10037,12 @@
           "handle": {
             "title": "Handle",
             "type": "string"
+          },
+          "has_password": {
+            "default": true,
+            "description": "False until the person sets one (ADR 0051)",
+            "title": "Has Password",
+            "type": "boolean"
           },
           "is_active": {
             "title": "Is Active",
@@ -10075,7 +10088,9 @@
           "auth_source",
           "created_at",
           "mcp_tools",
-          "projects"
+          "projects",
+          "has_password",
+          "desktop"
         ],
         "title": "MeOut",
         "type": "object"
@@ -24070,7 +24085,7 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "description": "Sign in with email and password. Agents cannot sign in; they use API tokens.",
+        "description": "Sign in with email (or handle) and password. Agents cannot sign in; they use API tokens.",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
@@ -25685,6 +25700,44 @@
         "summary": "Patch Widget",
         "tags": [
           "dashboards"
+        ]
+      }
+    },
+    "/api/v1/desktop/enter": {
+      "get": {
+        "description": "The Mac app's window opens this: its owner enters without a password (ADR 0051).\n\nThe first launch creates the owner. Anywhere else than the Mac app this is a 404.",
+        "operationId": "desktop_enter_api_v1_desktop_enter_get",
+        "parameters": [
+          {
+            "description": "The key the Mac app made for this launch",
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "description": "The key the Mac app made for this launch",
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Desktop Enter",
+        "tags": [
+          "system"
         ]
       }
     },

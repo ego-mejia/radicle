@@ -221,6 +221,9 @@ EXEMPT = {
     "/api/v1/version",
     "/api/v1/limits",
     "/api/v1/setup/status",
+    # Only the Mac app, with its launch key; it redirects and returns no data:
+    # test_desktop_entry.py.
+    "/api/v1/desktop/enter",
     "/api/v1/me",
     "/api/v1/me/preferences",
     # Only your own notifications; each app's resolver already left out what you can't see.
