@@ -51,7 +51,12 @@ export function AgentView() {
         <span>{agent.display_name}</span>
       </S.Crumbs>
       <S.Head>
-        <AgentFigure color={agent.color} size={64} expression={now ? 'thinking' : 'idle'} />
+        <AgentFigure
+          color={agent.color}
+          role={agent.role}
+          size={64}
+          expression={now ? 'thinking' : 'idle'}
+        />
         <div>
           <h1>{agent.display_name}</h1>
           <p>{sub.join(' · ')}</p>

@@ -53,24 +53,27 @@ describe('Radi engine', () => {
     expect(radi.current).toBe('thinking');
   });
 
-  it('draws each eye as one path, half moons included', () => {
-    const radi = new Engine();
-    radi.setExpression('happy');
-    const svg = renderRadi(radi.rig, run(radi, 1));
-    expect(svg.match(/<path d="M[^"]+" fill="#FFFFFF"/g)).toHaveLength(2);
-    expect(svg).not.toContain('<mask');
+  it('smiles with both eyes and winks with one', () => {
+    const arcs = (svg: string) => svg.match(/fill="none" stroke="#17181B"/g)?.length ?? 0;
+    const happy = new Engine();
+    happy.setExpression('happy');
+    expect(arcs(renderRadi(happy.rig, run(happy, 1)))).toBe(2);
+    const wink = new Engine();
+    wink.play('wink');
+    const svg = renderRadi(wink.rig, run(wink, 0.4));
+    expect(arcs(svg)).toBe(1);
+    expect(svg.match(/<ellipse[^>]+fill="#17181B"/g)).toHaveLength(1);
   });
 
-  it('turns his head, so the far eye narrows', () => {
-    const width = (svg: string, eye: number) => {
-      const eyes = svg.match(/<path d="M[^"]+" fill="#FFFFFF"/g)!;
-      const xs = eyes[eye]!.match(/[\d.]+(?= )/g)!.map(Number);
-      return Math.max(...xs) - Math.min(...xs);
-    };
-    const radi = new Engine();
-    radi.look(400, 0);
-    const svg = renderRadi(radi.rig, run(radi, 2));
-    // Looking right turns the right eye away from the viewer.
-    expect(width(svg, 1)).toBeLessThan(width(svg, 0) * 0.7);
+  it('looks toward the pointer with the sprout art', () => {
+    const eyeX = (svg: string) =>
+      Number(svg.match(/<ellipse cx="([\d.]+)"[^>]+fill="#17181B"/)![1]);
+    const still = new Engine();
+    const right = new Engine();
+    right.look(400, 0);
+    const a = renderRadi(still.rig, run(still, 0.5));
+    const b = renderRadi(right.rig, run(right, 0.5));
+    expect(eyeX(b)).toBeGreaterThan(eyeX(a) + 2);
+    expect(b).toContain('viewBox="9 4 82 82"');
   });
 });

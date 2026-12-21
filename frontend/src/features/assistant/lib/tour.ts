@@ -39,3 +39,8 @@ export function projectInPath(pathname: string): string | null {
 export function radiLook(x: number, y: number): void {
   window.dispatchEvent(new CustomEvent('radi:look', { detail: { x, y } }));
 }
+
+/** Ask Radi to play a little action, like a wink when a tour ends. */
+export function radiPlay(action: 'wink' | 'wave' | 'nudge'): void {
+  window.dispatchEvent(new CustomEvent('radi:play', { detail: { action } }));
+}
