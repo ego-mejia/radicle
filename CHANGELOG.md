@@ -51,6 +51,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 
+- La app de Mac ya no se cae al abrir una actualización que trae migraciones: Alembic importaba SQLAlchemy al mismo tiempo que el hilo que carga la API, y el import se rompía. Ahora la API termina de cargar antes de migrar.
 - Docs: el menú `/` abre después de signos de puntuación y desde el botón +, y no abre dentro de links ni de código.
 - Folio: el diálogo Escribir se cierra al abrir la página nueva.
 - Folio: importar el mismo export a otro space ya no actualiza las páginas del primero; el PDF de un doc en español sale en español; el botón Exportar de la lectura ya no se encoge; las reglas de ejemplo salen una vez; Slack muestra las negritas de `/radicle`; los bloques de plugins reciben el idioma de quien lee; crear tickets desde un doc arranca en su proyecto de Docket; el panel Docs de un ticket lista cada doc una vez.

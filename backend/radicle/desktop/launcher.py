@@ -325,9 +325,11 @@ def run(argv: Sequence[str] = ()) -> None:
     pg.start()
     worker = Worker()
     try:
+        # Alembic and psycopg import SQLAlchemy too. Importing it from two threads at once
+        # breaks on its circular imports, so the API import finishes first.
+        api.join()
         fresh = pg.ensure_database() or fresh
         migrate_if_needed(files.backend, paths, state, fresh=fresh)
-        api.join()
         # The worker starts once the API answers, so it doesn't slow the window down (R3).
         serve(int(str(state["app_port"])), entry_path(key), on_ready=worker.start)
     finally:
