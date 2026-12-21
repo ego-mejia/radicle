@@ -1,6 +1,6 @@
 # 0047. La UI de Gumball Factory sale de las maquetas
 
-Fecha: 2026-12-20 · Estado: aceptada · RAD-96, RAD-97 · cambia el plan de RAD-96 a RAD-148
+Fecha: 2026-12-20 · Estado: aceptada (D13 y D17 reemplazadas por la ADR 0050) · RAD-96, RAD-97 · cambia el plan de RAD-96 a RAD-148
 
 ## Contexto
 

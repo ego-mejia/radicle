@@ -1,6 +1,6 @@
 # 0046. Renombrar Radicle a Gumball Factory
 
-Fecha: 2026-11-01 · Estado: aceptada · Fase 1 del plan de Gumball Factory
+Fecha: 2026-11-01 · Estado: reemplazada por la ADR 0050 · Fase 1 del plan de Gumball Factory
 
 ## Contexto
 
