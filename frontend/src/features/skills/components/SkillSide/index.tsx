@@ -41,7 +41,7 @@ export function SkillSide({ skill }: { skill: SkillDetail }) {
         <S.Rows>
           {using.map((agent) => (
             <li key={agent.handle}>
-              <AgentFigure color={agent.color} size={28} />
+              <AgentFigure color={agent.color} role={agent.role} size={28} />
               <div>
                 {agent.display_name}
                 <small>{agent.role}</small>
