@@ -30,6 +30,8 @@ class AgentProfile(Base):
     department: Mapped[str] = mapped_column(Text, default="", server_default="")
     role: Mapped[str] = mapped_column(Text, default="", server_default="")
     color: Mapped[str | None] = mapped_column(Text)
+    # leaves, bolt, pixels, magnifier, feather or fan (ADR 0050); null: the role suggests one.
+    sprout: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=func.now(), onupdate=utcnow
     )

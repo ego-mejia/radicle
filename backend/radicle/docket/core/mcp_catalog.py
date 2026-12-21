@@ -71,6 +71,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "approve_prompt_version",
         "add_eval_case",
         "run_prompt_eval",
+        "update_agent_profile",
         "list_agent_tasks",
     ),
     "skills": (

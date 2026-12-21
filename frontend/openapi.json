@@ -170,6 +170,11 @@
             "title": "Role",
             "type": "string"
           },
+          "sprout": {
+            "description": "Sprout of its figure: leaves, bolt, pixels, magnifier, feather or fan. Until someone picks one, the one its role suggests",
+            "title": "Sprout",
+            "type": "string"
+          },
           "tasks_enabled": {
             "description": "Standing tasks that are on",
             "title": "Tasks Enabled",
@@ -183,6 +188,7 @@
           "department",
           "role",
           "color",
+          "sprout",
           "mcp_tools",
           "prompt_in_use",
           "prompts_pending",
@@ -230,6 +236,18 @@
               }
             ],
             "title": "Role"
+          },
+          "sprout": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "leaves, bolt, pixels, magnifier, feather or fan; null goes back to the one its role suggests",
+            "title": "Sprout"
           }
         },
         "title": "AgentProfilePatch",
