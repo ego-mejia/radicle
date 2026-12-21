@@ -68,7 +68,7 @@ echo "RADICLE_SECRET_KEY=$(openssl rand -hex 32)" >> .env
 docker compose up -d
 ```
 
-Abre <http://localhost:8000>. La primera vez aparece la pantalla de **setup** para crear al admin de la instancia.
+Abre <http://localhost:8000>. La primera vez aparece la pantalla de **setup** para crear al admin de la instancia. Cada persona entra con su email o con su usuario. ¿Alguien olvidó su contraseña? En el servidor corre `docker compose exec app radicle reset-password monica`: pide la nueva dos veces y cierra las sesiones de esa persona. Un admin también puede ponerla con `PATCH /api/v1/users/monica`.
 
 Se levantan tres contenedores: `app` (web, API REST y MCP), `worker` (trabajos en segundo plano) y `db` (PostgreSQL 16). La API vive en `/api/v1` y su documentación interactiva en `/api/docs`.
 
@@ -84,7 +84,7 @@ desktop/scripts/build-mac.sh
 open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 ```
 
-Arrastra **Radicle** a Aplicaciones y ábrela. La primera vez crea la base en unos diez segundos y muestra la misma pantalla de setup. Mientras la app está abierta vive en <http://127.0.0.1:47800>, así que tu Claude llega a su MCP en `http://127.0.0.1:47800/mcp`. Exportar a PDF por ahora solo funciona con Docker. Ver la [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md).
+Arrastra **Radicle** a Aplicaciones y ábrela; mientras arranca, Radi brinca en la pantalla. No hay que iniciar sesión: la primera vez crea la base y tu cuenta con tu usuario de macOS, y la app abre en **Por aprobar**. La contraseña es opcional. Ponla en tu perfil solo si quieres entrar desde un navegador con tu usuario o tu email; la app de Mac nunca pide la actual, así que olvidarla no te deja fuera. Cerrar la ventana deja a Radicle en el Dock, y al dar clic en el ícono vuelve al instante; ⌘Q la cierra y apaga la base. Mientras la app está abierta vive en <http://127.0.0.1:47800>, así que tu Claude llega a su MCP en `http://127.0.0.1:47800/mcp`. Exportar a PDF por ahora solo funciona con Docker. Ver las ADR [0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) y [0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
 ## 🟢 Conoce a Radi
 

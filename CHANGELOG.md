@@ -6,6 +6,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Added
 
+- La app de Mac abre sin iniciar sesión (ADR 0051): cada arranque hace una llave que solo conoce la ventana, y `GET /api/v1/desktop/enter` abre la sesión del dueño. La primera vez crea al dueño con tu usuario de macOS, sin contraseña ni email. La contraseña es opcional: quien no tiene una la pone sin escribir una anterior, y la app de Mac nunca pide la actual. `/me` dice `has_password` y `desktop`, y el menú de perfil no muestra Cerrar sesión en la Mac.
+- `radicle reset-password <usuario o email>`: una contraseña nueva para quien olvidó la suya en un servidor; cierra sus sesiones.
+- Radi brinca en la pantalla de arranque de la app de Mac, con el arte de brote; si no arranca, se ve caído. Con movimiento reducido queda quieto.
 - Agentes con brote (ADR 0050): cada agente se dibuja como Radi, en plano, con su color y su propio brote (dos hojas, rayo, pixeles, lupa, pluma o abanico). Su rol sugiere uno y un admin lo cambia en la página del agente (migración 0074). Radi usa el mismo arte y suma el guiño. Tool del MCP `update_agent_profile` (68 en total).
 - Ícono nuevo: Radi brotando sobre un cuadro lima, en la app de Mac, el favicon, los íconos del teléfono y el logo.
 - Portada de Docs sencilla: los proyectos en tarjetas y una tabla con los docs que cambiaron al último (página, proyecto, estado y cuándo). `GET /folio/nodes` devuelve el estado de cada doc.
@@ -19,6 +22,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Changed
 
+- Iniciar sesión acepta el usuario además del email.
+- La app de Mac abre y cierra más rápido (ADR 0051): conserva su puerto al reabrir, así que no se pierde la sesión; corre las migraciones solo cuando la actualización trae nuevas; arranca el worker cuando la app ya responde; cerrar la ventana la oculta y el ícono del Dock la regresa al instante; ⌘Q cierra todo en 1,3 s (antes 6,3 s) porque el stream de notificaciones ya no detiene el apagado.
 - El proyecto se llama Radicle otra vez, también por dentro (ADR 0050): el paquete `radicle`, el comando `radicle`, las variables `RADICLE_*` (las `GUMBALL_FACTORY_*` se siguen leyendo con un aviso en el log), las cookies (la sesión abierta no se pierde), los servidores MCP `radicle` y `radicle-folio` y `Radicle.app`. La app de Mac mueve sola tus datos de `Gumball Factory` a `Radicle` y conserva su base. Los webhooks siguen mandando también los headers `Gumball-Factory-*`. Migración 0073.
 - La app dice Tickets y Docs (nunca Docket ni Folio) y tiene un solo sidebar oscuro; ya no hay switch de apps. Identidad de Gumball Factory: tonos fríos, Bricolage y Figtree. Los spaces de Docs tienen encabezado claro con un selector de space y un panel de salud.
 - El proyecto se llama Gumball Factory (ADR 0046). Cambian el paquete `gumball_factory`, el comando `gumball-factory`, las variables `GUMBALL_FACTORY_*` (las `RADICLE_*` se siguen leyendo con un aviso en el log), las cookies (la sesión abierta no se pierde), los servidores MCP `gumball-factory` y `gumball-factory-folio` con recursos `gumball-factory://`, los headers `Gumball-Factory-*` de los webhooks (los `Radicle-*` se siguen mandando) y los defaults de base, imagen y volumen. Los tokens siguen empezando con `rdc_`.
