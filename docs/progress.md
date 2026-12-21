@@ -979,12 +979,16 @@ Del 20 de diciembre de 2026. La UI sale de la ADR 0047 y de `docs/gumball-factor
 - **Prompts:** laboratorio que compara la propuesta de cada agente (#514); set de evaluación por agente con resultados por versión (#518, migración 0072) y su pestaña Casos de prueba (#520).
 - **Navegación:** sidebar completo con Por aprobar, Radi, Planeación, Tickets, Docs y el grupo Agentes con contadores (#515); barra abajo en el teléfono (#516).
 - **MCP:** 15 tools nuevas en los grupos Agentes y prompts y Skills (#517, #519); 67 en total.
-- **Pruebas:** backend 1,599 pasan; frontend 241 archivos de pruebas pasan.
+- **Portada de Docs:** los proyectos en tarjetas y una tabla de los docs recientes, con el estado de cada uno desde la API (#523, #524, RAD-158).
+- **Otra vez Radicle (ADR 0050, #525):** ícono de Radi brotando sobre lima (#526, RAD-160); agentes y Radi dibujados con brote, con guiño nuevo (#527, #528); el nombre Radicle también por dentro, con compatibilidad para los nombres de Gumball Factory (#529, RAD-159); el brote de cada agente, con su selector y la tool `update_agent_profile` (#530, #531, RAD-161).
+- **Pruebas:** backend 1,606 pasan; frontend 244 archivos de pruebas pasan; smoke OK.
 
 Pendiente:
 
 - Planeación como una página con pestañas (hoy lleva al timeline del primer proyecto).
 - La página Radi y MCP (hoy el link lleva al perfil).
 - Equipos y flujos, con gates y acciones de agentes en Por aprobar (necesitan los flows, RAD-113 a RAD-115).
-- Vistas Flujo, Mapa y Etapas en Tickets; Biblioteca, Panel y Resultado/Código en Docs.
+- Vistas Flujo, Mapa y Etapas en Tickets; Panel y Resultado/Código en Docs (la portada sencilla reemplazó a la Biblioteca).
+- Los avatares de agentes en tickets y comentarios todavía no traen el color ni el brote del agente: la referencia de usuario de la API no los incluye.
+- La app de Mac tarda en abrir y en cerrar: falta medirlo y decidir el arreglo.
 - La paleta Suave y el chat de Radi con vistas.

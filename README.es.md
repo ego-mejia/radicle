@@ -77,7 +77,7 @@ Se levantan tres contenedores: `app` (web, API REST y MCP), `worker` (trabajos e
 
 ### En una Mac, sin Docker
 
-Radicle también viene como app de Mac (Apple Silicon, macOS 13 o más nuevo). Trae su propio PostgreSQL y guarda tus datos en `~/Library/Application Support/Radicle/`. Para compilarla necesitas las herramientas de línea de comandos de Xcode, Rust ([rustup](https://rustup.rs)), uv y Node:
+Radicle también viene como app de Mac (Apple Silicon, macOS 13 o más nuevo). Trae su propio PostgreSQL y guarda tus datos en `~/Library/Application Support/Radicle/`. Si la usaste cuando se llamaba Gumball Factory, al abrirla por primera vez mueve tus datos ahí. Para compilarla necesitas las herramientas de línea de comandos de Xcode, Rust ([rustup](https://rustup.rs)), uv y Node:
 
 ```bash
 desktop/scripts/build-mac.sh
@@ -356,7 +356,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) como puente: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
-Hay 67 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, y skills. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 68 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, y skills. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 
@@ -390,7 +390,7 @@ En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo
 <p align="center"><img src="docs/images/folio-home.png" alt="Home de Folio" width="900"></p>
 
 - **Navegación.** El sidebar único de la app: Docs abre su inicio, búsqueda, Para ti, Mis tareas, Aprobaciones, Favoritos y tus spaces. En el teléfono se abre como cajón.
-- **Home.** Una portada tipo revista: el doc destacado, el último anuncio, AI Tools, los últimos posts, lo más leído y cada space con su número de docs. **Write** empieza una página o un blog post en cualquier space donde puedas crear.
+- **Home.** Los proyectos de un vistazo, en tarjetas chicas que abren cada uno, y debajo una tabla con los docs que cambiaron al último en todos los proyectos: página, proyecto, estado y cuándo. **Write** empieza una página o un blog post en cualquier space donde puedas crear.
 - **Spaces.** Cada space abre en su portada: qué contiene, sus páginas y carpetas, quién participa (los admins con anillo lima), una búsqueda dentro del space y sus secciones: **Specs**, **Decisiones de arquitectura**, **Guías** y **Documentación**, que los admins del space muestran, esconden y reordenan. Los specs se filtran por proyecto de Docket y luego por sus features; las decisiones muestran primero las vigentes. **Administrar** abre las páginas, permisos, secciones y ajustes del space. Cada persona tiene además su space personal.
 
 <p align="center">
@@ -502,10 +502,10 @@ claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/fo
 El sidebar empieza con **Por aprobar**, **Radi**, **Planeación**, **Tickets** y **Docs**; luego el grupo **Agentes** (Agentes, Skills y Prompts), tus proyectos y tus vistas guardadas. Los contadores dicen qué te espera. Al iniciar sesión, al tocar el logo y al abrir la app de Mac llegas a **Por aprobar**. En el teléfono, una barra abajo tiene Por aprobar, Radi, Planeación, Tickets y **Más**, que abre el sidebar.
 
 - **Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión y páginas de Docs que los agentes mandaron a publicar. Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
-- **Agentes.** Todos los agentes en una fila, con lo que están haciendo. La página de cada uno tiene sus tickets, su prompt, sus permisos del MCP y sus tareas fijas. **Nuevo agente** crea uno con su token.
+- **Agentes.** Todos los agentes en una fila, con lo que están haciendo, dibujados como Radi con su color y su propio brote: dos hojas, un rayo, pixeles, una lupa, una pluma o un abanico. Su rol sugiere uno y un admin de la instancia elige otro en la página del agente. La página de cada uno tiene sus tickets, su prompt, sus permisos del MCP y sus tareas fijas. **Nuevo agente** crea uno con su token.
 - **Skills.** Una skill es un `SKILL.md` con sus archivos: instrucciones que un agente carga para un tipo de trabajo. El catálogo filtra por estado y proyecto. La página de una skill muestra sus instrucciones, archivos, agentes, versiones y su última corrida de pruebas. **Editar** guarda un borrador; **Mandar a aprobación** lo pone en Por aprobar, y un admin de la instancia lo aprueba o lo rechaza. Un switch por agente se la asigna. **Nueva skill** empieza de una plantilla.
 - **Prompts.** El laboratorio de prompts: elige un agente y compara su prompt propuesto con el que está en uso, y apruébalo o recházalo. **Casos de prueba** guarda un set de evaluación por agente (una entrada y qué hace una buena respuesta) y muestra el puntaje de cada versión, caso por caso.
-- **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 15 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
+- **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 16 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
 
 ## ⚙️ Configuración
 
