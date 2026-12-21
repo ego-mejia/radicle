@@ -676,6 +676,7 @@
     "setPassword": "Set a password",
     "passwordSet": "Password set",
     "passwordOptional": "Optional. Use it to sign in from a browser as @{{handle}} or with your email.",
+    "passwordOptionalNoEmail": "Optional. Use it to sign in from a browser as @{{handle}}.",
     "passwordForgot": "The Mac app doesn't need the current one: if you forgot it, type a new one.",
     "saved": "Saved",
     "tokens": "Personal tokens",

@@ -36,7 +36,9 @@ export function PasswordCard() {
     onError: (e: unknown) => toast(errorMessage(e), 'error'),
   });
   const help = !me.has_password
-    ? t('profile.passwordOptional', { handle: me.handle })
+    ? t(me.email ? 'profile.passwordOptional' : 'profile.passwordOptionalNoEmail', {
+        handle: me.handle,
+      })
     : me.desktop
       ? t('profile.passwordForgot')
       : undefined;
