@@ -247,6 +247,15 @@ class Postgres:
         if (self.paths.pgdata / "postmaster.pid").is_file():
             self._run("pg_ctl", "-D", str(self.paths.pgdata), "-m", "fast", "-w", "stop")
 
+    def running(self) -> bool:
+        """True while the server in pgdata is up. `pg_ctl status` exits 3 when it is not."""
+        status = subprocess.run(  # noqa: S603
+            [str(self.bin_dir / "pg_ctl"), "-D", str(self.paths.pgdata), "status"],
+            capture_output=True,
+            check=False,
+        )
+        return status.returncode == 0
+
 
 def migrate(backend: Path) -> None:
     from alembic import command
@@ -299,6 +308,35 @@ def watch_parent(on_exit: threading.Event, poll: float = 1.0) -> None:
     threading.Thread(target=watch, daemon=True).start()
 
 
+# Seconds between checks that Postgres and the worker are still up.
+WATCH_EVERY = 2.0
+
+
+def keep_alive(
+    pg: "Postgres", worker: "Worker", done: threading.Event, every: float = WATCH_EVERY
+) -> threading.Thread:
+    """Starts Postgres and the worker again when something outside the app stops them.
+
+    Without it the server kept answering 500 until the app was reopened (RAD-179).
+    """
+
+    def watch() -> None:
+        while not done.wait(every):
+            try:
+                if not pg.running():
+                    log.warning("Postgres stopped on its own; starting it again")
+                    pg.start()
+                if worker.died():
+                    log.warning("The worker stopped on its own; starting it again")
+                    worker.restart()
+            except Exception:
+                log.exception("Could not start Postgres or the worker again; retrying")
+
+    thread = threading.Thread(target=watch, daemon=True)
+    thread.start()
+    return thread
+
+
 def run(argv: Sequence[str] = ()) -> None:
     if list(argv[:1]) == ["worker"]:
         from radicle.cli import main as cli
@@ -324,6 +362,8 @@ def run(argv: Sequence[str] = ()) -> None:
     fresh = pg.init()
     pg.start()
     worker = Worker()
+    done = threading.Event()
+    keep_alive(pg, worker, done)
     try:
         # Alembic and psycopg import SQLAlchemy too. Importing it from two threads at once
         # breaks on its circular imports, so the API import finishes first.
@@ -333,6 +373,7 @@ def run(argv: Sequence[str] = ()) -> None:
         # The worker starts once the API answers, so it doesn't slow the window down (R3).
         serve(int(str(state["app_port"])), entry_path(key), on_ready=worker.start)
     finally:
+        done.set()
         worker.stop()
         pg.stop()
 
@@ -346,6 +387,14 @@ class Worker:
     def start(self) -> None:
         if self.process is None:
             self.process = subprocess.Popen(worker_command())  # noqa: S603
+
+    def died(self) -> bool:
+        """True when it was started and has exited (it stops when the database goes away)."""
+        return self.process is not None and self.process.poll() is not None
+
+    def restart(self) -> None:
+        self.process = None
+        self.start()
 
     def stop(self) -> None:
         if self.process is None:
