@@ -7,10 +7,12 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { agentKeys, fetchAgent } from '../../../../services/api/agents';
 import { isApiError } from '../../../../services/api/client';
+import { useMe } from '../../../../hooks/useMe';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentFigure } from '../../components/AgentFigure';
 import { PermissionsTab } from '../../components/PermissionsTab';
 import { PromptTab } from '../../components/PromptTab';
+import { SproutPicker } from '../../components/SproutPicker';
 import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
 import { AGENT_TABS, type AgentTab } from '../../lib/tabs';
@@ -19,6 +21,7 @@ import * as S from './style';
 /** /agents/$handle: the agent's page, with its prompt, permissions, tasks and tickets. */
 export function AgentView() {
   const { t } = useTranslation();
+  const me = useMe();
   const { handle } = useParams({ from: '/app/agents/$handle' });
   const { tab = AGENT_TABS[0] } = useSearch({ from: '/app/agents/$handle' });
   const navigate = useNavigate({ from: '/agents/$handle' });
@@ -53,6 +56,7 @@ export function AgentView() {
       <S.Head>
         <AgentFigure
           color={agent.color}
+          sprout={agent.sprout}
           role={agent.role}
           size={64}
           expression={now ? 'thinking' : 'idle'}
@@ -74,6 +78,7 @@ export function AgentView() {
               <span>{agent.is_active ? t('agents.free') : t('agents.inactive')}</span>
             )}
           </S.Now>
+          {me.is_instance_admin && <SproutPicker agent={agent} />}
         </div>
       </S.Head>
       <Tabs<AgentTab>
