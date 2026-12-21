@@ -6,8 +6,8 @@ from httpx import AsyncClient
 from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gumball_factory.docket.services import attachments as service
-from gumball_factory.platform.config import get_settings
+from radicle.docket.services import attachments as service
+from radicle.platform.config import get_settings
 from tests.conftest import Team, new_ticket, run_jobs
 
 API = "/api/v1"

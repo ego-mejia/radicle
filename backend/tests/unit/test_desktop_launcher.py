@@ -4,19 +4,56 @@ from pathlib import Path
 
 import pytest
 
-from gumball_factory.desktop import launcher
-from gumball_factory.desktop.launcher import Paths, Postgres
+from radicle.desktop import launcher
+from radicle.desktop.launcher import Paths, Postgres
 
 
 def test_default_paths_live_in_application_support(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RADICLE_DESKTOP_DATA", raising=False)
     monkeypatch.delenv("GUMBALL_FACTORY_DESKTOP_DATA", raising=False)
     data = launcher.default_paths().data
-    assert data == Path.home() / "Library" / "Application Support" / "Gumball Factory"
+    assert data == Path.home() / "Library" / "Application Support" / "Radicle"
 
 
 def test_default_paths_can_be_moved(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("RADICLE_DESKTOP_DATA", str(tmp_path))
+    assert launcher.default_paths().data == tmp_path
+
+
+def test_gumball_factory_data_moves_to_radicle_once(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """ADR 0050: the first launch as Radicle moves the Gumball Factory folder."""
+    monkeypatch.delenv("RADICLE_DESKTOP_DATA", raising=False)
+    monkeypatch.delenv("GUMBALL_FACTORY_DESKTOP_DATA", raising=False)
+    support = tmp_path / "Library" / "Application Support"
+    (support / "Gumball Factory" / "postgres").mkdir(parents=True)
+    data = launcher.default_paths(home=tmp_path).data
+    assert data == support / "Radicle" and (data / "postgres").is_dir()
+    assert not (support / "Gumball Factory").exists()
+    # Both exist: nothing moves.
+    (support / "Gumball Factory").mkdir()
+    assert launcher.default_paths(home=tmp_path).data == support / "Radicle"
+    assert (support / "Gumball Factory").is_dir()
+
+
+def test_the_gumball_factory_variable_still_moves_the_data(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("RADICLE_DESKTOP_DATA", raising=False)
     monkeypatch.setenv("GUMBALL_FACTORY_DESKTOP_DATA", str(tmp_path))
     assert launcher.default_paths().data == tmp_path
+
+
+def test_an_install_from_before_the_rename_keeps_its_database(tmp_path: Path) -> None:
+    old = Paths(tmp_path / "old")
+    (old.pgdata).mkdir(parents=True)
+    (old.pgdata / "PG_VERSION").write_text("16")
+    assert launcher.load_state(old)["db_name"] == "gumball_factory"
+    env = launcher.server_env(old, launcher.load_state(old), tmp_path / "static")
+    assert env["RADICLE_DATABASE_URL"].startswith("postgresql+asyncpg://gumball_factory:")
+    assert env["RADICLE_DATABASE_URL"].endswith("/gumball_factory")
+    assert launcher.load_state(Paths(tmp_path / "new"))["db_name"] == "radicle"
 
 
 def test_pick_port_keeps_a_free_port_and_skips_a_busy_one() -> None:
@@ -45,18 +82,18 @@ def test_server_env_points_everything_at_this_mac(tmp_path: Path) -> None:
         "app_port": 47800, "db_port": 47801, "db_password": "pw", "secret_key": "k",
     }  # fmt: skip
     env = launcher.server_env(paths, state, tmp_path / "static")
-    assert env["GUMBALL_FACTORY_BASE_URL"] == "http://127.0.0.1:47800"
-    assert env["GUMBALL_FACTORY_DATABASE_URL"].endswith("pw@127.0.0.1:47801/gumball_factory")
-    assert env["GUMBALL_FACTORY_STORAGE_DIR"] == str(tmp_path / "attachments")
-    assert env["GUMBALL_FACTORY_STATIC_DIR"] == str(tmp_path / "static")
-    assert env["GUMBALL_FACTORY_SECRET_KEY"] == "k"
+    assert env["RADICLE_BASE_URL"] == "http://127.0.0.1:47800"
+    assert env["RADICLE_DATABASE_URL"].endswith("pw@127.0.0.1:47801/radicle")
+    assert env["RADICLE_STORAGE_DIR"] == str(tmp_path / "attachments")
+    assert env["RADICLE_STATIC_DIR"] == str(tmp_path / "static")
+    assert env["RADICLE_SECRET_KEY"] == "k"
 
 
 def test_worker_runs_the_same_program(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(launcher.sys, "frozen", True, raising=False)
     assert launcher.worker_command()[1:] == ["worker"]
     monkeypatch.setattr(launcher.sys, "frozen", False)
-    assert launcher.worker_command()[1:] == ["-m", "gumball_factory.desktop", "worker"]
+    assert launcher.worker_command()[1:] == ["-m", "radicle.desktop", "worker"]
 
 
 def test_postgres_init_and_stop_skip_when_there_is_nothing_to_do(
