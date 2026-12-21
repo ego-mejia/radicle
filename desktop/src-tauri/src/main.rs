@@ -1,5 +1,6 @@
 // Radicle for Mac (ADR 0048). Shows a loading page, starts the bundled server
 // (Postgres, API and worker), opens it once it prints `READY <url>`, and stops it on quit.
+// Closing the window only hides it, so reopening from the Dock is instant (ADR 0051, R4).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::fs::{self, File};
@@ -11,7 +12,9 @@ use std::thread;
 use std::time::Duration;
 
 use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
 
 struct Server(Mutex<Option<Child>>);
 
@@ -88,8 +91,21 @@ fn stop_server(app: &AppHandle) {
     let _ = child.kill();
 }
 
+fn hide_windows(app: &AppHandle) {
+    for window in app.webview_windows().values() {
+        let _ = window.hide();
+    }
+}
+
 fn main() {
     tauri::Builder::default()
+        // The red button hides the window; Radicle keeps running in the Dock until ⌘Q.
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
         .setup(|app| {
             let window =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -121,9 +137,23 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("Radicle could not start")
-        .run(|app, event| {
-            if let RunEvent::Exit = event {
+        .run(|app, event| match event {
+            // Clicking the Dock icon brings the hidden window back.
+            RunEvent::Reopen {
+                has_visible_windows: false,
+                ..
+            } => {
+                if let Some(window) = app.get_webview_window("main") {
+                    let _ = window.show();
+                    let _ = window.set_focus();
+                }
+            }
+            // ⌘Q: the window goes away at once, then the server, the worker and Postgres stop.
+            RunEvent::ExitRequested { .. } => hide_windows(app),
+            RunEvent::Exit => {
+                hide_windows(app);
                 stop_server(app);
             }
+            _ => {}
         });
 }
