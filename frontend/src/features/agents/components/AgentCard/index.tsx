@@ -30,7 +30,7 @@ export function AgentCard({ agent, work }: Props) {
   return (
     <S.Card aria-label={agent.display_name}>
       <S.Head>
-        <AgentFigure color={agent.color} size={44} />
+        <AgentFigure color={agent.color} role={agent.role} size={44} />
         <div>
           <NameLink to={to} params={params} search={{}}>
             {agent.display_name}

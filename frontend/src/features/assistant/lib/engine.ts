@@ -1,3 +1,5 @@
+import { RADI_COLOR, type SproutKind } from '../../../components/art/sprout';
+
 /**
  * Radi's animation engine, from the animation lab: a parametric rig, expressions, actions
  * keyed with Disney's principles (anticipation, squash and stretch, follow-through,
@@ -9,16 +11,10 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Character art: Radi's own palette, like the logo, not UI theme colors. */
 export const RIG = {
-  size: 74,
-  body: '#7BC62D',
-  shade: '#4D8F12',
-  light: '#B6EC5E',
-  eyeColor: '#FFFFFF',
-  eyeW: 13,
-  eyeH: 21,
-  eyeSep: 50,
-  eyeY: -10,
-  eyeTravel: 15,
+  body: RADI_COLOR,
+  light: '#E0FA74',
+  sprout: 'leaves' as SproutKind,
+  greenLeaves: true,
   bodyTravel: 6,
   lean: 6,
   hoverScale: 1.12,
@@ -40,13 +36,16 @@ const EXPR0 = {
   sleepy: 0,
   browL: 0,
   browR: 0,
+  wink: 0,
 };
 type Expr = typeof EXPR0;
-export type Expression = 'idle' | 'curious' | 'happy' | 'thinking' | 'surprised' | 'asleep';
+export type Expression =
+  'idle' | 'curious' | 'happy' | 'wink' | 'thinking' | 'surprised' | 'asleep';
 const EXPRESSIONS: Record<Expression, Partial<Expr>> = {
   idle: {},
   curious: { open: 1.18, wide: 1.06, tilt: -4 },
   happy: { happy: 1, squash: 0.03 },
+  wink: { wink: 1, tilt: -4, squash: 0.02 },
   thinking: { browL: 0.85, browR: -0.8, lookX: 0.85, lookY: -0.9, tilt: 5 },
   surprised: { open: 1.38, wide: 1.12, squash: -0.05 },
   asleep: { lid: 1, sleepy: 1, squash: 0.05, tilt: -3 },
@@ -91,7 +90,7 @@ function blinkCurve(t: number): number {
   return 0;
 }
 
-export type Action = 'wave' | 'press' | 'surprise' | 'think' | 'talk' | 'nudge' | 'blink';
+export type Action = 'wave' | 'press' | 'surprise' | 'think' | 'talk' | 'nudge' | 'blink' | 'wink';
 const ACTIONS: Record<Action, { dur: number; apply: (t: number, F: Frame) => void }> = {
   wave: {
     dur: 1.35,
@@ -213,6 +212,14 @@ const ACTIONS: Record<Action, { dur: number; apply: (t: number, F: Frame) => voi
     dur: 0.3,
     apply(t, F) {
       F.blink = Math.max(F.blink, blinkCurve(t));
+    },
+  },
+  wink: {
+    dur: 1.1,
+    apply(t, F) {
+      F.wink = Math.max(F.wink, kf(t, [[0, 0], [0.12, 1, 'out'], [0.8, 1], [1.1, 0]])); // prettier-ignore
+      F.tilt += kf(t, [[0, 0], [0.15, -6, 'out'], [0.8, -6], [1.1, 0]]); // prettier-ignore
+      F.squash += kf(t, [[0, 0], [0.1, 0.08, 'out'], [0.3, -0.03], [0.5, 0]]); // prettier-ignore
     },
   },
 };

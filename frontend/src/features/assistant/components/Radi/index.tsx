@@ -9,10 +9,10 @@ export type RadiMood = 'idle' | 'listening' | 'thinking' | 'answered';
 
 type Props = { open: boolean; mood: RadiMood; onClick: () => void };
 
-// Drawing units across the button: the SVG viewBox is 196 units wide.
+// The engine's drawing units across the button (its gaze springs were tuned for 196).
 const VIEW = 196;
 
-/** The green helper at the bottom right. His eyes follow the pointer all over the page. */
+/** The helper at the bottom right, sprouting. His eyes follow the pointer all over the page. */
 export function Radi({ open, mood, onClick }: Props) {
   const { t } = useTranslation();
   const button = useRef<HTMLButtonElement>(null);
@@ -42,6 +42,15 @@ export function Radi({ open, mood, onClick }: Props) {
       onMove({ clientX: x, clientY: y } as PointerEvent);
     };
     window.addEventListener('radi:look', onLook);
+    const onPlay = (e: Event) => {
+      const { action } = (e as CustomEvent<{ action: string }>).detail;
+      if (action === 'wink' || action === 'wave' || action === 'nudge') {
+        radi.wake();
+        radi.play(action);
+        if (reduce) draw(0.5);
+      }
+    };
+    window.addEventListener('radi:play', onPlay);
     let frame = 0;
     let last = 0;
     const loop = (now: number) => {
@@ -56,6 +65,7 @@ export function Radi({ open, mood, onClick }: Props) {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('radi:look', onLook);
+      window.removeEventListener('radi:play', onPlay);
     };
   }, []);
 
@@ -68,6 +78,7 @@ export function Radi({ open, mood, onClick }: Props) {
     } else if (mood === 'answered') {
       radi.setExpression('idle');
       radi.play('talk');
+      radi.play('wink');
     } else if (mood === 'listening') radi.setExpression('curious');
     else radi.setExpression('idle');
   }, [mood]);
