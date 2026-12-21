@@ -93,6 +93,22 @@ async def test_the_stream_signals_and_keeps_alive(monkeypatch: pytest.MonkeyPatc
         assert await anext(chunks) == "event: notification\ndata: {}\n\n"
 
 
+async def test_streams_end_when_the_server_shuts_down() -> None:
+    """Quitting the Mac app doesn't wait for open tabs (ADR 0051, R4)."""
+    hub = Hub()
+    async with hub.subscribe("u1", listen=False) as queue:
+        chunks: AsyncIterator[str] = api.signals(queue)
+        assert await anext(chunks) == "event: ready\ndata: {}\n\n"
+        for _ in range(20):  # A full queue still ends.
+            hub.publish("u1")
+        hub.end_streams()
+        assert [chunk async for chunk in chunks] == []
+    # A stream that opens during the shutdown ends right after `ready`.
+    async with hub.subscribe("u3", listen=False) as queue:
+        late = [chunk async for chunk in api.signals(queue)]
+        assert late == ["event: ready\ndata: {}\n\n"]
+
+
 async def test_the_hub_listens_to_postgres(database_url: str) -> None:
     hub = Hub()
     try:
