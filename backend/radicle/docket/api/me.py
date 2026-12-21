@@ -17,7 +17,7 @@ from radicle.docket.db.models import User
 from radicle.docket.services import projects
 from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser
 from radicle.platform.api.schemas import Page
-from radicle.platform.errors import ValidationFailed
+from radicle.platform.config import get_settings
 from radicle.platform.services import audit, auth, users
 
 router = APIRouter(prefix="/me", tags=["me"])
@@ -28,6 +28,8 @@ async def me_out(db: AsyncSession, user: User) -> MeOut:
     base = UserOut.model_validate(user).model_dump()
     return MeOut(
         **base,
+        has_password=user.password_hash is not None,
+        desktop=bool(get_settings().desktop_key),
         projects=[
             MeProject(
                 key=r.project.key,
@@ -49,13 +51,14 @@ async def get_me(principal: CurrentPrincipal, db: Db) -> MeOut:
 @router.patch("", response_model=MeOut)
 async def patch_me(body: MePatch, user: HumanUser, db: Db) -> MeOut:
     if body.new_password is not None:
-        if body.current_password is None:
-            raise ValidationFailed(
-                "Send current_password to set a new password.",
-                errors=[{"field": "current_password", "message": "required"}],
-            )
+        # The Mac app doesn't ask for the current one: forgetting it must not lock the owner
+        # out (ADR 0051, E3).
         await users.change_own_password(
-            db, user, current_password=body.current_password, new_password=body.new_password
+            db,
+            user,
+            current_password=body.current_password,
+            new_password=body.new_password,
+            require_current=not get_settings().desktop_key,
         )
     if body.display_name is not None:
         await users.update_user(db, user, users.UserChanges(display_name=body.display_name))

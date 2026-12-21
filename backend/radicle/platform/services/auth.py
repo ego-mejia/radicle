@@ -55,7 +55,14 @@ def require_instance_admin(principal: Principal) -> User:
 
 
 async def authenticate_password(db: AsyncSession, email: str, password: str) -> User:
-    user = await db.scalar(select(User).where(User.email == email.strip()))
+    """`email` may also be a handle: the Mac app's owner has no email (ADR 0051, E3)."""
+    value = email.strip()
+    by = (
+        User.email == value
+        if "@" in value.lstrip("@")
+        else User.handle == value.lstrip("@").lower()
+    )
+    user = await db.scalar(select(User).where(by))
     # Hash anyway when the user is missing so timing does not reveal which emails exist.
     password_hash = user.password_hash if user and user.password_hash else None
     valid = security.verify_password(password_hash or _DUMMY_HASH, password)

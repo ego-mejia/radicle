@@ -2,7 +2,9 @@
 
 import argparse
 import asyncio
+import getpass
 import logging
+import sys
 
 from radicle.platform.config import get_settings
 
@@ -53,6 +55,40 @@ def _folio(command: str) -> None:
     asyncio.run(run())
 
 
+def _read_new_password() -> str:
+    if not sys.stdin.isatty():
+        # Piped in, e.g. `echo "$PASSWORD" | radicle reset-password monica`.
+        return sys.stdin.readline().rstrip("\n")
+    password = getpass.getpass("New password: ")
+    if getpass.getpass("Type it again: ") != password:
+        raise SystemExit("The two passwords don't match. Nothing changed.")
+    return password
+
+
+def _reset_password(who: str) -> None:
+    """A forgotten password on a server (ADR 0051, E5)."""
+    from radicle.platform.db.session import dispose_engine, get_sessionmaker
+    from radicle.platform.errors import ProblemError
+    from radicle.platform.services import users
+
+    password = _read_new_password()
+
+    async def run() -> str:
+        try:
+            async with get_sessionmaker()() as db:
+                user = await users.reset_password(db, who, password)
+                await db.commit()
+                return user.handle
+        finally:
+            await dispose_engine()
+
+    try:
+        handle = asyncio.run(run())
+    except ProblemError as exc:
+        raise SystemExit(exc.detail) from exc
+    print(f"@{handle} has a new password. Their open sessions were closed.")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="radicle")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -63,6 +99,10 @@ def main(argv: list[str] | None = None) -> None:
         "backfill-snapshots", help="Recompute daily status counts from a date until today"
     )
     snapshots.add_argument("--from", dest="start", required=True, help="YYYY-MM-DD")
+    reset = commands.add_parser(
+        "reset-password", help="Set a new password for someone who forgot theirs"
+    )
+    reset.add_argument("who", help="Handle or email")
     folio = commands.add_parser("folio", help="Docs maintenance")
     folio_commands = folio.add_subparsers(dest="folio_command", required=True)
     folio_commands.add_parser(
@@ -74,6 +114,8 @@ def main(argv: list[str] | None = None) -> None:
         _worker(args.concurrency)
     elif args.command == "folio":
         _folio(args.folio_command)
+    elif args.command == "reset-password":
+        _reset_password(args.who)
     else:
         _backfill(args.command, getattr(args, "start", None))
 

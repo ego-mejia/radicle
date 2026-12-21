@@ -574,7 +574,7 @@ export interface paths {
         put?: never;
         /**
          * Login
-         * @description Sign in with email and password. Agents cannot sign in; they use API tokens.
+         * @description Sign in with email (or handle) and password. Agents cannot sign in; they use API tokens.
          */
         post: operations["login_api_v1_auth_login_post"];
         delete?: never;
@@ -975,6 +975,28 @@ export interface paths {
         head?: never;
         /** Patch Widget */
         patch: operations["patch_widget_api_v1_dashboards__dashboard_id__widgets__widget_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/desktop/enter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Desktop Enter
+         * @description The Mac app's window opens this: its owner enters without a password (ADR 0051).
+         *
+         *     The first launch creates the owner. Anywhere else than the Mac app this is a 404.
+         */
+        get: operations["desktop_enter_api_v1_desktop_enter_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/filters": {
@@ -9738,7 +9760,7 @@ export interface components {
         LoginIn: {
             /**
              * Email
-             * Format: email
+             * @description Email, or the handle (ADR 0051)
              */
             email: string;
             /** Password */
@@ -9770,12 +9792,24 @@ export interface components {
             auth_source: string;
             /** Created At */
             created_at: string;
+            /**
+             * Desktop
+             * @description This is the Mac app: the owner enters without a password (ADR 0051)
+             * @default false
+             */
+            desktop: boolean;
             /** Display Name */
             display_name: string;
             /** Email */
             email: string | null;
             /** Handle */
             handle: string;
+            /**
+             * Has Password
+             * @description False until the person sets one (ADR 0051)
+             * @default true
+             */
+            has_password: boolean;
             /** Is Active */
             is_active: boolean;
             /** Is Instance Admin */
@@ -16363,6 +16397,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WidgetOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    desktop_enter_api_v1_desktop_enter_get: {
+        parameters: {
+            query: {
+                /** @description The key the Mac app made for this launch */
+                key: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

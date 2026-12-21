@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     # None means auto: Secure cookies when base_url is https.
     cookie_secure: bool | None = None
     session_days: int = 14
+    # The Mac app (ADR 0051): a key made on each launch that signs the local owner in, and
+    # the macOS account the owner is created from on the first launch.
+    desktop_key: str | None = Field(default=None, repr=False)
+    desktop_user: str = "owner"
+    desktop_user_name: str = "Owner"
     login_rate_limit_per_minute: int = 10
     log_level: str = "info"
     static_dir: str | None = Field(default=None, description="Built SPA to serve, if any")
