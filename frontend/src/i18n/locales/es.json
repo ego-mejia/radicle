@@ -12,6 +12,8 @@
     "edit": "Editar",
     "loading": "Cargando…",
     "retry": "Reintentar",
+    "unreachable": "Radicle no responde en este momento.",
+    "unreachableHelp": "Tus datos están bien. Vuelve a intentar en unos segundos.",
     "copy": "Copiar",
     "copied": "Copiado",
     "saving": "Guardando…",

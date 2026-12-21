@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
-import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import {
@@ -29,7 +29,7 @@ export function DashboardView() {
   const [catalog, setCatalog] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { data, isPending, isError } = useQuery({
+  const { data, isPending, error, refetch } = useQuery({
     queryKey: dashboardKeys.detail(id),
     queryFn: () => fetchDashboard(id),
   });
@@ -50,7 +50,14 @@ export function DashboardView() {
   });
 
   if (isPending) return <PageSpinner />;
-  if (isError || !data) return <EmptyState plant="seed" title={t('dashboards.notFound')} />;
+  if (!data)
+    return (
+      <LoadFailed
+        error={error}
+        notFound={t('dashboards.notFound')}
+        onRetry={() => void refetch()}
+      />
+    );
   return (
     <S.Page>
       <Link to="/dashboards">

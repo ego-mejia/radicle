@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
-import { EmptyState } from '../../../../components/ui/EmptyState';
+import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { Field } from '../../../../components/ui/Field';
 import { Input, Select } from '../../../../components/ui/Input';
 import { SettingsCard } from '../../../../components/ui/SettingsCard';
@@ -49,7 +49,7 @@ export function BoardSettingsView() {
   const {
     data: board,
     isPending,
-    isError,
+    error,
     refetch,
   } = useQuery({
     queryKey: boardKeys.detail(id),
@@ -80,7 +80,10 @@ export function BoardSettingsView() {
   });
 
   if (isPending) return <PageSpinner />;
-  if (isError || !board || !draft) return <EmptyState plant="seed" title={t('board.notFound')} />;
+  if (!board || !draft)
+    return (
+      <LoadFailed error={error} notFound={t('board.notFound')} onRetry={() => void refetch()} />
+    );
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
   const toggleField = (field: string) =>
     set({
