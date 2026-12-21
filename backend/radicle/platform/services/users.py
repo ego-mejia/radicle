@@ -3,12 +3,12 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import func, select, text, tuple_
+from sqlalchemy import delete, func, select, text, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.platform import mcp_tools, security
-from radicle.platform.db.models import User, UserKind
+from radicle.platform.db.models import Session, User, UserKind
 from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 from radicle.platform.services import auth
 from radicle.platform.services.validation import (
@@ -72,6 +72,42 @@ async def create_first_admin(
         password=password,
         is_instance_admin=True,
     )
+
+
+async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> tuple[User, bool]:
+    """Who the Mac app signs in (ADR 0051, E2): the oldest active human instance admin.
+
+    On the first launch there is nobody yet, so the owner is created as that admin, with no
+    password and no email: the Mac app is how they enter. The flag says it was just created.
+    """
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _SETUP_LOCK_KEY})
+    owner = await db.scalar(
+        select(User)
+        .where(
+            User.kind == UserKind.human,
+            User.is_instance_admin.is_(True),
+            User.is_active.is_(True),
+        )
+        .order_by(User.created_at, User.handle)
+        .limit(1)
+    )
+    if owner is not None:
+        return owner, False
+    if not await needs_setup(db):
+        raise Conflict(
+            "This instance has no active admin to open the Mac app as. "
+            "Run `radicle reset-password` for an admin or make someone an admin.",
+            code="no_owner",
+        )
+    user = User(
+        handle=normalize_handle(handle),
+        display_name=normalize_display_name(display_name),
+        email=None,
+        kind=UserKind.human,
+        password_hash=None,
+        is_instance_admin=True,
+    )
+    return await _insert(db, user), True
 
 
 async def create_human(
@@ -210,17 +246,48 @@ async def update_user(db: AsyncSession, user: User, changes: UserChanges) -> Use
 
 
 async def change_own_password(
-    db: AsyncSession, user: User, *, current_password: str, new_password: str
+    db: AsyncSession,
+    user: User,
+    *,
+    current_password: str | None,
+    new_password: str,
+    require_current: bool = True,
 ) -> None:
-    if user.password_hash is None or not security.verify_password(
-        user.password_hash, current_password
-    ):
-        raise ValidationFailed(
-            "Current password is incorrect.",
-            code="wrong_password",
-            errors=[{"field": "current_password", "message": "incorrect"}],
-        )
+    """Set the user's password (ADR 0051, E3).
+
+    Someone without a password sets one without a current one. `require_current=False` is
+    for the Mac app, where forgetting it must not lock the owner out.
+    """
+    if user.password_hash is not None and require_current:
+        if current_password is None:
+            raise ValidationFailed(
+                "Send current_password to set a new password.",
+                code="current_password_required",
+                errors=[{"field": "current_password", "message": "required"}],
+            )
+        if not security.verify_password(user.password_hash, current_password):
+            raise ValidationFailed(
+                "Current password is incorrect.",
+                code="wrong_password",
+                errors=[{"field": "current_password", "message": "incorrect"}],
+            )
     user.password_hash = security.hash_password(check_password(new_password))
+
+
+async def reset_password(db: AsyncSession, who: str, new_password: str) -> User:
+    """For `radicle reset-password` (ADR 0051, E5): a new password, and every session ends."""
+    value = who.strip().lstrip("@")
+    user = await db.scalar(
+        select(User).where(
+            User.kind == UserKind.human,
+            (User.handle == value.lower()) | (User.email == value),
+        )
+    )
+    if user is None:
+        raise NotFound(f"No person with handle or email '{who}'.", code="user_not_found")
+    user.password_hash = security.hash_password(check_password(new_password))
+    await db.execute(delete(Session).where(Session.user_id == user.id))
+    return user
 
 
 async def _active_admin_count(db: AsyncSession) -> int:

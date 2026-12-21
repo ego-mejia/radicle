@@ -1,12 +1,14 @@
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import Field
 from sqlalchemy import text
 
 from radicle import __version__
 from radicle.docket.api.schemas.users import Health, SetupIn, SetupStatus, UserOut, Version
+from radicle.platform import security
 from radicle.platform.api.deps import AppSettings, Db, set_session_cookies
 from radicle.platform.api.schemas import Output
-from radicle.platform.errors import ProblemError
+from radicle.platform.errors import Forbidden, NotFound, ProblemError
 from radicle.platform.services import audit, auth, images, users
 
 router = APIRouter(tags=["system"])
@@ -72,3 +74,42 @@ async def setup(
     )
     set_session_cookies(response, issued.token, settings)
     return UserOut.model_validate(user)
+
+
+@router.get("/desktop/enter", status_code=303, response_class=RedirectResponse)
+async def desktop_enter(
+    request: Request,
+    db: Db,
+    settings: AppSettings,
+    key: str = Query(description="The key the Mac app made for this launch"),
+) -> RedirectResponse:
+    """The Mac app's window opens this: its owner enters without a password (ADR 0051).
+
+    The first launch creates the owner. Anywhere else than the Mac app this is a 404.
+    """
+    if not settings.desktop_key:
+        raise NotFound("Only the Mac app opens Radicle this way.", code="not_desktop")
+    if not security.tokens_match(key, settings.desktop_key):
+        raise Forbidden(
+            "This key is not the one the Mac app made. Quit Radicle with ⌘Q and open it again.",
+            code="wrong_desktop_key",
+        )
+    owner, created = await users.desktop_owner(
+        db, handle=settings.desktop_user, display_name=settings.desktop_user_name
+    )
+    if created:
+        audit.record(
+            db, owner, "user.create", target_type="user", target_id=owner.handle, desktop=True
+        )
+        audit.record(db, owner, "user.make_admin", target_type="user", target_id=owner.handle)
+    issued = await auth.create_session(
+        db,
+        owner,
+        days=settings.session_days,
+        ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
+    # Approvals is the home page (ADR 0047, D3).
+    response = RedirectResponse("/approvals", status_code=303)
+    set_session_cookies(response, issued.token, settings)
+    return response

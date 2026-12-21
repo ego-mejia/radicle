@@ -20,7 +20,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 async def login(
     body: LoginIn, request: Request, response: Response, db: Db, settings: AppSettings
 ) -> MeOut:
-    """Sign in with email and password. Agents cannot sign in; they use API tokens."""
+    """Sign in with email (or handle) and password. Agents cannot sign in; they use API tokens."""
     ip = request.client.host if request.client else "unknown"
     login_limiter.hit(ip, settings.login_rate_limit_per_minute)
     try:

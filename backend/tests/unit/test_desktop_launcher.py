@@ -213,3 +213,19 @@ def test_the_worker_starts_once_and_stops_with_the_server(
     assert len(started) == 1
     assert started[0].args == launcher.worker_command()
     assert started[0].calls == ["terminate", "wait"]
+
+
+def test_the_window_enters_with_a_fresh_key_as_this_macs_account(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(launcher.getpass, "getuser", lambda: "Monica.Diaz")
+    env = launcher.desktop_env("k3y")
+    assert env["RADICLE_DESKTOP_KEY"] == "k3y"
+    assert env["RADICLE_DESKTOP_USER"] == "monica-diaz"
+    assert env["RADICLE_DESKTOP_USER_NAME"]
+    assert launcher.entry_path("k3y") == "/api/v1/desktop/enter?key=k3y"
+    # A login too short for a handle falls back to "owner".
+    monkeypatch.setattr(launcher.getpass, "getuser", lambda: "m")
+    assert launcher.owner_identity()[0] == "owner"
+    # The key is never logged by uvicorn.
+    assert launcher.server_config(47800).access_log is False
