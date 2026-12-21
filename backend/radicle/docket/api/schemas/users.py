@@ -61,10 +61,17 @@ class MeProject(Output):
 
 class MeOut(UserOut):
     projects: list[MeProject] = Field(default_factory=list)
+    has_password: bool = Field(
+        default=True, description="False until the person sets one (ADR 0051)"
+    )
+    desktop: bool = Field(
+        default=False,
+        description="This is the Mac app: the owner enters without a password (ADR 0051)",
+    )
 
 
 class LoginIn(Input):
-    email: EmailStr
+    email: str = Field(max_length=320, description="Email, or the handle (ADR 0051)")
     password: str = Field(repr=False)
 
 
