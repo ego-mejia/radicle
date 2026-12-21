@@ -10,13 +10,13 @@ datas = [
     (str(BACKEND / "alembic.ini"), "."),
     (str(BACKEND / "migrations"), "migrations"),
     (str(ROOT / "frontend" / "dist"), "static"),
-    *collect_data_files("gumball_factory"),
+    *collect_data_files("radicle"),
     *collect_data_files("docx"),
 ]
 binaries = []
 # Migrations, routers and jobs are found at run time, so take every module.
 hiddenimports = [
-    *collect_submodules("gumball_factory"),
+    *collect_submodules("radicle"),
     *collect_submodules("uvicorn"),
     *collect_submodules("alembic"),
     "sqlalchemy.dialects.postgresql.asyncpg",
@@ -48,7 +48,7 @@ exe = EXE(  # noqa: F821
     a.scripts,
     [],
     exclude_binaries=True,
-    name="gumball-factory-server",
+    name="radicle-server",
     console=True,
     codesign_identity=None,
 )
