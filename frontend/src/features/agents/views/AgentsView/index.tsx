@@ -68,6 +68,7 @@ export function AgentsView() {
               >
                 <AgentFigure
                   color={agent.color}
+                  role={agent.role}
                   size={72}
                   expression={work.get(agent.handle)?.now ? 'thinking' : 'idle'}
                 />

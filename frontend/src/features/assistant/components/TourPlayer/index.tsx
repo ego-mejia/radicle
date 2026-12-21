@@ -9,6 +9,7 @@ import {
   pageFor,
   projectInPath,
   radiLook,
+  radiPlay,
   type TourStep,
   waitForTarget,
 } from '../../lib/tour';
@@ -106,8 +107,10 @@ export function TourPlayer({ steps, onDone }: Props) {
   }, [step, router]);
 
   const next = useCallback(() => {
-    if (index + 1 >= steps.length) onDone();
-    else setIndex(index + 1);
+    if (index + 1 >= steps.length) {
+      radiPlay('wink');
+      onDone();
+    } else setIndex(index + 1);
   }, [index, steps.length, onDone]);
 
   useEffect(() => {
