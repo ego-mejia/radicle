@@ -1,7 +1,7 @@
 import { Assistant } from '../../features/assistant/components/Assistant';
 import { MilestoneCelebration } from '../../features/milestones/components/MilestoneCelebration';
 import { Outlet, useParams } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppNav } from '../../components/layout/AppNav';
 import { MobileBar } from '../../components/layout/MobileBar';
@@ -9,26 +9,16 @@ import { CreateTicketContext, type CreateTicketDefaults } from '../../contexts/c
 import { CreateTicketModal } from '../../features/tickets/components/CreateTicketModal';
 import { ShortcutsContext } from '../../contexts/shortcuts';
 import { useHotkey } from '../../hooks/useHotkey';
-import { usePreferences } from '../../hooks/usePreferences';
+import { useApplyPreferences } from '../../hooks/useApplyPreferences';
 import { useSuiteShortcuts } from '../../hooks/useSuiteShortcuts';
-import { useThemeMode } from '../../hooks/useThemeMode';
 import { GlobalShortcuts } from './components/GlobalShortcuts';
 import { Topbar } from './components/Topbar';
 import * as S from './style';
 
 /** Authenticated layout: sidebar, topbar, page content and the create-ticket modal. */
 export function AppPage() {
-  const { t, i18n } = useTranslation();
-  const { prefs } = usePreferences();
-  const { setPreference } = useThemeMode();
-  // Server preferences win once, when they load; later changes go both ways.
-  useEffect(() => {
-    if (!prefs) return;
-    setPreference(prefs.theme as 'system' | 'light' | 'dark');
-    if (prefs.language) void i18n.changeLanguage(prefs.language);
-    document.documentElement.dataset.density = prefs.density;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefs]);
+  const { t } = useTranslation();
+  const prefs = useApplyPreferences();
   const params = useParams({ strict: false }) as { key?: string };
   const routeProject =
     params.key && !params.key.includes('-') ? params.key : params.key?.split('-')[0];

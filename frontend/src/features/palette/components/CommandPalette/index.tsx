@@ -14,6 +14,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CreateTicketContext } from '../../../../contexts/createTicket';
 import { useMe } from '../../../../hooks/useMe';
+import { useSetTheme } from '../../../../hooks/useSetTheme';
 import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { asTicketKey } from '../../../../lib/format';
 import { recentTickets } from '../../../../lib/ticketCommands';
@@ -46,7 +47,8 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { key?: string };
   const openCreate = useContext(CreateTicketContext);
-  const { mode, setPreference } = useThemeMode();
+  const { mode } = useThemeMode();
+  const setTheme = useSetTheme();
   const [text, setText] = useState('');
   const [active, setActive] = useState(0);
   const term = useDebounced(text.trim(), 150);
@@ -145,7 +147,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         group: 'actions',
         label: mode === 'dark' ? t('palette.light') : t('palette.dark'),
         icon: <Moon />,
-        run: go(() => setPreference(mode === 'dark' ? 'light' : 'dark')),
+        run: go(() => setTheme(mode === 'dark' ? 'light' : 'dark')),
       },
       {
         id: 'a-language',
@@ -184,7 +186,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     navigate,
     onClose,
     openCreate,
-    setPreference,
+    setTheme,
   ]);
 
   useEffect(() => setActive(0), [text]);

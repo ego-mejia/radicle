@@ -11,6 +11,7 @@ import type { ThemePreference } from '../../../../contexts/themeMode';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { usePreferences } from '../../../../hooks/usePreferences';
+import { useSetTheme } from '../../../../hooks/useSetTheme';
 import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { useToast } from '../../../../hooks/useToast';
 import { LANGUAGES } from '../../../../i18n';
@@ -33,7 +34,8 @@ export function ProfileView() {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
-  const { preference, setPreference } = useThemeMode();
+  const { preference } = useThemeMode();
+  const setTheme = useSetTheme();
   const { prefs, save: savePrefs } = usePreferences();
   const [name, setName] = useState(me.display_name);
   const [tokenName, setTokenName] = useState('');
@@ -103,10 +105,7 @@ export function ProfileView() {
             <Field label={t('theme.label')}>
               <Select
                 value={preference}
-                onChange={(e) => {
-                  setPreference(e.target.value as ThemePreference);
-                  savePrefs({ theme: e.target.value });
-                }}
+                onChange={(e) => setTheme(e.target.value as ThemePreference)}
               >
                 <option value="system">{t('theme.system')}</option>
                 <option value="light">{t('theme.light')}</option>
