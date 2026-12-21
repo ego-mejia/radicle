@@ -20,7 +20,10 @@ describe('PasswordCard', () => {
       'PATCH /api/v1/me': { status: 200, body: { ...MAC_OWNER, has_password: true } },
     });
     renderWithProviders(<PasswordCard />, makeClient(MAC_OWNER));
-    expect(await screen.findByText(/sign in from a browser as @monica/)).toBeInTheDocument();
+    // The Mac owner has no email, so the hint only names the handle.
+    expect(
+      await screen.findByText('Optional. Use it to sign in from a browser as @monica.'),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText(/Current password/)).not.toBeInTheDocument();
     await typeNewPassword('huerto-2026');
     fireEvent.click(screen.getByRole('button', { name: 'Set a password' }));

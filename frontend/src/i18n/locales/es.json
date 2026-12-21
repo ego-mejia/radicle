@@ -676,6 +676,7 @@
     "setPassword": "Poner contraseña",
     "passwordSet": "Contraseña lista",
     "passwordOptional": "Es opcional. Sirve para entrar desde un navegador con @{{handle}} o con tu email.",
+    "passwordOptionalNoEmail": "Es opcional. Sirve para entrar desde un navegador con @{{handle}}.",
     "passwordForgot": "En la app de Mac no hace falta la actual: si la olvidaste, escribe una nueva.",
     "saved": "Guardado",
     "tokens": "Tokens personales",
