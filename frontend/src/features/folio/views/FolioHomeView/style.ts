@@ -46,6 +46,9 @@ export const Projects = styled.ul`
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr 1fr;
+  }
   gap: ${({ theme }) => theme.space.sm};
 `;
 
