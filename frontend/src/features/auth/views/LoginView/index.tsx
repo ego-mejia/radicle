@@ -87,14 +87,16 @@ function PasswordFields({ email, password, onEmail, onPassword, pending }: Field
   const { t } = useTranslation();
   return (
     <>
-      <Field label={t('auth.email')}>
+      <Field label={t('auth.emailOrHandle')}>
         <Input
-          type="email"
+          type="text"
           value={email}
           onChange={(e) => onEmail(e.target.value)}
           required
           autoFocus
-          autoComplete="email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
         />
       </Field>
       <Field label={t('auth.password')}>

@@ -9,7 +9,7 @@ import { Avatar } from '../../../../ui/Avatar';
 import { Menu } from '../../../../ui/Menu';
 import * as S from '../../../AppSidebar/style';
 
-/** The person at the bottom of the sidebar: profile, theme and sign out. */
+/** The person at the bottom of the sidebar: profile, theme and, outside the Mac app, sign out. */
 export function ProfileMenu() {
   const { t } = useTranslation();
   const me = useMe();
@@ -48,12 +48,17 @@ export function ProfileMenu() {
           icon: mode === 'dark' ? <Sun /> : <Moon />,
           onSelect: () => setPreference(mode === 'dark' ? 'light' : 'dark'),
         },
-        {
-          key: 'logout',
-          label: t('nav.logout'),
-          icon: <LogOut />,
-          onSelect: () => void signOut(),
-        },
+        // The Mac app's owner enters without a password, so there is no signing out (ADR 0051).
+        ...(me.desktop
+          ? []
+          : [
+              {
+                key: 'logout',
+                label: t('nav.logout'),
+                icon: <LogOut />,
+                onSelect: () => void signOut(),
+              },
+            ]),
       ]}
     />
   );

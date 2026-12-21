@@ -22,6 +22,7 @@ import {
   updateMe,
 } from '../../../../services/api/auth';
 import { NotificationPreferences } from '../../../notifications/components/NotificationPreferences';
+import { PasswordCard } from '../../components/PasswordCard';
 import { TokenList } from '../../../admin/components/TokenList';
 import { TokenReveal } from '../../../admin/components/TokenReveal';
 import * as S from './style';
@@ -35,7 +36,6 @@ export function ProfileView() {
   const { preference, setPreference } = useThemeMode();
   const { prefs, save: savePrefs } = usePreferences();
   const [name, setName] = useState(me.display_name);
-  const [passwords, setPasswords] = useState({ current_password: '', new_password: '' });
   const [tokenName, setTokenName] = useState('');
   const [revealed, setRevealed] = useState<string | null>(null);
   const onError = (e: unknown) => toast(errorMessage(e), 'error');
@@ -44,14 +44,6 @@ export function ProfileView() {
     onSuccess: (updated) => {
       queryClient.setQueryData(authKeys.me, updated);
       toast(t('profile.saved'));
-    },
-    onError,
-  });
-  const savePassword = useMutation({
-    mutationFn: () => updateMe(passwords),
-    onSuccess: () => {
-      setPasswords({ current_password: '', new_password: '' });
-      toast(t('profile.passwordChanged'));
     },
     onError,
   });
@@ -148,37 +140,7 @@ export function ProfileView() {
 
         <NotificationPreferences />
 
-        <SettingsCard title={t('profile.password')}>
-          <S.Form
-            onSubmit={(e) => {
-              e.preventDefault();
-              savePassword.mutate();
-            }}
-          >
-            <Field label={t('profile.currentPassword')}>
-              <Input
-                type="password"
-                autoComplete="current-password"
-                value={passwords.current_password}
-                onChange={(e) => setPasswords({ ...passwords, current_password: e.target.value })}
-                required
-              />
-            </Field>
-            <Field label={t('profile.newPassword')} hint={t('auth.passwordHint')}>
-              <Input
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                value={passwords.new_password}
-                onChange={(e) => setPasswords({ ...passwords, new_password: e.target.value })}
-                required
-              />
-            </Field>
-            <Button type="submit" variant="primary">
-              {t('profile.changePassword')}
-            </Button>
-          </S.Form>
-        </SettingsCard>
+        <PasswordCard />
 
         <SettingsCard title={t('profile.tokens')} help={t('profile.tokensHelp')}>
           {revealed && (
