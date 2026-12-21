@@ -81,6 +81,21 @@ async def test_agent_tasks_tool(client: AsyncClient, admin: Actor, mcp_for: McpF
         assert error_text(await mcp.call_tool("list_agent_tasks", {"agent": "ghost"}))
 
 
+async def test_agent_profile_tool(client: AsyncClient, admin: Actor, mcp_for: McpFor) -> None:
+    bolt = await new_agent(client, admin, "bolt")
+    mona = await approver(client, admin)
+    async with mcp_for(mona) as mcp:
+        args = {"agent": "bolt", "role": "Backend", "sprout": "pixels"}
+        a = payload(await mcp.call_tool("update_agent_profile", args))
+        assert (a["role"], a["sprout"]) == ("Backend", "pixels")
+        assert "at least one" in error_text(
+            await mcp.call_tool("update_agent_profile", {"agent": "bolt"})
+        )
+    async with mcp_for(bolt) as mcp:
+        result = await mcp.call_tool("update_agent_profile", {"agent": "bolt", "sprout": "fan"})
+        assert "admin" in error_text(result).lower()
+
+
 async def test_skill_tools(client: AsyncClient, admin: Actor, mcp_for: McpFor) -> None:
     bolt = await new_agent(client, admin, "bolt")
     mona = await approver(client, admin)

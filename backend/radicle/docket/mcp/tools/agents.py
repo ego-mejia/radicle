@@ -1,6 +1,7 @@
-"""Agent tools: what waits for approval, an agent's prompt and its versions, its standing tasks."""
+"""Agent tools: what waits for approval, an agent's prompt and its versions, its profile and
+its standing tasks."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, Field
@@ -10,6 +11,7 @@ from radicle.platform.mcp.api import api
 
 Agent = Annotated[str, Field(description="Agent handle, e.g. bolt")]
 Number = Annotated[int, Field(ge=1, description="Version number, e.g. 3")]
+Sprout = Literal["leaves", "bolt", "pixels", "magnifier", "feather", "fan"]
 
 
 class EvalResult(BaseModel):
@@ -158,6 +160,27 @@ def register(server: MCPServer) -> None:
                 json={"results": [r.model_dump() for r in results]},
             )
         return dict(score)
+
+    @server.tool()
+    async def update_agent_profile(
+        ctx: Context,
+        agent: Agent,
+        department: Annotated[str | None, Field(max_length=60)] = None,
+        role: Annotated[str | None, Field(max_length=80)] = None,
+        color: Annotated[str | None, Field(description="Hex like #F0A33A")] = None,
+        sprout: Annotated[
+            Sprout | None, Field(description="The sprout on its figure; its role suggests one")
+        ] = None,
+    ) -> dict[str, Any]:
+        """Change how an agent shows on the Agents screen: department, role, color or sprout.
+        What you leave out stays as it is. Only an instance admin can change it."""
+        fields = {"department": department, "role": role, "color": color, "sprout": sprout}
+        body = {k: v for k, v in fields.items() if v is not None}
+        if not body:
+            raise APIErrorMessage("Send at least one of department, role, color or sprout.")
+        async with api(ctx) as client:
+            a = await client.call("PATCH", f"/agents/{agent}", json=body)
+        return {k: a[k] for k in ("handle", "department", "role", "color", "sprout")}
 
     @server.tool()
     async def list_agent_tasks(ctx: Context, agent: Agent) -> list[dict[str, Any]]:

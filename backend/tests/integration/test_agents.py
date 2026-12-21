@@ -29,6 +29,22 @@ async def test_list_and_get_agents_with_profile(client: AsyncClient, admin: Acto
     assert r.json()["color"] is None and r.json()["department"] == "Backend"
 
 
+async def test_each_agent_has_a_sprout(client: AsyncClient, admin: Actor) -> None:
+    """ADR 0050: the role suggests a sprout until someone picks one; null goes back to it."""
+    await new_agent(client, admin, "bolt")
+    url = "/api/v1/agents/bolt"
+    assert (await client.get(url, headers=admin.headers)).json()["sprout"] == "leaves"
+    r = await client.patch(url, headers=admin.headers, json={"role": "Desarrollo backend"})
+    assert r.json()["sprout"] == "bolt"
+    r = await client.patch(url, headers=admin.headers, json={"sprout": "feather"})
+    assert r.status_code == 200, r.text
+    assert r.json()["sprout"] == "feather"
+    r = await client.patch(url, headers=admin.headers, json={"role": "QA"})
+    assert r.json()["sprout"] == "feather", "a picked sprout stays when the role changes"
+    r = await client.patch(url, headers=admin.headers, json={"sprout": None})
+    assert r.json()["sprout"] == "magnifier"
+
+
 async def test_agent_errors(client: AsyncClient, admin: Actor) -> None:
     await new_agent(client, admin, "bolt")
     r = await client.get("/api/v1/agents/nobody", headers=admin.headers)
@@ -37,6 +53,9 @@ async def test_agent_errors(client: AsyncClient, admin: Actor) -> None:
     assert r.status_code == 404, "a human is not an agent"
     r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"color": "lime"})
     assert r.status_code == 422 and r.json()["type"].endswith("/invalid_color")
+    r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"sprout": "rose"})
+    assert r.status_code == 422 and r.json()["type"].endswith("/invalid_sprout")
+    assert "leaves, bolt, pixels" in r.json()["detail"]
     r = await client.patch("/api/v1/agents/bolt", headers=admin.headers, json={"tier": "alfa"})
     assert r.status_code == 422
 
@@ -45,6 +64,8 @@ async def test_only_admins_change_agents(client: AsyncClient, admin: Actor) -> N
     await new_agent(client, admin, "bolt")
     mona = await bearer_for_new_human(client, admin, "monica")
     r = await client.patch("/api/v1/agents/bolt", headers=mona.headers, json={"role": "Boss"})
+    assert r.status_code == 403
+    r = await client.patch("/api/v1/agents/bolt", headers=mona.headers, json={"sprout": "fan"})
     assert r.status_code == 403
     r = await client.get("/api/v1/agents/bolt", headers=mona.headers)
     assert r.status_code == 200
