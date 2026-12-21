@@ -52,7 +52,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Fixed
 
 - Las páginas dicen que Radicle no responde, con Reintentar, cuando el servidor o su base de datos no contestan, en vez de decir que el proyecto o el ticket no existe o de mostrar una pantalla de error en blanco (RAD-179).
-- Si Postgres se apaga con la app de Mac abierta, la app lo vuelve a levantar sola en unos segundos, y también al worker. Mientras tanto la API responde 503 `database_unavailable` con `Retry-After` en vez de 500 (RAD-179).
+- Si Postgres se apaga con la app de Mac abierta, la app lo vuelve a levantar sola en unos segundos, y también al worker; si quedó colgado algún proceso del Postgres anterior, lo cierra antes de arrancar. Mientras tanto la API responde 503 `database_unavailable` con `Retry-After` en vez de 500 (RAD-179).
 - El modo noche ya no se cambia a modo día al pasar de Docs a Tickets: el botón de tema guarda tu elección en tus preferencias, y la pantalla principal ya no aplica el tema viejo al montarse.
 - La app de Mac ya no se cae al abrir una actualización que trae migraciones: Alembic importaba SQLAlchemy al mismo tiempo que el hilo que carga la API, y el import se rompía. Ahora la API termina de cargar antes de migrar.
 - Docs: el menú `/` abre después de signos de puntuación y desde el botón +, y no abre dentro de links ni de código.

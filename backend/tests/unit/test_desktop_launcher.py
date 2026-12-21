@@ -1,5 +1,8 @@
+import os
 import socket
 import stat
+import subprocess
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -117,15 +120,17 @@ def test_postgres_init_start_and_stop_call_the_bundled_tools(
     calls: list[tuple[str, ...]] = []
     pg = Postgres(tmp_path / "bin", Paths(tmp_path), 47801, "pw")
     monkeypatch.setattr(pg, "_run", lambda *args: calls.append(args))
+    monkeypatch.setattr(pg, "running", lambda: False)
+    monkeypatch.setattr(pg, "clear_strays", lambda: calls.append(("clear_strays",)) or [])
     pg.init()
     pg.start()
     (tmp_path / "postgres").mkdir()
     (tmp_path / "postgres" / "postmaster.pid").write_text("1")
     pg.stop()
-    assert [call[0] for call in calls] == ["initdb", "pg_ctl", "pg_ctl"]
+    assert [call[0] for call in calls] == ["initdb", "clear_strays", "pg_ctl", "pg_ctl"]
     assert "--auth=scram-sha-256" in calls[0]
-    assert "-p 47801 -k '' -c listen_addresses=127.0.0.1" in calls[1]
-    assert calls[2][-1] == "stop"
+    assert "-p 47801 -k '' -c listen_addresses=127.0.0.1" in calls[2]
+    assert calls[3][-1] == "stop"
 
 
 def test_server_closes_lingering_connections_before_the_app_kills_it() -> None:
@@ -390,3 +395,44 @@ def test_a_worker_that_exited_is_started_again(monkeypatch: pytest.MonkeyPatch) 
     assert worker.died() is True
     worker.restart()
     assert len(started) == 2
+
+
+def _orphan(cwd: Path, title: str) -> int:
+    """A process launchd adopts, named like a Postgres child, running in `cwd`."""
+    script = (
+        f'cd "{cwd}" && (exec -a "{title}" sleep 60 >/dev/null 2>&1 &); '
+        f'sleep 0.2; pgrep -n -f "^{title}"'
+    )
+    started = subprocess.run(
+        ["/bin/bash", "-c", script], capture_output=True, text=True, check=True
+    )
+    return int(started.stdout.split()[-1])
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.mark.skipif(
+    sys.platform != "darwin", reason="the Mac app's launcher; orphans go to launchd"
+)
+def test_start_clears_what_a_killed_server_left_behind(tmp_path: Path) -> None:
+    """RAD-179: a killed server's startup process kept the shared memory; every restart failed."""
+    paths = Paths(tmp_path / "ours")
+    paths.pgdata.mkdir(parents=True)
+    other = tmp_path / "other-cluster"
+    other.mkdir()
+    stray = _orphan(paths.pgdata, "postgres: startup rad179")
+    elsewhere = _orphan(other, "postgres: startup rad179x")
+    try:
+        assert Postgres(tmp_path / "bin", paths, 47801, "pw").clear_strays() == [stray]
+        assert not _alive(stray)
+        assert _alive(elsewhere)
+    finally:
+        for pid in (stray, elsewhere):
+            if _alive(pid):
+                os.kill(pid, 9)
