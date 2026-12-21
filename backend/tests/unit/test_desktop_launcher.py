@@ -1,6 +1,7 @@
 import socket
 import stat
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -290,3 +291,102 @@ def test_the_api_import_ends_before_alembic_runs(
         "serve",
         "pg stop",
     ]
+
+
+def test_postgres_running_reads_pg_ctl_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    codes = iter([0, 3])
+    seen: list[list[str]] = []
+
+    def run(args: list[str], **kwargs: object) -> launcher.subprocess.CompletedProcess[bytes]:
+        seen.append(args)
+        return launcher.subprocess.CompletedProcess(args, next(codes))
+
+    monkeypatch.setattr(launcher.subprocess, "run", run)
+    pg = Postgres(tmp_path / "bin", Paths(tmp_path), 47801, "pw")
+    assert pg.running() is True
+    assert pg.running() is False
+    assert seen[0][-1] == "status"
+
+
+def _wait_for(check: Callable[[], bool]) -> None:
+    deadline = time.monotonic() + 2
+    while not check() and time.monotonic() < deadline:
+        time.sleep(0.01)
+
+
+def test_postgres_and_the_worker_come_back_when_something_stops_them() -> None:
+    """RAD-179: Postgres got a SIGTERM from outside the app and every page answered 500."""
+    events: list[str] = []
+
+    class StoppedPostgres:
+        up = False
+
+        def running(self) -> bool:
+            return self.up
+
+        def start(self) -> None:
+            events.append("pg start")
+            self.up = True
+
+    class DeadWorker:
+        dead = True
+
+        def died(self) -> bool:
+            return self.dead
+
+        def restart(self) -> None:
+            events.append("worker restart")
+            self.dead = False
+
+    done = launcher.threading.Event()
+    thread = launcher.keep_alive(StoppedPostgres(), DeadWorker(), done, every=0.01)  # type: ignore[arg-type]
+    _wait_for(lambda: len(events) >= 2)
+    done.set()
+    thread.join(timeout=1)
+    assert events == ["pg start", "worker restart"]
+    assert not thread.is_alive()
+
+
+def test_the_watch_keeps_going_when_postgres_will_not_start() -> None:
+    tries: list[int] = []
+
+    class BrokenPostgres:
+        def running(self) -> bool:
+            return False
+
+        def start(self) -> None:
+            tries.append(1)
+            raise launcher.subprocess.CalledProcessError(1, "pg_ctl")
+
+    class FineWorker:
+        def died(self) -> bool:
+            return False
+
+    done = launcher.threading.Event()
+    thread = launcher.keep_alive(BrokenPostgres(), FineWorker(), done, every=0.01)  # type: ignore[arg-type]
+    _wait_for(lambda: len(tries) >= 3)
+    done.set()
+    thread.join(timeout=1)
+    assert len(tries) >= 3
+
+
+def test_a_worker_that_exited_is_started_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[_Process] = []
+
+    class Exited(_Process):
+        def poll(self) -> int | None:
+            return 1
+
+    def popen(args: list[str]) -> _Process:
+        started.append(Exited(args))
+        return started[-1]
+
+    monkeypatch.setattr(launcher.subprocess, "Popen", popen)
+    worker = launcher.Worker()
+    assert worker.died() is False  # Never started.
+    worker.start()
+    assert worker.died() is True
+    worker.restart()
+    assert len(started) == 2
