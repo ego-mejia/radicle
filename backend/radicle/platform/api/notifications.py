@@ -15,7 +15,7 @@ from radicle.platform.api.schemas import Input, Output, UtcDatetime
 from radicle.platform.db.models import Channel
 from radicle.platform.services import events
 from radicle.platform.services import notifications as service
-from radicle.platform.services.notify_hub import hub
+from radicle.platform.services.notify_hub import END, hub
 
 router = APIRouter(prefix="/me", tags=["notifications"])
 HEARTBEAT_SECONDS = 25
@@ -118,10 +118,12 @@ async def signals(
     yield "event: ready\ndata: {}\n\n"
     while request is None or not await request.is_disconnected():
         try:
-            await asyncio.wait_for(queue.get(), timeout=HEARTBEAT_SECONDS)
+            signal = await asyncio.wait_for(queue.get(), timeout=HEARTBEAT_SECONDS)
         except TimeoutError:
             yield ": ping\n\n"
             continue
+        if signal == END:
+            return
         yield "event: notification\ndata: {}\n\n"
 
 

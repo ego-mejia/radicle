@@ -398,6 +398,16 @@ def serve(port: int, entry: str, on_ready: Callable[[], None] = lambda: None) ->
         on_ready()
 
     server.startup = startup  # type: ignore[method-assign]
+    original_shutdown = server.shutdown
+
+    async def shutdown(sockets: list[socket.socket] | None = None) -> None:
+        from radicle.platform.services.notify_hub import hub
+
+        # The window's live notification stream would hold the quit for SHUTDOWN_GRACE.
+        hub.end_streams()
+        await original_shutdown(sockets)
+
+    server.shutdown = shutdown  # type: ignore[method-assign]
     # Uvicorn raises SIGTERM or SIGINT again once it has shut down. Without a handler of our
     # own that would kill this process before it stops the worker and Postgres.
     for signum in (signal.SIGTERM, signal.SIGINT):
