@@ -52,7 +52,7 @@ export function PromptsView() {
                 search={{ agent: a.handle }}
                 aria-current={a.handle === agent.handle ? 'page' : undefined}
               >
-                <AgentFigure color={a.color} role={a.role} size={24} />
+                <AgentFigure color={a.color} sprout={a.sprout} role={a.role} size={24} />
                 {a.display_name}
                 {a.prompts_pending > 0 && <i aria-label={t('prompts.hasProposal')} />}
               </PickLink>
@@ -80,7 +80,7 @@ export function PromptsView() {
             />
           ) : (
             <S.Empty>
-              <AgentFigure color={agent.color} role={agent.role} size={48} />
+              <AgentFigure color={agent.color} sprout={agent.sprout} role={agent.role} size={48} />
               <p>
                 {agent.prompt_in_use
                   ? t('prompts.calm', { name: agent.display_name, n: agent.prompt_in_use })
