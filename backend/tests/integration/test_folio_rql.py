@@ -135,6 +135,21 @@ async def test_sorting_and_paging(client: AsyncClient, team: Team, docs: dict) -
     assert rest["next_cursor"] is None and first["items"][0]["metadata"] is None
 
 
+async def test_each_doc_says_its_status(client: AsyncClient, team: Team, docs: dict) -> None:
+    """Docs' home lists the latest docs with their status (RAD-158)."""
+    r = await client.get(
+        f"{API}/nodes",
+        params={"q": "space IN (docs, ops) ORDER BY title"},
+        headers=team.instance.headers,  # the draft's author sees it
+    )
+    assert r.status_code == 200, r.text
+    assert [(d["title"], d["status"]) for d in r.json()["items"]] == [
+        ("Conecta un agente", "published"),
+        ("Despliegue", "published"),
+        ("Novedades", "draft"),
+    ]
+
+
 @pytest.mark.parametrize(
     ("q", "position", "says"),
     [
