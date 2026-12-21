@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 const publicDir = resolve(__dirname, '../../public');
 
 describe('app manifest', () => {
-  it('makes Gumball Factory installable as its own app, with Radi as the icon', () => {
+  it('makes Radicle installable as its own app, with Radi as the icon', () => {
     const manifest = JSON.parse(readFileSync(resolve(publicDir, 'manifest.json'), 'utf8'));
     expect(manifest).toMatchObject({
-      name: 'Gumball Factory',
+      name: 'Radicle',
       start_url: '/',
       display: 'standalone',
     });

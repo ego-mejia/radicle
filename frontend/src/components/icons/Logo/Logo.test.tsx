@@ -12,7 +12,7 @@ describe('Logo', () => {
         <Logo size={34} />
       </ThemeProvider>,
     );
-    const [logo, other] = screen.getAllByRole('img', { name: 'Gumball Factory' });
+    const [logo, other] = screen.getAllByRole('img', { name: 'Radicle' });
     expect(logo).toHaveAttribute('width', '26');
     expect(logo!.querySelectorAll('.badge')).toHaveLength(1);
     expect(logo!.querySelectorAll('.sprout path')).toHaveLength(3);

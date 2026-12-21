@@ -1,4 +1,4 @@
-// Gumball Factory's identity (ADR 0047, docs/gumball-factory/ui.md): lime #C6F432 with
+// Radicle's identity (ADR 0047, docs/radicle/ui.md): lime #C6F432 with
 // black text on it, cool backgrounds, an ink sidebar, medium corners, Bricolage Grotesque
 // 800 titles and Figtree text. Components read the tokens through styled-components:
 // `${({ theme }) => theme.color.accent}`.
