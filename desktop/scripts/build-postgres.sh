@@ -12,8 +12,14 @@ OUT=${1:-$ROOT/build/postgres}
 WORK=$ROOT/build/postgres-src
 JOBS=$(sysctl -n hw.ncpu)
 
+# Binaries embed the install prefix, so it is a neutral path and never this machine's home;
+# Postgres finds its files relative to its own binary wherever the folder lands.
+PREFIX=/opt/radicle/postgres
+
 if [[ -x "$OUT/bin/postgres" ]] && compgen -G "$OUT/lib/vector.*" > /dev/null \
-  && "$OUT/bin/postgres" --version | grep -q " $PG_VERSION"; then
+  && "$OUT/bin/postgres" --version | grep -q " $PG_VERSION" \
+  && "$OUT/bin/pg_config" --configure | grep -q -- "--prefix=$PREFIX" \
+  && ! grep -qaF "$HOME" "$OUT"/lib/vector.*; then
   echo "PostgreSQL $PG_VERSION with pgvector is already in $OUT"
   exit 0
 fi
@@ -31,17 +37,23 @@ rm -rf "postgresql-$PG_VERSION" && tar xjf "$tarball"
 cd "postgresql-$PG_VERSION"
 # No ICU, readline or OpenSSL: the app only talks to Postgres over 127.0.0.1, and these
 # would tie the bundle to Homebrew paths. zlib comes from macOS.
-./configure --prefix="$OUT" --without-icu --without-readline --without-openssl \
+./configure --prefix="$PREFIX" --without-icu --without-readline --without-openssl \
   --disable-debug > "$WORK/configure.log"
 make -j"$JOBS" world-bin > "$WORK/make.log"
-rm -rf "$OUT"
-make install-world-bin > "$WORK/install.log"
+rm -rf "$OUT" "$WORK/stage"
+make install-world-bin DESTDIR="$WORK/stage" > "$WORK/install.log"
+mkdir -p "$(dirname "$OUT")"
+mv "$WORK/stage$PREFIX" "$OUT"
 
 cd "$WORK"
 rm -rf pgvector
 git clone --quiet --branch "v$PGVECTOR_VERSION" --depth 1 https://github.com/pgvector/pgvector.git
-make -C pgvector PG_CONFIG="$OUT/bin/pg_config" OPTFLAGS="" with_llvm=no > "$WORK/pgvector.log"
-make -C pgvector PG_CONFIG="$OUT/bin/pg_config" with_llvm=no install >> "$WORK/pgvector.log"
+# pgvector includes Postgres headers by their path in $OUT, and their asserts keep it.
+nopaths="-ffile-prefix-map=$OUT=$PREFIX -ffile-prefix-map=$WORK=/build"
+make -C pgvector PG_CONFIG="$OUT/bin/pg_config" OPTFLAGS="" PG_CFLAGS="$nopaths" with_llvm=no \
+  > "$WORK/pgvector.log"
+make -C pgvector PG_CONFIG="$OUT/bin/pg_config" PG_CFLAGS="$nopaths" with_llvm=no install \
+  >> "$WORK/pgvector.log"
 
 # Tools link libpq by its absolute install path; point them at the bundle instead.
 libpq=$(otool -D "$OUT/lib/libpq.5.dylib" | tail -1)

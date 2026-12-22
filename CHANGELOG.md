@@ -51,6 +51,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 
+- El .dmg de la app de Mac ya no lleva rutas de la máquina donde se compiló (y con ellas el usuario de macOS): Postgres se compila con un prefijo neutro, Rust remapea las rutas de sus dependencias, no se copian los `__pycache__` de las migraciones y el `_sysconfigdata` del Python de uv va con la ruta reemplazada. `build-mac.sh` falla si queda `$HOME` dentro de la app (RAD-180).
 - Las páginas dicen que Radicle no responde, con Reintentar, cuando el servidor o su base de datos no contestan, en vez de decir que el proyecto o el ticket no existe o de mostrar una pantalla de error en blanco (RAD-179).
 - Si Postgres se apaga con la app de Mac abierta, la app lo vuelve a levantar sola en unos segundos, y también al worker; si quedó colgado algún proceso del Postgres anterior, lo cierra antes de arrancar. Mientras tanto la API responde 503 `database_unavailable` con `Retry-After` en vez de 500 (RAD-179).
 - El modo noche ya no se cambia a modo día al pasar de Docs a Tickets: el botón de tema guarda tu elección en tus preferencias, y la pantalla principal ya no aplica el tema viejo al montarse.
