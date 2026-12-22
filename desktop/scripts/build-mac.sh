@@ -23,9 +23,19 @@ echo "3/4 Server"
   "$DESKTOP/server/radicle-server.spec")
 
 echo "4/4 App"
+# Rust embeds source paths for panic messages; map this machine's home and checkout away.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/home \
+--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$ROOT=/radicle"
 # CI=true skips the AppleScript that styles the .dmg window, which needs Finder automation.
 (cd "$DESKTOP" && "${PNPM[@]}" install --frozen-lockfile && CI=true "${PNPM[@]}" tauri build)
 
 bundle=$DESKTOP/src-tauri/target/release/bundle
 codesign --verify --deep --strict "$bundle/macos/Radicle.app"
+# The app is published: nothing in it may carry this machine's home folder (and with it
+# the user name).
+if leaks=$(grep -rlaF "$HOME" "$bundle/macos/Radicle.app"); then
+  echo "These files hold $HOME; fix the build before publishing:" >&2
+  echo "$leaks" | head -20 >&2
+  exit 1
+fi
 du -sh "$bundle/macos/Radicle.app" "$bundle"/dmg/*.dmg
