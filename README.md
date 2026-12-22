@@ -92,14 +92,19 @@ Three containers start: `app` (web app, REST API and MCP), `worker` (background 
 
 ### On a Mac, without Docker
 
-Radicle also comes as a Mac app (Apple Silicon, macOS 13 or later). It brings its own PostgreSQL and keeps your data in `~/Library/Application Support/Radicle/`. If you used it while it was called Gumball Factory, its first launch moves your data there. You need Xcode's command line tools, Rust ([rustup](https://rustup.rs)), uv and Node to build it:
+Radicle also comes as a Mac app (Apple Silicon, macOS 13 or later). It brings its own PostgreSQL and keeps your data in `~/Library/Application Support/Radicle/`. If you used it while it was called Gumball Factory, its first launch moves your data there.
+
+1. Download `Radicle_0.1.0_aarch64.dmg` from the [latest release](https://github.com/ego-mejia/radicle/releases/latest) and drag **Radicle** to Applications. The release notes list its SHA-256 if you want to check it: `shasum -a 256 Radicle_0.1.0_aarch64.dmg`.
+2. The app is not signed with an Apple Developer ID yet, so the first time you open it macOS blocks it. Go to **System Settings → Privacy & Security**, find the message about Radicle and click **Open Anyway**. On macOS 14 or earlier, right-clicking the app and choosing **Open** also works. You only do this once.
+
+To build it yourself instead, you need Xcode's command line tools, Rust ([rustup](https://rustup.rs)), uv and Node:
 
 ```bash
 desktop/scripts/build-mac.sh
 open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 ```
 
-Drag **Radicle** to Applications and open it while Radi hops on the start screen. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
+Radi hops on the start screen while it opens. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
 ## 🟢 Meet Radi
 
@@ -411,7 +416,7 @@ Press <kbd>?</kbd> to see every shortcut. The main ones:
 
 Switch between light and dark with the moon button, and between English and Spanish in your profile or from the palette. You can turn shortcuts off in your profile.
 
-**Use it as a desktop app.** On a Mac, build the native app (see [On a Mac, without Docker](#on-a-mac-without-docker)): it runs everything locally, with Radi in the Dock. To keep using a server instead, install it from the browser: in Chrome click **Install** in the address bar, or in Safari choose **File → Add to Dock**.
+**Use it as a desktop app.** On a Mac, download the native app (see [On a Mac, without Docker](#on-a-mac-without-docker)): it runs everything locally, with Radi in the Dock. To keep using a server instead, install it from the browser: in Chrome click **Install** in the address bar, or in Safari choose **File → Add to Dock**.
 
 ### 15. Folio: your team's docs
 
@@ -439,7 +444,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **Manage.** **Manage** on a space opens its admin mode: pages, permissions, which sections show and in what order, and settings.
 
 <p align="center">
-  <img src="docs/images/folio-docs-radi.png" alt="Docs grouped by module, with Radi's card about a stale page" width="49%">
+  <img src="docs/images/folio-docs-radi.png" alt="Docs grouped by module" width="49%">
   <img src="docs/images/folio-radi.png" alt="Radi answering in Folio with citations" width="49%">
 </p>
 <p align="center">
@@ -490,7 +495,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **AI in the editor.** **AI** summarizes the page; select text to rewrite it clearer, shorter, more formal or in another language; **Publish** suggests a description, labels and document type for empty fields. A **Glossary** of terms approved by an admin shows their definition when you hover over them. The AI only proposes: nothing changes until you accept it, and nothing shows without an AI provider or with AI off in the space.
 
 <p align="center">
-  <img src="docs/images/folio-visual.png" alt="An animated visual block and a Mermaid diagram in a post" width="49%">
+  <img src="docs/images/folio-visual.png" alt="A Mermaid diagram and a table in a page" width="49%">
   <img src="docs/images/folio-database.png" alt="A database seen as a board grouped by status" width="49%">
 </p>
 <p align="center">

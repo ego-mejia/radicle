@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Added
 
+- La app de Mac se descarga de GitHub: la versión v0.1.0 trae `Radicle_0.1.0_aarch64.dmg` y el README (inglés y español) explica cómo abrirla aunque todavía no esté firmada por Apple. El README estrena el logo nuevo y capturas de la UI actual, hechas con datos de prueba (RAD-180).
 - La app de Mac abre sin iniciar sesión (ADR 0051): cada arranque hace una llave que solo conoce la ventana, y `GET /api/v1/desktop/enter` abre la sesión del dueño. La primera vez crea al dueño con tu usuario de macOS, sin contraseña ni email. La contraseña es opcional: quien no tiene una la pone sin escribir una anterior, y la app de Mac nunca pide la actual. `/me` dice `has_password` y `desktop`, y el menú de perfil no muestra Cerrar sesión en la Mac.
 - `radicle reset-password <usuario o email>`: una contraseña nueva para quien olvidó la suya en un servidor; cierra sus sesiones.
 - Radi brinca en la pantalla de arranque de la app de Mac, con el arte de brote; si no arranca, se ve caído. Con movimiento reducido queda quieto.
