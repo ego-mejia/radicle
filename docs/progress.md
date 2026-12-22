@@ -1006,3 +1006,11 @@ Pendiente:
 
 - Arranque en frío ≤1,5 s: cargar la API toma 1,6 s (1 225 modelos y 418 rutas). Necesita cargar las rutas por partes; falta decidirlo.
 - Cerrar con el botón rojo y volver desde el Dock no se pudo probar en automático (la sesión no tiene permiso de accesibilidad); falta que el dueño lo pruebe.
+
+## App de Mac publicada y README al día (RAD-180)
+
+Del 21 de diciembre de 2026.
+
+- **Versión v0.1.0 en GitHub** con `Radicle_0.1.0_aarch64.dmg` y su SHA-256 en las notas. Antes de subirlo se armó de nuevo sin rutas de la máquina que lo compila; `build-mac.sh` falla si el bundle trae `$HOME` (#546).
+- **README:** cómo descargar la app y abrirla sin firma de Apple (Configuración del Sistema → Privacidad y seguridad → Abrir de todas formas), y la compilación queda como opción. Logo nuevo y las 54 capturas otra vez, con la UI actual y datos de prueba (Mónica, Ana, Luis y la tienda Acme Store).
+
