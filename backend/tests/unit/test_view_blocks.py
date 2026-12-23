@@ -1,5 +1,7 @@
 """The UI block kit (RAD-177): an agent sends only data, and each block checks it."""
 
+from typing import Literal
+
 import pytest
 
 from radicle.platform.errors import ValidationFailed
@@ -65,3 +67,20 @@ def test_tabs_hold_blocks_but_not_more_tabs_and_trees_stay_shallow() -> None:
     with pytest.raises(ValidationFailed) as exc:
         view_blocks.validate({"type": "tree", "root": leaf})
     assert "deeper than 4 levels" in exc.value.errors[0]["message"]
+
+
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_every_example_passes_its_schema(lang: Literal["en", "es"]) -> None:
+    kit = view_blocks.catalog(lang=lang)
+    assert [b["id"] for b in kit] == list(view_blocks.IDS)
+    for block in kit:
+        assert view_blocks.validate(block["example"])["type"] == block["id"]
+
+
+def test_catalog_filters_and_refuses_unknown_names() -> None:
+    assert [b["id"] for b in view_blocks.catalog(group="actions")] == ["note", "confirm", "tabs"]
+    assert [b["id"] for b in view_blocks.catalog(block="tree")] == ["tree"]
+    with pytest.raises(ValidationFailed, match="Unknown group 'maps'"):
+        view_blocks.catalog(group="maps")
+    with pytest.raises(ValidationFailed, match="Unknown block 'chart'"):
+        view_blocks.catalog(block="chart")

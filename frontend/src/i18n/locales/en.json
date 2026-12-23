@@ -599,7 +599,8 @@
         "inbox": "Inbox",
         "agents": "Agents and prompts",
         "skills": "Skills",
-        "flows": "Flows"
+        "flows": "Flows",
+        "views": "Views in the chat"
       }
     },
     "kinds": {
