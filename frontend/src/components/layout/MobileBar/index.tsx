@@ -1,14 +1,13 @@
 import { createLink } from '@tanstack/react-router';
-import { CalendarRange, CircleCheckBig, Menu, MessageCircle, Ticket } from 'lucide-react';
+import { CalendarRange, CircleCheckBig, Menu, Ticket } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApprovals } from '../../../features/approvals/lib/approvals';
-import { openRadi } from '../../../features/assistant/lib/open';
 import * as S from './style';
 
 const ItemLink = createLink(S.Item);
 
-/** On a phone, the bar at the bottom (ui.md, Navegación): To approve, Radi, Planning, Tickets
- * and More, which opens the sidebar with everything else. */
+/** On a phone, the bar at the bottom (ui.md, Navegación): To approve, Planning, Tickets and More,
+ * which opens the sidebar with everything else. Radi floats above it in its own button (RAD-185). */
 export function MobileBar({ onMore }: { onMore: () => void }) {
   const { t } = useTranslation();
   const { items } = useApprovals();
@@ -19,10 +18,6 @@ export function MobileBar({ onMore }: { onMore: () => void }) {
         {items.length > 0 && <S.Count>{items.length}</S.Count>}
         <span>{t('nav.approvals')}</span>
       </ItemLink>
-      <S.Item as="button" type="button" onClick={openRadi}>
-        <MessageCircle aria-hidden />
-        <span>{t('nav.radi')}</span>
-      </S.Item>
       <ItemLink to="/planning">
         <CalendarRange aria-hidden />
         <span>{t('nav.planning')}</span>
