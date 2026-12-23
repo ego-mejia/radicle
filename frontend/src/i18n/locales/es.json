@@ -62,7 +62,6 @@
     "firstProject": "Crea tu primer proyecto",
     "agents": "Agentes",
     "approvals": "Por aprobar",
-    "radi": "Radi",
     "planning": "Planeación",
     "agentsGroup": "Agentes",
     "radiMcp": "Radi y MCP",
@@ -1076,6 +1075,7 @@
     "light": "Cambiar a tema claro",
     "dark": "Cambiar a tema oscuro",
     "settings": "Settings de {{key}}",
+    "radi": "Hablar con Radi",
     "groups": {
       "recent": "Recientes",
       "tickets": "Tickets",

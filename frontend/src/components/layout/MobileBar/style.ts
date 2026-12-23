@@ -13,7 +13,7 @@ export const Bar = styled.nav`
     left: 0;
     z-index: 38;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     height: calc(${MOBILE_BAR} + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid ${({ theme }) => theme.color.border};
