@@ -11,6 +11,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError, model_validator
 
 from radicle.platform.errors import ValidationFailed
+from radicle.platform.services import view_block_examples
 
 Lang = Literal["en", "es"]
 Number = int | float
@@ -299,6 +300,28 @@ SPECS: tuple[Spec, ...] = (
 )
 IDS: tuple[str, ...] = tuple(s.id for s in SPECS)
 _ADAPTER: TypeAdapter[Any] = TypeAdapter(Block)
+
+
+def catalog(
+    group: str | None = None, block: str | None = None, lang: Lang = "en"
+) -> list[dict[str, Any]]:
+    """The blocks with their JSON Schema and an example, optionally one group or one block."""
+    if group is not None and group not in GROUPS:
+        raise ValidationFailed(f"Unknown group '{group}'. Groups: {', '.join(GROUPS)}.")
+    if block is not None and block not in IDS:
+        raise ValidationFailed(f"Unknown block '{block}'. Blocks: {', '.join(IDS)}.")
+    examples = view_block_examples.examples(lang)
+    return [
+        {
+            "id": s.id,
+            "group": s.group,
+            "description": s.description,
+            "schema": s.model.model_json_schema(),
+            "example": examples[s.id],
+        }
+        for s in SPECS
+        if (group is None or s.group == group) and (block is None or s.id == block)
+    ]
 
 
 def validate(data: Any) -> dict[str, Any]:
