@@ -1,15 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Menu as MenuIcon, Moon, Plus, Sun } from 'lucide-react';
+import { Menu as MenuIcon, Plus } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ThemeToggle } from '../../../../components/layout/ThemeToggle';
 import { Button, IconButton } from '../../../../components/ui/Button';
 import { Input } from '../../../../components/ui/Input';
 import { NotificationBell } from '../../../../features/notifications/components/NotificationBell';
 import { useCreateTicket } from '../../../../hooks/useCreateTicket';
 import { useHotkey } from '../../../../hooks/useHotkey';
-import { useSetTheme } from '../../../../hooks/useSetTheme';
-import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { asTicketKey } from '../../../../lib/format';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import * as S from './style';
@@ -27,8 +26,6 @@ export function Topbar({ project, onMenu }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { mode } = useThemeMode();
-  const setTheme = useSetTheme();
   const openCreate = useCreateTicket();
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -123,12 +120,7 @@ export function Topbar({ project, onMenu }: Props) {
           <span className="label">{t('nav.createTicket')}</span>
         </Button>
         <NotificationBell />
-        <IconButton
-          label={mode === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
-          onClick={() => setTheme(mode === 'dark' ? 'light' : 'dark')}
-        >
-          {mode === 'dark' ? <Sun /> : <Moon />}
-        </IconButton>
+        <ThemeToggle />
       </S.Actions>
     </S.Bar>
   );

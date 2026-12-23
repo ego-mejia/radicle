@@ -1,12 +1,18 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { folioKeys } from '../../services/api/folio';
 import { makeClient, mockFetch, renderWithProviders } from '../../test/renderWithProviders';
 import { FolioPage } from '.';
 
-function setup(role: 'admin' | 'creator' | 'reader') {
+function setup(role: 'admin' | 'creator' | 'reader', theme = 'system') {
   const folio = { handle: 'luis', display_name: 'Luis', kind: 'human', role };
+  const prefs = { theme, language: 'en', density: 'comfortable', shortcuts: true };
   mockFetch({
+    'GET /api/v1/me/preferences': { status: 200, body: prefs },
+    'PATCH /api/v1/me/preferences': (_req, body) => ({
+      status: 200,
+      body: { ...prefs, ...(body as object) },
+    }),
     'GET /api/v1/folio/me': { status: 200, body: folio },
     'GET /api/v1/folio/spaces': { status: 200, body: { items: [] } },
     'GET /api/v1/folio/submissions': { status: 200, body: { items: [] } },
@@ -33,6 +39,16 @@ describe('FolioPage', () => {
     expect(
       within(bar).getByRole('button', { name: 'Open menu', hidden: true }),
     ).toBeInTheDocument();
+  });
+
+  it('has the same day and night button as Tickets', async () => {
+    setup('reader', 'dark');
+    const bar = await screen.findByRole('banner');
+    // Opening the app on Docs applies the saved theme (night here).
+    const toDay = await within(bar).findByRole('button', { name: 'Light mode' });
+    await act(async () => toDay.click());
+    expect(await within(bar).findByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
+    expect(localStorage.getItem('radicle.theme')).toBe('light');
   });
 
   it('has no Write for readers', async () => {
