@@ -101,6 +101,8 @@ ACTIONS = (
     "folio.space_grants_change",
     "folio.submission_approve",
     "folio.submission_reject",
+    "folio.cleanup_apply",
+    "folio.cleanup_undo",
     "folio.restrictions_change",
     "folio.public_link_create",
     "folio.public_link_revoke",

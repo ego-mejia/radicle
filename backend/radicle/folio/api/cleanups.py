@@ -23,8 +23,9 @@ from radicle.folio.services import (
 from radicle.platform import authz
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Input, Output, Page, UtcDatetime
-from radicle.platform.db.models import User
+from radicle.platform.db.models import AuditApp, User
 from radicle.platform.errors import NotFound
+from radicle.platform.services import audit
 
 router = APIRouter(tags=["folio"])
 
@@ -112,6 +113,10 @@ class CleanupOut(Output):
     comment: str | None
     can_decide: bool
     changes: list[CleanupChangeOut]
+
+
+class CleanupApplyIn(Input):
+    changes: list[int] = Field(description="Which ones to make, counting from 0")
 
 
 class CleanupDiscardIn(Input):
@@ -270,6 +275,17 @@ async def get_cleanup_rewrite(
     )
 
 
+@router.post("/cleanups/{plan_id}/apply", response_model=CleanupOut)
+async def apply_cleanup(
+    plan_id: uuid.UUID, body: CleanupApplyIn, principal: CurrentPrincipal, db: Db
+) -> CleanupOut:
+    """Make the changes you left marked. One that can't be made any more says why."""
+    user = await _reader(db, principal)
+    plan = await cleanups.apply(db, user, await cleanups.get(db, user, plan_id), body.changes)
+    _record(db, user, "folio.cleanup_apply", plan)
+    return await _out(db, user, plan)
+
+
 @router.post("/cleanups/{plan_id}/discard", response_model=CleanupOut)
 async def discard_cleanup(
     plan_id: uuid.UUID, body: CleanupDiscardIn, principal: CurrentPrincipal, db: Db
@@ -278,3 +294,25 @@ async def discard_cleanup(
     user = await _reader(db, principal)
     plan = await cleanups.get(db, user, plan_id)
     return await _out(db, user, await cleanups.discard(db, user, plan, comment=body.comment))
+
+
+@router.post("/cleanups/{plan_id}/undo", response_model=CleanupOut)
+async def undo_cleanup(plan_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> CleanupOut:
+    """Put back everything the plan changed, but what someone changed again since."""
+    user = await _reader(db, principal)
+    plan = await cleanups.undo(db, user, await cleanups.get(db, user, plan_id))
+    _record(db, user, "folio.cleanup_undo", plan)
+    return await _out(db, user, plan)
+
+
+def _record(db: Db, user: User, action: str, plan: FolioCleanup) -> None:
+    states = [c["state"] for c in plan.changes]
+    audit.record(
+        db,
+        user,
+        action,
+        target_type="folio_cleanup",
+        target_id=plan.id,
+        after={s: states.count(s) for s in sorted(set(states))},
+        app=AuditApp.folio,
+    )

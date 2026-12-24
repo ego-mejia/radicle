@@ -236,6 +236,11 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     ).json()["id"]
     await publish(client, team, page)
     view = {"view": [{"grantee_type": "user", "grantee": team.instance.handle}]}
+    plan = {"changes": [{"action": "rename", "page": page, "title": "G2", "reason": "Clearer"}]}
+    r = await client.post(f"{API}/folio/spaces/audit/cleanups", headers=i, json=plan)
+    url = f"{API}/folio/cleanups/{r.json()['id']}"
+    await client.post(f"{url}/apply", headers=i, json={"changes": [0]})
+    await client.post(f"{url}/undo", headers=i)
     await client.put(f"{API}/folio/nodes/{page}/restrictions", headers=i, json=view)
     await client.put(f"{API}/folio/nodes/{page}/restrictions", headers=i, json={"view": []})
     link = (await client.post(f"{API}/folio/public-links", headers=i, json={"node": page})).json()
