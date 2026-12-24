@@ -1567,6 +1567,9 @@
       "sprints": "Sprints"
     },
     "canvas": {
+      "board": "Map of tickets",
+      "wave": "Wave {{wave}}",
+      "newWave": "Wave {{wave}}, new",
       "steps": "{{done}} of {{count}} steps",
       "noSteps_one": "{{count}} step",
       "noSteps_other": "{{count}} steps",
@@ -1578,6 +1581,23 @@
         "waiting": "{{target}} waits for {{source}}.",
         "early": "{{target}} waits for {{source}}, which does not go before it.",
         "remove": "Remove the arrow"
+      },
+      "solver": {
+        "title": "How a ticket gets solved",
+        "help": "Each ticket follows these steps.",
+        "edit": "See and change the steps",
+        "none": "There is no flow yet with the steps to solve a ticket: understand it, propose, evaluate, you decide, and test it.",
+        "create": "Create the 8-step template",
+        "made": "The template is ready. Change it in Flows whenever you want.",
+        "draft": "The template is a draft. A project admin publishes it in Flows."
+      },
+      "list": {
+        "title": "Drag a ticket",
+        "help": "These are in no milestone. Drop one on a wave.",
+        "search": "Search a ticket",
+        "add": "Add {{key}} to the map",
+        "none": "None with that text.",
+        "all": "They are all in a milestone."
       }
     },
     "project": "Project",
