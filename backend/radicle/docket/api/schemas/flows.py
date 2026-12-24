@@ -1,6 +1,6 @@
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from radicle.docket.db.models import FlowVersion, FlowVersionStatus, Resolution, StatusCategory
 from radicle.docket.services.flow_graph import Gate
@@ -105,6 +105,10 @@ class FlowCreate(Input):
 class FlowDraft(Input):
     definition: dict[str, Any] = Field(description=DEFINITION)
     note: str = Field(default="", max_length=200, description="What changes in this version")
+    since: AwareDatetime | None = Field(
+        default=None,
+        description="The flow's updated_at you started from: 409 if someone changed it since",
+    )
 
 
 class FlowStatusOut(Output):
