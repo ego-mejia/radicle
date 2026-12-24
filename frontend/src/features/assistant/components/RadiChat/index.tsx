@@ -9,11 +9,11 @@ import type { TourStep } from '../../lib/tour';
 import type { RadiMood } from '../Radi';
 import * as S from './style';
 
-type Line = ChatMessage & { notice?: string | null; tour?: TourStep[] };
+type Line = ChatMessage & { tour?: TourStep[] };
 type Props = {
   onClose: () => void;
   onMood: (mood: RadiMood) => void;
-  /** Start a tour; Radi's own tours (from the LLM) start right away. */
+  /** Start the tour of an answer. */
   onTour: (steps: TourStep[]) => void;
   /** Kept by the parent so the conversation survives a tour. */
   lines: Line[];
@@ -34,12 +34,8 @@ export function RadiChat({ onClose, onMood, onTour, lines, setLines }: Props) {
     mutationFn: (history: ChatMessage[]) => askRadi(history, i18n.language),
     onMutate: () => onMood('thinking'),
     onSuccess: (reply) => {
-      setLines((prev) => [
-        ...prev,
-        { role: 'assistant', content: reply.answer, notice: reply.notice, tour: reply.tour },
-      ]);
+      setLines((prev) => [...prev, { role: 'assistant', content: reply.answer, tour: reply.tour }]);
       onMood('answered');
-      if (reply.autoplay && reply.tour.length) onTour(reply.tour);
     },
     onError: (error) => {
       setLines((prev) => [...prev, { role: 'assistant', content: errorMessage(error) }]);
@@ -111,7 +107,6 @@ export function RadiChat({ onClose, onMood, onTour, lines, setLines }: Props) {
           ) : (
             <S.Bubble key={i} $mine={false}>
               <MarkdownView readOnly>{line.content}</MarkdownView>
-              {line.notice && <S.Notice>{line.notice}</S.Notice>}
               {line.tour && line.tour.length > 0 && (
                 <S.ShowMe type="button" onClick={() => onTour(line.tour!)}>
                   <MousePointer2 size={14} />
