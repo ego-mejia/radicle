@@ -29,7 +29,8 @@
     "you": "you",
     "seeAll": "See all",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "done": "Done"
   },
   "nav": {
     "projects": "Projects",
@@ -3086,7 +3087,52 @@
       "empty": "This space has no pages yet. Write the first one."
     },
     "covers": {
-      "credit": "Photo by <author>{{author}}</author> on <site>Unsplash</site>"
+      "credit": "Photo by <author>{{author}}</author> on <site>Unsplash</site>",
+      "title": "Cover",
+      "add": "Add cover",
+      "change": "Change cover",
+      "remove": "Remove cover",
+      "upload": "Drop an image here, or click to choose one",
+      "uploading": "Uploading…",
+      "tab": {
+        "color": "Colors",
+        "gradient": "Gradients",
+        "gallery": "Gallery",
+        "upload": "Upload",
+        "unsplash": "Unsplash"
+      },
+      "names": {
+        "color-ink": "Ink",
+        "color-lime": "Lime",
+        "color-moss": "Moss",
+        "color-teal": "Teal",
+        "color-blue": "Blue",
+        "color-violet": "Violet",
+        "color-magenta": "Magenta",
+        "color-orange": "Orange",
+        "gradient-lime": "Lime",
+        "gradient-sea": "Sea",
+        "gradient-grape": "Grape",
+        "gradient-dusk": "Dusk",
+        "gradient-forest": "Forest",
+        "gradient-night": "Night",
+        "gradient-dawn": "Dawn",
+        "gradient-ember": "Ember",
+        "gallery-hills": "Hills",
+        "gallery-sea": "Sea",
+        "gallery-sunset": "Sunset",
+        "gallery-stripes": "Stripes",
+        "gallery-night": "Night",
+        "gallery-leaves": "Leaves"
+      },
+      "unsplash": {
+        "label": "Search Unsplash photos",
+        "placeholder": "mountains, city, nature…",
+        "search": "Search",
+        "none": "No photos for “{{query}}”. Try another word.",
+        "by": "Photo by {{author}}",
+        "note": "Free photos from Unsplash. The cover shows the author’s credit, and the photo loads from Unsplash."
+      }
     },
     "decisionsTable": {
       "topic": "Topic",
@@ -3467,6 +3513,19 @@
       "sent": "Done",
       "failed": "Failed",
       "skipped": "Skipped"
+    },
+    "unsplash": {
+      "title": "Unsplash",
+      "help": "Free photos for the covers of Docs. Off until you add the access key of your app on Unsplash.",
+      "on": "On",
+      "off": "Off",
+      "key": "Access key",
+      "keySaved": "Saved, write a new one to replace it",
+      "app": "App name on Unsplash",
+      "remove": "Remove the key",
+      "saved": "Unsplash saved",
+      "privacy": "Radicle stores the key encrypted. Whoever opens a page with an Unsplash cover loads that photo from Unsplash, which sees their IP address.",
+      "getKey": "Get a key"
     }
   },
   "plugins": {
@@ -3539,10 +3598,18 @@
       "drop": "Drop the .radicle file to import it",
       "openHint": "Import an agent, a skill or a prompt from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
-      "kind": { "agent": "Agent", "skill": "Skill", "prompt": "Prompt" },
+      "kind": {
+        "agent": "Agent",
+        "skill": "Skill",
+        "prompt": "Prompt"
+      },
       "from": "made with Radicle {{version}}",
       "brings": "What it brings",
-      "action": { "create": "New", "update": "Updates", "unchanged": "Already here" },
+      "action": {
+        "create": "New",
+        "update": "Updates",
+        "unchanged": "Already here"
+      },
       "version": {
         "create": "v{{n}} goes to To approve",
         "update": "v{{n}} goes to To approve",

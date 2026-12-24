@@ -4,7 +4,6 @@ import { Avatar } from '../../../../../../components/ui/Avatar';
 import type { FolioCard } from '../../../../../../services/api/folio';
 import { CoverArt } from '../../../CoverArt';
 import { cardMeta, kindLabel, pageParams } from '../../meta';
-import { RootsArt } from '../../../RootsArt';
 import { StatusBadge } from '../../../StatusBadge';
 import * as S from './style';
 
@@ -15,7 +14,11 @@ export function Featured({ doc }: { doc: FolioCard }) {
   const { t } = useTranslation();
   return (
     <CardLink to="/folio/p/$page" params={pageParams(doc)} aria-label={doc.title}>
-      <S.Cover>{doc.cover ? <CoverArt cover={doc.cover} credit="text" /> : <RootsArt />}</S.Cover>
+      {doc.cover && (
+        <S.Cover>
+          <CoverArt cover={doc.cover} credit="text" />
+        </S.Cover>
+      )}
       <S.Body>
         <S.Tags>
           <S.Tag>{kindLabel(t, doc)}</S.Tag>
