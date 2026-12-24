@@ -3,6 +3,7 @@ closed ticket left done, or how a project is going. Radicle checks each number b
 page exists, writes where it comes from and sends it to To approve."""
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
@@ -11,15 +12,16 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import radicle.docket.public as docket
-from radicle.folio.db.docket_links import TicketLinkKind
+from radicle.folio.db.docket_links import FolioTicketLink, TicketLinkKind
 from radicle.folio.db.models import (
+    FolioDraft,
     FolioNode,
     FolioSpace,
     FolioSubmission,
     FolioVersion,
     NodeKind,
 )
-from radicle.folio.services import access, catalogs, drafts, nodes, spaces
+from radicle.folio.services import access, catalogs, drafts, nodes, publishing, spaces
 from radicle.folio.services import submissions as sent
 from radicle.folio.services import ticket_links as links
 from radicle.folio.services.build_spec import fold
@@ -35,7 +37,7 @@ from radicle.folio.services.report_doc import (
     without_source,
 )
 from radicle.platform.db.models import User, UserKind
-from radicle.platform.errors import ValidationFailed
+from radicle.platform.errors import Conflict, ValidationFailed
 
 DAYS = 7
 FOLDERS = ("reportes", "reports")
@@ -59,6 +61,32 @@ def _invalid(name: str, message: str, code: str = "validation_failed") -> Valida
     return ValidationFailed(message, code=code, errors=[{"field": name, "message": "invalid"}])
 
 
+async def written(db: AsyncSession, tickets: Sequence[uuid.UUID]) -> dict[uuid.UUID, FolioNode]:
+    """The report each of these tickets already has, published or on its way."""
+    kind = func.coalesce(
+        FolioVersion.metadata_["doc_type"].astext, FolioDraft.metadata_["doc_type"].astext
+    )
+    about = func.coalesce(
+        FolioVersion.metadata_["docket_ticket"].astext,
+        FolioDraft.metadata_["docket_ticket"].astext,
+    )
+    rows = await db.execute(
+        select(FolioTicketLink.ticket_id, FolioNode)
+        .join(FolioNode, FolioNode.id == FolioTicketLink.node_id)
+        .outerjoin(FolioVersion, FolioVersion.id == FolioNode.published_version_id)
+        .outerjoin(FolioDraft, FolioDraft.node_id == FolioNode.id)
+        .where(
+            FolioTicketLink.ticket_id.in_(tickets),
+            FolioTicketLink.kind == TicketLinkKind.manual,
+            FolioNode.deleted_at.is_(None),
+            FolioNode.archived_at.is_(None),
+            kind == DOC_TYPE,
+            about.is_not(None),
+        )
+    )
+    return {ticket: node for ticket, node in rows.all()}
+
+
 async def save(
     db: AsyncSession,
     user: User,
@@ -66,12 +94,25 @@ async def save(
     *,
     today: date,
     space: str | None = None,
+    node: FolioNode | None = None,
 ) -> FolioSubmission:
-    """Checks the numbers, writes the page and sends it to To approve, whoever wrote it."""
+    """Checks the numbers, writes the page (or writes over one that exists) and sends it to
+    To approve, whoever wrote it."""
     ticket, project = await _about(db, user, data)
     end = data.end or today
     days = (data.start or end - timedelta(days=DAYS - 1), end)
     rows = await _checked(db, user, data, ticket, project, days)
+    if node is None and ticket:
+        before = (await written(db, [ticket.id])).get(ticket.id)
+        if before and await access.can_view(db, user, before.id):
+            raise Conflict(
+                f"{ticket.key} already has a report: '{before.title}'. To change it, send its "
+                f"id: {before.id}.",
+                code="report_exists",
+            )
+    earlier: dict[str, Any] = {}
+    if node is not None:
+        earlier = await _earlier(db, node)
     named = await docket.get_tickets(db, keys_in(f"{data.answer}\n{data.detail}"), user)
     content = build(
         data.answer,
@@ -81,7 +122,7 @@ async def save(
         language=data.language,
         tickets=[key for key, t in named.items() if t and not t.restricted],
     )
-    metadata: dict[str, Any] = {
+    metadata = earlier | {
         "title": data.title.strip(),
         # The answer opens the page; under the title goes what it is about.
         "description": about_ticket(ticket.key, ticket.title, data.language)
@@ -90,21 +131,24 @@ async def save(
         "doc_type": DOC_TYPE,
         "docket_project": project,
         "language": data.language,
-        "labels": [DOC_TYPE],
-        "audiences": [await catalogs.default_audience(db)],
-        "owner": await _owner(db, user, data, ticket),
+        "owner": await _owner(db, user, data, ticket) or earlier.get("owner", ""),
     }
+    metadata.setdefault("labels", [DOC_TYPE])
+    metadata.setdefault("audiences", [await catalogs.default_audience(db)])
     if ticket:
         metadata["docket_ticket"] = ticket.key
-    home = await _home(db, user, space, project)
-    node = await nodes.create_node(
-        db,
-        user,
-        home,
-        kind=NodeKind.page,
-        title=data.title,
-        parent_id=await _folder(db, user, home),
-    )
+    if node is None:
+        home = await _home(db, user, space, project)
+        node = await nodes.create_node(
+            db,
+            user,
+            home,
+            kind=NodeKind.page,
+            title=data.title,
+            parent_id=await _folder(db, user, home),
+        )
+    else:
+        await nodes.update_node(db, user, node, nodes.NodeChanges(title=data.title))
     await drafts.save_draft(db, user, node, content_json=content, metadata=metadata)
     if ticket:
         await links.upsert(db, node, ticket.id, TicketLinkKind.manual, user, None)
@@ -190,6 +234,15 @@ async def _owner(
         return said or user.handle
     had = ticket.assignee_handle if ticket else None
     return had if had and await can_own(db, had) else ""
+
+
+async def _earlier(db: AsyncSession, node: FolioNode) -> dict[str, Any]:
+    draft = await drafts.get_draft(db, node)
+    published = await publishing.current_version(db, node)
+    before = dict(draft.metadata) or (dict(published.metadata_) if published else {})
+    if before.get("doc_type") != DOC_TYPE:
+        raise _invalid("id", f"'{node.title}' is not a report.", "not_a_report")
+    return before
 
 
 async def _home(db: AsyncSession, user: User, key: str | None, project: str) -> FolioSpace:
