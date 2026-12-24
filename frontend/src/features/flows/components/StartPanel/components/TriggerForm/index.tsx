@@ -14,12 +14,13 @@ import {
   flowTriggerKeys,
   setFlowTrigger,
 } from '../../../../../../services/api/flowTriggers';
-import { wayOf, type Way } from '../../../../lib/causes';
+import { WAYS, wayOf, type Way } from '../../../../lib/causes';
 import { same } from '../../../../lib/same';
 import * as S from '../../../Inspector/style';
 import { RunCost } from '../../../RunCost';
 import { UseFlow } from '../../../UseFlow';
 import { AreaField } from '../AreaField';
+import { GitHubFields } from '../GitHubFields';
 import { ScheduleFields } from '../ScheduleFields';
 import * as F from './style';
 
@@ -51,6 +52,8 @@ export function TriggerForm({ flow, project, trigger, canSet }: Props) {
   const way = wayOf(wanted.kind);
   const live = Boolean(flow.published_version);
   const off = !canSet || !live;
+  // A push has no ticket of its own; a pull request or an issue may.
+  const linked = way === 'github' && wanted.kind !== 'github.push';
   const patch = (change: Partial<FlowTriggerIn>) => setWanted((now) => ({ ...now, ...change }));
   // Drafts go to the Inbox, so they need no area.
   const placed = flow.ticket_type === 'draft' || Boolean(wanted.area);
@@ -83,7 +86,7 @@ export function TriggerForm({ flow, project, trigger, canSet }: Props) {
       )}
       <F.Ways disabled={off}>
         <legend>{t('flows.start.what')}</legend>
-        {(['manual', 'schedule'] as const).map((w) => (
+        {WAYS.map((w) => (
           <S.Choice key={w}>
             <input
               type="radio"
@@ -101,12 +104,16 @@ export function TriggerForm({ flow, project, trigger, canSet }: Props) {
       </F.Ways>
       {way !== 'manual' && (
         <F.Fields disabled={off}>
-          {way === 'schedule' && <ScheduleFields wanted={wanted} onPatch={patch} />}
+          {way === 'schedule' ? (
+            <ScheduleFields wanted={wanted} onPatch={patch} />
+          ) : (
+            <GitHubFields project={project} wanted={wanted} onPatch={patch} />
+          )}
           {flow.ticket_type !== 'draft' && (
             <AreaField
               project={project}
               value={wanted.area ?? ''}
-              hint={t('flows.start.area')}
+              hint={t(linked ? 'flows.start.areaGithub' : 'flows.start.area')}
               onChange={(area) => patch({ area })}
             />
           )}
