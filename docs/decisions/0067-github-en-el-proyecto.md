@@ -26,4 +26,4 @@ La app de Mac vive en `127.0.0.1`: GitHub no puede avisarle nada.
 - Desconectar borra el token, los issues y PRs guardados y sus ligas. El token sigue vivo en GitHub, y la app lo recuerda.
 - Si la dirección del repo en Contexto cambia a otro repo, Radicle deja de leer y pide conectarlo otra vez. Si es el mismo repo con otro nombre, las ligas se quedan.
 - `RADICLE_GITHUB_API_URL` permite usar GitHub Enterprise.
-- Escribir en GitHub se queda en abrir issues. Comentar, cerrar o fusionar se hace allá.
+- Escribir en GitHub se queda en abrir issues. Comentar, cerrar o fusionar se hace allá. La [ADR 0084](0084-las-ramas-se-leen-y-los-agentes-avisan.md) agrega dos cosas, si el token lo permite: abrir PRs y actualizar una rama desde su base.
