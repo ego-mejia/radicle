@@ -28,6 +28,7 @@ TINY = embedder.ModelSpec(
     repo="example/tiny",
     revision="abc123",
     license="MIT",
+    languages=1,
     dims=16,
     max_tokens=32,
     query_prefix="query: ",
@@ -47,6 +48,10 @@ def tiny(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):  # type: ignore[no-un
     monkeypatch.setattr(embeddings, "on_switch", [hook])
     with fake_models(monkeypatch, tmp_path):
         yield switched
+
+
+async def _counts(db: AsyncSession, model_id: str) -> tuple[int, int]:
+    return (1, 3) if model_id == "tiny" else (0, 3)
 
 
 def _serve(monkeypatch: pytest.MonkeyPatch, model: bytes = MODEL) -> list[str]:
@@ -85,6 +90,8 @@ async def test_download_checks_files_then_the_model_can_be_used(
     current = await embeddings.active(db)
     assert isinstance(current, FakeEmbedder) and current.key == "tiny"
     assert tiny == ["tiny"]
+    monkeypatch.setattr(embeddings, "coverage", [_counts, _counts])
+    assert await embeddings.embedded(db, "tiny") == (2, 6)
     close = await embeddings.similarity(db, "tiny", "invoice due", "the invoice is due")
     far = await embeddings.similarity(db, "tiny", "invoice due", "garden roses bloom")
     assert close > far

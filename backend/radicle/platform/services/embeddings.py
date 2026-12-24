@@ -41,6 +41,9 @@ _loaded: dict[str, Embedder] = {}
 # Apps run these when the active model changes, to re-embed what they index.
 SwitchHook = Callable[[AsyncSession, str | None], Awaitable[None]]
 on_switch: list[SwitchHook] = []
+# Apps say how many of their vectors a model made, out of how many, to show re-embedding.
+CoverageHook = Callable[[AsyncSession, str], Awaitable[tuple[int, int]]]
+coverage: list[CoverageHook] = []
 
 
 def models_root() -> Path:
@@ -97,6 +100,7 @@ async def status(db: AsyncSession) -> list[dict[str, Any]]:
                 "name": spec.name,
                 "repo": spec.repo,
                 "license": spec.license,
+                "languages": spec.languages,
                 "dims": spec.dims,
                 "size_bytes": spec.size,
                 "default": spec.id == DEFAULT_MODEL,
@@ -181,6 +185,15 @@ async def download(db: AsyncSession, model_id: str, **_: Any) -> None:
         row.state, row.error = "failed", f"The download stopped: {exc}. Try again."
         return
     row.state, row.downloaded_at, row.updated_at = "ready", utcnow(), utcnow()
+
+
+async def embedded(db: AsyncSession, model_id: str) -> tuple[int, int]:
+    """How many vectors this model has made so far, out of how many there are."""
+    done = total = 0
+    for hook in coverage:
+        d, t = await hook(db, model_id)
+        done, total = done + d, total + t
+    return done, total
 
 
 async def _switched(db: AsyncSession, model_id: str | None) -> None:
