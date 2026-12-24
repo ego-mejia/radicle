@@ -188,6 +188,42 @@ describe('SkillsView', () => {
     expect(calls.some((c) => c.method === 'POST')).toBe(true);
   });
 
+  it('reads a pasted link and opens what it found, or says what is wrong with it', async () => {
+    const link = {
+      url: 'monica/tools',
+      ref: 'HEAD',
+      folder: '',
+      state: 'reading',
+      done: 0,
+      total: 0,
+      error: null,
+      by: 'luis',
+      picture: false,
+      doubts: [],
+    };
+    const linked = { ...PACK, id: 'monica-tools', name: 'tools', repo: 'monica/tools', link };
+    let known = false;
+    const calls = setup([], '/skills?tab=packs', NOTHING, {
+      'POST /api/v1/skill-packs': () => {
+        if (known) return { status: 202, body: { ...linked, here: [] } };
+        known = true;
+        const problem = { type: '/problems/invalid_link', detail: 'Paste a link to GitHub.' };
+        return { status: 422, body: problem };
+      },
+      'GET /api/v1/skill-packs/monica-tools': { status: 200, body: { ...linked, here: [] } },
+    });
+    const field = await screen.findByRole('textbox', { name: 'Paste a GitHub link' });
+    expect(screen.getByRole('button', { name: 'Read' })).toBeDisabled();
+    await userEvent.type(field, 'gitlab.com/x{Enter}');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Paste a link to GitHub.');
+    await userEvent.clear(field);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await userEvent.type(field, ' monica/tools {Enter}');
+    expect(await screen.findByText('Reading the repository…')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'tools' })).toBeVisible();
+    expect(calls.filter((c) => c.method === 'POST').at(-1)?.body).toEqual({ url: 'monica/tools' });
+  });
+
   it('lists the ones that came with a link, to look at before installing', async () => {
     const base = { url: 'x/y', ref: 'HEAD', folder: 'skills', done: 0, total: 0, doubts: [] };
     const one = (id: string, state: string, extra: object = {}) => ({

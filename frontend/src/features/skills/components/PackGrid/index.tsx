@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { useMe } from '../../../../hooks/useMe';
 import { formatDate } from '../../../../lib/format';
 import { fetchSkillPacks, packKeys } from '../../../../services/api/skillPacks';
 import { Grid, Note } from '../../../agents/views/AgentsView/style';
 import { PackCard } from '../PackCard';
+import { PackLinkForm } from '../PackLinkForm';
 import { SimilarSkills } from '../SimilarSkills';
 import * as S from './style';
 
@@ -15,7 +17,13 @@ import * as S from './style';
 export function PackGrid() {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const packs = useQuery({ queryKey: packKeys.all, queryFn: fetchSkillPacks });
+  const admin = useMe().is_instance_admin;
+  const packs = useQuery({
+    queryKey: packKeys.all,
+    queryFn: fetchSkillPacks,
+    refetchInterval: ({ state }) =>
+      state.data?.some((p) => p.link?.state === 'reading') ? 3000 : false,
+  });
   if (packs.isPending) return <PageSpinner />;
   if (!packs.data)
     return (
@@ -40,6 +48,7 @@ export function PackGrid() {
           </span>
         </Note>
       )}
+      {admin && <PackLinkForm />}
       <S.Search
         type="search"
         value={text}
