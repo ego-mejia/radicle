@@ -1110,3 +1110,17 @@ Del 23 de diciembre de 2026, con la ADR 0063.
 **Cómo verificarlo**
 
 - `uv run pytest -k ollama` y `pnpm vitest run SearchModels`.
+
+## Tabla de proyectos que se comparte (RAD-188)
+
+Del 23 de diciembre de 2026, con la ADR 0064 y la maqueta S.
+
+- **Planeación › Tabla de proyectos**: una fila por proyecto. Sin vista guardada se eligen columnas y estados; con nombre se escriben también fechas y responsables, y cada cambio se guarda solo.
+- **Compartir**: personas y grupos de tus proyectos, para ver o editar; link público de solo lectura, que se copia y se revoca ahí mismo; CSV e imagen.
+- Quien no ve un proyecto no ve su fila ni sabe que existe. El link muestra solo proyectos que administra quien lo creó, y lo revisa cada vez que se abre.
+- Por MCP se lee, se guarda y se comparte. El link público solo lo crea una persona en la app.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k planning` y `pnpm vitest run planning`.
+- En el chat: "muéstrame la tabla de mis proyectos".
