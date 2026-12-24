@@ -4776,6 +4776,19 @@
       "text": "The prompt",
       "copied": "Copied. Paste it in your Claude and watch it move here."
     },
+    "copy": {
+      "button": "Duplicate",
+      "asTemplate": "Save as template",
+      "title": "Duplicate {{name}}",
+      "name": "{{name}} (copy)",
+      "where": "Where",
+      "everyone": "Everyone's templates",
+      "ready": "It is published, ready to use with a ticket.",
+      "draft": "It is saved as a draft: someone who can publish there makes it available.",
+      "help": "It keeps the steps, their agents and their skills. The ticket is chosen when you use it.",
+      "done": "{{name}} is ready.",
+      "doneTemplate": "Template saved: {{name}}."
+    },
     "ask": {
       "label": "Write to the flow",
       "labelNew": "Describe the flow you want",
