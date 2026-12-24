@@ -18,7 +18,7 @@ import type { Problem } from '../../../../lib/check';
 import type { Definition } from '../../../../lib/definition';
 import { CopyFlow } from '../../../CopyFlow';
 import { FlowPrompt } from '../../../FlowPrompt';
-import { TryFlow } from '../../../TryFlow';
+import { UseFlow } from '../../../UseFlow';
 import * as S from './style';
 
 type Props = {
@@ -34,7 +34,7 @@ type Props = {
 };
 
 /** The flow's name, whether it is saved, and what to do with it: save it as a template,
- * try it on a ticket or as a prompt, and publish it. */
+ * use it with a ticket or as a prompt, and publish it. */
 export function EditorHead(props: Props) {
   const { flow, project, problems, draft, canEdit, canPublish, onReview } = props;
   const { t } = useTranslation();
@@ -105,16 +105,10 @@ export function EditorHead(props: Props) {
             <Copy aria-hidden />
             {t('flows.prompt.button')}
           </Button>
-          {project && (
-            <Button
-              disabled={!flow.published_version}
-              title={unready}
-              onClick={() => setOpen('use')}
-            >
-              <Play aria-hidden />
-              {t('flows.try.button')}
-            </Button>
-          )}
+          <Button disabled={!flow.published_version} title={unready} onClick={() => setOpen('use')}>
+            <Play aria-hidden />
+            {t('flows.try.button')}
+          </Button>
           {canEdit && (
             <Button
               variant="primary"
@@ -143,7 +137,7 @@ export function EditorHead(props: Props) {
             />
           )}
           {open === 'prompt' && <FlowPrompt flow={flow} project={project} onClose={close} />}
-          {open === 'use' && project && <TryFlow flow={flow} project={project} onClose={close} />}
+          {open === 'use' && <UseFlow flow={flow} project={project} onClose={close} />}
         </S.Actions>
       }
     />

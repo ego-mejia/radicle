@@ -52,7 +52,9 @@ function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
       return { status: 200, body: live };
     },
     'POST /api/v1/flows': { status: 201, body: { ...kept, project: 'PA', scope: 'project' } },
+    [`GET ${URL}/versions/1`]: { status: 200, body: { number: 1, definition: kept.definition } },
     'POST /api/v1/tickets/PA-4/flow-runs': { status: 201, body: { ticket: 'PA-4', steps: [] } },
+    'GET /api/v1/tickets/PA-4/flow-runs': { status: 200, body: [] },
     [`GET ${URL}/prompt`]: (request) => ({
       status: 200,
       body: { text: `Work on ${new globalThis.URL(request.url).searchParams.get('ticket')}` },
@@ -194,15 +196,30 @@ describe('the flow editor', () => {
     expect(await saved()).toBeInTheDocument();
   });
 
-  it('publishes the draft and tries it on a ticket', async () => {
-    const { calls, router } = setup(detail(line('Build', 'Test')));
+  it('publishes the draft', async () => {
+    setup(detail(line('Build', 'Test')));
     fireEvent.click(await screen.findByRole('button', { name: 'Publish v2' }));
     expect(await screen.findByRole('button', { name: 'v2 published' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Try it on a ticket' }));
-    fireEvent.change(await screen.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/t/PA-4'));
-    expect(calls.find((c) => c.path.endsWith('/flow-runs'))?.body).toEqual({ flow: 'ship' });
+  });
+
+  it('runs on a ticket, with another agent in a step only for it', async () => {
+    const { calls, router } = setup(detail(line('Build', 'Test')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Use with a ticket' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.change(await dialog.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
+    const build = (await dialog.findByText('Build')).closest('details')!;
+    fireEvent.click(within(build).getByRole('button', { name: 'Quina' }));
+    expect(build).toHaveTextContent('Changed');
+    fireEvent.click(dialog.getByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ project: 'PA', ticket: 'PA-4' }),
+    );
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      flow: 'ship',
+      changes: { build: { agent: 'agent-qa' } },
+    });
+    // The page is now the ticket's.
+    expect(await screen.findByText('PA-4 does not follow this flow yet')).toBeInTheDocument();
   });
 
   it('is only to look at without permission, and a template offers its copy', async () => {
