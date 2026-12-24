@@ -368,11 +368,12 @@ const planningRoute = createRoute({
   path: '/planning',
   component: PlanningView,
   // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
-  // view: a saved projects table, on its tab (RAD-188).
+  // view: a saved projects table (RAD-188). m: the canvas's milestone, RAD/v0.2.0 (RAD-199).
   validateSearch: (
     search: Record<string, unknown>,
-  ): { p?: string; tab?: string; view?: string } => ({
+  ): { p?: string; tab?: string; view?: string; m?: string } => ({
     p: str(search.p),
+    m: str(search.m),
     tab: str(search.tab),
     view: str(search.view),
   }),

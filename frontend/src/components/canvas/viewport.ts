@@ -83,8 +83,10 @@ export function curve(from: Point, to: Point): string {
   );
 }
 
-/** How low a line that goes back passes, below both ends. */
+/** How low a line that goes back passes: between the two rows when it starts the next one,
+ * else below both ends. */
 function dip(from: Point, to: Point): number {
+  if (to.y - from.y > 110) return (from.y + to.y) / 2;
   return Math.max(from.y, to.y) + 150;
 }
 
