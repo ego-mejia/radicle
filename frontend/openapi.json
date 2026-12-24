@@ -21986,6 +21986,22 @@
         "title": "SprintState",
         "type": "string"
       },
+      "StarterIn": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "default": "en",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "title": "StarterIn",
+        "type": "object"
+      },
       "StatusCategory": {
         "enum": [
           "todo",
@@ -39516,6 +39532,64 @@
           }
         },
         "summary": "Create Ui Element",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/ui-elements/starter": {
+      "post": {
+        "description": "Publishes Radicle's own elements in the space, as an example to change.",
+        "operationId": "add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NodeRef"
+                  },
+                  "title": "Response Add Starter Ui Elements Api V1 Folio Spaces  Key  Ui Elements Starter Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Starter Ui Elements",
         "tags": [
           "folio",
           "folio"
