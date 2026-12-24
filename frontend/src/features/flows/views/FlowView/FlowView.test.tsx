@@ -72,6 +72,7 @@ function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
     },
     [`POST ${URL}/run`]: { status: 201, body: { ticket: 'PA-9', steps: [] } },
     'GET /api/v1/tickets/PA-9/flow-runs': { status: 200, body: [] },
+    'GET /api/v1/flow-runs': { status: 200, body: { items: [], next_cursor: null } },
     'GET /api/v1/projects/PA': {
       status: 200,
       body: { key: 'PA', areas: [{ name: 'Backend', archived: false }] },
@@ -259,13 +260,16 @@ describe('the flow editor', () => {
     });
   });
 
-  it('opens its start on the board', async () => {
-    setup(detail(line('Build')));
+  it('opens its start on the board, and its runs in a tab of their own', async () => {
+    const { router } = setup(detail(line('Build')));
     const start = await screen.findByRole('button', { name: /^Start/ });
     fireEvent.click(start);
     expect(await screen.findByRole('radio', { name: 'By hand' })).toBeChecked();
     fireEvent.click(start);
     expect(screen.queryByRole('radio', { name: 'By hand' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Runs' }));
+    expect(await screen.findByText('This flow has not run yet')).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ project: 'PA', tab: 'runs' });
   });
 
   it('is only to look at without permission, and a template offers its copy', async () => {
