@@ -95,7 +95,7 @@ Click your name at the bottom left to open your profile: change your name, passw
 **To approve** is where everything your agents propose arrives: prompts, skills, Docs pages, plans to tidy a space, estimates and steps of a flow. Read what changes, line by line, and approve it or ask for something else. Nothing changes until a person says yes. Use `j` and `k` to move and `a` to approve.
 
 ## The agents that come with Radicle {#builtin-agents}
-Radicle brings its own agents, like Lupa, who looks for patterns in bugs, Rayo, who corrects estimates, Atlas, who tidies your docs, and Pluma, who learns to write from what you correct. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
+Radicle brings its own agents, like Lupa, who looks for patterns in bugs, Rayo, who corrects estimates, Atlas, who tidies your docs, Pluma, who learns to write from what you correct, and Pixel, who writes reports with numbers Radicle checked. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
 
 ## Skills {#skills}
 A skill says how something is done well, in a `SKILL.md` with its files. **Skills** lists yours, with their versions and the agents that use them. In **Packs** you install skills from public repositories, all of them or the ones you choose. Every new version waits for approval.
