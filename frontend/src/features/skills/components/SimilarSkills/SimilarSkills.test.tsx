@@ -88,6 +88,27 @@ describe('SimilarSkills', () => {
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ skills: ['tdd'] });
   });
 
+  it('opens the package when someone has to look at it first', async () => {
+    const calls = mockFetch({
+      'GET /api/v1/skill-search': {
+        status: 200,
+        body: { items: [match('tdd', OFFERED)], by_meaning: true, indexing: false },
+      },
+      'POST /api/v1/skill-packs/tools/install': {
+        status: 409,
+        body: { type: 'https://radicle.dev/problems/skill_pack_needs_ok', detail: 'accept: true' },
+      },
+    });
+    renderWithProviders(
+      <SimilarSkills text="review" />,
+      makeClient({ ...ME, is_instance_admin: true }),
+    );
+    await userEvent.click(within(await row('tdd')).getByRole('button', { name: 'Install' }));
+    expect(await screen.findByText('Look at what Tools has first.')).toBeVisible();
+    expect(screen.queryByText('accept: true')).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.method === 'POST')).toHaveLength(1);
+  });
+
   it('gives it to the agent, installing it before if it takes', async () => {
     const calls = open(
       [match('tdd', OFFERED), match('notes'), match('mine', { agents: ['rayo'] })],
