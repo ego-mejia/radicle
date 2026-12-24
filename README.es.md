@@ -35,7 +35,7 @@ Esta es la versión en español del README. La versión principal, en inglés, e
 - [Guía de uso](#-guía-de-uso)
 - [Configuración](#%EF%B8%8F-configuración)
 - [Arquitectura](#%EF%B8%8F-arquitectura)
-- [Desarrollo](#-desarrollo)
+- [Desarrollo](#%E2%80%8D-desarrollo)
 - [Roadmap y pendientes](#%EF%B8%8F-roadmap-y-pendientes)
 - [Cómo contribuir](#-cómo-contribuir)
 - [Licencia](#-licencia)

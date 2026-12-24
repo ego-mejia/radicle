@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Versión 0.2.0 publicada
+
+Del 24 de diciembre de 2026.
+
+- **Las cinco olas** de `docs/milestones/v0.2.0.md` están en `main` (la última, #1001).
+- **La versión v0.2.0 en GitHub** trae `Radicle_0.2.0_aarch64.dmg` (126 MB) y su SHA-256. La v0.1.0 sigue publicada.
+- **Los README** tienen 49 fotos tomadas de nuevo y 17 nuevas, con una tienda de muestra, y secciones propias para agentes, planeación, ramas y vistas.
+- **Pruebas de la última ola completa:** 2,413 del servidor (96 % de cobertura; 94.3 % en `services/` y `query/`) y 1,153 de la app.
+- **El paquete:** una instalación nueva abre sus 20 pantallas sin errores, con los cinco agentes apagados. Una copia de una base anterior a la 0.1.0 aplicó 39 migraciones y abrió 32 pantallas.
+
+**Falta:**
+
+- Cinco pruebas que necesitan Docker (cuatro de SSO y una de S3) y `scripts/smoke.sh`. El código de SSO y de S3 no cambió desde la 0.1.0.
+- Usar la 0.2.0 como app instalada: varios tickets del milestone esperan en revisión a que alguien los vea ahí.
+- Si un archivo adjunto se perdió del disco, la API responde 500 en lugar de decir qué falta.
+- Firma de Apple: macOS sigue bloqueando la primera apertura.
+
 ## Ramas y PRs con su etapa (RAD-171)
 
 **Qué se hizo**
