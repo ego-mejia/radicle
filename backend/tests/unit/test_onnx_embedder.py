@@ -96,6 +96,6 @@ async def test_missing_files_say_how_to_fix_it(tmp_path: Path) -> None:
 
 def test_the_catalog_is_pinned_and_picks_files_for_this_cpu() -> None:
     assert embedder.DEFAULT_MODEL in embedder.CATALOG
-    for spec in embedder.CATALOG.values():
+    for spec in (s for s in embedder.CATALOG.values() if not s.ollama):
         assert len(spec.revision) == 40 and all(len(f.sha256) == 64 for f in spec.files)
         assert sorted(f.name for f in spec.files_here()) == ["model.onnx", "tokenizer.json"]
