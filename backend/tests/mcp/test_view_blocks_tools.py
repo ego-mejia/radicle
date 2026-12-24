@@ -41,3 +41,13 @@ async def test_a_limited_agent_cannot_call_it(
         assert "list_view_blocks" not in {t.name for t in (await mcp.list_tools()).tools}
         refused = await mcp.call_tool("list_view_blocks", {})
         assert "'list_view_blocks' tool is turned off" in error_text(refused)
+
+
+async def test_hosts_draw_the_result_as_the_catalog(mcp_for: McpFor, board: Team) -> None:
+    async with mcp_for(board.agent) as mcp:
+        tool = next(t for t in (await mcp.list_tools()).tools if t.name == "list_view_blocks")
+        assert tool.meta is not None
+        assert tool.meta["ui"]["resourceUri"] == "ui://radicle/view-blocks"
+        view = (await mcp.read_resource("ui://radicle/view-blocks")).contents[0]
+        assert view.mime_type == "text/html;profile=mcp-app"
+        assert "pnpm build" in view.text  # type: ignore[union-attr]  # tests run unbuilt

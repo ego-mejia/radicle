@@ -3283,6 +3283,9 @@
     "kit": {
       "title": "Kit de bloques",
       "subtitle": "Los bloques con los que se arman las páginas de Docs y las vistas en el chat. Los agentes los llenan con datos y los mismos componentes los dibujan aquí y allá."
+    },
+    "app": {
+      "waiting": "Esperando el kit de bloques…"
     }
   },
   "notifications": {
