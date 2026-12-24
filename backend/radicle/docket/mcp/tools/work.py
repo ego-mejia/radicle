@@ -1,5 +1,6 @@
 """Tools to pick work and organize it: next_ticket, ranking and saved filters."""
 
+from datetime import date
 from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver import Context, MCPServer
@@ -16,6 +17,28 @@ from radicle.platform.mcp.api import api
 
 
 def register(server: MCPServer) -> None:
+    @server.tool()
+    async def list_fixes(
+        ctx: Context,
+        project: Annotated[str, Field(description="Project key, e.g. PA")],
+        since: Annotated[date | None, Field(description="YYYY-MM-DD; all of them if not")] = None,
+        limit: Annotated[int, Field(ge=1, le=100)] = 30,
+        offset: Annotated[int, Field(ge=0)] = 0,
+    ) -> dict[str, Any]:
+        """A project's bugs and fixes with what says why each happened: description, last
+        comments, pull requests and times reopened. Use it to find what keeps breaking.
+        Tickets with a security level are never here."""
+        params = {"since": since.isoformat() if since else None, "limit": limit, "offset": offset}
+        async with api(ctx) as client:
+            found = await client.call(
+                "GET",
+                f"/projects/{project}/fixes",
+                params={k: v for k, v in params.items() if v is not None},
+            )
+        # What is empty says nothing: leave it out.
+        items = [{k: v for k, v in i.items() if v not in (None, [], "", 0)} for i in found["items"]]
+        return {"total": found["total"], "items": items}
+
     @server.tool()
     async def next_ticket(
         ctx: Context,
