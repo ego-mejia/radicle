@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import delete, exists, func, or_, select, text, update
+from sqlalchemy import Text, cast, delete, exists, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import (
@@ -25,7 +25,7 @@ from radicle.folio.db.models import (
     RestrictionMode,
 )
 from radicle.folio.db.whiteboards import FolioWhiteboard
-from radicle.folio.services import chunking, vectors
+from radicle.folio.services import chunking, ui_element_doc, vectors, visual_index
 from radicle.platform.db.models import User, utcnow
 from radicle.platform.services import embeddings, queue
 
@@ -35,6 +35,7 @@ REINDEX_JOB = "folio_reindex_node"
 REEMBED_JOB = "folio_reembed"
 CATCH_UP_JOB = "folio_reembed_catch_up"
 BATCH = 64
+CATCH_UP = 200  # pages a run brings up to date
 
 
 async def schedule(db: AsyncSession, node_ids: list[uuid.UUID]) -> None:
@@ -131,9 +132,35 @@ async def _source(db: AsyncSession, node: FolioNode) -> _Source | None:
     )
 
 
-async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
-    """Rebuild the node's chunks; returns how many there are now."""
-    if dims := await vectors.dims(db):
+def _entries(
+    source: _Source, base: dict[str, Any]
+) -> list[tuple[chunking.Chunk, dict[str, Any], dict[str, Any] | None]]:
+    """The page's sections, then its visuals with their own title, description and tags
+    (RAD-204). A UI element's preview is left out: elements have their own catalog."""
+    skip = base["doc_type"] == ui_element_doc.DOC_TYPE
+    visuals = [] if skip else visual_index.collect(source.content_json)
+    base = base | {"visuals": len(visuals)}
+    sections = chunking.chunk(source.content_json)
+    out: list[tuple[chunking.Chunk, dict[str, Any], dict[str, Any] | None]] = [
+        (c, base, None) for c in sections
+    ]
+    for v in visuals:
+        piece = chunking.Chunk(len(out), v.heading_path, v.anchor, v.text, chunking.tokens(v.text))
+        about = {
+            "title": v.title or source.title,
+            "description": v.description,
+            "labels": v.tags,
+            "project": v.project or base["project"],
+        }
+        shown = {"key": v.key, "kind": v.kind, "tags": v.tags, "block": v.block}
+        out.append((piece, base | about, shown | {"page": source.title}))
+    return out
+
+
+async def index_node(db: AsyncSession, node_id: uuid.UUID, *, embed: bool = True) -> int:
+    """Rebuild the node's chunks; returns how many there are now. Without `embed` it takes
+    no time and they are found by words, until a job gives them their vectors."""
+    if embed and (dims := await vectors.dims(db)):
         await ensure_index(db, dims)
     await db.execute(delete(FolioChunk).where(FolioChunk.node_id == node_id))
     node = await db.get(FolioNode, node_id)
@@ -166,11 +193,11 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
         "restricted": await _restricted(db, chain),
         "status": node.status.value,
     }
-    chunks = chunking.chunk(source.content_json)
-    inputs = [chunking.embedding_input(source.title, base["description"], c) for c in chunks]
-    found = await vectors.passages(db, inputs) if chunks else None
+    entries = _entries(source, base)
+    inputs = [chunking.embedding_input(m["title"], m["description"], c) for c, m, _ in entries]
+    found = await vectors.passages(db, inputs) if entries and embed else None
     url = f"/folio/p/{node.id}-{node.slug}"
-    for i, c in enumerate(chunks):
+    for i, (c, about, visual) in enumerate(entries):
         vector = found.vectors[i] if found else None
         db.add(
             FolioChunk(
@@ -182,10 +209,11 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
                 text=c.text,
                 token_count=c.token_count,
                 metadata_={
-                    **base,
+                    **about,
                     "section": " > ".join(c.heading_path),
                     "url": f"{url}#{c.anchor}" if c.anchor else url,
                 },
+                visual=visual,
                 embedding=vector,
                 embedding_dims=len(vector) if vector else None,
                 embedding_model=found.model if found else None,
@@ -193,7 +221,7 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
             )
         )
     await db.flush()
-    return len(chunks)
+    return len(entries)
 
 
 @queue.handler(REINDEX_JOB)
@@ -252,10 +280,26 @@ async def _model_switched(db: AsyncSession, model_id: str | None) -> None:
     await queue.enqueue(db, REEMBED_JOB, queueing_lock="folio-reembed", lock="folio-reembed")
 
 
+async def _without_visuals(db: AsyncSession) -> list[uuid.UUID]:
+    """Pages indexed before their visuals had an entry each (RAD-204)."""
+    before = select(FolioChunk.node_id).where(~FolioChunk.metadata_.has_key("visuals"))
+    drawn = cast(FolioVersion.content_json, Text).regexp_match(
+        f'"type": "({"|".join(visual_index.TYPES)})"'
+    )
+    query = (
+        select(FolioNode.id)
+        .join(FolioVersion, FolioVersion.id == FolioNode.published_version_id)
+        .where(FolioNode.id.in_(before), drawn)
+        .limit(CATCH_UP)
+    )
+    return list(await db.scalars(query))
+
+
 @queue.handler(CATCH_UP_JOB)
 async def catch_up(db: AsyncSession, **_: Any) -> None:
-    """Docs published while the model couldn't answer (Ollama closed) get their vectors, and
-    a re-embedding that stopped halfway goes on."""
+    """Docs published while the model couldn't answer (Ollama closed) get their vectors, a
+    re-embedding that stopped halfway goes on, and the visuals of older pages get indexed."""
+    await schedule(db, await _without_visuals(db))
     model = await vectors.current(db)
     if model is None:
         return
