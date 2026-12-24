@@ -5,6 +5,7 @@ from mcp.server.mcpserver import MCPServer
 from radicle.docket.mcp.tools import (
     agents,
     bulk,
+    bundles,
     context,
     core,
     files,
@@ -37,6 +38,7 @@ def register(server: MCPServer) -> None:
         inbox,
         agents,
         skills,
+        bundles,
         flows,
         views,
     ):

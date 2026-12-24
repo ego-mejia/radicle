@@ -76,6 +76,8 @@ TOOLS = {
     "update_agent_profile",
     "list_agent_tasks",
     "export_agent",
+    "export_bundle",
+    "import_bundle",
     "list_skills",
     "get_skill",
     "create_skill",
