@@ -26,7 +26,7 @@ describe('SectionDocs', () => {
     expect(link).toHaveAttribute('href', '/folio/p/n1-despliegue');
     expect(screen.getByText('De main a producción.')).toBeInTheDocument();
     const q = new URLSearchParams(calls[0]?.path.split('?')[1] ?? '').get('q');
-    expect(q).toBe('space = eng AND doc_type in (how-to, guide) ORDER BY published DESC');
+    expect(q).toBe('space = eng AND doc_type in (how-to, guide, rule) ORDER BY published DESC');
   });
 
   it('says when nothing matches', async () => {
