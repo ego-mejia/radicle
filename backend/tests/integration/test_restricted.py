@@ -286,8 +286,6 @@ EXEMPT = {
     "/api/v1/admin/settings",
     "/api/v1/audit",
     "/api/v1/audit.csv",
-    "/api/v1/admin/assistant",
-    "/api/v1/admin/ai",
     "/api/v1/admin/plugins",  # manifests, for instance admins (ADR 0043)
     # Instance admins only (test_webhooks_api.py); deliveries carry ids and titles, never
     # ticket or page content.
@@ -338,10 +336,6 @@ EXEMPT = {
     "/api/v1/folio/spaces/{key}/specs",
     "/api/v1/folio/spaces/{key}/decisions",
     "/api/v1/folio/glossary",
-    "/api/v1/folio/chat/availability",
-    "/api/v1/folio/chat/sessions",
-    "/api/v1/folio/chat/sessions/{session_id}",
-    "/api/v1/folio/admin/chat/unanswered",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
     "/api/v1/folio/templates/{template_id}",
