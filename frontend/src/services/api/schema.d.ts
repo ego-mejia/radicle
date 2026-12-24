@@ -2014,6 +2014,123 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/cleanups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Cleanups
+         * @description Yours, and those of the spaces you administer, newest first.
+         */
+        get: operations["list_cleanups_api_v1_folio_cleanups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/cleanups/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Cleanup */
+        get: operations["get_cleanup_api_v1_folio_cleanups__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/cleanups/{plan_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Cleanup
+         * @description Make the changes you left marked. One that can't be made any more says why.
+         */
+        post: operations["apply_cleanup_api_v1_folio_cleanups__plan_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/cleanups/{plan_id}/changes/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cleanup Rewrite
+         * @description What a merge writes in the page that stays, block by block.
+         */
+        get: operations["get_cleanup_rewrite_api_v1_folio_cleanups__plan_id__changes__index__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/cleanups/{plan_id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Discard Cleanup
+         * @description Leave everything as it is. The agent won't propose the same again.
+         */
+        post: operations["discard_cleanup_api_v1_folio_cleanups__plan_id__discard_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/cleanups/{plan_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Cleanup
+         * @description Put back everything the plan changed, but what someone changed again since.
+         */
+        post: operations["undo_cleanup_api_v1_folio_cleanups__plan_id__undo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/comments/{comment_id}": {
         parameters: {
             query?: never;
@@ -2975,6 +3092,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Node
+         * @description Take the page out of the trash, with everything under it, and index it again.
+         */
+        post: operations["restore_node_api_v1_folio_nodes__node_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/restrictions": {
         parameters: {
             query?: never;
@@ -3703,6 +3840,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/spaces/{key}/cleanup-scan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Scan Space
+         * @description What stands out in the space's pages: empty, forgotten, unread, alike. Facts for an
+         *     agent to think about, and about how much reading them costs. For who writes in it.
+         */
+        get: operations["scan_space_api_v1_folio_spaces__key__cleanup_scan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/cleanups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Cleanup
+         * @description Send a plan to To approve. Nothing changes until an admin of the space picks what to
+         *     do. A new plan replaces the one you had waiting for this space.
+         */
+        post: operations["propose_cleanup_api_v1_folio_spaces__key__cleanups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/spaces/{key}/decisions": {
         parameters: {
             query?: never;
@@ -3841,6 +4020,27 @@ export interface paths {
          *     progress and the counts the filters show. `feature` only applies with `project`.
          */
         get: operations["list_specs_api_v1_folio_spaces__key__specs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Trash
+         * @description What was deleted from the space and you may put back, newest first. Nothing leaves
+         *     the trash on its own.
+         */
+        get: operations["list_trash_api_v1_folio_spaces__key__trash_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8093,6 +8293,23 @@ export interface components {
             /** Trigger */
             trigger?: string | null;
         };
+        /** AlikeOut */
+        AlikeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Same Title */
+            same_title: boolean;
+            /**
+             * Score
+             * @description How much of the shorter page the other one says, 0 to 1
+             */
+            score: number;
+            /** Title */
+            title: string;
+        };
         /** AnswerHuman */
         AnswerHuman: {
             /** Answer */
@@ -9352,6 +9569,171 @@ export interface components {
          * @enum {string}
          */
         Classification: "idea" | "experiment" | "complaint" | "suggestion";
+        /** CleanupApplyIn */
+        CleanupApplyIn: {
+            /**
+             * Changes
+             * @description Which ones to make, counting from 0
+             */
+            changes: number[];
+        };
+        /** CleanupChangeIn */
+        CleanupChangeIn: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "trash" | "archive" | "merge" | "move" | "rename";
+            /**
+             * Content Md
+             * @description merge: what that page will say
+             */
+            content_md?: string | null;
+            /**
+             * Into
+             * @description merge: the page that stays
+             */
+            into?: string | null;
+            /**
+             * Page
+             * Format: uuid
+             */
+            page: string;
+            /**
+             * Parent
+             * @description move: null for the root
+             */
+            parent?: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Space
+             * @description move: another space's key
+             */
+            space?: string | null;
+            /**
+             * Title
+             * @description rename: the new title
+             */
+            title?: string | null;
+        };
+        /** CleanupChangeOut */
+        CleanupChangeOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "trash" | "archive" | "merge" | "move" | "rename";
+            /** Error */
+            error: string | null;
+            into: components["schemas"]["NodeRef"] | null;
+            /** @description Null when you can't see it */
+            page: components["schemas"]["NodeRef"] | null;
+            parent: components["schemas"]["NodeRef"] | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Rewrites
+             * @description A merge that changes what the other page says
+             */
+            rewrites: boolean;
+            /** Space */
+            space: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "proposed" | "applied" | "skipped" | "failed" | "undone";
+            /** Title */
+            title: string | null;
+            /**
+             * Was
+             * @description Its title when the plan was written
+             */
+            was: string | null;
+        };
+        /** CleanupDiscardIn */
+        CleanupDiscardIn: {
+            /** Comment */
+            comment?: string | null;
+        };
+        /** CleanupEstimateOut */
+        CleanupEstimateOut: {
+            /** Minutes */
+            minutes: number;
+            /** Minutes Max */
+            minutes_max: number;
+            /** Tokens */
+            tokens: number;
+            /** Tokens Max */
+            tokens_max: number;
+        };
+        /** CleanupIn */
+        CleanupIn: {
+            /** Changes */
+            changes: components["schemas"]["CleanupChangeIn"][];
+            /**
+             * Summary
+             * @default
+             */
+            summary?: string;
+        };
+        /** CleanupOut */
+        CleanupOut: {
+            /** Can Decide */
+            can_decide: boolean;
+            /** Changes */
+            changes: components["schemas"]["CleanupChangeOut"][];
+            /** Comment */
+            comment: string | null;
+            /** Created At */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Pages */
+            pages: number;
+            /** Proposed By */
+            proposed_by: string;
+            /** Space */
+            space: string;
+            /** Space Name */
+            space_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "applied" | "discarded" | "undone" | "superseded";
+            /** Summary */
+            summary: string;
+        };
+        /** CleanupRewriteOut */
+        CleanupRewriteOut: {
+            /**
+             * Blocks
+             * @description Against what the page says now
+             */
+            blocks: components["schemas"]["BlockChangeOut"][];
+            into: components["schemas"]["NodeRef"];
+        };
+        /** CleanupScanOut */
+        CleanupScanOut: {
+            estimate: components["schemas"]["CleanupEstimateOut"];
+            /** Flagged */
+            flagged: number;
+            /** Items */
+            items: components["schemas"]["PageFactsOut"][];
+            /** Pages */
+            pages: number;
+            /** Space */
+            space: string;
+        };
         /** CloneIn */
         CloneIn: {
             /**
@@ -14309,6 +14691,60 @@ export interface components {
             /** Views */
             views: number;
         };
+        /** PageFactsOut */
+        PageFactsOut: {
+            /** Alike */
+            alike: components["schemas"]["AlikeOut"][];
+            /** Author */
+            author: string | null;
+            /** Icon */
+            icon: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inside
+             * @description Pages right under it
+             */
+            inside: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "page" | "folder" | "blog_post" | "live_doc" | "database" | "whiteboard";
+            /** Path */
+            path: string[];
+            /**
+             * Reads
+             * @description In the last 60 days
+             */
+            reads: number;
+            /**
+             * Said No
+             * @description What a person already left out for this page
+             */
+            said_no: ("trash" | "archive" | "merge" | "move" | "rename")[];
+            /** Signals */
+            signals: ("empty" | "untitled" | "forgotten_draft" | "unread" | "outdated" | "alike")[];
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "in_review" | "verified" | "outdated";
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Words
+             * @description Null for what isn't written as text
+             */
+            words: number | null;
+        };
         /** PageListOut */
         PageListOut: {
             /** Items */
@@ -14346,6 +14782,13 @@ export interface components {
         Page_BoardOut_: {
             /** Items */
             items: components["schemas"]["BoardOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[CleanupOut] */
+        Page_CleanupOut_: {
+            /** Items */
+            items: components["schemas"]["CleanupOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -14584,6 +15027,13 @@ export interface components {
         Page_TokenOut_: {
             /** Items */
             items: components["schemas"]["TokenOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[TrashedOut] */
+        Page_TrashedOut_: {
+            /** Items */
+            items: components["schemas"]["TrashedOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -18594,6 +19044,36 @@ export interface components {
             to_ref: string;
             /** To Status */
             to_status: string;
+        };
+        /** TrashedOut */
+        TrashedOut: {
+            /** Deleted At */
+            deleted_at: string;
+            /** Deleted By */
+            deleted_by: string | null;
+            /** Icon */
+            icon: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "page" | "folder" | "blog_post" | "live_doc" | "database" | "whiteboard";
+            /** @description The page that kept its content */
+            merged_into: components["schemas"]["NodeRef"] | null;
+            /** Slug */
+            slug: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "in_review" | "verified" | "outdated";
+            /** Title */
+            title: string;
         };
         /** TreeItem */
         TreeItem: {
@@ -23943,6 +24423,204 @@ export interface operations {
             };
         };
     };
+    list_cleanups_api_v1_folio_cleanups_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "applied" | "discarded" | "undone" | "superseded") | null;
+                /** @description Space key */
+                space?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_CleanupOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cleanup_api_v1_folio_cleanups__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_cleanup_api_v1_folio_cleanups__plan_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanupApplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cleanup_rewrite_api_v1_folio_cleanups__plan_id__changes__index__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupRewriteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_cleanup_api_v1_folio_cleanups__plan_id__discard_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanupDiscardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_cleanup_api_v1_folio_cleanups__plan_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_comment_api_v1_folio_comments__comment_id__delete: {
         parameters: {
             query?: never;
@@ -25729,6 +26407,37 @@ export interface operations {
             };
         };
     };
+    restore_node_api_v1_folio_nodes__node_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_restrictions_api_v1_folio_nodes__node_id__restrictions_get: {
         parameters: {
             query?: never;
@@ -27153,6 +27862,72 @@ export interface operations {
             };
         };
     };
+    scan_space_api_v1_folio_spaces__key__cleanup_scan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupScanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_cleanup_api_v1_folio_spaces__key__cleanups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleanupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_decisions_api_v1_folio_spaces__key__decisions_get: {
         parameters: {
             query?: {
@@ -27422,6 +28197,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpecListOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trash_api_v1_folio_spaces__key__trash_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TrashedOut_"];
                 };
             };
             /** @description Validation Error */

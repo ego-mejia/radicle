@@ -377,6 +377,36 @@
         "title": "AgentTaskPatch",
         "type": "object"
       },
+      "AlikeOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "same_title": {
+            "title": "Same Title",
+            "type": "boolean"
+          },
+          "score": {
+            "description": "How much of the shorter page the other one says, 0 to 1",
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "score",
+          "same_title"
+        ],
+        "title": "AlikeOut",
+        "type": "object"
+      },
       "AnswerHuman": {
         "additionalProperties": false,
         "properties": {
@@ -3763,6 +3793,473 @@
         ],
         "title": "Classification",
         "type": "string"
+      },
+      "CleanupApplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "description": "Which ones to make, counting from 0",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "CleanupApplyIn",
+        "type": "object"
+      },
+      "CleanupChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "trash",
+              "archive",
+              "merge",
+              "move",
+              "rename"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "content_md": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "merge: what that page will say",
+            "title": "Content Md"
+          },
+          "into": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "merge: the page that stays",
+            "title": "Into"
+          },
+          "page": {
+            "format": "uuid",
+            "title": "Page",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "move: null for the root",
+            "title": "Parent"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "move: another space's key",
+            "title": "Space"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rename: the new title",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "action",
+          "page",
+          "reason"
+        ],
+        "title": "CleanupChangeIn",
+        "type": "object"
+      },
+      "CleanupChangeOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "trash",
+              "archive",
+              "merge",
+              "move",
+              "rename"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "into": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when you can't see it"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rewrites": {
+            "description": "A merge that changes what the other page says",
+            "title": "Rewrites",
+            "type": "boolean"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space"
+          },
+          "state": {
+            "enum": [
+              "proposed",
+              "applied",
+              "skipped",
+              "failed",
+              "undone"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "was": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its title when the plan was written",
+            "title": "Was"
+          }
+        },
+        "required": [
+          "action",
+          "page",
+          "was",
+          "into",
+          "parent",
+          "space",
+          "title",
+          "rewrites",
+          "reason",
+          "state",
+          "error"
+        ],
+        "title": "CleanupChangeOut",
+        "type": "object"
+      },
+      "CleanupDiscardIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "CleanupDiscardIn",
+        "type": "object"
+      },
+      "CleanupEstimateOut": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_max": {
+            "title": "Minutes Max",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "CleanupEstimateOut",
+        "type": "object"
+      },
+      "CleanupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupChangeIn"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "CleanupIn",
+        "type": "object"
+      },
+      "CleanupOut": {
+        "properties": {
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "space_name": {
+            "title": "Space Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "applied",
+              "discarded",
+              "undone",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "space",
+          "space_name",
+          "status",
+          "summary",
+          "pages",
+          "proposed_by",
+          "created_at",
+          "decided_by",
+          "decided_at",
+          "comment",
+          "can_decide",
+          "changes"
+        ],
+        "title": "CleanupOut",
+        "type": "object"
+      },
+      "CleanupRewriteOut": {
+        "properties": {
+          "blocks": {
+            "description": "Against what the page says now",
+            "items": {
+              "$ref": "#/components/schemas/BlockChangeOut"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "into": {
+            "$ref": "#/components/schemas/NodeRef"
+          }
+        },
+        "required": [
+          "into",
+          "blocks"
+        ],
+        "title": "CleanupRewriteOut",
+        "type": "object"
+      },
+      "CleanupScanOut": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/CleanupEstimateOut"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PageFactsOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space",
+          "pages",
+          "flagged",
+          "estimate",
+          "items"
+        ],
+        "title": "CleanupScanOut",
+        "type": "object"
       },
       "CloneIn": {
         "additionalProperties": false,
@@ -16435,6 +16932,157 @@
         "title": "PageAnalyticsOut",
         "type": "object"
       },
+      "PageFactsOut": {
+        "properties": {
+          "alike": {
+            "items": {
+              "$ref": "#/components/schemas/AlikeOut"
+            },
+            "title": "Alike",
+            "type": "array"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inside": {
+            "description": "Pages right under it",
+            "title": "Inside",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "folder",
+              "blog_post",
+              "live_doc",
+              "database",
+              "whiteboard"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "reads": {
+            "description": "In the last 60 days",
+            "title": "Reads",
+            "type": "integer"
+          },
+          "said_no": {
+            "description": "What a person already left out for this page",
+            "items": {
+              "enum": [
+                "trash",
+                "archive",
+                "merge",
+                "move",
+                "rename"
+              ],
+              "type": "string"
+            },
+            "title": "Said No",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "enum": [
+                "empty",
+                "untitled",
+                "forgotten_draft",
+                "unread",
+                "outdated",
+                "alike"
+              ],
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for what isn't written as text",
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "slug",
+          "icon",
+          "status",
+          "path",
+          "words",
+          "updated_at",
+          "author",
+          "reads",
+          "inside",
+          "signals",
+          "alike",
+          "said_no"
+        ],
+        "title": "PageFactsOut",
+        "type": "object"
+      },
       "PageListOut": {
         "properties": {
           "items": {
@@ -16589,6 +17237,34 @@
           "next_cursor"
         ],
         "title": "Page[BoardOut]",
+        "type": "object"
+      },
+      "Page_CleanupOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[CleanupOut]",
         "type": "object"
       },
       "Page_CommentOut_": {
@@ -17541,6 +18217,34 @@
           "next_cursor"
         ],
         "title": "Page[TokenOut]",
+        "type": "object"
+      },
+      "Page_TrashedOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrashedOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[TrashedOut]",
         "type": "object"
       },
       "Page_UserRef_": {
@@ -28350,6 +29054,96 @@
         "title": "TransitionOut",
         "type": "object"
       },
+      "TrashedOut": {
+        "properties": {
+          "deleted_at": {
+            "title": "Deleted At",
+            "type": "string"
+          },
+          "deleted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted By"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "folder",
+              "blog_post",
+              "live_doc",
+              "database",
+              "whiteboard"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that kept its content"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "slug",
+          "icon",
+          "status",
+          "deleted_at",
+          "deleted_by",
+          "merged_into"
+        ],
+        "title": "TrashedOut",
+        "type": "object"
+      },
       "TreeItem": {
         "properties": {
           "can_delete": {
@@ -37825,6 +38619,347 @@
         ]
       }
     },
+    "/api/v1/folio/cleanups": {
+      "get": {
+        "description": "Yours, and those of the spaces you administer, newest first.",
+        "operationId": "list_cleanups_api_v1_folio_cleanups_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "applied",
+                    "discarded",
+                    "undone",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Space key",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key",
+              "title": "Space"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CleanupOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cleanups",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}": {
+      "get": {
+        "operationId": "get_cleanup_api_v1_folio_cleanups__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/apply": {
+      "post": {
+        "description": "Make the changes you left marked. One that can't be made any more says why.",
+        "operationId": "apply_cleanup_api_v1_folio_cleanups__plan_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupApplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/changes/{index}": {
+      "get": {
+        "description": "What a merge writes in the page that stays, block by block.",
+        "operationId": "get_cleanup_rewrite_api_v1_folio_cleanups__plan_id__changes__index__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupRewriteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Cleanup Rewrite",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/discard": {
+      "post": {
+        "description": "Leave everything as it is. The agent won't propose the same again.",
+        "operationId": "discard_cleanup_api_v1_folio_cleanups__plan_id__discard_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupDiscardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discard Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/undo": {
+      "post": {
+        "description": "Put back everything the plan changed, but what someone changed again since.",
+        "operationId": "undo_cleanup_api_v1_folio_cleanups__plan_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/comments/{comment_id}": {
       "delete": {
         "description": "Delete your own comment, or any as an admin of the space.",
@@ -40513,6 +41648,51 @@
         ]
       }
     },
+    "/api/v1/folio/nodes/{node_id}/restore": {
+      "post": {
+        "description": "Take the page out of the trash, with everything under it, and index it again.",
+        "operationId": "restore_node_api_v1_folio_nodes__node_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Node",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/nodes/{node_id}/restrictions": {
       "get": {
         "operationId": "get_restrictions_api_v1_folio_nodes__node_id__restrictions_get",
@@ -42950,6 +44130,104 @@
         ]
       }
     },
+    "/api/v1/folio/spaces/{key}/cleanup-scan": {
+      "get": {
+        "description": "What stands out in the space's pages: empty, forgotten, unread, alike. Facts for an\nagent to think about, and about how much reading them costs. For who writes in it.",
+        "operationId": "scan_space_api_v1_folio_spaces__key__cleanup_scan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scan Space",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/cleanups": {
+      "post": {
+        "description": "Send a plan to To approve. Nothing changes until an admin of the space picks what to\ndo. A new plan replaces the one you had waiting for this space.",
+        "operationId": "propose_cleanup_api_v1_folio_spaces__key__cleanups_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/spaces/{key}/decisions": {
       "get": {
         "description": "The space's published architecture decisions you can see, newest first. By default\nonly the current ones: a replaced decision is hidden and counted in `hidden_replaced`.",
@@ -43562,6 +44840,50 @@
           }
         },
         "summary": "List Specs",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/trash": {
+      "get": {
+        "description": "What was deleted from the space and you may put back, newest first. Nothing leaves\nthe trash on its own.",
+        "operationId": "list_trash_api_v1_folio_spaces__key__trash_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TrashedOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Trash",
         "tags": [
           "folio",
           "folio"
