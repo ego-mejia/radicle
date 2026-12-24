@@ -168,7 +168,7 @@ export default {
     waves: 'Waves of {milestone}',
     load: 'Load of {milestone}',
     ticket: '{key}',
-    map: 'Map of {key}',
+    map: 'What {key} unblocks',
     open: '{count} open | {count} open',
   },
   load: {

@@ -7,7 +7,7 @@ import type { IconName } from '../ui/icons';
 import { icon } from '../ui/icons';
 import { loading, number, problemBox, projectSquare, statusIcon } from '../ui/pieces';
 import type { Queries } from '../ui/queries';
-import { branchesSmall, repository, tree } from './branches';
+import { branchesSmall, repository, rowsByTicket, tree } from './branches';
 import { loadLarge, loadSmall } from './load';
 import { ticketMap } from './map';
 import { blocks, columns, summary } from './waves';
@@ -76,7 +76,9 @@ export function small(source: Source, { read }: Queries): Html {
       return answered(read('ticket.get', { key: source.ticket }), (d) => ticketMap(d, false));
     default: {
       const waves = read('milestone.waves', { project: source.project, name: source.milestone });
-      return answered(waves, source.kind === 'waves' ? blocks : loadSmall);
+      if (source.kind === 'load') return answered(waves, loadSmall);
+      const rows = rowsByTicket(read('branches.list'));
+      return answered(waves, (data) => blocks(data, rows));
     }
   }
 }
@@ -96,9 +98,9 @@ export function large(source: Source, { read }: Queries, asTable: boolean): Html
       return answered(read('ticket.get', { key: source.ticket }), (d) => ticketMap(d, true));
     default: {
       const waves = read('milestone.waves', { project: source.project, name: source.milestone });
-      return answered(waves, (data) =>
-        source.kind === 'waves' ? html`${summary(data)}${columns(data)}` : loadLarge(data, asTable),
-      );
+      if (source.kind === 'load') return answered(waves, (data) => loadLarge(data, asTable));
+      const rows = rowsByTicket(read('branches.list'));
+      return answered(waves, (data) => html`${summary(data)}${columns(data, rows)}`);
     }
   }
 }

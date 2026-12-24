@@ -1,8 +1,9 @@
 import { viewTools } from '../board/card';
-import type { Answer, Milestone, Waves } from '../protocol';
+import type { Answer, Milestone, Repository, Waves } from '../protocol';
 import { html, type Html } from '../ui/html';
 import { t } from '../ui/i18n';
 import { empty, loading, problemBox } from '../ui/pieces';
+import { projectOnScreen, rowsByTicket } from '../views/branches';
 import { summary, timeline, waveId } from '../views/waves';
 import type { State } from './state';
 
@@ -30,10 +31,12 @@ export function wavesSection(
   state: State,
   milestones: Answer<Milestone[]> | undefined,
   wavesOf: (milestone: Milestone) => Answer<Waves> | undefined,
+  branches: Answer<Repository> | undefined,
 ): Html {
-  if (!milestones) return loading();
+  // Without the branches the milestone could change a moment later.
+  if (!milestones || !branches) return loading();
   if (!milestones.ok) return problemBox(milestones.problem);
-  const milestone = pickMilestone(milestones.data, state.milestone);
+  const milestone = pickMilestone(milestones.data, state.milestone, projectOnScreen(branches));
   if (!milestone) return empty(t('waves.none'), t('waves.noneHelp'));
   const id = milestoneId(milestone);
   const waves = wavesOf(milestone);
@@ -49,7 +52,7 @@ export function wavesSection(
         : !waves.ok
           ? problemBox(waves.problem)
           : waves.data.waves.length
-            ? html`${summary(waves.data, milestone)}${timeline(waves.data, (wave) => !(state.closed[waveId(waves.data, wave)] ?? !wave.current))}`
+            ? html`${summary(waves.data, milestone)}${timeline(waves.data, (wave) => !(state.closed[waveId(waves.data, wave)] ?? !wave.current), rowsByTicket(branches))}`
             : empty(t('waves.empty'), t('waves.emptyHelp'))
     }`;
 }

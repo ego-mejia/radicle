@@ -11,11 +11,12 @@ import { icon } from '../ui/icons';
 import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '../ui/page';
 import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
+import { projectOnScreen } from '../views/branches';
 import { approvalsSection } from './approvals';
 import { addable, boardSection, openingBox, reorder, type Opening } from './board';
 import { branchesSection } from './branches';
 import { connectView, DEFAULT_ADDRESS, offlineView, opensInBrowser } from './connect';
-import { keep, restore, SECTIONS, type Section } from './state';
+import { keep, restore, SECTION_ICONS, SECTIONS, type Section } from './state';
 import { ticketView } from './ticket';
 import { ticketList, ticketTools } from './tickets';
 import { pickMilestone, wavesSection } from './waves';
@@ -90,8 +91,11 @@ function header(): Html {
               data-focus="section-${id}"
               aria-selected="${String(state.section === id)}"
               tabindex="${state.section === id ? 0 : -1}"
+              aria-label="${t(`section.${id}`)}"
+              title="${t(`section.${id}`)}"
             >
-              ${t(`section.${id}`)}${id === 'approvals' && waiting > 0 && html`<span class="badge" aria-label="${t('approvals.waiting', { count: waiting })}">${waiting}</span>`}
+              ${icon(SECTION_ICONS[id])}<span class="name">${t(`section.${id}`)}</span
+              >${id === 'approvals' && waiting > 0 && html`<span class="badge" aria-label="${t('approvals.waiting', { count: waiting })}">${waiting}</span>`}
             </button>`,
         )}
       </div>`
@@ -103,11 +107,15 @@ function sectionBody(): Html {
   if (section === 'board') {
     // Asked for ahead of time: the menu to add views offers the milestone in progress.
     queries.read('milestones.list', { project });
+    queries.read('branches.list');
     return boardSection(board.views(), queries, cards);
   }
   if (section === 'waves') {
-    return wavesSection(state, queries.read('milestones.list', { project }), (m) =>
-      queries.read('milestone.waves', { project: m.project, name: m.name }),
+    return wavesSection(
+      state,
+      queries.read('milestones.list', { project }),
+      (m) => queries.read('milestone.waves', { project: m.project, name: m.name }),
+      queries.read('branches.list'),
     );
   }
   if (section === 'branches') return branchesSection(queries.read('branches.list'));
@@ -199,7 +207,11 @@ listen({
   },
   add(_, button) {
     const all = queries.read('milestones.list', { project: state.project });
-    toggleMenu(button, addable(all?.ok ? pickMilestone(all.data, state.milestone) : undefined));
+    const here = projectOnScreen(queries.read('branches.list'));
+    toggleMenu(
+      button,
+      addable(all?.ok ? pickMilestone(all.data, state.milestone, here) : undefined),
+    );
   },
   refresh: () => queries.refresh(),
   section: ({ id }) => goTo(id as Section),
