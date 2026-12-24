@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate } from '@tanstack/react-router';
 import { BarChart3, Glasses, History, MessageSquare, PenLine } from 'lucide-react';
 import { lazy, Suspense, useRef, useState } from 'react';
@@ -8,6 +9,7 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { formatDay } from '../../../../lib/format';
+import { fetchUiElement, uiKeys } from '../../../../services/api/folioUi';
 import { useCitedSection } from '../../hooks/useCitedSection';
 import { useCommentHighlights } from '../../hooks/useCommentHighlights';
 import { useComments } from '../../hooks/useComments';
@@ -31,6 +33,8 @@ import { PagePager } from '../PagePager';
 import { PageToc } from '../PageToc';
 import { CoverArt } from '../CoverArt';
 import { SelectionComment } from '../SelectionComment';
+import { UiElementAside } from '../UiElementAside';
+import { UiElementView } from '../UiElementView';
 import * as S from './style';
 import { usePage } from '../../hooks/usePage';
 import { usePageView } from '../../hooks/usePageView';
@@ -60,6 +64,14 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
   useCitedSection(content, [page.content, focus]);
   const { node } = page;
   usePageView(node.data?.id, node.data?.version != null);
+  // A published UI element has its own view, read from the same page (RAD-193).
+  const isElement =
+    node.data?.version != null && !page.isDraft && page.metadata?.doc_type === 'ui-element';
+  const element = useQuery({
+    queryKey: [...uiKeys.element(nodeId), node.data?.version],
+    queryFn: () => fetchUiElement(nodeId),
+    enabled: isElement,
+  });
 
   if (node.isPending) return <PageSpinner />;
   if (node.isError)
@@ -81,7 +93,8 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
         <WhiteboardPage node={node.data} spaceName={page.space?.name} />
       </Suspense>
     );
-  if (page.isDraft && page.draft.isPending) return <PageSpinner />;
+  if ((page.isDraft && page.draft.isPending) || (isElement && element.isPending))
+    return <PageSpinner />;
   if (page.isDraft && page.draft.isError)
     return (
       <EmptyState title={t('folio.reader.notPublished')} text={errorMessage(page.draft.error)} />
@@ -211,7 +224,11 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
         <S.Article>
           {page.isDraft && <S.DraftNote role="note">{t('folio.reader.draftNote')}</S.DraftNote>}
           {!page.isDraft && <StalePageSuggestion node={n} />}
-          {meta.doc_type ? <S.Tag>{String(meta.doc_type)}</S.Tag> : null}
+          {element.data ? (
+            <S.Tag>{t(`folio.ui.categories.${element.data.category}`)}</S.Tag>
+          ) : meta.doc_type ? (
+            <S.Tag>{String(meta.doc_type)}</S.Tag>
+          ) : null}
           <S.Title>
             {n.icon && <span aria-hidden>{n.icon} </span>}
             {n.title}
@@ -232,7 +249,11 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
           {n.version != null && <PageSocial nodeId={n.id} title={n.title} space={n.space} />}
           <div ref={content}>
             <ActionItemTickets nodeId={n.id} container={content}>
-              <DocContent doc={page.content} childPages={page.children} size="large" />
+              {element.data ? (
+                <UiElementView element={element.data} />
+              ) : (
+                <DocContent doc={page.content} childPages={page.children} size="large" />
+              )}
             </ActionItemTickets>
           </div>
           <GlossaryTooltips container={content} version={page.content} />
@@ -258,7 +279,11 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
               canComment={!!page.space?.permissions.includes('comment')}
             />
           )}
-          <PageToc headings={headingsOf(page.content)} />
+          {element.data ? (
+            <UiElementAside element={element.data} />
+          ) : (
+            <PageToc headings={headingsOf(page.content)} />
+          )}
           <PageMeta metadata={page.metadata} status={n.status} version={n.version} />
           <PageQuality
             node={n}
