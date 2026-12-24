@@ -63,6 +63,18 @@ function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
       const { name, to } = body as { name: string; to: string | null };
       return { status: 201, body: { ...kept, slug: 'copy', name, project: to } };
     },
+    [`GET ${URL}/cost`]: (request) => {
+      const ticket = new globalThis.URL(request.url).searchParams.get('ticket');
+      const cost = { runs: 0, minutes: ticket ? 40 : null, minutes_max: null };
+      const basis = ticket ? 'ticket' : 'none';
+      return { status: 200, body: { ...cost, basis, tokens: null, tokens_max: null } };
+    },
+    [`POST ${URL}/run`]: { status: 201, body: { ticket: 'PA-9', steps: [] } },
+    'GET /api/v1/tickets/PA-9/flow-runs': { status: 200, body: [] },
+    'GET /api/v1/projects/PA': {
+      status: 200,
+      body: { key: 'PA', areas: [{ name: 'Backend', archived: false }] },
+    },
     'GET /api/v1/flows/copy': () => ({ status: 200, body: { ...kept, slug: 'copy' } }),
   });
   const client = makeClient(me);
@@ -204,9 +216,11 @@ describe('the flow editor', () => {
 
   it('runs on a ticket, with another agent in a step only for it', async () => {
     const { calls, router } = setup(detail(line('Build', 'Test')));
-    fireEvent.click(await screen.findByRole('button', { name: 'Use with a ticket' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Run now' }));
     const dialog = within(await screen.findByRole('dialog'));
     fireEvent.change(await dialog.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
+    // What it may take shows before it starts.
+    expect(await dialog.findByText("From the ticket's estimate.")).toBeInTheDocument();
     const build = (await dialog.findByText('Build')).closest('details')!;
     fireEvent.click(within(build).getByRole('button', { name: 'Quina' }));
     expect(build).toHaveTextContent('Changed');
@@ -220,6 +234,28 @@ describe('the flow editor', () => {
     });
     // The page is now the ticket's.
     expect(await screen.findByText('PA-4 does not follow this flow yet')).toBeInTheDocument();
+  });
+
+  it('runs on a new ticket that says what there is to do', async () => {
+    const { calls, router } = setup(detail(line('Build')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Run now' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('radio', { name: 'On a new ticket' }));
+    fireEvent.change(dialog.getByLabelText('What there is to do'), {
+      target: { value: 'Check who can get into the shop' },
+    });
+    expect(dialog.getByRole('button', { name: 'Start' })).toBeDisabled();
+    await dialog.findByRole('option', { name: 'Backend' });
+    fireEvent.change(dialog.getByLabelText('Area'), { target: { value: 'Backend' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ project: 'PA', ticket: 'PA-9' }),
+    );
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      title: 'Check who can get into the shop',
+      area: 'Backend',
+      changes: {},
+    });
   });
 
   it('is only to look at without permission, and a template offers its copy', async () => {

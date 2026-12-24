@@ -1,6 +1,7 @@
 import type { Agent } from '../../../services/api/agents';
 import type { FlowCause, FlowStep } from '../../../services/api/flowRuns';
 import type { Flow, FlowDetail } from '../../../services/api/flows';
+import type { FlowTrigger } from '../../../services/api/flowTriggers';
 import type { Definition } from '../lib/definition';
 import { fromSteps } from '../lib/starters';
 
@@ -48,6 +49,21 @@ export const cause = (over: Partial<FlowCause> = {}): FlowCause => ({
   branch: null,
   number: null,
   url: null,
+  ...over,
+});
+
+export const trigger = (over: Partial<FlowTrigger> = {}): FlowTrigger => ({
+  kind: 'manual',
+  every: null,
+  at: null,
+  timezone: null,
+  repo: null,
+  branch: null,
+  area: null,
+  set_by: null,
+  next_run_at: null,
+  last_run_at: null,
+  problem: null,
   ...over,
 });
 
