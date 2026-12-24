@@ -1,10 +1,18 @@
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import Field
 
 from radicle.docket.api.schemas.planning_table import Column, PersonOut, PlanRowOut, State
 from radicle.platform.api.schemas import Input, Output
+
+
+class PlanShareOut(Output):
+    kind: Literal["user", "group"]
+    name: str = Field(description="A handle or a group name")
+    label: str = Field(description="How to show it")
+    can_edit: bool
 
 
 class PlanViewSummary(Output):
@@ -13,6 +21,7 @@ class PlanViewSummary(Output):
     owner: PersonOut
     mine: bool
     can_edit: bool
+    shared_with: list[PlanShareOut]
     updated_at: datetime
 
 
