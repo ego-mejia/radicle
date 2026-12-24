@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../styles/marks';
 
 export const Prose = styled.div`
   img {
@@ -90,7 +91,7 @@ export const Prose = styled.div`
   }
 
   .mention {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
     font-weight: 600;
   }
 

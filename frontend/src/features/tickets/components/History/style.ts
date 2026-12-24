@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const List = styled.ol`
   list-style: none;
@@ -71,7 +72,7 @@ export const DiffLine = styled.span<{ $kind: 'same' | 'added' | 'removed' }>`
   display: block;
   color: ${({ theme, $kind }) =>
     $kind === 'added'
-      ? theme.color.accent
+      ? theme.color.green
       : $kind === 'removed'
         ? theme.color.danger
         : theme.color.textMuted};
@@ -83,7 +84,7 @@ export const DiffLine = styled.span<{ $kind: 'same' | 'added' | 'removed' }>`
 
 export const Toggle = styled.button`
   all: unset;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font-size: ${({ theme }) => theme.fontSize.sm};
   cursor: pointer;
 `;
