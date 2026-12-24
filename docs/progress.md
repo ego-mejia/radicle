@@ -1238,6 +1238,21 @@ Del 24 de diciembre de 2026, con la ADR 0071 y la maqueta S.
 - `uv run pytest -k "invite or local_network or lan_door or desktop"` y `pnpm vitest run UsersTab InviteView LocalNetworkCard`.
 - En la app: Admin › Personas › Nueva cuenta, encender la red desde ahí y abrir el link en otro equipo de la misma red.
 
+## Flujos como prompt, en vivo y plantillas (RAD-201)
+
+Del 24 de diciembre de 2026, con la ADR 0072 y la maqueta S.
+
+- **Copiar como prompt** en cada flujo y plantilla: eliges el ticket y sale el texto para Claude, Codex o tu agente, en español o inglés. También como prompt del MCP (`run_flow`).
+- **Lienzo en vivo** (`/flows/<slug>?project=PA&ticket=PA-4`): verde lo hecho, ámbar lo que espera a una persona, y a un lado lo que entregó cada paso. Se aprueba, se regresa o se responde ahí mismo. Desde el ticket se abre con **Verlo en vivo**.
+- **Usar con un ticket**: otro agente, skills o instrucciones por paso, solo para ese ticket.
+- **Guardar como plantilla** y **Duplicar**, con `copy_flow` en el MCP.
+- **Una persona aprueba en la app** lo que entregó su propio Claude. Con un token sigue sin poder.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows FlowRunPanel`.
+- En la app: Agentes › Flujos › un flujo publicado › Copiar como prompt, pegarlo en tu Claude y ver el lienzo.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
