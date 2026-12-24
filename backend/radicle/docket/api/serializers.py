@@ -30,7 +30,7 @@ from radicle.docket.db.models import (
     ProjectRole,
     Template,
 )
-from radicle.docket.services import custom_fields, planning, projects, stats
+from radicle.docket.services import custom_fields, planning, project_context, projects, stats
 from radicle.docket.services.workflows import Workflow, load_workflows
 
 
@@ -167,6 +167,7 @@ async def project_detail(db: AsyncSession, project: Project, role: ProjectRole) 
     return ProjectDetail(
         **base.model_dump(),
         areas=[area_out(a) for a in await planning.list_areas(db, project)],
+        repos=[repo_out(r) for r in await project_context.list_repos(db, project)],
         milestones=await milestones_out(db, await planning.list_milestones(db, project)),
         workflows=[workflow_out(w) for w in workflows.values()],
         members=[member_out(m) for m in await projects.member_rows(db, project)],

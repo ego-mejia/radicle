@@ -4421,6 +4421,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Context
+         * @description The project's description and its linked repos, with the files to read first.
+         */
+        get: operations["get_context_api_v1_projects__key__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/dashboard": {
         parameters: {
             query?: never;
@@ -11570,6 +11590,20 @@ export interface components {
          * @enum {string}
          */
         Priority: "highest" | "high" | "medium" | "low" | "lowest";
+        /**
+         * ProjectContextOut
+         * @description What an agent needs before working on the project's code.
+         */
+        ProjectContextOut: {
+            /** Description Md */
+            description_md: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Repos */
+            repos: components["schemas"]["RepoOut"][];
+        };
         /** ProjectCreate */
         ProjectCreate: {
             /**
@@ -11631,6 +11665,11 @@ export interface components {
              * @description What you may do here, from the permission matrix
              */
             permissions: string[];
+            /**
+             * Repos
+             * @description The project's Context
+             */
+            repos: components["schemas"]["RepoOut"][];
             /** @description Your role in the project */
             role: components["schemas"]["ProjectRole"];
             /** Suggested Tags */
@@ -24166,6 +24205,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_context_api_v1_projects__key__context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectContextOut"];
                 };
             };
             /** @description Validation Error */

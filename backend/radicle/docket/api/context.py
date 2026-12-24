@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Response
 
 from radicle.docket.api import serializers as out
-from radicle.docket.api.schemas.projects import RepoCreate, RepoOut, RepoPatch
+from radicle.docket.api.schemas.projects import ProjectContextOut, RepoCreate, RepoOut, RepoPatch
 from radicle.docket.services import project_context as ctx
 from radicle.docket.services.access import ProjectAccess, project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
@@ -32,6 +32,18 @@ def _audit(
         target_id=project.key,
         project_id=project.id,
         **change,
+    )
+
+
+@router.get("/context", response_model=ProjectContextOut)
+async def get_context(key: str, principal: CurrentPrincipal, db: Db) -> ProjectContextOut:
+    """The project's description and its linked repos, with the files to read first."""
+    project = (await project_access(db, principal.user, key)).project
+    return ProjectContextOut(
+        key=project.key,
+        name=project.name,
+        description_md=project.description_md,
+        repos=[out.repo_out(r) for r in await ctx.list_repos(db, project)],
     )
 
 

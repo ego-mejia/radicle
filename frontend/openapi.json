@@ -14131,6 +14131,38 @@
         "title": "Priority",
         "type": "string"
       },
+      "ProjectContextOut": {
+        "description": "What an agent needs before working on the project's code.",
+        "properties": {
+          "description_md": {
+            "title": "Description Md",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "repos": {
+            "items": {
+              "$ref": "#/components/schemas/RepoOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "description_md",
+          "repos"
+        ],
+        "title": "ProjectContextOut",
+        "type": "object"
+      },
       "ProjectCreate": {
         "additionalProperties": false,
         "properties": {
@@ -14249,6 +14281,14 @@
             "title": "Permissions",
             "type": "array"
           },
+          "repos": {
+            "description": "The project's Context",
+            "items": {
+              "$ref": "#/components/schemas/RepoOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          },
           "role": {
             "$ref": "#/components/schemas/ProjectRole",
             "description": "Your role in the project"
@@ -14292,6 +14332,7 @@
           "created_at",
           "updated_at",
           "areas",
+          "repos",
           "milestones",
           "workflows",
           "members",
@@ -37612,6 +37653,49 @@
         "summary": "Create Board",
         "tags": [
           "boards"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/context": {
+      "get": {
+        "description": "The project's description and its linked repos, with the files to read first.",
+        "operationId": "get_context_api_v1_projects__key__context_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectContextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Context",
+        "tags": [
+          "project context"
         ]
       }
     },

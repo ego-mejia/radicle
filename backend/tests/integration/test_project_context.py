@@ -13,7 +13,7 @@ REPO = {
 }
 
 
-async def test_repo_crud(client: AsyncClient, team: Team) -> None:
+async def test_repo_crud_and_context(client: AsyncClient, team: Team) -> None:
     h = team.admin.headers
     r = await client.post(f"{API}/repos", headers=h, json=REPO)
     assert r.status_code == 201, r.text
@@ -34,8 +34,12 @@ async def test_repo_crud(client: AsyncClient, team: Team) -> None:
     assert r.status_code == 200
     assert r.json()["default_branch"] == "develop" and r.json()["local_path"] is None
 
-    r = await client.get(f"{API}/repos", headers=team.viewer.headers)
-    assert [x["name"] for x in r.json()["items"]] == ["radicle", "docs"]
+    r = await client.get(f"{API}/context", headers=team.viewer.headers)
+    assert r.status_code == 200
+    context = r.json()
+    assert context["key"] == "PA" and [x["name"] for x in context["repos"]] == ["radicle", "docs"]
+    detail = (await client.get(API, headers=team.member.headers)).json()
+    assert [x["name"] for x in detail["repos"]] == ["radicle", "docs"]
 
     assert (await client.delete(f"{API}/repos/docs", headers=h)).status_code == 204
     r = await client.get(f"{API}/repos", headers=h)
@@ -72,8 +76,9 @@ async def test_repo_permissions(client: AsyncClient, team: Team) -> None:
         r = await client.patch(f"{API}/repos/radicle", headers=who.headers, json={"note": "x"})
         assert r.status_code == 403, r.text
         assert (await client.delete(f"{API}/repos/radicle", headers=who.headers)).status_code == 403
-    r = await client.get(f"{API}/repos", headers=team.outsider.headers)
-    assert r.status_code == 404
+    for path in ("context", "repos"):
+        r = await client.get(f"{API}/{path}", headers=team.outsider.headers)
+        assert r.status_code == 404
 
 
 async def test_repo_changes_are_audited(client: AsyncClient, team: Team) -> None:
