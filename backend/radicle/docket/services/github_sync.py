@@ -20,7 +20,7 @@ from radicle.docket.db.models import (
     ProjectRepo,
     Ticket,
 )
-from radicle.docket.services import github_api, github_events, github_inbox
+from radicle.docket.services import branch_sync, github_api, github_events, github_inbox
 from radicle.platform import crypto
 from radicle.platform.db.models.base import utcnow
 from radicle.platform.services import queue
@@ -75,6 +75,15 @@ async def link(db: AsyncSession, project: Project, item: GitHubItem, numbers: se
     return bool(ids)
 
 
+def _head(pull: dict[str, Any]) -> str:
+    """Its branch; with its owner when it is in a fork, where it can be called main too."""
+    head = pull["head"]
+    ours = pull["base"].get("repo") or {}
+    theirs = head.get("repo", ours) or {}  # null when the fork was deleted
+    name: str = head["ref"] if theirs.get("id") == ours.get("id") else head["label"]
+    return name
+
+
 async def save(
     db: AsyncSession,
     connection: GitHubConnection,
@@ -90,7 +99,7 @@ async def save(
     item.author = (raw.get("user") or {}).get("login") or "ghost"
     item.draft = bool(raw.get("draft"))
     if pull:
-        item.branch, item.base = pull["head"]["ref"], pull["base"]["ref"]
+        item.branch, item.base = _head(pull), pull["base"]["ref"]
     item.opened_at = datetime.fromisoformat(raw["created_at"])
     item.changed_at = datetime.fromisoformat(raw["updated_at"])
     item.closed_at = _moment(raw.get("closed_at"))
@@ -126,9 +135,8 @@ async def _changed(
 
 async def _read(db: AsyncSession, project: Project, connection: GitHubConnection) -> None:
     last = connection.changed_to
-    async with github_api.github(
-        crypto.decrypt(connection.token_encrypted), connection.full_name
-    ) as gh:
+    token = crypto.decrypt(connection.token_encrypted)
+    async with github_api.github(token, connection.full_name) as gh:
         found = await (gh.open_issues() if last is None else gh.issues_since(last))
         changed = await _changed(db, connection, found)
         prs = [raw for raw, _ in changed if "pull_request" in raw]
@@ -151,6 +159,8 @@ async def _read(db: AsyncSession, project: Project, connection: GitHubConnection
         if waiting and connection.issues_to_inbox and item.kind == GitHubKind.issue:
             await github_inbox.receive(db, project, connection, item, raw)
     await _pushes(db, project, connection, branches)
+    async with github_api.github(token, connection.full_name) as gh:
+        await branch_sync.read(db, gh, project, connection, branches)
     moments = [datetime.fromisoformat(raw["updated_at"]) for raw in found]
     connection.changed_to = max([last or START, *moments])
 
