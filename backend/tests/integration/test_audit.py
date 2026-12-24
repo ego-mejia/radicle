@@ -17,6 +17,7 @@ from tests.conftest import (
     patch_ticket,
     run_jobs,
 )
+from tests.fake_github import FakeGitHub
 from tests.folio_import_fixtures import zipped
 from tests.integration.folio_helpers import agent_can_write, agent_submits, publish
 from tests.integration.plugin_helpers import manifest, test_hook
@@ -30,6 +31,12 @@ async def logged(client: AsyncClient, team: Team, **params: object) -> list[dict
     r = await client.get(f"{API}/audit", headers=team.instance.headers, params=params)
     assert r.status_code == 200, r.text
     return r.json()["items"]
+
+
+@pytest.fixture(autouse=True)
+def github(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The skill packages install from a GitHub of the tests."""
+    FakeGitHub().install(monkeypatch)
 
 
 async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> None:
@@ -90,6 +97,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.delete(f"{API}/skills/diagrams/agents/bot", headers=i)
     await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": False})
     await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": True})
+    await client.post(f"{API}/skill-packs/tools/install", headers=i, json={})
+    await client.delete(f"{API}/skill-packs/tools", headers=i)
     shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
     await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
