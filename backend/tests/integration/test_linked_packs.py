@@ -10,6 +10,8 @@ from radicle.docket.services import skill_review
 from radicle.docket.services.skill_review import Review
 from tests.conftest import Actor, bearer_for_new_human, run_jobs
 from tests.fake_github import FIRST, SECOND, FakeGitHub, skill
+from tests.mcp.conftest import McpFor, error_text, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 URL = "/api/v1/skill-packs"
 LINK = "https://github.com/monica/tools/tree/main/skills"
@@ -211,3 +213,35 @@ async def test_its_skills_are_found_by_what_they_do(
         "monica-tools-skills",
         False,
     )
+
+
+async def test_over_mcp(
+    client: AsyncClient,
+    admin: Actor,
+    db: AsyncSession,
+    github: FakeGitHub,
+    said: dict[str, Review],
+    mcp_for: McpFor,
+) -> None:
+    said["scan"] = Review("medium", ["tool_misuse"], "SkillSpector 2.4.1")
+    mona = await bearer_for_new_human(client, admin, "monica")
+    async with mcp_for(mona) as mcp:
+        refused = await mcp.call_tool("add_skill_pack", {"url": LINK})
+        assert "admin" in error_text(refused)
+        await client.patch(
+            "/api/v1/users/monica", headers=admin.headers, json={"is_instance_admin": True}
+        )
+        asked = payload(await mcp.call_tool("add_skill_pack", {"url": LINK}))
+        assert asked["link"]["state"] == "reading"
+        await run_jobs(db)
+        pack = {"pack": asked["id"]}
+        (seen,) = payload(await mcp.call_tool("list_skill_packs", pack))
+        assert seen["link"]["state"] == "ready" and seen["link"]["doubts"] == ["findings"]
+        assert "accept: true" in error_text(await mcp.call_tool("install_skill_pack", pack))
+        done = payload(await mcp.call_tool("install_skill_pack", {**pack, "accept": True}))
+        assert done["skills"] == ["draft", "scan", "tdd"]
+        gone = payload(await mcp.call_tool("uninstall_skill_pack", pack))
+        assert len(gone["removed"]) == 3
+        off = payload(await mcp.call_tool("uninstall_skill_pack", pack))
+        assert off == {"removed": [], "off_the_list": True}
+        assert "No package" in error_text(await mcp.call_tool("uninstall_skill_pack", pack))

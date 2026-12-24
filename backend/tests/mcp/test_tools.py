@@ -107,6 +107,7 @@ TOOLS = {
     "approve_skill_version",
     "assign_skill",
     "list_skill_packs",
+    "add_skill_pack",
     "install_skill_pack",
     "update_skill_pack",
     "uninstall_skill_pack",
