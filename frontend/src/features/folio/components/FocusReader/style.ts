@@ -106,7 +106,7 @@ export const Kicker = styled.span`
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Title = styled.h1`

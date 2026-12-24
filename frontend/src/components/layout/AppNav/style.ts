@@ -80,7 +80,7 @@ export const RowButton = styled(NavLinkBase)`
 
 /** The call to action row: Create your first project. */
 export const NavButton = styled(RowButton)`
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 /** How many things wait behind a sidebar row. */

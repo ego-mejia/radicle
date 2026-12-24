@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Wrap = styled.div`
   display: flex;
@@ -72,6 +73,6 @@ export const Row = styled(Link)`
     color: ${({ theme }) => theme.color.textMuted};
   }
   &:hover b {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
   }
 `;

@@ -1,5 +1,6 @@
 import * as Popover from '@radix-ui/react-popover';
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Trigger = styled.button`
   position: relative;
@@ -75,7 +76,7 @@ export const MarkAll = styled.button`
   padding: 0;
   font: inherit;
   font-size: ${({ theme }) => theme.fontSize.md};
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   cursor: pointer;
 
   &:disabled {

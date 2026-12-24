@@ -44,9 +44,10 @@ export const Item = styled.a`
   &[data-status='active'] {
     color: ${({ theme }) => theme.color.text};
     font-weight: 700;
+    box-shadow: inset 0 3px 0 ${({ theme }) => theme.color.accent};
 
     svg {
-      color: ${({ theme }) => theme.color.accent};
+      color: ${({ theme }) => theme.color.accentText};
     }
   }
 `;
