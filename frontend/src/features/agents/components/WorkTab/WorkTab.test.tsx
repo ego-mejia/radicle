@@ -54,6 +54,7 @@ describe('WorkTab', () => {
     expect(tabsOf({ builtin: true, handle: 'rayo' })[0]).toBe('work');
     expect(tabsOf({ builtin: true, handle: 'lupa' })[0]).toBe('work');
     expect(tabsOf({ builtin: false, handle: 'rayo' })[0]).toBe('prompt');
-    expect(tabsOf({ builtin: true, handle: 'atlas' })[0]).toBe('prompt');
+    expect(tabsOf({ builtin: true, handle: 'atlas' })[0]).toBe('work');
+    expect(tabsOf({ builtin: true, handle: 'pixel' })[0]).toBe('prompt');
   });
 });
