@@ -373,13 +373,15 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 **Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
 
+**Un plan que tu Claude ejecuta.** La pestaña **Plan** de un milestone dice para qué es, qué trae, qué se decidió y cómo se verifica, con las olas de sus tickets. Pídeselo a tu Claude, escríbelo tú o usa una página de Docs que ya tengas. Es un borrador hasta que una persona da clic en **Validar**. Entonces **Copiar como prompt** te da el texto para que tu Claude vaya ola por ola y te deje al final lo que solo tú decides. Un cambio posterior te espera, y la versión que validaste sigue contando ([ADR 0083](docs/decisions/0083-el-plan-de-un-milestone-es-una-pagina-que-validas.md)).
+
 **Componentes UI.** Los bloques con los que tu agente dibuja en el chat, llenos con los datos del proyecto que elijas: cifras, gráficas, tablas, olas, un árbol, pasos y más. Cada uno dice qué tool lo arma y te da un prompt para copiar, con los nombres de tu milestone, tu ticket o tu flujo. Pégalo en Orca o en Claude y el bloque se dibuja ahí mismo.
 
 **Vistas a tu medida.** Pídele a tu Claude lo que quieres ver, como "mi progreso de la semana: qué cerramos, quién lo hizo y qué se atrasó", y arma la vista con los bloques de Radicle: cifras, barras, una línea, una clasificación, una tabla, tickets, olas o una nota. En el chat cambias entre semana y mes, agregas o quitas bloques y la guardas. Queda en **Vistas**, siempre con los datos del día, y "muéstrame mi progreso" la vuelve a traer. Compártela con personas o con todo un proyecto (cada quien la ve con los tickets que puede ver), pégala en una página de Docs, o llévala a otro Radicle en un archivo `.radicle` sin tus datos ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
 
 Hay 141 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta, vistas y recorridos. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
-**Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo). Siete de ellas también están en `/mcp`, así tu chat no necesita otra conexión: `search_visuals`, `get_visual` y `save_visual` para los visuales, `scan_space`, `get_page` y `propose_cleanup` para ordenar tus docs, y `save_report` para los reportes.
+**Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo). Nueve de ellas también están en `/mcp`, así tu chat no necesita otra conexión: `search_visuals`, `get_visual` y `save_visual` para los visuales, `scan_space`, `get_page` y `propose_cleanup` para ordenar tus docs, `save_report` para los reportes, y `get_milestone_plan` y `save_milestone_plan` para el plan de un milestone.
 
 ### 14. Teclado, paleta de comandos y temas
 

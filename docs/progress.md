@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## El plan de un milestone (RAD-212)
+
+**Qué se hizo**
+
+- Pestaña **Plan** en cada milestone: una página de Docs ligada, con el bloque vivo de olas. Se empieza pidiéndosela a tu Claude, escribiéndola o con una página que ya existe. Un milestone sin tickets abre en su plan.
+- Estados: borrador y validado, con quién y cuándo. Validar lo hace una persona en la app; el historial es el de versiones de la página (`folio/services/milestone_plans.py`, migración 0106).
+- Con cambios sin validar enseña solo lo que cambia y la nota de quien lo escribió. La comparación de versiones va ahora punto por punto en las listas, en toda la app.
+- **Copiar como prompt** lleva las reglas y los tickets que faltan por ola (`folio/services/plan_prompt.py`). La ventana es la misma de los flujos (`components/blocks/PromptDialog`).
+- REST: `GET` y `PUT /folio/plans/{project}/{milestone}`, `PUT` y `DELETE …/page`, `POST …/validate`, `GET …/prompt`. MCP: `get_milestone_plan` y `save_milestone_plan` (57 tools de Docs, 198 en total; nueve de Docs también en `/mcp`).
+- ADR 0083.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_milestone_plans.py tests/mcp/test_milestone_plan_tools.py tests/unit/test_plan_doc.py tests/unit/test_folio_diff.py` y `pnpm vitest run src/features/milestones`.
+- En la app: abre un milestone, pestaña **Plan**, escribe qué quieres lograr y pega el prompt en un Claude conectado. Valida lo que mande y copia el plan como prompt.
+
 ## Recorridos que hace tu Claude (RAD-211)
 
 **Qué se hizo**
