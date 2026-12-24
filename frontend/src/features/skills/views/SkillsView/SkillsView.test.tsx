@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import {
@@ -51,15 +51,30 @@ const PACK = {
   off: false,
   reviewed_at: '2026-12-23',
   reviewer: 'SkillSpector 2.14.0',
-  skills: [{ slug: 'ponytail', kind: 'code', files: 1, risk: 'low', found: [] }],
+  skills: [
+    {
+      slug: 'ponytail',
+      description: 'Writes less.',
+      kind: 'code',
+      files: 1,
+      risk: 'low',
+      found: [],
+    },
+  ],
   installed: null,
 };
 
-function setup(skills: unknown[], path = '/') {
+const NOTHING = {
+  status: 200,
+  body: { items: [] as unknown[], by_meaning: true, indexing: false },
+};
+
+function setup(skills: unknown[], path = '/', search = NOTHING) {
   const calls = mockFetch({
     'GET /api/v1/skill-packs': { status: 200, body: [PACK] },
     'POST /api/v1/skill-packs/ponytail/install': { status: 201, body: { ...PACK, here: [] } },
     'GET /api/v1/skills': { status: 200, body: skills },
+    'GET /api/v1/skill-search': search,
     'GET /api/v1/agents': {
       status: 200,
       body: [{ handle: 'bolt', display_name: 'Bolt', color: '#F0A33A' }],
@@ -92,11 +107,45 @@ describe('SkillsView', () => {
     expect(screen.queryByRole('link', { name: /import jira/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'All' }));
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a skill' }), 'TRI');
+    await userEvent.type(screen.getByRole('searchbox', { name: /Find a skill/ }), 'TRI');
     expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
     await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.click(screen.getByRole('button', { name: 'MONI' }));
     expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
+  });
+
+  it('looks by what skills do in both tabs, the ones on the page only once', async () => {
+    const found = (slug: string, installed: boolean) => ({
+      slug,
+      name: slug,
+      description: `For ${slug}`,
+      kind: null,
+      installed,
+      pack: installed ? null : 'ponytail',
+      pack_name: installed ? null : 'Ponytail',
+      allowed: installed,
+      agents: [],
+      risk: null,
+      found: [],
+      why: `For ${slug}`,
+      words: [],
+    });
+    const items = [found('triage', true), found('review', false)];
+    const search = { status: 200, body: { items, by_meaning: true, indexing: false } };
+    setup([skill('triage', {})], '/', search);
+    await userEvent.type(await screen.findByRole('searchbox', { name: /Find a skill/ }), 'triage');
+    const similar = await screen.findByRole('region', { name: 'Like what you are looking for' });
+    expect(await within(similar).findAllByRole('listitem')).toHaveLength(1);
+    expect(within(similar).getByRole('link', { name: 'review' })).toBeVisible();
+
+    cleanup();
+    setup([skill('triage', {})], '/skills?tab=packs', search);
+    await userEvent.type(
+      await screen.findByRole('searchbox', { name: /Find in 1 skill/ }),
+      'triage',
+    );
+    const both = await screen.findByRole('region', { name: 'Like what you are looking for' });
+    expect(await within(both).findAllByRole('listitem')).toHaveLength(2);
   });
 
   it('says how to start when there are no skills', async () => {
