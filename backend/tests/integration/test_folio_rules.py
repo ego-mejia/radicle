@@ -6,7 +6,9 @@ import pytest
 from httpx import AsyncClient
 
 from tests.conftest import Actor, Team, new_ticket
-from tests.integration.folio_helpers import API, METADATA
+from tests.integration.folio_helpers import API, METADATA, agent_can_write
+from tests.mcp.conftest import McpFor, error_text, folio_mcp, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 RULE = {
     "title": "The theme is lost when you change section",
@@ -129,3 +131,44 @@ async def test_who_sees_a_rule_and_its_tickets(client: AsyncClient, board: Team,
     )
     assert r.status_code == 200, r.text
     assert (await listed(client, board.viewer))["items"] == []
+
+
+async def test_an_agent_finds_a_pattern_and_a_person_decides(
+    client: AsyncClient, board: Team, eng: str, mcp_for: McpFor
+) -> None:
+    await agent_can_write(client, board, "eng")
+    async with mcp_for(board.agent) as tickets:
+        found = payload(await tickets.call_tool("list_fixes", {"project": "PA"}))
+        assert [f["key"] for f in found["items"]] == ["PA-2", "PA-1"]
+        assert "comments" not in found["items"][0], "what is empty is left out"
+    async with folio_mcp(client, board.agent) as docs:
+        assert payload(await docs.call_tool("list_rules")) == {"rules": [], "waiting": []}
+        new = {k: v for k, v in RULE.items() if k != "title"}
+        assert "pattern" in error_text(await docs.call_tool("save_rule", {"space": "eng"} | new))
+        assert "one of them" in error_text(await docs.call_tool("save_rule", {}))
+        body = {"space": "eng", "pattern": RULE["title"]} | new
+        saved = payload(await docs.call_tool("save_rule", body))
+        assert saved["missing"] == ["owner"], "a page belongs to a person"
+        nobody = await docs.call_tool("save_rule", {"id": saved["id"], "owner": "nadie"})
+        assert "@nadie can't own a page" in error_text(nobody)
+        done = {"id": saved["id"], "owner": "fernando"}
+        assert payload(await docs.call_tool("save_rule", done))["missing"] == []
+        bad = await docs.call_tool("save_rule", {"id": saved["id"], "tickets": ["PA-404"]})
+        assert "PA-404 not found" in error_text(bad)
+        sent = {"id": saved["id"], "change_note": "Twice in a month."}
+        assert payload(await docs.call_tool("submit_for_publication", sent))["status"] == "pending"
+        [mine] = payload(await docs.call_tool("list_rules", {"project": "PA"}))["waiting"]
+        assert (mine["times"], mine["tickets"]) == (2, ["PA-1: the menu kept a copy", "PA-2"])
+
+    # It waits for who decides and for nobody else, and it is not a rule yet.
+    assert await listed(client, board.viewer) == {"items": [], "waiting": []}
+    [waiting] = (await listed(client, board.instance))["waiting"]
+    r = await client.post(
+        f"{API}/submissions/{waiting['submission_id']}/approve",
+        headers=board.instance.headers,
+        json={},
+    )
+    assert r.status_code == 201, r.text
+    [rule] = (await listed(client, board.viewer))["items"]
+    assert rule["title"] == RULE["title"]
+    assert (await listed(client, board.instance))["waiting"] == []
