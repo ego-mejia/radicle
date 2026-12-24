@@ -6,7 +6,6 @@ import type { DocNode } from '../DocContent/anchors';
 import { readingMinutes } from '../DocContent/anchors';
 import { DocEnvContext, type DocEnv } from '../DocContent/env';
 import { CoverArt } from '../CoverArt';
-import { RootsArt } from '../RootsArt';
 import * as S from './style';
 
 type Props = {
@@ -30,7 +29,11 @@ export function PublicArticle({ page, env: links }: Props) {
 
   return (
     <div>
-      <S.Cover>{cover ? <CoverArt cover={cover} /> : <RootsArt />}</S.Cover>
+      {cover && (
+        <S.Cover>
+          <CoverArt cover={cover} />
+        </S.Cover>
+      )}
       <S.Layout>
         <S.Article>
           {page.metadata.doc_type ? <S.Tag>{String(page.metadata.doc_type)}</S.Tag> : null}

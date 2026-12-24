@@ -29,7 +29,8 @@
     "you": "tú",
     "seeAll": "Ver todo",
     "yes": "Sí",
-    "no": "No"
+    "no": "No",
+    "done": "Listo"
   },
   "nav": {
     "projects": "Proyectos",
@@ -3086,7 +3087,52 @@
       "empty": "Este space todavía no tiene páginas. Escribe la primera."
     },
     "covers": {
-      "credit": "Foto de <author>{{author}}</author> en <site>Unsplash</site>"
+      "credit": "Foto de <author>{{author}}</author> en <site>Unsplash</site>",
+      "title": "Portada",
+      "add": "Agregar portada",
+      "change": "Cambiar portada",
+      "remove": "Quitar portada",
+      "upload": "Arrastra una imagen o da clic para elegirla",
+      "uploading": "Subiendo…",
+      "tab": {
+        "color": "Colores",
+        "gradient": "Degradados",
+        "gallery": "Galería",
+        "upload": "Subir",
+        "unsplash": "Unsplash"
+      },
+      "names": {
+        "color-ink": "Tinta",
+        "color-lime": "Lima",
+        "color-moss": "Musgo",
+        "color-teal": "Turquesa",
+        "color-blue": "Azul",
+        "color-violet": "Violeta",
+        "color-magenta": "Magenta",
+        "color-orange": "Naranja",
+        "gradient-lime": "Lima",
+        "gradient-sea": "Mar",
+        "gradient-grape": "Uva",
+        "gradient-dusk": "Atardecer",
+        "gradient-forest": "Bosque",
+        "gradient-night": "Noche",
+        "gradient-dawn": "Amanecer",
+        "gradient-ember": "Brasa",
+        "gallery-hills": "Colinas",
+        "gallery-sea": "Mar",
+        "gallery-sunset": "Atardecer",
+        "gallery-stripes": "Franjas",
+        "gallery-night": "Noche",
+        "gallery-leaves": "Hojas"
+      },
+      "unsplash": {
+        "label": "Buscar fotos en Unsplash",
+        "placeholder": "montañas, ciudad, naturaleza…",
+        "search": "Buscar",
+        "none": "No hay fotos de \"{{query}}\". Prueba con otra palabra.",
+        "by": "Foto de {{author}}",
+        "note": "Fotos libres de Unsplash. La portada muestra el crédito del autor y la foto se carga desde Unsplash."
+      }
     },
     "decisionsTable": {
       "topic": "Tema",
@@ -3467,6 +3513,19 @@
       "sent": "Hecho",
       "failed": "Falló",
       "skipped": "Omitido"
+    },
+    "unsplash": {
+      "title": "Unsplash",
+      "help": "Fotos libres para las portadas de Docs. Apagado hasta que pongas la llave de acceso de tu app en Unsplash.",
+      "on": "Encendido",
+      "off": "Apagado",
+      "key": "Llave de acceso",
+      "keySaved": "Guardada, escribe otra para cambiarla",
+      "app": "Nombre de la app en Unsplash",
+      "remove": "Quitar la llave",
+      "saved": "Unsplash guardado",
+      "privacy": "Radicle guarda la llave cifrada. Quien abre una página con portada de Unsplash carga esa foto desde Unsplash, que ve su IP.",
+      "getKey": "Conseguir una llave"
     }
   },
   "plugins": {
@@ -3539,10 +3598,18 @@
       "drop": "Suelta el archivo .radicle para importarlo",
       "openHint": "Importa un agente, un skill o un prompt de otro Radicle. También puedes soltar el archivo en la app.",
       "title": "Importar {{file}}",
-      "kind": { "agent": "Agente", "skill": "Skill", "prompt": "Prompt" },
+      "kind": {
+        "agent": "Agente",
+        "skill": "Skill",
+        "prompt": "Prompt"
+      },
       "from": "hecho con Radicle {{version}}",
       "brings": "Qué trae",
-      "action": { "create": "Nuevo", "update": "Se actualiza", "unchanged": "Ya está" },
+      "action": {
+        "create": "Nuevo",
+        "update": "Se actualiza",
+        "unchanged": "Ya está"
+      },
       "version": {
         "create": "la v{{n}} va a Por aprobar",
         "update": "la v{{n}} va a Por aprobar",
