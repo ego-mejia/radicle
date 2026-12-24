@@ -3538,7 +3538,9 @@
       "label": "Árbol"
     },
     "diff": {
-      "label": "Cambios"
+      "label": "Cambios",
+      "same_one": "Ver {{count}} línea que sigue igual",
+      "same_other": "Ver {{count}} líneas que siguen igual"
     },
     "pipeline": {
       "label": "Flujo",

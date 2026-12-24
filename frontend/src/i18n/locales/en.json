@@ -3538,7 +3538,9 @@
       "label": "Tree"
     },
     "diff": {
-      "label": "Changes"
+      "label": "Changes",
+      "same_one": "Show {{count}} line that stays the same",
+      "same_other": "Show {{count}} lines that stay the same"
     },
     "pipeline": {
       "label": "Pipeline",

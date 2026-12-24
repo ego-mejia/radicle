@@ -52,3 +52,17 @@ export const Head = styled.header`
     color: ${({ theme }) => theme.color.textMuted};
   }
 `;
+
+/** One file of a skill, folded unless it is the first. */
+export const File = styled.details`
+  min-width: 0;
+
+  summary {
+    width: fit-content;
+    margin-bottom: 6px;
+    font-family: ${({ theme }) => theme.fonts.mono};
+    font-size: ${({ theme }) => theme.fontSize.sm};
+    font-weight: 600;
+    cursor: pointer;
+  }
+`;
