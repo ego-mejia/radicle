@@ -3631,7 +3631,35 @@
         "agent": "Descarga a {{name}} como archivo .radicle, con su prompt y sus skills, para importarlo en otro Radicle",
         "skill": "Descarga este skill como archivo .radicle para importarlo en otro Radicle",
         "prompt": "Descarga el prompt en uso de {{name}} como archivo .radicle para importarlo en otro Radicle"
-      }
+      },
+      "open": "Importar .radicle",
+      "openHint": "Importa un agente, un skill o un prompt de otro Radicle. También puedes soltar el archivo en la app.",
+      "title": "Importar {{file}}",
+      "kind": { "agent": "Agente", "skill": "Skill", "prompt": "Prompt" },
+      "from": "hecho con Radicle {{version}}",
+      "brings": "Qué trae",
+      "action": { "create": "Nuevo", "update": "Se actualiza", "unchanged": "Ya está" },
+      "version": {
+        "create": "la v{{n}} va a Por aprobar",
+        "update": "la v{{n}} va a Por aprobar",
+        "unchanged": "igual a la v{{n}}"
+      },
+      "noToken": "sin token todavía: créalo en su página",
+      "extras": "+{{tasks}} tareas · +{{cases}} casos de evaluación",
+      "warnings": {
+        "unknown_tools": "Estas herramientas del MCP no existen en este Radicle y el agente no las tendrá: {{items}}.",
+        "permissions_kept": "El agente ya existe: sus permisos del MCP aquí no cambian. Cámbialos en su página.",
+        "too_many_tasks": "{{items}} tareas fijas no caben (máximo 30) y se quedan fuera."
+      },
+      "note": "Todo lo que trae espera en Por aprobar: importar no aprueba nada.",
+      "files_one": "{{count}} archivo",
+      "files_other": "{{count}} archivos",
+      "agent": "Para el agente",
+      "agentHint": "Un prompt va al agente con su handle, o al que elijas.",
+      "pick": "Elige un agente",
+      "import": "Importar",
+      "nothing": "Nada nuevo",
+      "imported": "{{name}} ya está en Por aprobar"
     },
     "tabs": {
       "label": "Secciones del agente",
