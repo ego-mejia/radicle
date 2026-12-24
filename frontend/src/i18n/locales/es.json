@@ -947,7 +947,18 @@
       "secret": "Secret"
     },
     "webhookOnce": "El secreto solo se ve esta vez. Si lo pierdes, crea otro.",
-    "webhookDone": "Ya los pegué"
+    "webhookDone": "Ya los pegué",
+    "ticketNone": "Sin issues ni PRs todavía.",
+    "openIssue": "Abrir issue en GitHub",
+    "linkExisting": "Ligar uno que ya existe",
+    "linkToTicket": "Ligar un issue o PR a {{key}}",
+    "unlink": "Quitar #{{number}} del ticket",
+    "public": "{{repo}} es público: cualquiera en internet va a leer este texto.",
+    "issueTitle": "Título",
+    "issueBody": "Texto",
+    "issueHint": "Se publica en {{repo}} con la cuenta de {{login}}.",
+    "publish": "Publicar issue",
+    "openedToast": "El issue #{{number}} quedó abierto y ligado."
   },
   "tagCatalog": {
     "title": "Catálogo de tags",
