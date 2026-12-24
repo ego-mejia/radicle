@@ -106,6 +106,8 @@ más rápido
 
 ::waves{project=PA milestone=V1 view=load}
 
+::view{id=7c9e6679-7425-40de-944b-e07fc1f90ae7 range=month title="Mi avance"}
+
 ::embed{url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="La demo"}
 
 ---

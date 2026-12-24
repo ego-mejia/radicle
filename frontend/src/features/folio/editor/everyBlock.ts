@@ -127,6 +127,11 @@ export const EVERY_BLOCK: JSONContent = {
     node('ticketTable', { rql: 'project = PA AND status != Done', title: 'Pendientes', limit: 10 }),
     node('ticketProgress', { title: 'Avance de la fase' }),
     node('milestoneWaves', { project: 'PA', milestone: 'V1', view: 'load' }),
+    node('customView', {
+      customView: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+      range: 'month',
+      title: 'Mi avance',
+    }),
     node('horizontalRule'),
     p(t('Fin')),
   ],

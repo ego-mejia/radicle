@@ -21,7 +21,7 @@ _md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"
 _OPEN = re.compile(r"^(:{3,})(panel|expand|columns|column|compare|side)(\{.*\})?\s*$")
 _CLOSE = re.compile(r"^:{3,}\s*$")
 _LEAF = re.compile(
-    r"^::(file|video|pages|database|whiteboard|calendar|plugin|embed|tickets|progress|waves)(\{.*\})\s*$"
+    r"^::(file|video|pages|database|whiteboard|calendar|plugin|embed|tickets|progress|waves|view)(\{.*\})\s*$"
 )
 _INFO = re.compile(r"^(?P<name>[\w-]+)\s*(?P<attrs>\{.*\})?\s*$")
 _ACTION = re.compile(r"^::task\[(?P<label>.*)\](?P<attrs>\{[^}]*\})?\s*$")
@@ -551,6 +551,13 @@ def _convert(items: list[Any], parent: str = "doc") -> list[Node]:
                 if attrs.get("view") in ("waves", "load"):
                     plan["view"] = attrs["view"]
                 out.append({"type": "milestoneWaves", "attrs": plan})
+            elif name == "view" and attrs.get("id"):
+                view = {"customView": attrs["id"]}
+                if attrs.get("range") in ("week", "month"):
+                    view["range"] = attrs["range"]
+                if attrs.get("title"):
+                    view["title"] = attrs["title"][:200]
+                out.append({"type": "customView", "attrs": view})
             elif name == "whiteboard" and attrs.get("id"):
                 out.append({"type": "whiteboard", "attrs": {"whiteboard": attrs["id"]}})
             elif name == "plugin" and "/" in attrs.get("id", ""):

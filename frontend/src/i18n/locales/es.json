@@ -2635,6 +2635,7 @@
         "ticketTable": "Tabla de tickets",
         "ticketProgress": "Avance de tickets",
         "milestoneWaves": "Olas de un milestone",
+        "customView": "Vista guardada",
         "calendar": "Calendario"
       },
       "actionItem": {
@@ -2657,6 +2658,7 @@
         "items": "Agrega al menos un hito.",
         "label": "Elige el label cuyas páginas lista.",
         "rql": "Escribe la consulta de tickets (RQL) para verlos.",
+        "view": "Elige qué vista guardada muestra.",
         "milestone": "Elige el proyecto y el milestone cuyas olas muestra."
       },
       "panel": {
@@ -3895,6 +3897,16 @@
       "open": "Abrir",
       "writers": "Quién escribe",
       "noWriters": "Por ahora, solo los admins del espacio."
+    },
+    "savedView": {
+      "view": "Vista",
+      "pick": "Elige una vista guardada…",
+      "range": "Se abre en",
+      "default": "Como se guardó",
+      "title": "Título",
+      "open": "Abrir la vista",
+      "failed": "No se pudo cargar esta vista.",
+      "gone": "Esta vista se borró o no la compartieron contigo."
     },
     "waves": {
       "project": "Proyecto",

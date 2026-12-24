@@ -2635,6 +2635,7 @@
         "ticketTable": "Ticket table",
         "ticketProgress": "Ticket progress",
         "milestoneWaves": "Milestone waves",
+        "customView": "Saved view",
         "calendar": "Calendar"
       },
       "actionItem": {
@@ -2657,6 +2658,7 @@
         "items": "Add at least one milestone.",
         "label": "Choose the label whose pages it lists.",
         "rql": "Write the tickets query (RQL) to show them.",
+        "view": "Choose which saved view it shows.",
         "milestone": "Choose the project and the milestone whose waves it shows."
       },
       "panel": {
@@ -3895,6 +3897,16 @@
       "open": "Open",
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
+    },
+    "savedView": {
+      "view": "View",
+      "pick": "Choose a saved view…",
+      "range": "Opens in",
+      "default": "As it was saved",
+      "title": "Title",
+      "open": "Open the view",
+      "failed": "Couldn't load this view.",
+      "gone": "This view was deleted, or it wasn't shared with you."
     },
     "waves": {
       "project": "Project",
