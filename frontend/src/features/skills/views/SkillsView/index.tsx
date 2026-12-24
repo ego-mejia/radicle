@@ -10,6 +10,7 @@ import { Tabs } from '../../../../components/ui/Tabs';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
 import { ImportButton } from '../../../agents/components/ImportButton';
 import { NewSkillForm } from '../../components/NewSkillForm';
+import { PackDetail } from '../../components/PackDetail';
 import { PackGrid } from '../../components/PackGrid';
 import { SkillList } from '../../components/SkillList';
 import { skillState, type SkillState } from '../../lib/status';
@@ -19,7 +20,7 @@ import * as S from './style';
 export function SkillsView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { tab } = useSearch({ strict: false });
+  const { tab, pack } = useSearch({ strict: false });
   const [adding, setAdding] = useState(false);
   const { data: skills, isPending } = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
 
@@ -61,7 +62,7 @@ export function SkillsView() {
           void navigate({ to: '/skills', search: id === 'packs' ? { tab: 'packs' } : {} })
         }
       />
-      {packs ? <PackGrid /> : <SkillList skills={all} />}
+      {!packs ? <SkillList skills={all} /> : pack ? <PackDetail id={pack} /> : <PackGrid />}
     </S.Page>
   );
 }
