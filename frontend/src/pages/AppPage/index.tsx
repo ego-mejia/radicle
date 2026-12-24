@@ -12,6 +12,7 @@ import { ShortcutsContext } from '../../contexts/shortcuts';
 import { useHotkey } from '../../hooks/useHotkey';
 import { useApplyPreferences } from '../../hooks/useApplyPreferences';
 import { useSuiteShortcuts } from '../../hooks/useSuiteShortcuts';
+import { useTimeZone } from '../../hooks/useTimeZone';
 import { GlobalShortcuts } from './components/GlobalShortcuts';
 import { Topbar } from './components/Topbar';
 import * as S from './style';
@@ -20,6 +21,7 @@ import * as S from './style';
 export function AppPage() {
   const { t } = useTranslation();
   const prefs = useApplyPreferences();
+  useTimeZone();
   const params = useParams({ strict: false }) as { key?: string };
   const routeProject =
     params.key && !params.key.includes('-') ? params.key : params.key?.split('-')[0];

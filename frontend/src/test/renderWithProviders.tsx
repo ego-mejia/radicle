@@ -22,6 +22,8 @@ export const ME: Me = {
   auth_source: 'local',
   mcp_tools: null,
   created_at: '2026-10-18T10:00:00Z',
+  // The one the tests run in: the shell has nothing to save (useTimeZone).
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   has_password: true,
   desktop: false,
   projects: [{ key: 'PA', name: 'ProyectoA', role: 'member', permissions: MEMBER_PERMISSIONS }],
