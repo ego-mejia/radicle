@@ -3967,6 +3967,58 @@
       "title": "Kit de bloques",
       "subtitle": "Los bloques con los que se arman las páginas de Docs y las vistas en el chat. Los agentes los llenan con datos y los mismos componentes los dibujan aquí y allá."
     },
+    "builder": {
+      "ranges": {
+        "week": "Semana",
+        "month": "Mes"
+      },
+      "titleHint": "Vacío para usar uno que le quede",
+      "queryHint": "RQL: solo estos tickets, por ejemplo type = bug",
+      "only": {
+        "week": "Solo en semana",
+        "month": "Solo en mes"
+      },
+      "fields": {
+        "metrics": "Cifras",
+        "columns": "Columnas",
+        "metric": "Cifra",
+        "split": "Apilar por",
+        "x": "Cada punto es",
+        "by": "Por",
+        "rows": "Una fila por",
+        "title": "Título",
+        "text": "Texto",
+        "query": "Tickets",
+        "only": "Cuándo se ve"
+      },
+      "none": {
+        "split": "Sin apilar",
+        "only": "En semana y mes"
+      },
+      "metrics": {
+        "closed": "Cerrados",
+        "created": "Creados",
+        "open": "Abiertos",
+        "late": "Atrasados",
+        "on_time": "A tiempo",
+        "hours": "Horas"
+      },
+      "by": {
+        "kind": "Personas y agentes",
+        "assignee": "Responsable",
+        "area": "Área",
+        "project": "Proyecto",
+        "milestone": "Milestone",
+        "type": "Tipo",
+        "priority": "Prioridad",
+        "tag": "Tag"
+      },
+      "periods": {
+        "day": "Un día",
+        "week": "Una semana",
+        "month": "Un mes"
+      }
+    },
     "app": {
       "waiting": "Esperando el kit de bloques…"
     }
