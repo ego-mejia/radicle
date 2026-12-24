@@ -13,6 +13,7 @@ from radicle.docket.mcp.tools import (
     planning,
     skills,
     sprints,
+    tags,
     time,
     views,
     work,
@@ -26,6 +27,7 @@ def register(server: MCPServer) -> None:
     for module in (
         core,
         context,
+        tags,
         files,
         time,
         bulk,

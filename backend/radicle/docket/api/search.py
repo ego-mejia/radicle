@@ -19,7 +19,7 @@ from radicle.docket.query.fields import (
     SORT_FIELDS,
     custom_field,
 )
-from radicle.docket.services import custom_fields, search
+from radicle.docket.services import custom_fields, search, tag_catalog
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
 
@@ -109,6 +109,7 @@ async def search_fields(
             .order_by(func.count().desc(), tag_rows.c.tag)
             .limit(30)
         )
+        catalog = (await tag_catalog.catalog(db, access.project)).entries
         custom = []
         for d in await custom_fields.list_fields(db, pid):
             f = custom_field(d.key, d.field_type.value)
@@ -129,7 +130,8 @@ async def search_fields(
             areas=list(areas),
             milestones=list(milestones),
             handles=list(handles),
-            tags=list(tags),
+            tags=list(dict.fromkeys([*(e.tag for e in catalog), *tags])),
+            tag_descriptions={e.tag: e.description for e in catalog if e.description},
             custom_fields=custom,
         )
     return SearchFields(

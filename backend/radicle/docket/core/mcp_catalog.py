@@ -9,6 +9,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "get_project",
         "get_ticket_schema",
         "get_project_context",
+        "get_tag_catalog",
     ),
     "find_work": (
         "search_tickets",
@@ -53,6 +54,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "add_repo",
         "update_repo",
         "remove_repo",
+        "set_tag_catalog",
         "create_milestone",
         "update_milestone",
         "list_boards",
@@ -117,6 +119,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "get_project",
         "get_ticket_schema",
         "get_project_context",
+        "get_tag_catalog",
         "search_tickets",
         "my_tickets",
         "list_filters",
