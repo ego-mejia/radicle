@@ -4,7 +4,7 @@ from pydantic import Field
 
 from radicle.docket.api.schemas.tickets import StatusRef, UserRef
 from radicle.docket.db.models import FlowRunStatus, FlowStepStatus, TicketType
-from radicle.platform.api.schemas import Output
+from radicle.platform.api.schemas import Input, Output
 
 
 class LoadOut(Output):
@@ -68,3 +68,31 @@ class MilestoneWavesOut(Output):
     waves: list[WaveOut]
     links: list[WaveLinkOut] = Field(description="Which ticket blocks which, inside the milestone")
     blocks: list[dict[str, Any]] = Field(description="The same, as blocks of the UI kit")
+
+
+class PlanTicketIn(Input):
+    title: str
+    type: TicketType = Field(default=TicketType.task, description="task or bug")
+    description_md: str = ""
+    area: str | None = Field(default=None, description="Area name; tasks and bugs need one")
+    estimate_hours: float | None = None
+    agent_minutes: int | None = Field(default=None, description="Likely minutes with agents")
+    agent_minutes_max: int | None = None
+    tags: list[str] = Field(default_factory=list)
+    parallel: bool = Field(
+        default=False,
+        description="It goes at the same time as the ticket before it; otherwise it waits for it",
+    )
+
+
+class PlanIn(Input):
+    tickets: list[PlanTicketIn] = Field(description="In order, up to 50")
+    first_wave: int | None = Field(
+        default=None,
+        description="Where the first ones go when the milestone already has waves; null is 1",
+    )
+
+
+class PlanOut(Output):
+    tickets: list[WaveTicketOut]
+    waves: dict[str, int] = Field(description="The wave of each new ticket, by key")
