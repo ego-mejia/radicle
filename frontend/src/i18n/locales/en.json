@@ -2501,8 +2501,6 @@
       "verifyDays": "Days a verification lasts",
       "verifyDaysHint": "After this many days a Verified page turns Outdated and its owner is told (1 to 730).",
       "saved": "Settings saved",
-      "ai": "Editor AI",
-      "aiHint": "Summarize, rewrite and suggest metadata while writing in this space.",
       "readers": "Name readers in page analytics",
       "readersHint": "Page owners and space admins see who read each page, not only how many."
     },
@@ -2723,12 +2721,6 @@
         "choose": "Choose a whiteboard",
         "none": "No whiteboards you can see yet."
       }
-    },
-    "ai": {
-      "suggesting": "The AI is suggesting metadata…",
-      "suggestions": "AI suggestions",
-      "use": "Use the suggested {{field}}",
-      "useShort": "Use"
     },
     "tickets": {
       "restricted": "Restricted ticket",
