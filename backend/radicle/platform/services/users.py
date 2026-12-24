@@ -148,15 +148,24 @@ async def create_agent(
     token_name: str,
     mcp_tools: list[str] | None = None,
 ) -> tuple[User, auth.IssuedToken]:
+    user = await create_agent_user(
+        db, handle=handle, display_name=display_name, mcp_tools=mcp_tools
+    )
+    issued = await auth.issue_token(db, user, token_name)
+    return user, issued
+
+
+async def create_agent_user(
+    db: AsyncSession, *, handle: str, display_name: str, mcp_tools: list[str] | None = None
+) -> User:
+    """An agent without a token: an admin issues one to connect it."""
     user = User(
         handle=normalize_handle(handle),
         display_name=normalize_display_name(display_name),
         kind=UserKind.agent,
         mcp_tools=check_mcp_tools(mcp_tools),
     )
-    user = await _insert(db, user)
-    issued = await auth.issue_token(db, user, token_name)
-    return user, issued
+    return await _insert(db, user)
 
 
 async def _insert(db: AsyncSession, user: User) -> User:
