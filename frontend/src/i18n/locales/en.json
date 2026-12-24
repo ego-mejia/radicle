@@ -1194,6 +1194,24 @@
     },
     "truncated": "Showing the first 2,000 tickets. Narrow the query."
   },
+  "planning": {
+    "subtitle": "{{projects}}. Rows of projects you cannot see never show.",
+    "allProjects": "All your projects",
+    "project": "Project",
+    "sprint": "Sprint",
+    "dates": "Dates",
+    "progress": "Progress",
+    "remaining": "Left",
+    "doneOf": "{{done}} of {{total}}",
+    "span": "{{start}} to {{end}}",
+    "noDate": "No date",
+    "state": {
+      "active": "Active",
+      "future": "Next"
+    },
+    "noSprints": "No active or upcoming sprints",
+    "noSprintsText": "Sprints live on a project's scrum board."
+  },
   "reports": {
     "title": "Reports",
     "groups": {

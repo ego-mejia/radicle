@@ -330,6 +330,8 @@ const planningRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/planning',
   component: PlanningView,
+  // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
+  validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
 });
 
 const promptsRoute = createRoute({

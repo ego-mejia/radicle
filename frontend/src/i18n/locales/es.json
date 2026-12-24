@@ -1194,6 +1194,24 @@
     },
     "truncated": "Se muestran los primeros 2,000 tickets. Acota la consulta."
   },
+  "planning": {
+    "subtitle": "{{projects}}. Quien no ve un proyecto no ve sus filas.",
+    "allProjects": "Todos tus proyectos",
+    "project": "Proyecto",
+    "sprint": "Sprint",
+    "dates": "Fechas",
+    "progress": "Avance",
+    "remaining": "Falta",
+    "doneOf": "{{done}} de {{total}}",
+    "span": "{{start}} a {{end}}",
+    "noDate": "Sin fecha",
+    "state": {
+      "active": "Activo",
+      "future": "Siguiente"
+    },
+    "noSprints": "No hay sprints activos ni próximos",
+    "noSprintsText": "Los sprints viven en el board Scrum de un proyecto."
+  },
   "reports": {
     "title": "Reportes",
     "groups": {
