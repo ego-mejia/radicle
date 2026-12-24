@@ -1,8 +1,9 @@
 import { api, unwrap } from './client';
-import type { TagEntry } from './types';
+import type { TagDraft, TagEntry } from './types';
 
 export const tagKeys = {
   catalog: (key: string) => ['tag-catalog', key.toUpperCase()] as const,
+  suggest: (key: string, draft: TagDraft) => ['tag-suggest', key.toUpperCase(), draft] as const,
 };
 
 const path = (key: string) => ({ params: { path: { key } } });
@@ -18,5 +19,12 @@ export async function putTagCatalog(key: string, entries: TagEntry[]) {
       ...path(key),
       body: { entries, mode: 'replace' },
     }),
+  );
+}
+
+/** Tags whose checked rules the ticket meets, and how each rule fares. */
+export async function suggestTags(key: string, draft: TagDraft) {
+  return unwrap(
+    await api.POST('/api/v1/projects/{key}/tag-catalog/suggest', { ...path(key), body: draft }),
   );
 }
