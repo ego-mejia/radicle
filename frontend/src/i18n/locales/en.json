@@ -1924,7 +1924,9 @@
       "notes": {
         "multilingual-e5-small": "Fast, good in Spanish",
         "multilingual-e5-base": "More accurate, heavier",
-        "paraphrase-multilingual-minilm": "The lightest, best with short texts"
+        "paraphrase-multilingual-minilm": "The lightest, best with short texts",
+        "ollama-qwen3-embedding-4b": "Finds the most. For a powerful computer",
+        "ollama-embeddinggemma": "Light, for any computer"
       },
       "download": "Download",
       "queued": "Queued, it starts in a moment",
@@ -1949,7 +1951,21 @@
       "reembedding": "Recalculating vectors",
       "upToDate": "Vectors up to date",
       "progress": "{{done}} of {{total}} sections",
-      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model."
+      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model.",
+      "ollama": {
+        "title": "With your Ollama",
+        "help": "If you use Ollama, it can run a better model on this same computer. Radicle only asks it for embeddings: it never downloads a model there nor starts Ollama, and your docs stay here.",
+        "use": "Use the Ollama on this computer",
+        "address": "Ollama's address",
+        "addressHint": "Only this computer. If Radicle runs in Docker: http://host.docker.internal:11434",
+        "check": "Check",
+        "missing": "Not in your Ollama yet. In a terminal, run",
+        "copy": "Copy {{command}}",
+        "stop": "Stop using it",
+        "stopped": "Search no longer uses {{name}}. It is still in your Ollama.",
+        "silent": "Ollama isn't answering at {{url}}. Open the Ollama app and press Check. Meanwhile search works by words.",
+        "refused": "Radicle only accepts the Ollama of this computer. Write an address like http://127.0.0.1:11434."
+      }
     },
     "homeEditor": {
       "title": "Home",

@@ -12,6 +12,7 @@ import {
 import { ModelRow } from './components/ModelRow';
 import { ModelTable } from './components/ModelTable';
 import { ModelTrial } from './components/ModelTrial';
+import { OllamaCard } from './components/OllamaCard';
 import { Reembedding } from './components/Reembedding';
 import * as S from './style';
 
@@ -23,7 +24,7 @@ function busy(data?: Models): boolean {
 }
 
 /** Docs admin, search models (RAD-203): pick, download, try and switch the local model
- * that search by meaning runs on this machine. */
+ * that search by meaning runs on this machine, or let its Ollama run one (RAD-216). */
 export function SearchModels() {
   const { t } = useTranslation();
   const [trying, setTrying] = useState<string | null>(null);
@@ -38,18 +39,34 @@ export function SearchModels() {
     return <LoadFailed error={models.error} notFound={notFound} onRetry={retry} />;
   }
   if (!models.data) return <PageSpinner />;
-  const { embedded } = models.data;
+  const { embedded, active } = models.data;
   const tried = models.data.models.find((m) => m.id === trying && m.state === 'ready');
+  const inUse = models.data.models.find((m) => m.id === active);
+  /** The trial and the progress sit in the card of the model they are about. */
+  const about = (runner: string) => (
+    <>
+      {tried?.runner === runner && (
+        <ModelTrial key={tried.id} model={tried} onClose={() => setTrying(null)} />
+      )}
+      {embedded && inUse?.runner === runner && <Reembedding embedded={embedded} />}
+    </>
+  );
   return (
-    <SettingsCard title={t('folio.searchModels.title')} help={t('folio.searchModels.help')}>
-      <ModelTable>
-        {models.data.models.map((m) => (
-          <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
-        ))}
-      </ModelTable>
-      {tried && <ModelTrial model={tried} onClose={() => setTrying(null)} />}
-      {embedded && <Reembedding embedded={embedded} />}
-      <S.Note>{t('folio.searchModels.switchNote')}</S.Note>
-    </SettingsCard>
+    <S.Stack>
+      <SettingsCard title={t('folio.searchModels.title')} help={t('folio.searchModels.help')}>
+        <ModelTable>
+          {models.data.models
+            .filter((m) => m.runner !== 'ollama')
+            .map((m) => (
+              <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
+            ))}
+        </ModelTable>
+        {about('radicle')}
+        <S.Note>{t('folio.searchModels.switchNote')}</S.Note>
+      </SettingsCard>
+      <OllamaCard data={models.data} onTry={setTrying}>
+        {about('ollama')}
+      </OllamaCard>
+    </S.Stack>
   );
 }
