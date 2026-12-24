@@ -2,6 +2,7 @@
 
 export type Source =
   | { kind: 'projects' }
+  | { kind: 'branches' }
   | { kind: 'waves' | 'load'; project: string; milestone: string }
   | { kind: 'ticket' | 'map'; ticket: string };
 
@@ -19,7 +20,7 @@ export const sameSource = (a: Source, b: Source): boolean => sourceId(a) === sou
 
 /** What a view shows, as text: two views of the same thing are one view. */
 export function sourceId(source: Source): string {
-  if (source.kind === 'projects') return 'projects';
+  if (source.kind === 'projects' || source.kind === 'branches') return source.kind;
   return 'ticket' in source
     ? JSON.stringify([source.kind, source.ticket])
     : JSON.stringify([source.kind, source.project, source.milestone]);
@@ -28,7 +29,7 @@ export function sourceId(source: Source): string {
 /** null when it is not something this version draws. */
 export function readSource(value: unknown): Source | null {
   const { kind, project, milestone, ticket } = (value ?? {}) as Record<string, unknown>;
-  if (kind === 'projects') return { kind };
+  if (kind === 'projects' || kind === 'branches') return { kind };
   if ((kind === 'waves' || kind === 'load') && typeof project === 'string') {
     return typeof milestone === 'string' ? { kind, project, milestone } : null;
   }

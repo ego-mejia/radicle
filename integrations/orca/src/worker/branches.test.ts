@@ -2,11 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, assert, beforeEach, test } from 'orca/testing';
+import { afterEach, assert, beforeEach, mockHost, mountWorker, test } from 'orca/testing';
+import * as main from '../worker';
 import { ticketIn, readBranches } from './branches';
+import { fakeRadicle, type FakeRadicle } from './fakeRadicle';
 import { gitIn, linesOf } from './git';
 
 let folder = '';
+let radicle: FakeRadicle | undefined;
 
 const git = (...args: string[]) =>
   execFileSync('git', ['-C', folder, ...args], {
@@ -43,6 +46,8 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await rm(folder, { recursive: true });
+  await radicle?.close();
+  radicle = undefined;
 });
 
 test('reads the lines of a change and the ticket a text is about', () => {
@@ -101,4 +106,42 @@ test('leaves out old branches and those squashed into the trunk', async () => {
   );
   const nextMonth = Date.now() + 30 * 86_400_000;
   assert.deepEqual((await readBranches(gitIn(folder), [], nextMonth))?.groups, []);
+});
+
+test('takes the project on screen and the titles of Radicle', async () => {
+  git('switch', '-q', '-c', 'fix/pa-4');
+  await commit('fix: reload', 'reload.txt');
+  radicle = await fakeRadicle({
+    'GET /projects': {
+      body: { items: [{ key: 'PA', name: 'Pagos', open_tickets: 1 }], next_cursor: null },
+    },
+    'GET /tickets': {
+      body: { items: [{ key: 'PA-4', title: 'El cupón se pierde' }], next_cursor: null },
+    },
+  });
+  const secrets = { connection: JSON.stringify({ url: radicle.url, token: 'rdc_good' }) };
+  const at = async (workspace: { path: string; hostId: string } | null) => {
+    const focused = { workspaceId: 'w1', branch: 'main', displayName: 'tienda', terminals: [] };
+    const known = { id: 'w1', kind: 'worktree', name: 'tienda', branch: 'main', ...workspace };
+    const host = mockHost({
+      secrets,
+      results: {
+        'workspace.readContext': workspace && focused,
+        'workspace.list': { workspaces: workspace ? [known] : [], truncated: false },
+      },
+    });
+    const worker = await mountWorker(main, { host });
+    const answer = await worker.request('branches.list');
+    assert.ok(answer.ok);
+    return answer.data;
+  };
+  const found = await at({ path: folder, hostId: 'local' });
+  assert.ok(found.kind === 'branches');
+  assert.deepEqual(
+    found.groups[0]?.rows.map(({ key, title }) => [key, title]),
+    [['PA-4', 'El cupón se pierde']],
+  );
+  assert.deepEqual(await at(null), { kind: 'nowhere' });
+  assert.deepEqual(await at({ path: folder, hostId: 'ssh-1' }), { kind: 'remote' });
+  assert.deepEqual(await at({ path: tmpdir(), hostId: 'local' }), { kind: 'none' });
 });
