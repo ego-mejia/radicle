@@ -10,6 +10,7 @@ from radicle.folio.mcp.server import server as folio_server
 from tests.conftest import Team, new_ticket
 from tests.integration.folio_helpers import API, METADATA, agent_can_write
 from tests.mcp.conftest import folio_mcp, payload
+from tests.mcp.test_folio_mcp_docs_prompts import DOCS_ARGS
 
 ARGS = {
     "weekly_changes_post": {"space": "eng", "since": "v1.4", "repo": "radicle"},
@@ -25,7 +26,7 @@ ARGS = {
 async def test_each_prompt_is_listed_and_renders(client: AsyncClient, team: Team) -> None:
     async with folio_mcp(client, team.agent) as folio:
         listed = {p.name: p for p in (await folio.list_prompts()).prompts}
-        assert set(listed) == set(ARGS)
+        assert set(listed) == set(ARGS) | set(DOCS_ARGS)
         for name, args in ARGS.items():
             text = (await folio.get_prompt(name, args)).messages[0].content.text  # type: ignore[union-attr]
             assert "submit_for_publication" in text and '"eng"' in text
@@ -42,7 +43,7 @@ async def test_prompts_name_only_real_tools() -> None:
     tools = {t.name for t in await folio_server.list_tools()}
     tools |= {t.name for t in await docket_server.list_tools()}
     for prompt in await folio_server.list_prompts():
-        args = ARGS[prompt.name]
+        args = (ARGS | DOCS_ARGS)[prompt.name]
         text = (await folio_server.get_prompt(prompt.name, args)).messages[0].content.text  # type: ignore[union-attr]
         named = set(re.findall(r"`([a-z_]+)`", text))
         assert named, prompt.name
