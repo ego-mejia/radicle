@@ -37,7 +37,7 @@ describe('the flows page', () => {
     expect(card).toHaveTextContent('v1 published');
     expect(card).toHaveTextContent('Draft v2');
     fireEvent.click(within(card).getByRole('button', { name: 'Use' }));
-    expect(await screen.findByRole('dialog', { name: 'Use Ship a feature' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Run Ship a feature' })).toBeInTheDocument();
   });
 
   it('starts one from a ready-made flow, without repeating a slug', async () => {
