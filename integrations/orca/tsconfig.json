@@ -1,0 +1,19 @@
+{
+  "extends": "./.orca/types/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": [".orca/types", "../../frontend/node_modules/@types"],
+    "types": [
+      "orca",
+      "orca-host",
+      "orca-frame",
+      "orca-worker",
+      "orca-services",
+      "orca-testing",
+      "node"
+    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "preserveSymlinks": false,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["src"]
+}

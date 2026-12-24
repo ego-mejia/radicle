@@ -1,0 +1,79 @@
+#wall,
+#view {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--track) transparent;
+}
+#wall {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--fg) 14%, transparent) 1.1px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+}
+#cards {
+  position: relative;
+}
+#cards .card {
+  position: absolute;
+  width: 316px;
+  margin: 0;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+#cards .card.moving {
+  z-index: 4;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+}
+#cards header {
+  cursor: grab;
+  touch-action: none;
+}
+#view {
+  padding: 18px 24px 40px;
+}
+#large {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+#large .detail {
+  max-width: 640px;
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.top h1 {
+  flex: 1;
+  min-width: 120px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.top .back {
+  margin: 0 2px 0 -6px;
+}
+@media (max-width: 620px) {
+  #view {
+    padding: 14px 12px 30px;
+  }
+  .load-line {
+    grid-template-columns: 62px minmax(0, 1fr) 84px;
+    gap: 4px 10px;
+    padding: 7px 8px;
+  }
+  .load-line .measure {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .project-line {
+    grid-template-columns: 18px minmax(0, 1fr) minmax(50px, 1fr) 82px;
+    gap: 8px;
+  }
+}

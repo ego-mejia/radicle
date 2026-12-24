@@ -1,0 +1,367 @@
+/* Orca's own colors, so the plugin follows whatever theme is on. Radicle's lime only fills. */
+:root {
+  --bg: var(--orca-background, #fff);
+  --fg: var(--orca-foreground, #171717);
+  --mut: var(--orca-muted-foreground, #5f5f66);
+  --card: var(--orca-card, var(--bg));
+  --pop: var(--orca-popover, var(--bg));
+  --line: var(--orca-border, #dcdce0);
+  --ring: var(--orca-ring, #6f73a0);
+  --red: var(--orca-destructive, #b8102f);
+  --sel: color-mix(in srgb, var(--fg) 12%, var(--bg));
+  --hov: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  --field: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  --track: color-mix(in srgb, var(--fg) 18%, var(--bg));
+  --lime: #c6f432;
+  --ink: #1b2300;
+  --edge: #7f9d17;
+  --amber: #865000;
+  --green: #3f7a12;
+  --mono: var(--orca-font-mono, ui-monospace, monospace);
+  color-scheme: light;
+}
+:root.dark {
+  --edge: var(--lime);
+  --amber: #f2cd8b;
+  --green: #a6d95a;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 var(--orca-font-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+::selection {
+  background: color-mix(in srgb, var(--lime) 55%, transparent);
+}
+.i {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i.m {
+  width: 16px;
+  height: 16px;
+}
+.i.s {
+  width: 14px;
+  height: 14px;
+}
+.i.xs {
+  width: 12px;
+  height: 12px;
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
+}
+.mut {
+  color: var(--mut);
+}
+.grow {
+  flex: 1;
+}
+.cut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.count {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 500;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--hov);
+}
+.btn.lime {
+  border-color: color-mix(in srgb, var(--edge) 55%, transparent);
+  background: var(--lime);
+  color: var(--ink);
+}
+.btn.lime:hover {
+  background: #b9e72a;
+}
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--mut);
+}
+.btn.ghost:hover {
+  background: var(--hov);
+  color: var(--fg);
+}
+.btn.sm {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12.5px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.tool {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--mut);
+}
+.tool:hover,
+.tool[aria-expanded='true'] {
+  background: var(--hov);
+  color: var(--fg);
+}
+.sq {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: hsl(var(--hue) 55% 86%);
+  color: hsl(var(--hue) 60% 22%);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+.sq.all {
+  background: var(--sel);
+  color: var(--fg);
+}
+.status {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.status .half {
+  fill: currentColor;
+  stroke: none;
+}
+.status .full {
+  fill: var(--lime);
+  stroke: var(--edge);
+}
+.status .tick {
+  stroke: var(--ink);
+  stroke-width: 1.9;
+}
+.prio {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 11px;
+}
+.prio i {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--track);
+}
+.prio i:nth-child(2) {
+  height: 6px;
+}
+.prio i:nth-child(3) {
+  height: 8.5px;
+}
+.prio i:nth-child(4) {
+  height: 11px;
+}
+.prio i.on {
+  background: var(--fg);
+}
+.empty {
+  padding: 34px 18px;
+  color: var(--mut);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.empty b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg);
+  font-size: 14px;
+}
+.empty > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--track);
+  border-top-color: var(--fg);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.link .mono {
+  flex: none;
+}
+.link:hover {
+  background: var(--hov);
+}
+.menu {
+  position: fixed;
+  z-index: 50;
+  min-width: 180px;
+  max-width: min(300px, calc(100vw - 12px));
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--pop);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 7px;
+}
+.menu button:hover,
+.menu button:focus-visible {
+  outline: none;
+  background: var(--sel);
+}
+.menu button.bad {
+  color: var(--red);
+}
+.menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.toast {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  right: 8px;
+  bottom: 10px;
+  left: 8px;
+  z-index: 40;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.toast button {
+  flex: none;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
