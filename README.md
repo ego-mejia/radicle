@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-198%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-203%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -387,16 +387,18 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 **GitHub.** Connect a repo of the project's Context in its **GitHub** tab and see its issues and pull requests next to your tickets. One whose title or branch names a ticket (`PA-7`, `feat/pa-7-card`) links itself; link the rest with a click. Open an issue from a ticket after reading what will be published, and let new issues arrive in the Inbox as drafts. The tab walks you through a token that only opens that repo and can't change your code; Radicle keeps it encrypted, never shows it again and deletes it when you disconnect. It reads GitHub every two minutes, or at once with a webhook when your Radicle has a public address. Pushes, pull requests and new issues are also events for automation rules, chats and webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
 
+**Branches.** The **Branches** tab draws the branches with work in them: from the main one comes each wave's, and from it a row per ticket with its deliverables, merged, ready or in progress. Each branch says which one it comes from, how many commits ahead and behind it is, whether its tests pass and its stage: planning, development, review, testing or ready to merge. Bring a branch up to date with its base or open its pull request from there, always after a confirmation and only if you gave Radicle a token that can write. Ask your chat "what branches are there?" and the same picture shows up in it. Agents tell how their branches go with `report_branches`, even before the first push and without GitHub ([ADR 0084](docs/decisions/0084-las-ramas-se-leen-y-los-agentes-avisan.md)).
+
 **Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
 
 **A plan your Claude carries out.** The **Plan** tab of a milestone says what it is for, what it brings, what was decided and how it is verified, with the waves of its tickets. Ask your Claude to write it, write it yourself or use a Docs page you already have. It is a draft until a person clicks **Validate**. Then **Copy as a prompt** gives you the text for your Claude to go wave by wave, and leave for the end what only you decide. A later change waits for you, and the version you validated still counts ([ADR 0083](docs/decisions/0083-el-plan-de-un-milestone-es-una-pagina-que-validas.md)).
 
-**UI components.** The blocks your agent draws with in the chat, filled with the data of the project you choose: figures, charts, tables, waves, a tree, steps and more. Each one says which tool makes it and gives you a prompt to copy, with the names of your own milestone, ticket or flow. Paste it in Orca or Claude and the block is drawn right there.
+**UI components.** The blocks your agent draws with in the chat, filled with the data of the project you choose: figures, charts, tables, waves, branches, a tree, steps and more. Each one says which tool makes it and gives you a prompt to copy, with the names of your own milestone, ticket or flow. Paste it in Orca or Claude and the block is drawn right there.
 
 **Views made for you.** Ask your Claude for what you want to see, like "my progress this week: what we closed, who did it and what is late", and it puts the view together with Radicle's own blocks: figures, bars, a line, a ranking, a table, tickets, waves or a note. Switch between week and month in the chat, add or take out blocks, and save it. It stays in **Views**, always with the day's data, and "show me my progress" brings it back. Share it with people or a whole project (each one sees it with the tickets they can see), paste it in a Docs page, or take it to another Radicle as a `.radicle` file without your data ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
 
 <details>
-<summary><b>All 141 tools</b></summary>
+<summary><b>All 146 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
@@ -410,7 +412,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 | Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `get_agent_history`, `export_agent`, `export_bundle`, `import_bundle` |
 | Skills | `list_skills`, `search_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `list_corrections`, `run_skill_test`, `approve_skill_version`, `assign_skill`, `allow_skill`, `list_skill_packs`, `add_skill_pack`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` |
 | Flows | `list_flows`, `get_flow`, `create_flow`, `copy_flow`, `update_flow`, `publish_flow_version`, `set_flow_trigger`, `flow_workflow`, `start_flow`, `run_flow_now`, `list_flow_runs`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
-| GitHub | `list_github_items`, `link_github_item`, `unlink_github_item`, `open_github_issue` |
+| GitHub | `list_github_items`, `link_github_item`, `unlink_github_item`, `open_github_issue`, `list_branches`, `report_branches`, `link_branch`, `update_branch`, `open_pull_request` |
 | Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
 | Views | `list_view_blocks`, `compose_view`, `save_view`, `update_view`, `show_view`, `list_views`, `share_view` |
 | Tours in Help | `list_tour_targets`, `create_tour`, `list_tours`, `update_tour`, `delete_tour` |
