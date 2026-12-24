@@ -31,7 +31,11 @@ from radicle.platform.services.markdown import parse_checklist
 
 COMPOSE = "compose_view"
 # The tool that draws each one in the chat, when it isn't compose_view.
-TOOLS = {"waves": "get_milestone_waves", "confirm": "save_view"}
+TOOLS = {
+    "waves": "get_milestone_waves",
+    "branches": "list_branches",
+    "confirm": "save_view",
+}
 MAX_STEPS = 12
 MAX_STAGES = 8
 MAX_TEXT = 4000
