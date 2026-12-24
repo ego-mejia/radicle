@@ -13,7 +13,6 @@ const space = (key: string, name: string, kind: FolioSpace['kind'] = 'team'): Fo
   icon: null,
   cover_asset_id: null,
   created_at: '2026-12-01T00:00:00Z',
-  ai_enabled: true,
   permissions: ['read'],
   show_readers: false,
   verify_days: 90,
