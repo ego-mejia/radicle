@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BlockGroup, BlockType } from '../../../../components/blocks/types';
+import { VisualsContext, type VisualsHost } from '../../../../components/blocks/Visuals/host';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
@@ -12,10 +13,19 @@ import {
   fetchViewBlocks,
   viewBlockKeys,
 } from '../../../../services/api/viewBlocks';
+import { VisualPicture } from '../../../folio/components/VisualGallery/components/VisualPicture';
 import { BlockCard } from '../../components/BlockCard';
 import { ChatPreview } from '../../components/ChatPreview';
 import { ConnectCard } from '../../components/ConnectCard';
 import * as S from './style';
+
+/** The visuals of the project as Docs draws them; the kit's own examples keep their icon. */
+const DOCS_VISUALS: VisualsHost = {
+  draw: ({ id, kind, title, description }) =>
+    id.startsWith('example-') ? null : (
+      <VisualPicture visual={{ id, kind, description: description ?? title }} />
+    ),
+};
 
 /** /components: the UI kit an agent draws with in the chat, filled with the data of one of
  * your projects, with a prompt to copy for each block (RAD-202). */
@@ -53,7 +63,7 @@ export function UiKitView() {
   const shown = items.filter((b) => group === 'all' || b.group === group);
   const opened = items.find((b) => b.id === open);
   return (
-    <>
+    <VisualsContext.Provider value={DOCS_VISUALS}>
       <PageTitle title={t('uiKit.title')} subtitle={t('uiKit.intro')} />
       <S.Columns>
         <S.Main>
@@ -92,6 +102,6 @@ export function UiKitView() {
         <ConnectCard />
       </S.Columns>
       {opened && <ChatPreview entry={opened} onClose={() => setOpen(null)} />}
-    </>
+    </VisualsContext.Provider>
   );
 }
