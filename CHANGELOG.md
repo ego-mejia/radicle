@@ -4,6 +4,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - Las ramas de un proyecto con su ticket y su etapa (ADR 0084, RAD-171): la pestaña **Ramas** dibuja de cuál sale cada una, qué entregables van integrados, listos o en curso, sus líneas, sus pruebas y cuánto va atrás de su base. Desde ahí la actualizas desde su base o abres su PR, con confirmación. Pregunta "¿qué ramas hay?" en tu chat y sale el mismo dibujo. Un agente avisa cómo van las suyas desde antes del primer push, aunque el repo no esté en GitHub. El token de GitHub pide ahora leer *Actions* y *Commit statuses* para saber de las pruebas, y al crearlo escoges si también puede escribir. API: `GET`, `PATCH` y `DELETE /api/v1/projects/{key}/branches`, `POST …/branches/update`, `POST …/branches/pull` y `PUT /api/v1/tickets/{key}/branches`. MCP: `list_branches`, `report_branches`, `link_branch`, `update_branch` y `open_pull_request`. Kit: el bloque `branches`. Migración 0107.
@@ -45,6 +47,28 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Archivo `.radicle` para compartir un agente (con su prompt y sus skills), un skill o un prompt con otra instancia (ADR 0054): un zip con `manifest.json` y los archivos tal cual. Botón Compartir en la página del agente, del skill y en Prompts; Importar .radicle en Agentes y en Skills, o soltar el archivo en la app, muestra qué trae y qué crea o actualiza, y todo entra a Por aprobar. Importar dos veces no duplica. REST: `GET /api/v1/agents/{handle}/bundle`, `GET /api/v1/agents/{handle}/prompt/bundle`, `GET /api/v1/skills/{slug}/bundle`, `POST /api/v1/bundles/preview` y `POST /api/v1/bundles/import`; MCP: `export_bundle` e `import_bundle`. Nunca lleva tokens, llaves, emails ni datos de tickets; el lector rechaza bombas zip, rutas que salen del archivo y archivos de más de 5 MB. En la app de Mac, soltar archivos en la ventana ya llega a la app (RAD-183).
 - Un agente se exporta como carpeta ICM (ADR 0052: Radicle nunca llama a modelos ni corre agentes; Claude, Codex o cualquier cliente MCP hace el trabajo). `GET /api/v1/agents/{handle}/folder` la lista archivo por archivo, `GET /api/v1/agents/{handle}/folder.zip` la baja como zip y la tool del MCP `export_agent` la entrega: `AGENTS.md`, `CONTEXT.md`, el prompt aprobado con todas sus versiones, las skills aprobadas, permisos, tareas fijas, el set de evaluación y `agent.json`. Nunca incluye un token (RAD-205).
 - La app de Mac se descarga de GitHub: la versión v0.1.0 trae `Radicle_0.1.0_aarch64.dmg` y el README (inglés y español) explica cómo abrirla aunque todavía no esté firmada por Apple. El README estrena el logo nuevo y capturas de la UI actual, hechas con datos de prueba (RAD-180).
+
+### Removed
+
+- Las funciones que llamaban a un modelo de lenguaje (RAD-213, ADR 0057): el proveedor de IA de Admin con su llave, Radi con LLM, el chat de Docs con sus preguntas sin respuesta, la IA del editor (resumir, reescribir y sugerir al publicar), la tool `ask_docs` y `/radicle ask`. Tu Claude hace lo mismo por MCP con cinco prompts nuevos en `/mcp/folio`: `ask_your_docs`, `summarize_page`, `rewrite_page`, `review_before_publishing` y `build_glossary`.
+- API: se van `/admin/ai`, `/admin/assistant`, `/folio/ai/*`, `/folio/chat/*` y `/folio/admin/chat/unanswered`, y los campos `mode`, `notice` y `autoplay` de Radi, `ai_enabled` de los spaces y `unanswered` de la analítica. Las variables `RADICLE_ASSISTANT_*` se ignoran.
+- La migración 0083 borra la llave guardada, las llamadas registradas y las conversaciones del chat. Volver atrás recrea las tablas vacías. Los vectores que hizo el proveedor se borran: elige un modelo local en Docs → Admin → Modelos para buscar para buscar por significado.
+
+### Fixed
+
+- Los tickets se ordenan por la fecha en que se cerraron (`ORDER BY resolved`). El tablero ya lo pedía en **ver todos los cerrados**, y la búsqueda lo rechazaba (RAD-192).
+- `get_skill` da la versión aprobada de una skill. Antes daba la más nueva, aunque nadie la hubiera aprobado; para verla se pide con `version` (RAD-192).
+- **Por aprobar** abre una página nueva de Docs en su vista previa. Antes abría la comparación, que en una página nueva no compara nada (RAD-192).
+- Un recorrido de Radi que pasa a Docs ya no se corta a la mitad, y en el teléfono ya no señala el menú cerrado.
+- Al publicar varias páginas casi a la vez, los trabajos que las ponían en la búsqueda por significado se bloqueaban entre sí y algunas quedaban fuera. Ahora el índice se crea una sola vez, antes de escribir.
+- Publicar una página desde el editor ya no borra los datos que el formulario no muestra, como el estado de una decisión de arquitectura.
+- Radicle ya no se queda cargando con seis pestañas abiertas o tras varias recargas seguidas: cada página guardaba una conexión de notificaciones y el navegador solo permite seis por sitio. Ahora la tiene solo la pestaña que ves, que se pone al día al volver a ella.
+- El día empieza a tu medianoche: la web guarda tu zona horaria (`timezone` en `GET` y `PATCH /me`) y la app de Mac usa la del sistema, así que la libreta, los reportes y las búsquedas por fecha ya no dan por atrasado lo que vence hoy cuando en UTC ya es mañana. Los tickets que vencen hoy tampoco salen vencidos por la tarde, y las fechas de Docs dicen tu día.
+
+## [0.1.0] - 2026-12-21
+
+### Added
+
 - La app de Mac abre sin iniciar sesión (ADR 0051): cada arranque hace una llave que solo conoce la ventana, y `GET /api/v1/desktop/enter` abre la sesión del dueño. La primera vez crea al dueño con tu usuario de macOS, sin contraseña ni email. La contraseña es opcional: quien no tiene una la pone sin escribir una anterior, y la app de Mac nunca pide la actual. `/me` dice `has_password` y `desktop`, y el menú de perfil no muestra Cerrar sesión en la Mac.
 - `radicle reset-password <usuario o email>`: una contraseña nueva para quien olvidó la suya en un servidor; cierra sus sesiones.
 - Radi brinca en la pantalla de arranque de la app de Mac, con el arte de brote; si no arranca, se ve caído. Con movimiento reducido queda quieto.
@@ -58,12 +82,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Crear un proyecto con sus áreas (color e ícono) en un solo paso, y un aviso que lleva a crearlos cuando quieres un ticket y no hay proyecto o área.
 - App de Mac (RAD-68, ADR 0048): `desktop/scripts/build-mac.sh` arma `Gumball Factory.app` y su `.dmg` con un shell de Tauri, el servidor congelado con PyInstaller y PostgreSQL 16 con pgvector incluido. Corre todo local, con los datos en `~/Library/Application Support/Gumball Factory/`, y la versión con Docker no cambia.
 - La UI de Gumball Factory queda decidida en la ADR 0047 y en `docs/gumball-factory/ui.md`.
-
-### Removed
-
-- Las funciones que llamaban a un modelo de lenguaje (RAD-213, ADR 0057): el proveedor de IA de Admin con su llave, Radi con LLM, el chat de Docs con sus preguntas sin respuesta, la IA del editor (resumir, reescribir y sugerir al publicar), la tool `ask_docs` y `/radicle ask`. Tu Claude hace lo mismo por MCP con cinco prompts nuevos en `/mcp/folio`: `ask_your_docs`, `summarize_page`, `rewrite_page`, `review_before_publishing` y `build_glossary`.
-- API: se van `/admin/ai`, `/admin/assistant`, `/folio/ai/*`, `/folio/chat/*` y `/folio/admin/chat/unanswered`, y los campos `mode`, `notice` y `autoplay` de Radi, `ai_enabled` de los spaces y `unanswered` de la analítica. Las variables `RADICLE_ASSISTANT_*` se ignoran.
-- La migración 0083 borra la llave guardada, las llamadas registradas y las conversaciones del chat. Volver atrás recrea las tablas vacías. Los vectores que hizo el proveedor se borran: elige un modelo local en Docs → Admin → Modelos para buscar para buscar por significado.
 
 ### Changed
 
@@ -96,14 +114,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 
-- Los tickets se ordenan por la fecha en que se cerraron (`ORDER BY resolved`). El tablero ya lo pedía en **ver todos los cerrados**, y la búsqueda lo rechazaba (RAD-192).
-- `get_skill` da la versión aprobada de una skill. Antes daba la más nueva, aunque nadie la hubiera aprobado; para verla se pide con `version` (RAD-192).
-- **Por aprobar** abre una página nueva de Docs en su vista previa. Antes abría la comparación, que en una página nueva no compara nada (RAD-192).
-- Un recorrido de Radi que pasa a Docs ya no se corta a la mitad, y en el teléfono ya no señala el menú cerrado.
-- Al publicar varias páginas casi a la vez, los trabajos que las ponían en la búsqueda por significado se bloqueaban entre sí y algunas quedaban fuera. Ahora el índice se crea una sola vez, antes de escribir.
-- Publicar una página desde el editor ya no borra los datos que el formulario no muestra, como el estado de una decisión de arquitectura.
-- Radicle ya no se queda cargando con seis pestañas abiertas o tras varias recargas seguidas: cada página guardaba una conexión de notificaciones y el navegador solo permite seis por sitio. Ahora la tiene solo la pestaña que ves, que se pone al día al volver a ella.
-- El día empieza a tu medianoche: la web guarda tu zona horaria (`timezone` en `GET` y `PATCH /me`) y la app de Mac usa la del sistema, así que la libreta, los reportes y las búsquedas por fecha ya no dan por atrasado lo que vence hoy cuando en UTC ya es mañana. Los tickets que vencen hoy tampoco salen vencidos por la tarde, y las fechas de Docs dicen tu día.
 - El .dmg de la app de Mac ya no lleva rutas de la máquina donde se compiló (y con ellas el usuario de macOS): Postgres se compila con un prefijo neutro, Rust remapea las rutas de sus dependencias, no se copian los `__pycache__` de las migraciones y el `_sysconfigdata` del Python de uv va con la ruta reemplazada. `build-mac.sh` falla si queda `$HOME` dentro de la app (RAD-180).
 - Las páginas dicen que Radicle no responde, con Reintentar, cuando el servidor o su base de datos no contestan, en vez de decir que el proyecto o el ticket no existe o de mostrar una pantalla de error en blanco (RAD-179).
 - Si Postgres se apaga con la app de Mac abierta, la app lo vuelve a levantar sola en unos segundos, y también al worker; si quedó colgado algún proceso del Postgres anterior, lo cierra antes de arrancar. Mientras tanto la API responde 503 `database_unavailable` con `Retry-After` en vez de 500 (RAD-179).

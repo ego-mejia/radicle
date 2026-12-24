@@ -1,6 +1,6 @@
 [project]
 name = "radicle"
-version = "0.1.0"
+version = "0.2.0"
 description = "Open source, self-hosted ticket tracker with a built-in MCP server"
 license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
