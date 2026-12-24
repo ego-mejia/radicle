@@ -1477,6 +1477,37 @@
       "name": "Name",
       "placeholder": "The team's Q1 plan",
       "hint": "It keeps the chosen projects ({{projects}}), the filters, the columns and the dates."
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share {{name}}",
+      "done": "Done",
+      "who": "Person or group",
+      "pick": "Add a person or a group…",
+      "people": "People",
+      "groups": "Groups",
+      "group": "group",
+      "owner": "made it",
+      "level": "What {{name}} can do",
+      "canSee": "Can view",
+      "canEdit": "Can edit",
+      "remove": "Stop sharing with {{name}}",
+      "onlyOwner": "Only {{name}}, who made it, decides who sees it.",
+      "link": "Public read-only link",
+      "linkHelp": "Opens without an account. You can revoke it any time.",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "revoke": "Revoke",
+      "leftOut": "The link doesn't show {{projects}}: only an admin of a project can publish it.",
+      "export": "Export",
+      "image": "Image",
+      "noImage": "The image couldn't be made. Try the CSV.",
+      "note": "Whoever can't see a project doesn't see its row, and the link shows only projects you administer."
+    },
+    "public": {
+      "badge": "Read-only",
+      "updated": "Last changed on {{date}}",
+      "empty": "No projects to show"
     }
   },
   "reports": {
