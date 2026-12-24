@@ -4041,7 +4041,15 @@
         "day": "Un día",
         "week": "Una semana",
         "month": "Un mes"
-      }
+      },
+      "save": "Guardar como vista",
+      "saveAsk": "La guardo en Vistas de Radicle como {{title}}, con {{count}} bloques. Se actualiza sola con tus tickets y la puedes pegar en una página de Docs. ¿La guardo?",
+      "saveYes": "Sí, guardar",
+      "saved": "Quedó en Vistas. Pídela cuando quieras: muéstrame {{title}}.",
+      "update": "Guardar cambios",
+      "updateAsk": "{{title}} cambia para todos los que la pueden abrir. ¿Guardo los cambios?",
+      "updated": "{{title}} ya está al día en Radicle.",
+      "failed": "Radicle no contestó. Intenta otra vez."
     },
     "app": {
       "waiting": "Esperando el kit de bloques…"
