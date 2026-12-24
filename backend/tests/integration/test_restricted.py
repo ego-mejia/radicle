@@ -188,6 +188,9 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/calibrated-estimate": ["/projects/PA/calibrated-estimate?hours=2"],
     "/api/v1/estimate-proposals": ["/estimate-proposals"],
     "/api/v1/projects/{key}/fixes": ["/projects/PA/fixes"],
+    # Nobody's report counts a ticket with a security level: test_report_numbers.py.
+    "/api/v1/projects/{key}/report-numbers": ["/projects/PA/report-numbers"],
+    "/api/v1/tickets/{key}/report-numbers": ["/tickets/PA-1/report-numbers"],
     "/api/v1/tickets/{key}/children": ["/tickets/PA-1/children"],
     "/api/v1/tickets/{key}/comments": ["/tickets/PA-1/comments"],
     "/api/v1/tickets/{key}/history": ["/tickets/PA-1/history", "/tickets/PA-3/history"],
