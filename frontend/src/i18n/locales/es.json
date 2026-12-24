@@ -4788,6 +4788,10 @@
         "sat": "Cada sábado",
         "sun": "Cada domingo"
       },
+      "repo": "Repo",
+      "happens": "Cuando",
+      "branch": "Rama",
+      "branchHint": "Vacío es cualquier rama.",
       "event": {
         "push": "Push",
         "pr_opened": "PR abierto",
@@ -4796,7 +4800,10 @@
       },
       "pushTo": "Push a {{branch}}",
       "pick": "Elige",
+      "noRepos": "{{project}} no tiene repos conectados a GitHub.",
+      "connect": "Conectar uno",
       "area": "Cada vez crea un ticket ahí.",
+      "areaGithub": "Si el PR o el issue ya tiene ticket, corre en ese. Si no, crea uno ahí.",
       "saved": "Listo: el flujo ya arranca solo.",
       "savedManual": "El flujo arranca a mano.",
       "next": "Sigue: {{when}}",
