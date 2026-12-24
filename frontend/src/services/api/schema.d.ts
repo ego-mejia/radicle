@@ -5659,6 +5659,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Branches
+         * @description Which branches there are, which one each comes from and how far it is. What moves goes
+         *     first; old branches are only counted.
+         */
+        get: operations["list_branches_api_v1_projects__key__branches_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Forget Branch
+         * @description Drops what was said of a branch: its ticket, its stage and how it goes. Nothing changes
+         *     on GitHub, and one that is there still shows.
+         */
+        delete: operations["forget_branch_api_v1_projects__key__branches_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Link Branch
+         * @description Says which ticket a branch is for, and its stage when Radicle gets it wrong.
+         */
+        patch: operations["link_branch_api_v1_projects__key__branches_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/branches/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Branch Pull
+         * @description Opens the pull request of a branch on GitHub and links it to its ticket. On a public
+         *     repo anyone reads it.
+         */
+        post: operations["open_branch_pull_api_v1_projects__key__branches_pull_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/branches/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Branch
+         * @description Brings the new commits of its base into a branch, on GitHub, with a merge.
+         */
+        post: operations["update_branch_api_v1_projects__key__branches_update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/calibrated-estimate": {
         parameters: {
             query?: never;
@@ -7391,6 +7462,27 @@ export interface paths {
          * @description Upload a file (multipart). Images lose their EXIF and are shrunk to `resize`.
          */
         post: operations["upload_attachment_api_v1_tickets__key__attachments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Report Branches
+         * @description How the work of a ticket goes, one branch per deliverable, from before the first push.
+         *     What you leave out stays as it was.
+         */
+        put: operations["report_branches_api_v1_tickets__key__branches_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9389,6 +9481,284 @@ export interface components {
              */
             file: string;
         };
+        /** BranchCommitOut */
+        BranchCommitOut: {
+            /** At */
+            at: string;
+            /** Author */
+            author: string;
+            /** Message */
+            message: string;
+            /** Sha */
+            sha: string;
+        };
+        /** BranchGroupOut */
+        BranchGroupOut: {
+            /** Ahead */
+            ahead: number | null;
+            /**
+             * Base
+             * @description The branch the rows go into
+             */
+            base: string;
+            /** Behind */
+            behind: number | null;
+            /**
+             * Done
+             * @description Tickets that are in, of `total`
+             */
+            done: number;
+            /**
+             * Merged
+             * @description All of it is in the main branch already
+             */
+            merged: boolean;
+            /** Milestone */
+            milestone: string | null;
+            /**
+             * More
+             * @description Rows left out
+             */
+            more: number;
+            /** @description The one that takes it to the main branch */
+            pull: components["schemas"]["BranchPullOut"] | null;
+            /**
+             * Rows
+             * @description One per ticket, what moves first
+             */
+            rows: components["schemas"]["BranchRowOut"][];
+            /**
+             * Total
+             * @description Its rows, and the tickets of its wave without a branch
+             */
+            total: number;
+            /**
+             * Trunk
+             * @description It is the main branch of the repo
+             */
+            trunk: boolean;
+            /**
+             * Waiting
+             * @description Tickets of its wave without a branch yet
+             */
+            waiting: components["schemas"]["GitHubTicketOut"][];
+            /** Wave */
+            wave: number | null;
+        };
+        /**
+         * BranchLinkIn
+         * @description Fields left out stay as they are.
+         */
+        BranchLinkIn: {
+            /** Branch */
+            branch: string;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+            /** @description null: Radicle works it out */
+            stage?: components["schemas"]["BranchStage"] | null;
+            /**
+             * Ticket
+             * @description Key of the ticket it is for; null: none
+             */
+            ticket?: string | null;
+        };
+        /** BranchPartOut */
+        BranchPartOut: {
+            /**
+             * Active
+             * @description It moved in the last two hours
+             */
+            active: boolean;
+            /** Added */
+            added: number | null;
+            /**
+             * Ahead
+             * @description Commits its base doesn't have
+             */
+            ahead: number | null;
+            /**
+             * Base
+             * @description The branch it comes from
+             */
+            base: string;
+            /**
+             * Behind
+             * @description Commits of its base it doesn't have
+             */
+            behind: number | null;
+            /** Branch */
+            branch: string;
+            /** @description Who told how it goes */
+            by: components["schemas"]["UserRef"] | null;
+            /** Changed At */
+            changed_at: string | null;
+            /**
+             * Checks
+             * @description Its tests: passing, running or failing
+             */
+            checks: string | null;
+            /**
+             * Commits
+             * @description The last ones, newest first
+             */
+            commits: components["schemas"]["BranchCommitOut"][];
+            /** Conflicts */
+            conflicts: boolean;
+            /** On Github */
+            on_github: boolean;
+            pull: components["schemas"]["BranchPullOut"] | null;
+            /** @description What its pull request would say; null when it can't have one yet */
+            pull_draft: components["schemas"]["PullDraftOut"] | null;
+            /** Removed */
+            removed: number | null;
+            /**
+             * Review
+             * @description approved, changes or waiting
+             */
+            review: string | null;
+            /** @description null once it is merged */
+            stage: components["schemas"]["BranchStage"] | null;
+            /**
+             * Stage Chosen
+             * @description Someone chose it; if not, Radicle works it out
+             */
+            stage_chosen: boolean;
+            state: components["schemas"]["BranchState"];
+            /**
+             * Title
+             * @description What it delivers, in the words of who works on it
+             */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** BranchPullIn */
+        BranchPullIn: {
+            /**
+             * Base
+             * @description Default: the branch it comes from
+             */
+            base?: string | null;
+            /**
+             * Body
+             * @description Markdown. Default: its commits
+             */
+            body?: string | null;
+            /** Branch */
+            branch: string;
+            /**
+             * Draft
+             * @default false
+             */
+            draft?: boolean;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+            /**
+             * Title
+             * @description Default: its ticket's title and key
+             */
+            title?: string | null;
+        };
+        /** BranchPullOut */
+        BranchPullOut: {
+            /** Draft */
+            draft: boolean;
+            /** Number */
+            number: number;
+            state: components["schemas"]["GitHubState"];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** BranchRef */
+        BranchRef: {
+            /** Branch */
+            branch: string;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+        };
+        /** BranchReportIn */
+        BranchReportIn: {
+            /**
+             * Added
+             * @description Lines
+             */
+            added?: number | null;
+            /**
+             * Base
+             * @description The branch it comes from; default: the main one
+             */
+            base?: string | null;
+            /** Branch */
+            branch: string;
+            /**
+             * Removed
+             * @description Lines
+             */
+            removed?: number | null;
+            /**
+             * @description working: someone is on it; ready: done and tested; merged: in its base
+             * @default working
+             */
+            state?: components["schemas"]["BranchState"];
+            /**
+             * Title
+             * @description What it delivers, in a few words
+             */
+            title?: string | null;
+        };
+        /** BranchReportsIn */
+        BranchReportsIn: {
+            /** Branches */
+            branches: components["schemas"]["BranchReportIn"][];
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+        };
+        /** BranchRowOut */
+        BranchRowOut: {
+            /** Active */
+            active: boolean;
+            /** Added */
+            added: number;
+            /**
+             * Mine
+             * @description Assigned to you, or you told how it goes
+             */
+            mine: boolean;
+            /** Parts */
+            parts: components["schemas"]["BranchPartOut"][];
+            /** Removed */
+            removed: number;
+            /** @description The one of its branch that is furthest behind */
+            stage: components["schemas"]["BranchStage"] | null;
+            state: components["schemas"]["BranchState"];
+            /** @description null for a branch that is for none */
+            ticket: components["schemas"]["GitHubTicketOut"] | null;
+        };
+        /**
+         * BranchStage
+         * @description How far a branch is, in order.
+         * @enum {string}
+         */
+        BranchStage: "plan" | "dev" | "review" | "tests" | "ready";
+        /**
+         * BranchState
+         * @enum {string}
+         */
+        BranchState: "working" | "ready" | "merged";
         /** BuildSpecItemOut */
         BuildSpecItemOut: {
             /**
@@ -16537,6 +16907,18 @@ export interface components {
              */
             project: string;
         };
+        /** ProjectBranchesOut */
+        ProjectBranchesOut: {
+            /**
+             * Blocks
+             * @description The same as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /** Repos */
+            repos: components["schemas"]["RepoBranchesOut"][];
+        };
         /**
          * ProjectColor
          * @description The palette of the projects, in the order new ones take it: each one far from the
@@ -17066,6 +17448,13 @@ export interface components {
              */
             confirm?: boolean;
         };
+        /** PullDraftOut */
+        PullDraftOut: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+        };
         /** QuickFilterIn */
         QuickFilterIn: {
             /** Name */
@@ -17142,6 +17531,50 @@ export interface components {
          * @enum {string}
          */
         RemainingMode: "auto" | "manual";
+        /** RepoBranchesOut */
+        RepoBranchesOut: {
+            /**
+             * Connected
+             * @description False: only what agents told shows
+             */
+            connected: boolean;
+            /**
+             * Full Name
+             * @description owner/repo when it is on GitHub
+             */
+            full_name: string | null;
+            /** Groups */
+            groups: components["schemas"]["BranchGroupOut"][];
+            /**
+             * Login
+             * @description Whose token connects it, on GitHub
+             */
+            login: string | null;
+            /**
+             * Older
+             * @description Branches nobody touched in 30 days, left out
+             */
+            older: number;
+            /**
+             * Private
+             * @description Whether it is private on GitHub, if connected
+             */
+            private: boolean | null;
+            /** Problem */
+            problem: string | null;
+            /**
+             * Repo
+             * @description Its name in the project's Context
+             */
+            repo: string;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * Trunk
+             * @description Its main branch
+             */
+            trunk: string;
+        };
         /** RepoCreate */
         RepoCreate: {
             /**
@@ -32981,6 +33414,177 @@ export interface operations {
             };
         };
     };
+    list_branches_api_v1_projects__key__branches_get: {
+        parameters: {
+            query?: {
+                repo?: string | null;
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_branch_api_v1_projects__key__branches_delete: {
+        parameters: {
+            query: {
+                branch: string;
+                repo?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_branch_api_v1_projects__key__branches_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_branch_pull_api_v1_projects__key__branches_pull_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchPullIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_branch_api_v1_projects__key__branches_update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchRef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     calibrated_estimate_api_v1_projects__key__calibrated_estimate_get: {
         parameters: {
             query: {
@@ -36701,6 +37305,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttachmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_branches_api_v1_tickets__key__branches_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchReportsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
                 };
             };
             /** @description Validation Error */
