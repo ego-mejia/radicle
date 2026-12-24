@@ -10,20 +10,28 @@ import {
   LineChart,
   Pie,
   PieChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { useTheme } from 'styled-components';
-import type { ChartData } from '../../tableData';
+import type { ChartData } from '../../../types';
 
 export type ChartKind = 'bar' | 'line' | 'area' | 'pie';
 
-type Props = { kind: ChartKind; data: ChartData };
+type Props = {
+  kind: ChartKind;
+  data: ChartData;
+  /** Bars on top of each other instead of side by side. */
+  stacked?: boolean;
+  /** A dashed line at this value, e.g. a weekly target. */
+  goal?: number | null;
+};
 
-/** Recharts for a chart block; loaded on its own chunk when a page has a chart. */
-export default function ChartView({ kind, data }: Props) {
+/** Recharts for a chart block; loaded on its own chunk when a page or view has a chart. */
+export default function ChartView({ kind, data, stacked = false, goal = null }: Props) {
   const theme = useTheme();
   const c = theme.color;
   const palette = [c.accent, c.info, c.violet, c.warning, c.danger, c.catDone, c.textMuted];
@@ -39,6 +47,14 @@ export default function ChartView({ kind, data }: Props) {
       <YAxis stroke={c.textMuted} fontSize={11} />
       <Tooltip contentStyle={{ background: c.surface, borderColor: c.border, color: c.text }} />
       {series.length > 1 ? <Legend /> : null}
+      {goal !== null ? (
+        <ReferenceLine
+          y={goal}
+          stroke={c.warning}
+          strokeDasharray="4 4"
+          ifOverflow="extendDomain"
+        />
+      ) : null}
     </>
   );
 
@@ -78,7 +94,12 @@ export default function ChartView({ kind, data }: Props) {
         <BarChart data={rows}>
           {axes}
           {series.map((s, i) => (
-            <Bar key={s} dataKey={s} fill={palette[i % palette.length]} />
+            <Bar
+              key={s}
+              dataKey={s}
+              fill={palette[i % palette.length]}
+              stackId={stacked ? 'all' : undefined}
+            />
           ))}
         </BarChart>
       )}
