@@ -10,7 +10,7 @@ Blocks and their config:
 - for_you, most_read: {"title"?, "limit": 1-12}
 - spaces: {"title"?}
 - text: {"markdown"} up to 5,000 characters
-- search: {} and chat: {} (the docs chat, shown only when it is on: Folio 4.5)
+- search: {}
 - calendar: {"calendar": id, "view": "month" | "week"} (Folio 5.8)
 """
 
@@ -46,7 +46,6 @@ TYPES = (
     "spaces",
     "text",
     "search",
-    "chat",
     "calendar",
 )
 LIMITS = {"posts": (6, 12), "query": (6, 20), "for_you": (5, 12), "most_read": (5, 12)}
@@ -80,8 +79,7 @@ DEFAULT: dict[str, Any] = {
         ),
         _block("for-you", "for_you", 5, 4, 4, 4, title="", limit=5),
         _block("spaces", "spaces", 9, 4, 3, 4, title=""),
-        _block("most-read", "most_read", 0, 8, 6, 4, title="", limit=5),
-        _block("chat", "chat", 6, 8, 6, 4),
+        _block("most-read", "most_read", 0, 8, 12, 4, title="", limit=5),
     ],
 }
 

@@ -14,7 +14,6 @@ from radicle.folio.db.models import FolioNode, FolioSpace, NodeKind
 from radicle.folio.services import (
     access,
     calendars,
-    chat,
     doc_query,
     feed,
     home_layouts,
@@ -48,8 +47,6 @@ class Block:
     cards: list[Card] = field(default_factory=list)
     spaces: list[SpaceCount] = field(default_factory=list)
     markdown: str = ""
-    # chat: whether the docs chat is on (Folio 4.5)
-    live: bool = False
     # calendar: its id and view, when the viewer may see it (Folio 5.8)
     calendar: str | None = None
     view: str = "month"
@@ -58,8 +55,6 @@ class Block:
     def empty(self) -> bool:
         if self.type == "search":
             return False
-        if self.type == "chat":
-            return not self.live
         if self.type == "calendar":
             return self.calendar is None
         return not (self.cards or self.spaces or self.markdown.strip())
@@ -130,7 +125,6 @@ async def resolve(
     layout = layout or await home_layouts.active(db)
     visible = await access.node_filter(db, user)
     base = _published(visible)
-    chat_on: bool | None = None
     out: list[Block] = []
     for raw in layout.get("blocks", []):
         config: dict[str, Any] = raw.get("config", {})
@@ -176,11 +170,6 @@ async def resolve(
                 block.calendar = str(found.id)
             except (KeyError, ValueError, NotFound):
                 block.calendar = None
-        elif kind == "chat":
-            if chat_on is None:
-                chat_on = await chat.unavailable(db) is None
-            block.live = chat_on
-        # search shows the box; chat shows only when the docs chat is on.
         if not block.empty:
             out.append(block)
     return out

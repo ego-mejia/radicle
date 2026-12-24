@@ -69,12 +69,6 @@ class SearchGapOut(Output):
     last_at: UtcDatetime
 
 
-class UnansweredQuestionOut(Output):
-    question: str
-    feedback: str | None
-    asked_at: UtcDatetime
-
-
 class SiteAnalyticsOut(Output):
     days: int
     views: int
@@ -84,9 +78,6 @@ class SiteAnalyticsOut(Output):
     top_pages: list[TopPageOut]
     searches: int
     no_results: list[SearchGapOut] = Field(description="Searched without a result")
-    unanswered: list[UnansweredQuestionOut] = Field(
-        description="Chat questions the docs didn't answer"
-    )
 
 
 async def _reader(db: Db, principal: CurrentPrincipal) -> None:
@@ -162,9 +153,5 @@ async def site_analytics(principal: CurrentPrincipal, db: Db, days: int = Days) 
         searches=s.searches,
         no_results=[
             SearchGapOut(query=g.query, times=g.times, last_at=g.last_at) for g in s.no_results
-        ],
-        unanswered=[
-            UnansweredQuestionOut(question=u.question, feedback=u.feedback, asked_at=u.asked_at)
-            for u in s.unanswered
         ],
     )

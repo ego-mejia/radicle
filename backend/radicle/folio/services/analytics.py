@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.analytics import FolioPageView, FolioSearchLog
 from radicle.folio.db.models import FolioNode, FolioSpace
-from radicle.folio.services import access, chat, publishing, quality
+from radicle.folio.services import access, publishing, quality
 from radicle.platform import authz
 from radicle.platform.db.models import User
 from radicle.platform.errors import NotFound, ValidationFailed
@@ -198,7 +198,6 @@ class SiteStats:
     top_pages: list[TopPage]
     searches: int
     no_results: list[SearchGap]
-    unanswered: list[chat.Unanswered]
 
 
 async def _require_admin(db: AsyncSession, user: User) -> None:
@@ -218,14 +217,12 @@ def _gaps_query(since: date, limit: int) -> Select[Any]:
 
 async def search_gaps(
     db: AsyncSession, user: User, days: int = 30, limit: int = 20
-) -> tuple[list[SearchGap], list[chat.Unanswered]]:
-    """What people searched without a result, most often first, and the chat questions the
-    docs didn't answer: the list of what to document next."""
+) -> list[SearchGap]:
+    """What people searched without a result, most often first: what to document next."""
     await _require_admin(db, user)
     since = _since(_days(days))
     rows = await db.execute(_gaps_query(since, limit))
-    gaps = [SearchGap(q, int(n), at) for q, n, at in rows.all()]
-    return gaps, await chat.unanswered(db, user, limit=limit)
+    return [SearchGap(q, int(n), at) for q, n, at in rows.all()]
 
 
 async def site_stats(db: AsyncSession, user: User, days: int = 30) -> SiteStats:
@@ -283,7 +280,6 @@ async def site_stats(db: AsyncSession, user: User, days: int = 30) -> SiteStats:
     searches = await db.scalar(
         select(func.count()).select_from(FolioSearchLog).where(FolioSearchLog.created_at >= since)
     )
-    gaps, unanswered = await search_gaps(db, user, days)
     return SiteStats(
         days=days,
         views=int(views or 0),
@@ -292,6 +288,5 @@ async def site_stats(db: AsyncSession, user: User, days: int = 30) -> SiteStats:
         top_spaces=[SpaceActivity(k, n, int(v), int(r)) for k, n, v, r in spaces.all()],
         top_pages=[TopPage(i, t, k, int(v), int(r)) for i, t, k, v, r in pages.all()],
         searches=int(searches or 0),
-        no_results=gaps,
-        unanswered=unanswered,
+        no_results=await search_gaps(db, user, days),
     )
