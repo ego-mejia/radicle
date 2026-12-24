@@ -1285,6 +1285,21 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Cada proyecto con su color (RAD-207)
+
+Del 24 de diciembre de 2026.
+
+- **Settings › General** de cada proyecto, y el lápiz de su tarjeta, tienen nueve colores. Se guardan por nombre, y cada tema tiene su tono: todos pasan 4.5 a 1 sobre sus fondos, y hay una prueba que lo revisa.
+- **Se ve** en la clave del proyecto (menú, tarjetas y título de sus páginas) y en los puntos y barras de Planeación. El link público también.
+- **La migración 0101** reparte la paleta entre los proyectos que ya existen, del más viejo al más nuevo. Uno nuevo toma el color que menos se usa.
+- **El color nunca va solo**: siempre está junto a la clave o el nombre, porque nueve tonos no se distinguen todos sin buena visión del color.
+- **Falta** verlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest tests/integration/test_projects.py tests/integration/test_migrations.py` y `cd frontend && pnpm vitest run src/styles src/features/planning src/features/projects src/features/settings`.
+- En la app: cambiar el color de un proyecto en Settings › General y ver su clave en el menú y su barra en Planeación.
+
 ## Pluma aprende de lo que corriges (RAD-196)
 
 Del 24 de diciembre de 2026, con la maqueta S y la ADR 0078.

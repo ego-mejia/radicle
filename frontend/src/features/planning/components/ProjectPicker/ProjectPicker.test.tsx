@@ -2,13 +2,12 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import type { Project } from '../../../../services/api/types';
-import { projectTones } from '../../lib/projects';
+import { TONES } from '../../test/fixtures';
 import { ProjectPicker } from '.';
 
 const project = (key: string, name: string) =>
   ({ key, name, role: 'member', archived: false }) as Project;
 const PROJECTS = [project('RAD', 'Radicle'), project('VG', 'VitaeGap')];
-const TONES = projectTones(['RAD', 'VG']);
 
 describe('ProjectPicker', () => {
   it('starts on Todos and picks one project from there', async () => {

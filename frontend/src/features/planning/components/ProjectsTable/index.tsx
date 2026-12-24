@@ -6,6 +6,7 @@ import type { PlanRow } from '../../../../services/api/planningViews';
 import type { Column, Lead } from '../../lib/table';
 import { DateCell } from './components/DateCell';
 import { LeadCell } from './components/LeadCell';
+import type { Tones } from '../../lib/projects';
 import * as S from './style';
 
 export type RowChange = { start?: string | null; end?: string | null; lead?: string | null };
@@ -22,7 +23,7 @@ export type TableRow = Pick<PlanRow, 'project_key' | 'project_name' | 'start' | 
 type Props = {
   rows: TableRow[];
   columns: Column[];
-  tones?: Map<string, string>;
+  tones?: Tones;
   /** Who can lead a project; with it, dates and leads can be changed. */
   people?: Lead[];
   onChange?: (key: string, change: RowChange) => void;

@@ -41,7 +41,7 @@ describe('PublicPlanView', () => {
         body: {
           name: 'Plan Q1',
           columns: ['lead', 'end'],
-          rows: [{ ...planRow('RAD', 'Radicle'), lead: 'Mónica' }],
+          rows: [{ ...planRow('RAD', 'Radicle'), project_color: 'red', lead: 'Mónica' }],
           updated_at: '2026-12-23T18:00:00Z',
         },
       },

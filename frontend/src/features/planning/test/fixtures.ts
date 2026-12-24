@@ -1,9 +1,17 @@
 import type { MilestoneWaves, PlannedTicket } from '../../../services/api/milestoneWaves';
 import type { PlanRow, PlanView } from '../../../services/api/planningViews';
+import { projectTones } from '../lib/projects';
+
+/** The colors of the projects in these tests. */
+export const TONES = projectTones([
+  { key: 'RAD', color: 'blue' },
+  { key: 'VG', color: 'orange' },
+]);
 
 export const project = (key: string, name: string) => ({
   key,
   name,
+  color: TONES.get(key) ?? 'lime',
   role: 'member',
   archived: false,
 });
