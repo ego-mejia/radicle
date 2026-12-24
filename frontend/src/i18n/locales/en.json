@@ -2661,13 +2661,14 @@
         "view": "Choose which saved view it shows.",
         "milestone": "Choose the project and the milestone whose waves it shows."
       },
+      "undescribed": "To be found when someone searches, it needs a description: choose Edit.",
       "panel": {
         "edit": "Edit",
         "close": "Close",
         "title": "Title",
         "format": "Format",
         "description": "Description",
-        "descriptionHint": "What it shows: the alt text and what search reads. Required.",
+        "descriptionHint": "What it shows and what for: search reads it, and screen readers too.",
         "code": "Code",
         "preview": "Preview",
         "previewMode": "Preview mode",
@@ -2688,6 +2689,7 @@
           "area": "Area",
           "pie": "Pie"
         },
+        "kindAuto": "What its format says",
         "dataFrom": "Data",
         "dataOwn": "Its own numbers",
         "dataTable": "The table right before it",
@@ -3679,6 +3681,13 @@
         "namePlaceholder": "Button, Card, Date field…",
         "descriptionHint": "What it is for, in a sentence or two. You can write it later.",
         "next": "It opens in the editor with its sections ready: preview, code, variants, when to use it and tokens. It shows in the catalog once you publish it."
+      }
+    },
+    "visuals": {
+      "new": {
+        "noProject": "No project",
+        "tags": "Tags",
+        "tagsPlaceholder": "docker, ports"
       }
     },
     "sectionDocs": {
