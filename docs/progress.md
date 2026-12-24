@@ -1218,6 +1218,26 @@ Del 24 de diciembre de 2026, con la ADR 0070 y la maqueta S.
 - `uv run pytest -k "rule or fixes"` y `pnpm vitest run RulesWork RuleText SubmissionReview WorkTab`.
 - En la app: Agentes › Lupa › prender, agregarla a un proyecto y a un espacio de Docs, y pedirle a tu Claude, con su token, que haga la revisión de la semana.
 
+## Cuentas desde la app de Mac (RAD-182)
+
+Del 24 de diciembre de 2026, con la ADR 0071 y la maqueta S.
+
+- **Nueva cuenta** en Admin › Personas: nombre, usuario y email, y un link listo para mandar con el que la persona crea su contraseña y entra. Dura 7 días y sirve una vez.
+- **Nuevo link** para quien lo perdió u olvidó su contraseña. En la lista, **Sin entrar** marca a quien todavía no lo usa.
+- **Dejar entrar desde la red local**, solo en la app de Mac: apagado por defecto, con aviso al encenderlo, y se recuerda al volver a abrir. Lo cambia solo su dueño, en esa Mac.
+- **Quien entra por la red** tiene su cuenta normal: con Cerrar sesión y con su contraseña actual para cambiarla.
+- **MCP**: `invite_person`, solo para admins de instancia.
+- Probado con el servidor de la app de Mac y datos de prueba: la cuenta de Mónica, su link abierto en la dirección de la red, su contraseña y su entrada en la misma Mac, y la red que se recuerda al reiniciar y se apaga.
+
+**Falta**
+
+- Repetirlo en la app compilada de la 0.2.0 y entrar desde otro equipo de la red.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "invite or local_network or lan_door or desktop"` y `pnpm vitest run UsersTab InviteView LocalNetworkCard`.
+- En la app: Admin › Personas › Nueva cuenta, encender la red desde ahí y abrir el link en otro equipo de la misma red.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
