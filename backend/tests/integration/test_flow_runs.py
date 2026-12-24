@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from radicle.docket.db.models import FlowRunStatus, FlowStepStatus, TicketEvent, User
 from radicle.docket.services import flow_runs
 from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
-from tests.conftest import Team, new_agent, new_ticket
+from tests.conftest import Actor, Team, new_agent, new_ticket
 
 FLOW = "build-and-test"
 
@@ -47,9 +47,9 @@ async def publish_flow(
         assert r.status_code == 200, r.text
 
 
-async def add_qa(client: AsyncClient, team: Team) -> None:
+async def add_qa(client: AsyncClient, team: Team) -> Actor:
     """agent-qa, a member of PA whose profile says QA."""
-    await new_agent(client, team.instance, "agent-qa")
+    qa = await new_agent(client, team.instance, "agent-qa")
     r = await client.patch(
         "/api/v1/agents/agent-qa", headers=team.instance.headers, json={"role": "QA"}
     )
@@ -60,6 +60,7 @@ async def add_qa(client: AsyncClient, team: Team) -> None:
         json={"role": "member"},
     )
     assert r.status_code == 200, r.text
+    return qa
 
 
 async def user(db: AsyncSession, handle: str) -> User:
