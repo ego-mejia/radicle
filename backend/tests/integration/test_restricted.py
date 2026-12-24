@@ -181,6 +181,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/tickets/{key}/attachments": ["/tickets/PA-1/attachments"],
     "/api/v1/tickets/{key}/calibrated-estimate": ["/tickets/PA-1/calibrated-estimate"],
     "/api/v1/projects/{key}/calibrated-estimate": ["/projects/PA/calibrated-estimate?hours=2"],
+    "/api/v1/estimate-proposals": ["/estimate-proposals"],
     "/api/v1/tickets/{key}/children": ["/tickets/PA-1/children"],
     "/api/v1/tickets/{key}/comments": ["/tickets/PA-1/comments"],
     "/api/v1/tickets/{key}/history": ["/tickets/PA-1/history", "/tickets/PA-3/history"],
