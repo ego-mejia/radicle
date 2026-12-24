@@ -14,10 +14,20 @@ from typing import Literal
 from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.db.models import NotebookEntry, User
-from radicle.docket.services import ticket_fields
+from radicle.docket.core.permissions import visible_tickets_clause
+from radicle.docket.db.models import (
+    NotebookEntry,
+    Project,
+    Status,
+    Ticket,
+    TicketType,
+    User,
+    utcnow,
+)
+from radicle.docket.services import ticket_fields, tickets
+from radicle.docket.services.access import project_access
 from radicle.docket.services.project_context import BRANCH_RE
-from radicle.platform.errors import NotFound, ValidationFailed
+from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 
 TEXT_MAX = 2000
 SOURCE_MAX = 4000
@@ -72,12 +82,21 @@ def _source(value: str | None) -> str | None:
     return source
 
 
+async def _ticket_id(db: AsyncSession, user: User, key: str | None) -> uuid.UUID | None:
+    """The ticket to link, if the owner may see it (the same 404 as anywhere else)."""
+    if key is None or not key.strip():
+        return None
+    _, ticket = await tickets.load_ticket(db, user, key)
+    return ticket.id
+
+
 @dataclass(frozen=True)
 class NewEntry:
     text: str
     due_date: date | None = None
     links: tuple[str, ...] = ()
     tags: tuple[str, ...] = ()
+    ticket: str | None = None
     branch: str | None = None
     source: str | None = None
 
@@ -96,6 +115,7 @@ async def create_entries(
             due_date=spec.due_date,
             links=_links(spec.links),
             tags=_tags(spec.tags),
+            ticket_id=await _ticket_id(db, user, spec.ticket),
             branch=_branch(spec.branch),
             source=_source(spec.source),
             images=[],
@@ -147,3 +167,132 @@ async def counts(db: AsyncSession, user: User) -> dict[str, int]:
     )
     found = {bool(is_closed): n for is_closed, n in rows}
     return {"pending": found.get(False, 0), "closed": found.get(True, 0)}
+
+
+@dataclass(frozen=True)
+class EntryChanges:
+    """Fields left as None stay; the `clear_*` flags empty the optional ones."""
+
+    text: str | None = None
+    due_date: date | None = None
+    clear_due_date: bool = False
+    links: tuple[str, ...] | None = None
+    tags: tuple[str, ...] | None = None
+    ticket: str | None = None
+    clear_ticket: bool = False
+    branch: str | None = None
+    clear_branch: bool = False
+
+
+async def update_entry(
+    db: AsyncSession, user: User, entry: NotebookEntry, ch: EntryChanges
+) -> NotebookEntry:
+    """Edit it, or postpone it with a new due date."""
+    if ch.text is not None:
+        entry.text = _text(ch.text)
+    if ch.clear_due_date or ch.due_date is not None:
+        entry.due_date = ch.due_date
+    if ch.links is not None:
+        entry.links = _links(ch.links)
+    if ch.tags is not None:
+        entry.tags = _tags(ch.tags)
+    if ch.clear_ticket or ch.ticket is not None:
+        entry.ticket_id = await _ticket_id(db, user, ch.ticket)
+    if ch.clear_branch or ch.branch is not None:
+        entry.branch = _branch(ch.branch)
+    await db.flush()
+    return entry
+
+
+async def close_entry(db: AsyncSession, entry: NotebookEntry) -> NotebookEntry:
+    """Validated: it moves to Closed with today's date. Closing twice keeps the first date."""
+    if entry.closed_at is None:
+        entry.closed_at = utcnow()
+        await db.flush()
+    return entry
+
+
+async def reopen_entry(db: AsyncSession, entry: NotebookEntry) -> NotebookEntry:
+    entry.closed_at = None
+    await db.flush()
+    return entry
+
+
+async def delete_entry(db: AsyncSession, entry: NotebookEntry) -> None:
+    await db.delete(entry)
+    await db.flush()
+
+
+@dataclass(frozen=True)
+class Start:
+    """Where the ticket goes when the entry has none yet. No project: it is only marked
+    in progress, at the top of the list."""
+
+    project: str | None = None
+    type: TicketType = TicketType.task
+    area: str | None = None
+    branch: str | None = None
+
+
+def _new_ticket(entry: NotebookEntry, user: User, spec: Start) -> tickets.NewTicket:
+    first = entry.text.splitlines()[0].strip()
+    title = first if len(first) <= ticket_fields.TITLE_MAX else first[:254] + "…"
+    text = entry.text if title != entry.text else ""
+    links = "\n".join(f"- {link}" for link in entry.links)
+    return tickets.NewTicket(
+        type=spec.type,
+        title=title,
+        description_md="\n\n".join(part for part in (text, links) if part),
+        area=spec.area,
+        assignee=user.handle,
+        due_date=entry.due_date,
+        tags=list(entry.tags),
+    )
+
+
+async def start_entry(
+    db: AsyncSession, user: User, entry: NotebookEntry, spec: Start
+) -> NotebookEntry:
+    """Empezar: it goes on top as in progress. With a project and no linked ticket, the
+    ticket is created first, assigned to you, with the entry's text, date and links."""
+    if entry.closed_at is not None:
+        raise Conflict("This entry is already validated. Reopen it to start it.", code="closed")
+    branch = _branch(spec.branch)
+    if spec.project and entry.ticket_id is None:
+        access = await project_access(
+            db, user, spec.project, write=True, permission="ticket.create"
+        )
+        ticket = await tickets.create_ticket(db, access, _new_ticket(entry, user, spec))
+        entry.ticket_id = ticket.id
+    entry.branch = branch or entry.branch
+    entry.started_at = entry.started_at or utcnow()
+    await db.flush()
+    return entry
+
+
+@dataclass(frozen=True)
+class LinkedTicket:
+    key: str
+    title: str
+    status: str
+    category: str
+
+
+async def linked_tickets(
+    db: AsyncSession, user: User, entries: Sequence[NotebookEntry]
+) -> dict[uuid.UUID, LinkedTicket]:
+    """The linked tickets the owner can still see. One that became restricted or was
+    deleted after it was linked drops out, without a trace of its key or title."""
+    ids = {e.ticket_id for e in entries if e.ticket_id is not None}
+    if not ids:
+        return {}
+    rows = await db.execute(
+        select(Ticket.id, Project.key, Ticket.number, Ticket.title, Status.name, Status.category)
+        .join(Project, Project.id == Ticket.project_id)
+        .join(Status, Status.id == Ticket.status_id)
+        .where(Ticket.id.in_(ids), Ticket.deleted_at.is_(None), visible_tickets_clause(user))
+    )
+    return {
+        tid: LinkedTicket(f"{key}-{number}", title, status, category.value)
+        for tid, key, number, title, status, category in rows
+    }

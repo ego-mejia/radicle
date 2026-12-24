@@ -4093,6 +4093,72 @@ export interface paths {
         get: operations["get_entry_api_v1_me_notebook__entry_id__get"];
         put?: never;
         post?: never;
+        /** Delete Entry */
+        delete: operations["delete_entry_api_v1_me_notebook__entry_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Entry
+         * @description Edit an entry, or postpone it with a new due_date. Only the fields you send change.
+         */
+        patch: operations["patch_entry_api_v1_me_notebook__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Entry
+         * @description Mark it validated: it moves to Closed with today's date.
+         */
+        post: operations["close_entry_api_v1_me_notebook__entry_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Entry
+         * @description Back to Pending.
+         */
+        post: operations["reopen_entry_api_v1_me_notebook__entry_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Entry
+         * @description Start it: on top as in progress. With `project` and no linked ticket, the ticket is
+         *     created and assigned to you.
+         */
+        post: operations["start_entry_api_v1_me_notebook__entry_id__start_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11223,6 +11289,11 @@ export interface components {
              * @description The entry, already tidy
              */
             text: string;
+            /**
+             * Ticket
+             * @description Ticket key to link, e.g. PA-4
+             */
+            ticket?: string | null;
         };
         /** NoteOut */
         NoteOut: {
@@ -11255,8 +11326,69 @@ export interface components {
             tags: string[];
             /** Text */
             text: string;
+            /** @description null when none, or you can't see it */
+            ticket: components["schemas"]["NoteTicketOut"] | null;
             /** Updated At */
             updated_at: string;
+        };
+        /**
+         * NotePatch
+         * @description Only the fields you send change; null clears due_date, ticket or branch.
+         */
+        NotePatch: {
+            /** Branch */
+            branch?: string | null;
+            /**
+             * Due Date
+             * @description A new date postpones it
+             */
+            due_date?: string | null;
+            /** Links */
+            links?: string[] | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Text */
+            text?: string | null;
+            /** Ticket */
+            ticket?: string | null;
+        };
+        /** NoteStart */
+        NoteStart: {
+            /**
+             * Area
+             * @description Required by tasks and bugs
+             */
+            area?: string | null;
+            /**
+             * Branch
+             * @description The branch you will work on
+             */
+            branch?: string | null;
+            /**
+             * Project
+             * @description Project key. With it, an entry without ticket gets one
+             */
+            project?: string | null;
+            /**
+             * Type
+             * @default task
+             * @enum {string}
+             */
+            type?: "task" | "bug" | "draft";
+        };
+        /** NoteTicketOut */
+        NoteTicketOut: {
+            /**
+             * Category
+             * @description todo, in_progress or done
+             */
+            category: string;
+            /** Key */
+            key: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
         /** NotebookCounts */
         NotebookCounts: {
@@ -24028,6 +24160,167 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_entry_api_v1_me_notebook__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_entry_api_v1_me_notebook__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_entry_api_v1_me_notebook__entry_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_entry_api_v1_me_notebook__entry_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_entry_api_v1_me_notebook__entry_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteStart"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
