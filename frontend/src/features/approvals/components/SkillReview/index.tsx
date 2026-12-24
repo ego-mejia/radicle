@@ -19,9 +19,19 @@ import * as S from '../PromptReview/style';
 
 type Props = { slug: string; number: number; name: string };
 
-const skillMd = (v?: SkillVersionDetail) => v?.files.find((f) => f.path === 'SKILL.md')?.content;
+/** The files that change, SKILL.md first: what each one says now and what it would say. */
+function changed(from: SkillVersionDetail | undefined, to: SkillVersionDetail) {
+  const text = (v: SkillVersionDetail | undefined, path: string) =>
+    v?.files.find((f) => f.path === path)?.content ?? '';
+  const paths = [...new Set([...to.files, ...(from?.files ?? [])].map((f) => f.path))].sort(
+    (a, b) => Number(b === 'SKILL.md') - Number(a === 'SKILL.md') || a.localeCompare(b),
+  );
+  return paths
+    .map((path) => ({ path, before: text(from, path), after: text(to, path) }))
+    .filter((f) => f.before !== f.after);
+}
 
-/** A skill version in review: its SKILL.md against the approved one, its tests, and the decision. */
+/** A skill version in review: its files against the approved ones, its tests, and the decision. */
 export function SkillReview({ slug, number, name }: Props) {
   const { t } = useTranslation();
   const me = useMe();
@@ -50,7 +60,7 @@ export function SkillReview({ slug, number, name }: Props) {
     },
     onError: (e) => toast(errorMessage(e), 'error'),
   });
-  if (!proposed || (approved && !inUse)) return <PageSpinner />;
+  if (!skill || !proposed || (approved && !inUse)) return <PageSpinner />;
 
   return (
     <S.Detail aria-label={t('approvals.detail')}>
@@ -74,11 +84,17 @@ export function SkillReview({ slug, number, name }: Props) {
       </S.Head>
       <SkillTests slug={slug} version={proposed} />
       <h3>{approved ? t('approvals.against', { n: approved }) : t('approvals.first')}</h3>
-      <Diff
-        label={t('approvals.changes')}
-        before={skillMd(inUse) ?? ''}
-        after={skillMd(proposed) ?? ''}
-      />
+      {changed(inUse, proposed).map((f, i) => (
+        <S.File key={f.path} open={i === 0}>
+          <summary>{f.path}</summary>
+          <Diff
+            label={`${t('approvals.changes')}: ${f.path}`}
+            before={f.before}
+            after={f.after}
+            fold
+          />
+        </S.File>
+      ))}
       <Link to="/skills/$slug" params={{ slug }}>
         {t('approvals.openSkill', { name })}
       </Link>
