@@ -2,13 +2,17 @@
 
 Tours only use targets from this catalog. Each target is a `data-tour` value in the web app
 and the page it lives on ({project} is filled in by the app). Tours never submit: clicking a
-target marked `submit` is turned into pointing at it.
+target marked `submit` is turned into pointing at it in the guide's, and refused in the ones
+people make (RAD-211).
 """
 
+import difflib
 import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
+
+from radicle.platform.errors import ValidationFailed
 
 Action = Literal["point", "click"]
 
@@ -117,6 +121,20 @@ TARGETS: dict[str, Target] = {
 }
 
 
+# What opens each dialog: a tour has to click it before showing what is inside.
+OPENS = {
+    "project-form.": "projects.create",
+    "ticket-form.": "topbar.create-ticket",
+    "user-form.": "users.new",
+}
+MAX_STEPS = 12
+MAX_TEXT = 400
+
+
+def opener(target: str) -> str | None:
+    return next((by for prefix, by in OPENS.items() if target.startswith(prefix)), None)
+
+
 @dataclass(frozen=True)
 class Step:
     target: str
@@ -138,16 +156,67 @@ def clean(raw: Any) -> list[Step]:
     steps: list[Step] = []
     if not isinstance(raw, list):
         return steps
-    for item in raw[:12]:
+    for item in raw[:MAX_STEPS]:
         if not isinstance(item, dict):
             continue
         target = str(item.get("target", ""))
-        text = str(item.get("text", "")).strip()[:400]
+        text = str(item.get("text", "")).strip()[:MAX_TEXT]
         if target not in TARGETS or not text:
             continue
         action: Action = "click" if item.get("action") == "click" else "point"
         if TARGETS[target].submit:
             action = "point"
+        steps.append(Step(target, action, text))
+    return steps
+
+
+def _invalid(number: int, message: str) -> ValidationFailed:
+    return ValidationFailed(
+        f"Step {number}: {message}",
+        code="invalid_tour",
+        errors=[{"field": f"steps.{number - 1}", "message": "invalid"}],
+    )
+
+
+def _like(target: str) -> str:
+    """Targets with a similar name, or the ones of the same part of the app."""
+    near = difflib.get_close_matches(target, TARGETS, n=5, cutoff=0.5)
+    part = target.split(".")[0]
+    near = near or [t for t in TARGETS if t.split(".")[0] == part][:8]
+    return f"Did you mean {', '.join(near)}? " if near else ""
+
+
+def parse(raw: Any) -> list[Step]:
+    """The steps of a tour someone wrote, or what is wrong with the first one that won't play."""
+    if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_STEPS:
+        raise ValidationFailed(
+            f"A tour has between 1 and {MAX_STEPS} steps.",
+            code="invalid_tour",
+            errors=[{"field": "steps", "message": "invalid"}],
+        )
+    steps: list[Step] = []
+    clicked: set[str] = set()
+    for n, item in enumerate(raw, 1):
+        if not isinstance(item, dict):
+            raise _invalid(n, "it needs a target, an action (point or click) and a text.")
+        target, text = str(item.get("target") or ""), str(item.get("text") or "").strip()
+        if target not in TARGETS:
+            raise _invalid(
+                n,
+                f"nothing on the screen is called '{target}'. {_like(target)}"
+                "GET /api/v1/assistant/tour-targets lists them all.",
+            )
+        if not 1 <= len(text) <= MAX_TEXT:
+            raise _invalid(n, f"say what Radi tells there in 1 to {MAX_TEXT} characters.")
+        if (item.get("action") or "point") not in ("point", "click"):
+            raise _invalid(n, "the action is point or click.")
+        action: Action = "click" if item.get("action") == "click" else "point"
+        if action == "click" and TARGETS[target].submit:
+            raise _invalid(n, f"a tour never presses {target}: the person does. Use point.")
+        if (needs := opener(target)) and needs not in clicked:
+            raise _invalid(n, f"{target} is in a dialog. Add a step before that clicks {needs}.")
+        if action == "click":
+            clicked.add(target)
         steps.append(Step(target, action, text))
     return steps
 
