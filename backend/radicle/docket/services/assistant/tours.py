@@ -1,8 +1,8 @@
 """On-screen tutorials: steps that point at (or click) known parts of the UI.
 
-The LLM may only use targets from this catalog. Each target is a `data-tour` value in the
-web app and the page it lives on ({project} is filled in by the app). Tours never submit:
-clicking a target marked `submit` is turned into pointing at it.
+Tours only use targets from this catalog. Each target is a `data-tour` value in the web app
+and the page it lives on ({project} is filled in by the app). Tours never submit: clicking a
+target marked `submit` is turned into pointing at it.
 """
 
 import json
@@ -16,7 +16,7 @@ Action = Literal["point", "click"]
 @dataclass(frozen=True)
 class Target:
     page: str | None  # route, or None when it shows on every page or inside a dialog
-    about: str  # for the model: what it is
+    about: str  # what it is, for whoever writes a tour
     submit: bool = False
 
 
@@ -80,7 +80,6 @@ TARGETS: dict[str, Target] = {
     "user-form.handle": _t(None, "User dialog: handle"),
     "user-form.mcp": _t(None, "User dialog: MCP tools an agent may use"),
     "user-form.submit": _t(None, "User dialog: Create button", submit=True),
-    "assistant.settings": _t("/admin?tab=settings", "Admin settings: Assistant (Radi's LLM)"),
 }
 
 
@@ -101,7 +100,7 @@ class Step:
 
 
 def clean(raw: Any) -> list[Step]:
-    """Steps from the model, keeping only known targets; submits become pointing."""
+    """Valid steps: only known targets, and submits become pointing."""
     steps: list[Step] = []
     if not isinstance(raw, list):
         return steps
@@ -119,43 +118,7 @@ def clean(raw: Any) -> list[Step]:
     return steps
 
 
-SHOW_ME = {
-    "name": "show_me",
-    "description": (
-        "Walk the user through the screen step by step: the app moves a cursor to each "
-        "target, highlights it and shows your text. Use it whenever the user asks how to "
-        "do something in the app. 'click' opens tabs, menus and dialogs; 'point' explains "
-        "a part, such as each field of a dialog. Never rely on saving: Create, Add and Save "
-        "buttons are only pointed at. Use 2 to 8 steps, each text one or two short "
-        "sentences in the user's language."
-    ),
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "steps": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "target": {"type": "string", "enum": list(TARGETS)},
-                        "action": {"type": "string", "enum": ["point", "click"]},
-                        "text": {"type": "string"},
-                    },
-                    "required": ["target", "action", "text"],
-                },
-            }
-        },
-        "required": ["steps"],
-    },
-}
-
-
-def catalog() -> str:
-    """The targets as a compact list for the system prompt."""
-    return "\n".join(f"- {key}: {t.about}" for key, t in TARGETS.items())
-
-
-# Ready-made tours for the guide (no LLM), by guide section key.
+# Each guide section's tour, by section key.
 GUIDE_TOURS: dict[str, list[dict[str, str]]] = json.loads(
     (Path(__file__).parent / "guide" / "tours.json").read_text(encoding="utf-8")
 )
