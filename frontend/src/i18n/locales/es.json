@@ -3187,6 +3187,23 @@
       "done": "Hecho",
       "in_progress": "En curso",
       "planned": "Planeado"
+    },
+    "table": {
+      "sortBy": "Ordenar por {{column}}"
+    },
+    "list": {
+      "label": "Tickets",
+      "empty": "No hay tickets."
+    },
+    "stepper": {
+      "label": "Pasos",
+      "done": "Hecho",
+      "current": "En curso",
+      "next": "Sigue",
+      "blocked": "Bloqueado"
+    },
+    "tree": {
+      "label": "Árbol"
     }
   },
   "notifications": {
