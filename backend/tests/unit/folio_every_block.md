@@ -104,6 +104,8 @@ más rápido
 
 ::progress{title="Avance de la fase"}
 
+::waves{project=PA milestone=V1 view=load}
+
 ::embed{url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="La demo"}
 
 ---

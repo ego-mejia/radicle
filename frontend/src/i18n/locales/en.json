@@ -2193,6 +2193,7 @@
         "whiteboard": "Whiteboard",
         "ticketTable": "Ticket table",
         "ticketProgress": "Ticket progress",
+        "milestoneWaves": "Milestone waves",
         "calendar": "Calendar"
       },
       "actionItem": {
@@ -2214,7 +2215,8 @@
         "data": "Give the chart a table of numbers.",
         "items": "Add at least one milestone.",
         "label": "Choose the label whose pages it lists.",
-        "rql": "Write the tickets query (RQL) to show them."
+        "rql": "Write the tickets query (RQL) to show them.",
+        "milestone": "Choose the project and the milestone whose waves it shows."
       },
       "panel": {
         "edit": "Edit",
@@ -3380,6 +3382,16 @@
       "open": "Open",
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
+    },
+    "waves": {
+      "project": "Project",
+      "milestone": "Milestone",
+      "view": "Show",
+      "waves": "Its tickets in waves",
+      "load": "How long each ticket takes",
+      "pick": "Choose…",
+      "failed": "Couldn't load this milestone.",
+      "open": "Open the milestone"
     }
   },
   "blocks": {
