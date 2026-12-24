@@ -13,6 +13,7 @@ from radicle.docket.api.schemas.projects import (
     ProjectDetail,
     ProjectOut,
     ProjectTemplateOut,
+    RepoOut,
     RuleOut,
     StatusOut,
     TransitionOut,
@@ -25,6 +26,7 @@ from radicle.docket.db.models import (
     Milestone,
     Project,
     ProjectMember,
+    ProjectRepo,
     ProjectRole,
     Template,
 )
@@ -52,6 +54,18 @@ def area_out(area: Area) -> AreaOut:
         icon=area.icon,
         position=area.position,
         archived=area.archived_at is not None,
+    )
+
+
+def repo_out(repo: ProjectRepo) -> RepoOut:
+    return RepoOut(
+        name=repo.name,
+        url=repo.url,
+        default_branch=repo.default_branch,
+        local_path=repo.local_path,
+        note=repo.note,
+        reads=list(repo.reads or []),
+        position=repo.position,
     )
 
 
