@@ -5,8 +5,10 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
-from tests.conftest import Team
+from tests.conftest import Team, new_ticket
 from tests.integration.folio_helpers import API, agent_can_write
+from tests.integration.test_milestone_waves import link
+from tests.integration.test_restricted import restrict
 
 PLAN = f"{API}/plans/PA/V1"
 TEXT = "## Para qué\n\nPara que nadie pierda correos.\n\n## Olas\n\n## Decisiones\n\n1. Sin cola."
@@ -107,6 +109,33 @@ async def test_what_was_sent_before_a_change_no_longer_waits(
     await put(client, board, content_md=f"{TEXT}\n2. Otra.")
     plan = await validate(client, board)
     assert "Otra" in plan["validated"]["content_md"] and plan["submission_id"] is None
+
+
+async def test_the_prompt_lists_what_is_left(client: AsyncClient, board: Team, eng: str) -> None:
+    m = board.member
+    first = await new_ticket(client, m, title="La cola", milestone="V1", agent_minutes=20)
+    second = await new_ticket(client, m, title="Los avisos", milestone="V1")
+    await link(client, board, first["key"], second["key"])
+    secret = await new_ticket(client, m, title="Contraseña vieja", milestone="V1")
+    level = {"name": "Legal confidencial", "include_participants": False}
+    url = "/api/v1/projects/PA/security-levels"
+    assert (await client.post(url, headers=board.admin.headers, json=level)).status_code == 201
+    assert (await restrict(client, board, secret["key"])).status_code == 200
+    await put(client, board, content_md=TEXT)
+    url = f"{PLAN}/prompt"
+    r = await client.get(url, headers=board.instance.headers)
+    assert r.status_code == 409 and r.json()["type"].endswith("plan_not_validated")
+    await validate(client, board)
+    text = (await client.get(f"{url}?language=es", headers=board.viewer.headers)).json()["prompt"]
+    assert text.startswith("Ejecuta el plan del milestone V1, del proyecto PA")
+    assert "Contraseña" not in text and secret["key"] not in text
+    assert "Ola 1 (en curso, ~20 min" in text and f"- {first['key']} La cola [" in text
+    assert f"- {second['key']} Los avisos [" in text and f"espera a {first['key']}]" in text
+    assert 'get_milestone_plan(project="PA", milestone="V1")' in text
+    r = await client.get(url, headers=board.viewer.headers)
+    assert r.json()["prompt"].startswith("Carry out the plan of the milestone V1")
+    r = await client.get(url, headers=board.outsider.headers)
+    assert r.status_code == 404 and r.json()["type"].endswith("milestone_not_found")
 
 
 async def test_a_page_that_already_exists(client: AsyncClient, board: Team, eng: str) -> None:
