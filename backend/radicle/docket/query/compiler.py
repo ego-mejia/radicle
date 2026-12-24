@@ -442,6 +442,7 @@ def _order_by(sorts: tuple[ast.Sort, ...]) -> list[Any]:
                 {
                     "created": Ticket.created_at,
                     "updated": Ticket.updated_at,
+                    "resolved": Ticket.resolved_at,
                     "due": Ticket.due_date,
                     "start": Ticket.start_date,
                     "rank": Ticket.rank,
