@@ -142,6 +142,7 @@ export const REPORT_TYPES = [
   'distribution',
   'milestone_progress',
   'time',
+  'estimates',
 ] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
