@@ -32,6 +32,7 @@ class ModelSpec:
     repo: str
     revision: str  # pinned commit, so a file never changes under us
     license: str
+    languages: int  # how many languages it was trained on, per its model card
     dims: int
     max_tokens: int
     query_prefix: str
@@ -56,6 +57,7 @@ def _e5(
         repo=f"intfloat/multilingual-e5-{size}",
         revision=revision,
         license="MIT",
+        languages=100,
         dims=dims,
         max_tokens=512,
         query_prefix="query: ",
@@ -91,6 +93,7 @@ CATALOG: dict[str, ModelSpec] = {
             repo=MINILM_REPO,
             revision="e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
             license="Apache-2.0",
+            languages=50,
             dims=384,
             max_tokens=128,
             query_prefix="",
