@@ -2,7 +2,10 @@
 only opens what it needs, see its issues and pull requests, and disconnect it. The reading
 itself is in `github_sync`, and what a ticket does with them in `github_links`."""
 
+import hashlib
+import hmac
 import re
+import secrets
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
@@ -28,7 +31,7 @@ from radicle.docket.services.github_api import GitHubProblem, full_name, host
 from radicle.docket.services.project_context import get_repo, list_repos
 from radicle.platform import crypto
 from radicle.platform.config import get_settings
-from radicle.platform.errors import NotFound, ValidationFailed
+from radicle.platform.errors import NotFound, Unauthorized, ValidationFailed
 
 TOKEN = re.compile(r"[A-Za-z0-9_]{20,255}")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
@@ -37,6 +40,12 @@ LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 def is_local() -> bool:
     """GitHub can't call a Radicle that only this computer reaches, like the Mac app's."""
     return (urlsplit(get_settings().base_url).hostname or "localhost") in LOCAL_HOSTS
+
+
+def webhook_url(connection: GitHubConnection) -> str | None:
+    if is_local():
+        return None
+    return f"{get_settings().base_url.rstrip('/')}/api/v1/hooks/github/{connection.id}"
 
 
 @dataclass(frozen=True)
@@ -121,6 +130,35 @@ async def disconnect(db: AsyncSession, connection: GitHubConnection) -> None:
     changes on GitHub, and the repo stays in the Context."""
     await db.delete(connection)
     await db.flush()
+
+
+async def new_webhook_secret(db: AsyncSession, connection: GitHubConnection) -> tuple[str, str]:
+    """The URL and the secret to paste in the repo's webhooks; the secret is shown this once."""
+    url = webhook_url(connection)
+    if url is None:
+        raise ValidationFailed(
+            "GitHub can't reach this Radicle, which only answers on this computer. It reads "
+            "GitHub every two minutes instead.",
+            code="github_webhook_local",
+        )
+    secret = secrets.token_urlsafe(32)
+    connection.webhook_secret_encrypted = crypto.encrypt(secret)
+    await db.flush()
+    return url, secret
+
+
+async def receive_webhook(
+    db: AsyncSession, connection_id: uuid.UUID, signature: str, body: bytes
+) -> None:
+    """GitHub says something changed: check that it is GitHub and read the repo. What the call
+    says is not used, so a forged one could only cause a reading."""
+    connection = await db.get(GitHubConnection, connection_id)
+    sealed = connection.webhook_secret_encrypted if connection else None
+    secret = crypto.decrypt(sealed) if sealed else secrets.token_urlsafe(32)
+    expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    if connection is None or not hmac.compare_digest(expected, signature):
+        raise Unauthorized("The signature doesn't match this webhook's secret.")
+    await github_sync.enqueue(db, connection)
 
 
 # --- what there is -------------------------------------------------------------------------

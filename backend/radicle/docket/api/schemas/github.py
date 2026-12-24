@@ -71,6 +71,11 @@ class GitHubPatch(Input):
     issues_to_inbox: bool = Field(description="New issues become drafts in the Inbox")
 
 
+class GitHubWebhookOut(Output):
+    url: str
+    secret: str = Field(description="Shown only this once")
+
+
 class GitHubTicketOut(Output):
     key: str
     title: str
