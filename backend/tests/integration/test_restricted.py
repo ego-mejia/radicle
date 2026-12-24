@@ -171,6 +171,10 @@ async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatc
 
 # GET routes -> the URLs to try as a member outside the level. {x} come from the world.
 COVERED: dict[str, list[str]] = {
+    "/api/v1/projects/{key}/view-blocks": [
+        "/projects/PA/view-blocks",
+        "/projects/PA/view-blocks?group=lists",
+    ],
     "/api/v1/tickets": [
         "/tickets?q=project = PA",
         "/tickets?q=key = PA-2",
@@ -648,7 +652,7 @@ READ_TOOLS = {
     "get_flow_run": {"key": "PA-1"},
     "list_flow_runs": {"project": "PA"},
     "run_flow_now": {"flow": "nope", "project": "PA", "title": "Check it"},
-    "list_view_blocks": {},
+    "list_view_blocks": {"project": "PA"},
     "list_views": {},
     "show_view": {"view": "nope"},
     "list_notes": {},

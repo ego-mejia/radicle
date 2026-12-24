@@ -13,7 +13,8 @@ from radicle.platform.mcp.api import RadicleAPI, api
 Blocks = Annotated[
     list[dict[str, Any]],
     Field(
-        description="In order, up to 20. Say what to ask for, never the numbers: "
+        description='In order, up to 20, each like {"type": "tiles", "metrics": ["closed", '
+        '"late"]}. Say what to ask for, never the numbers: '
         "tiles{metrics,compare} · bars{metric,split,goal} · line{metric,x,last,goal} · "
         "barlist{by,metric,limit} · table{rows,columns,sort} · list{query,limit} · "
         "waves{project,milestone,show} · note{text,tone} · tabs{tabs:[{label,blocks}]}; and "
