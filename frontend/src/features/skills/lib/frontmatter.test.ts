@@ -15,7 +15,7 @@ describe('skills helpers', () => {
 
   it('tells the state of a skill from its versions', () => {
     const skill = (approved: number | null, latest: string) =>
-      ({ approved_version: approved, latest: { status: latest } }) as Skill;
+      ({ allowed: true, approved_version: approved, latest: { status: latest } }) as Skill;
     expect(skillState(skill(2, 'in_review'))).toBe('review');
     expect(skillState(skill(2, 'draft'))).toBe('ok');
     expect(skillState(skill(null, 'draft'))).toBe('draft');

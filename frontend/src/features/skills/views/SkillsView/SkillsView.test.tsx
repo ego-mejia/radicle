@@ -28,6 +28,9 @@ const skill = (slug: string, extra: object) => ({
   approved_version: null,
   agents: [],
   latest: version(1, 'draft'),
+  allowed: true,
+  kind: null,
+  pack: null,
   updated_at: '2026-12-18T10:00:00Z',
   ...extra,
 });
@@ -66,6 +69,9 @@ describe('SkillsView', () => {
     expect(screen.queryByRole('link', { name: /import jira/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a skill' }), 'TRI');
+    expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
+    await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.click(screen.getByRole('button', { name: 'MONI' }));
     expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
   });
@@ -73,5 +79,16 @@ describe('SkillsView', () => {
   it('says how to start when there are no skills', async () => {
     setup([]);
     expect(await screen.findByText(/No skills yet/)).toBeInTheDocument();
+  });
+
+  it('says which skills are off and the package they came with', async () => {
+    setup([
+      skill('careful', { approved_version: 1, allowed: false, kind: 'security', pack: 'gstack' }),
+    ]);
+    const card = await screen.findByRole('link', { name: /careful/ });
+    expect(screen.getByText(/1 skill · 0 in use/)).toBeInTheDocument();
+    expect(within(card).getByText('Off')).toBeInTheDocument();
+    expect(within(card).getByText('gstack')).toBeInTheDocument();
+    expect(within(card).getByRole('img', { name: 'Security' })).toBeInTheDocument();
   });
 });

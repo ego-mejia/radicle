@@ -3959,7 +3959,8 @@
     "state": {
       "ok": "In use: v{{n}}",
       "review": "To approve",
-      "draft": "Draft"
+      "draft": "Draft",
+      "off": "Off"
     },
     "when": "When an agent loads it",
     "whenHint": "It is the description in SKILL.md: the agent reads it and decides whether it needs the skill.",
@@ -3998,7 +3999,9 @@
       "ok": "In use",
       "review": "To approve",
       "draft": "Drafts",
-      "anyProject": "Any project"
+      "anyProject": "Any project",
+      "off": "Off",
+      "search": "Find a skill"
     },
     "card": {
       "tests_one": "{{n}} of {{count}} test",
@@ -4015,6 +4018,16 @@
         "submit": "v{{n}} went to approval.",
         "approve": "v{{n}} approved. Agents load it from now on.",
         "reject": "v{{n}} rejected."
+      }
+    },
+    "packs": {
+      "kind": {
+        "code": "Coding",
+        "plan": "Planning",
+        "visual": "Visual and design",
+        "write": "Writing",
+        "data": "Data",
+        "security": "Security"
       }
     },
     "new": {
