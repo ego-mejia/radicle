@@ -19,11 +19,6 @@ export async function fetchAiAvailability(space: string): Promise<AiAvailability
   return unwrap(await api.GET('/api/v1/folio/ai/availability', { params: { query: { space } } }));
 }
 
-export async function summarizePage(nodeId: string): Promise<string> {
-  const out = unwrap(await api.POST('/api/v1/folio/ai/summarize', { body: { node_id: nodeId } }));
-  return out.summary;
-}
-
 export async function suggestMetadata(nodeId: string): Promise<MetadataSuggestion> {
   return unwrap(await api.POST('/api/v1/folio/ai/suggest-metadata', { body: { node_id: nodeId } }));
 }

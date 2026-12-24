@@ -2725,14 +2725,6 @@
       }
     },
     "ai": {
-      "button": "IA",
-      "summarize": "Resumir la página",
-      "summaryTitle": "Resumen",
-      "summaryHeading": "Resumen",
-      "thinking": "Pensando…",
-      "proposalNote": "Es una propuesta: la página no cambia hasta que la insertes.",
-      "again": "Intentar de nuevo",
-      "insertSummary": "Insertar al inicio",
       "suggesting": "La IA está sugiriendo la metadata…",
       "suggestions": "Sugerencias de la IA",
       "use": "Usar la sugerencia para {{field}}",
