@@ -1,4 +1,4 @@
-"""UI elements (RAD-193, ADR 0068): writing and publishing them."""
+"""The catalog of UI elements (RAD-193, ADR 0068): writing, publishing and finding them."""
 
 from typing import Any
 
@@ -40,6 +40,67 @@ async def add(client: AsyncClient, team: Team, **changes: Any) -> dict[str, Any]
     return node
 
 
+async def names(client: AsyncClient, team: Team, **params: Any) -> list[str]:
+    r = await client.get(f"{API}/ui-elements", headers=team.viewer.headers, params=params)
+    assert r.status_code == 200, r.text
+    return [e["node"]["title"] for e in r.json()["items"]]
+
+
+async def test_an_element_shows_when_it_is_published(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    i = team.instance.headers
+    r = await client.post(eng, headers=i, json=BUTTON)
+    page = r.json()["node"]["id"]
+    assert await names(client, team) == []
+    assert (await client.get(f"{API}/ui-elements/button", headers=i)).status_code == 404
+    await client.post(f"{API}/nodes/{page}/publish", headers=i, json={})
+    r = await client.get(f"{API}/ui-elements/button", headers=team.viewer.headers)
+    e = r.json()
+    assert (e["category"], e["states"], e["space"], e["version"]) == (
+        "actions",
+        ["hover"],
+        "eng",
+        1,
+    )
+    assert e["code"] == [{"language": "tsx", "code": "<Button>Save</Button>"}]
+    assert e["preview"]["code"] == PREVIEW and e["tokens"] == BUTTON["tokens"]
+    assert e["notes"] is None
+
+
+async def test_finds_elements_by_space_category_and_words(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    await add(client, team)
+    await add(client, team, title="Tarjeta de sesión", category="containers", tokens=[])
+    await add(client, team, title="Cosa", category=None)
+    # By category, in the order of a screen's parts; the ones without one go last.
+    assert await names(client, team) == ["Button", "Tarjeta de sesión", "Cosa"]
+    assert await names(client, team, category="containers") == ["Tarjeta de sesión"]
+    assert await names(client, team, category="other") == ["Cosa"]
+    assert await names(client, team, q="SESION") == ["Tarjeta de sesión"]
+    assert await names(client, team, q="accentfill") == ["Button", "Cosa"]
+    assert await names(client, team, space="nope") == []
+    r = await client.get(f"{API}/ui-elements?category=forms", headers=team.viewer.headers)
+    assert r.json()["total"] == 0  # and the counts still say where there are some
+    assert {c["value"]: c["count"] for c in r.json()["categories"]} == {
+        "actions": 1,
+        "containers": 1,
+        "other": 1,
+    }
+
+
+async def test_two_elements_with_one_name_ask_which(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    first = await add(client, team)
+    await add(client, team, title="Button!")
+    r = await client.get(f"{API}/ui-elements/button", headers=team.viewer.headers)
+    assert r.status_code == 409 and "in eng" in r.json()["detail"]
+    r = await client.get(f"{API}/ui-elements/{first['id']}", headers=team.viewer.headers)
+    assert r.json()["node"]["title"] == "Button"
+
+
 async def test_an_element_without_its_parts_is_not_published(
     client: AsyncClient, team: Team, eng: str
 ) -> None:
@@ -64,6 +125,26 @@ async def test_an_element_without_its_parts_is_not_published(
     assert "ui_category" in r.text
 
 
+async def test_changes_one_section_and_keeps_the_page(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    i = team.instance.headers
+    page = f"{API}/nodes/{(await add(client, team))['id']}"
+    r = await client.patch(
+        f"{page}/ui-element", headers=i, json={"avoid": ["Two together"], "title": "Main button"}
+    )
+    assert r.status_code == 200 and r.json()["missing"] == []
+    await client.post(f"{page}/publish", headers=i, json={})
+    e = (await client.get(f"{API}/ui-elements/main-button", headers=i)).json()
+    assert e["avoid"] == ["Two together"] and e["use"] == BUTTON["use"] and e["version"] == 2
+    assert e["description"] == BUTTON["description"] and e["category"] == "actions"
+    # Another kind of page has no sections to change.
+    other = {"space": "eng", "kind": "page", "title": "Guía"}
+    guide = (await client.post(f"{API}/nodes", headers=i, json=other)).json()["id"]
+    r = await client.patch(f"{API}/nodes/{guide}/ui-element", headers=i, json={"use": ["x"]})
+    assert r.status_code == 422 and r.json()["type"].endswith("/not_ui_element")
+
+
 async def test_only_who_can_write_adds_elements(client: AsyncClient, team: Team, eng: str) -> None:
     r = await client.post(eng, headers=team.viewer.headers, json=BUTTON)
     assert r.status_code == 403, r.text
@@ -72,3 +153,21 @@ async def test_only_who_can_write_adds_elements(client: AsyncClient, team: Team,
         f"{API}/nodes/{page}/ui-element", headers=team.viewer.headers, json={"use": ["x"]}
     )
     assert r.status_code == 403
+
+
+async def test_a_restricted_element_shows_only_to_its_people(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    page = (await add(client, team))["id"]
+    await add(client, team, title="Card", category="containers")
+    only = {"view": [{"grantee_type": "user", "grantee": "fernando"}]}
+    r = await client.put(
+        f"{API}/nodes/{page}/restrictions", headers=team.instance.headers, json=only
+    )
+    assert r.status_code == 200, r.text
+    assert await names(client, team) == ["Card"]
+    for ref in ("button", page):
+        r = await client.get(f"{API}/ui-elements/{ref}", headers=team.viewer.headers)
+        assert r.status_code == 404, ref
+    r = await client.get(f"{API}/ui-elements/{page}", headers=team.instance.headers)
+    assert r.json()["node"]["title"] == "Button"

@@ -1,9 +1,9 @@
-"""Writing UI elements over REST (RAD-193, ADR 0068)."""
+"""The catalog of UI elements over REST (RAD-193, ADR 0068)."""
 
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from radicle.folio.api.spaces import NodeRef, _ref
@@ -12,7 +12,7 @@ from radicle.folio.services import nodes, spaces, ui_elements
 from radicle.folio.services.ui_element_doc import Token
 from radicle.platform import authz
 from radicle.platform.api.deps import CurrentPrincipal, Db
-from radicle.platform.api.schemas import Input, Output
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
 async def reads_docs(principal: CurrentPrincipal, db: Db) -> None:
@@ -22,6 +22,73 @@ async def reads_docs(principal: CurrentPrincipal, db: Db) -> None:
 router = APIRouter(tags=["folio"], dependencies=[Depends(reads_docs)])
 
 Category = Literal["actions", "containers", "forms", "data", "messages", "navigation", "tokens"]
+
+
+class UiPreviewOut(Output):
+    format: Literal["svg", "html"]
+    code: str = Field(description="Shown in the Visual block's sandbox, in light and dark")
+    description: str
+
+
+class UiCodeOut(Output):
+    language: str
+    code: str
+
+
+class UiTokenOut(Output):
+    name: str
+    light: str
+    dark: str
+
+
+class UiElementOut(Output):
+    node: NodeRef
+    space: str
+    category: Category | Literal["other"]
+    description: str
+    language: str
+    version: int
+    updated_at: UtcDatetime
+    preview: UiPreviewOut | None
+    states: list[str] = Field(description="What the preview draws besides its normal state")
+    code: list[UiCodeOut]
+    variants: list[str]
+    use: list[str] = Field(description="When to use it")
+    avoid: list[str] = Field(description="When not to")
+    tokens: list[UiTokenOut]
+    notes: dict[str, object] | None = Field(description="The rest of the page (TipTap)")
+
+    @classmethod
+    def build(cls, entry: ui_elements.Entry) -> "UiElementOut":
+        e = entry.element
+        return cls(
+            node=_ref(entry.node),
+            space=entry.space,
+            category=entry.category,
+            description=str(entry.metadata.get("description") or ""),
+            language=str(entry.metadata.get("language") or ""),
+            version=entry.version,
+            updated_at=entry.node.updated_at,
+            preview=UiPreviewOut(**vars(e.preview)) if e.preview else None,
+            states=e.states,
+            code=[UiCodeOut(**vars(c)) for c in e.code],
+            variants=e.variants,
+            use=e.use,
+            avoid=e.avoid,
+            tokens=[UiTokenOut(**vars(t)) for t in e.tokens],
+            notes={"type": "doc", "content": e.rest} if e.rest else None,
+        )
+
+
+class CategoryCount(Output):
+    value: Category | Literal["other"]
+    count: int
+
+
+class UiCatalogOut(Output):
+    items: list[UiElementOut]
+    total: int
+    categories: list[CategoryCount] = Field(description="Before filtering by category")
 
 
 class TokenIn(Input):
@@ -70,6 +137,31 @@ class UiElementDraftOut(Output):
 
 async def _draft(db: Db, node: FolioNode) -> UiElementDraftOut:
     return UiElementDraftOut(node=_ref(node), missing=await ui_elements.missing(db, node))
+
+
+@router.get("/ui-elements", response_model=UiCatalogOut)
+async def list_ui_elements(
+    principal: CurrentPrincipal,
+    db: Db,
+    space: str | None = Query(default=None, description="Space key; all you can read if not"),
+    category: Category | Literal["other"] | None = None,
+    q: str | None = Query(default=None, max_length=200, description="In its name, uses or tokens"),
+) -> UiCatalogOut:
+    """The published UI elements you can read, with their preview, code and when to use them."""
+    found = await ui_elements.catalog(db, principal.user, space=space, category=category, q=q)
+    return UiCatalogOut(
+        items=[UiElementOut.build(e) for e in found.items],
+        total=found.total,
+        categories=[CategoryCount(value=c, count=n) for c, n in found.categories],
+    )
+
+
+@router.get("/ui-elements/{ref}", response_model=UiElementOut)
+async def get_ui_element(
+    ref: str, principal: CurrentPrincipal, db: Db, space: str | None = None
+) -> UiElementOut:
+    """One element, by its name (`button`) or its page id."""
+    return UiElementOut.build(await ui_elements.get(db, principal.user, ref, space))
 
 
 @router.post("/spaces/{key}/ui-elements", response_model=UiElementDraftOut, status_code=201)
