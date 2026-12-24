@@ -24,7 +24,8 @@ Guardar una copia de la foto choca con la regla 1.
 - **Cómo se guarda una portada.** Espacios y páginas suman una columna `cover` (jsonb) para lo que no es una imagen subida: `{"preset": "gradient-lime"}` o `{"unsplash": {...}}`. Las imágenes subidas siguen en `cover_asset_id`. Elegir una portada borra la otra.
 - **Catálogo.** Colores sólidos y degradados con los colores de `theme.ts`, e imágenes de la galería dibujadas en SVG dentro del repo, sin fotos de stock. El servidor valida las llaves y las lista en `GET /api/v1/folio/covers`.
 - **Imágenes del espacio.** Una imagen para la portada del espacio se sube al espacio (`folio_assets.space_id`); la ve quien ve el espacio y la sube un admin del espacio.
-- **Sin portada, la tarjeta Empieza aquí queda limpia:** sin dibujo de fondo.
+- **Sin portada, todo queda limpio:** la tarjeta Empieza aquí, la lectura de una página y su link público, sin dibujo de fondo.
+- **También por MCP:** `list_covers` y `set_cover` en el servidor de Docs.
 
 ## Consecuencias
 

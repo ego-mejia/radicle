@@ -17,7 +17,7 @@ from radicle.platform.db.models import User, utcnow
 from radicle.platform.errors import ValidationFailed
 from radicle.platform.services import images, unsplash
 
-# The frontend draws each key (src/features/folio/covers): colors and gradients from the
+# The frontend draws each key (CoverArt/catalog.ts): colors and gradients from the
 # theme's palette, and the gallery's images as SVG in the repo, no stock photos.
 PresetKind = Literal["color", "gradient", "gallery"]
 CATALOG: dict[PresetKind, tuple[str, ...]] = {
