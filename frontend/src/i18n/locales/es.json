@@ -4789,6 +4789,26 @@
       "done": "{{name}} está listo.",
       "doneTemplate": "Plantilla guardada: {{name}}."
     },
+    "live": {
+      "look": {
+        "ready": "Sigue",
+        "running": "Trabajando",
+        "approval": "Espera en Por aprobar",
+        "review": "Lo revisa otro agente",
+        "asking": "Le pregunta a una persona",
+        "done": "Hecho"
+      },
+      "progress": "{{done}} de {{count}} pasos en verde",
+      "none": "{{ticket}} todavía no sigue este flujo",
+      "noneHelp": "Copia el prompt y pégalo en tu Claude. El lienzo aparece aquí en cuanto empiece.",
+      "notFound": "No hay un ticket {{ticket}} aquí.",
+      "edit": "Ver el flujo",
+      "ticket": "Abrir el ticket",
+      "side": "La corrida",
+      "steps": "Lo que entregó cada paso",
+      "help": "Tu Claude lo mueve por MCP. Se actualiza solo.",
+      "asked": "Preguntó: {{question}}"
+    },
     "ask": {
       "label": "Escribirle al flujo",
       "labelNew": "Describe el flujo que quieres",
