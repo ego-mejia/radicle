@@ -31,7 +31,13 @@ def on_this_mac(request: Request, settings: AppSettings) -> bool:
     return bool(settings.desktop_key) and host in ("127.0.0.1", "::1")
 
 
+def link_base(settings: AppSettings) -> str:
+    """The start of a link meant for someone else."""
+    return settings.base_url.rstrip("/")
+
+
 OnThisMac = Annotated[bool, Depends(on_this_mac)]
+LinkBase = Annotated[str, Depends(link_base)]
 
 
 def set_session_cookies(response: Response, token: str, settings: Settings) -> None:
