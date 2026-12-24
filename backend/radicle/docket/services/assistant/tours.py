@@ -68,6 +68,7 @@ TARGETS: dict[str, Target] = {
     "project.tab.reports": _t(f"{P}/reports", "Project tab: Reports"),
     "project.tab.settings": _t(f"{P}/settings", "Project tab: Settings"),
     "project.tab.context": _t(f"{P}/context", "Project tab: Context, with its repositories"),
+    "project.tab.branches": _t(f"{P}/branches", "Project tab: Branches"),
     "project.tab.github": _t(f"{P}/github", "Project tab: GitHub"),
     "board.swimlanes": _t(f"{P}/board", "Board: swimlanes selector (rows by area...)"),
     "board.quick-filters": _t(f"{P}/board", "Board: quick filters"),
