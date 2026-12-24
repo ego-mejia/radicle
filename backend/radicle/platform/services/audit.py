@@ -53,6 +53,7 @@ ACTIONS = (
     "project.repo_add",
     "project.repo_update",
     "project.repo_remove",
+    "project.tag_catalog",
     "member.add",
     "member.remove",
     "member.role_change",

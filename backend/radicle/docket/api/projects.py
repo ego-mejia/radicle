@@ -230,7 +230,7 @@ async def detach_project(key: str, principal: CurrentPrincipal, db: Db) -> Proje
     access = await project_access(
         db, principal.user, key, write=True, permission="project.settings"
     )
-    templates.detach(access)
+    await templates.detach(db, access)
     return await out.project_detail(db, access.project, access.role)
 
 

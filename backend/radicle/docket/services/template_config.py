@@ -18,6 +18,7 @@ from radicle.docket.db.models import (
 )
 from radicle.docket.services.rule_catalog import check_rule
 from radicle.docket.services.screens import check_fields
+from radicle.docket.services.tag_catalog import TagEntry, check_entries
 from radicle.docket.services.workflows import DEFAULT_WORKFLOWS
 from radicle.platform.errors import ValidationFailed
 
@@ -98,6 +99,9 @@ class SettingsConf(_Conf):
 class TemplateConfig(_Conf):
     areas: list[AreaConf] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
+    tag_catalog: list[TagEntry] = Field(
+        default_factory=list, description="What each tag means and when it goes (RAD-200)"
+    )
     custom_fields: list[FieldConf] = Field(default_factory=list)
     workflows: dict[TicketType, WorkflowConf]
     screens: list[ScreenConf] = Field(default_factory=list)
@@ -142,6 +146,7 @@ def parse(raw: Any) -> TemplateConfig:
     for f in config.custom_fields:
         _check_ref(f.ref, "config.custom_fields")
     check_screens(config.screens, config.workflows, "config.screens")
+    config.tag_catalog = check_entries(config.tag_catalog, "config.tag_catalog")
     return config
 
 
