@@ -16,7 +16,16 @@ describe('tokenUrl', () => {
       issues: 'write',
       pull_requests: 'read',
       contents: 'read',
+      actions: 'read',
+      statuses: 'read',
     });
+  });
+
+  it('asks to write code only when it was chosen', () => {
+    const { searchParams } = new URL(tokenUrl('github.com', 'monica/shop', 'PA', true));
+    expect(searchParams.get('contents')).toBe('write');
+    expect(searchParams.get('pull_requests')).toBe('write');
+    expect(searchParams.get('actions')).toBe('read');
   });
 
   it('tells a token from other text', () => {

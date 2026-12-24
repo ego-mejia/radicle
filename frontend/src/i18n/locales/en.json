@@ -953,7 +953,9 @@
     "create": "Create the token on GitHub",
     "step2": "Under <0>Repository access</0>, choose <1>Only select repositories</1> and pick <2>{{repo}}</2>.",
     "step3": "Click <0>Generate token</0>, copy it and paste it below.",
-    "permissions": "With it, Radicle reads issues, PRs and branches, and can open issues. It can't change your code.",
+    "writes": "Also open pull requests and update branches from Radicle",
+    "permissions": "With it, Radicle reads issues, PRs, branches and their tests, and can open issues. It can't change your code.",
+    "permissionsWrite": "With it, Radicle also opens pull requests and brings a branch up to date with its base, always when someone asks and confirms. GitHub gives that permission for all the code in the repo.",
     "org": "If the repo belongs to an organization, one of its admins may have to approve the token.",
     "token": "Token",
     "tokenHint": "It is stored encrypted, and Radicle never shows it again.",
@@ -982,7 +984,11 @@
       "github_unavailable": "GitHub didn't answer.",
       "github_no_issues": "The repo has its issues turned off on GitHub.",
       "github_failed": "GitHub answered with an error.",
-      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
+      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it.",
+      "github_read_only": "The connected token only reads. To do this from Radicle, a project admin changes it in the GitHub tab for one that can also write.",
+      "github_conflict": "GitHub couldn't do it by itself: the changes conflict. Resolve them in the branch and push it.",
+      "pull_open": "This branch already has a pull request.",
+      "branch_not_pushed": "This branch isn't on GitHub yet. Push it first."
     },
     "search": "Search by title or number",
     "items": "Issues and PRs",

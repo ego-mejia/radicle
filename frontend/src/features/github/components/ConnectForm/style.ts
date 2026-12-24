@@ -17,6 +17,10 @@ export const StepsTitle = styled.h3`
   font-size: ${({ theme }) => theme.fontSize.md};
 `;
 
+export const Writes = styled.div`
+  margin: 0 0 ${({ theme }) => theme.space.md};
+`;
+
 export const Steps = styled.ol`
   display: flex;
   flex-direction: column;
