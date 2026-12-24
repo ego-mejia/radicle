@@ -4119,6 +4119,7 @@
     "fit": "See everything"
   },
   "flows": {
+    "board": "Flow board",
     "gate": {
       "automatic": "Goes on by itself",
       "automaticHelp": "Moves to the next step as soon as it is delivered.",
@@ -4143,6 +4144,18 @@
       "noSkills": "No skills",
       "instructions": "Instructions",
       "instructionsHint": "What it does in this step and when it asks you"
+    },
+    "edge": {
+      "label": "From {{from}} to {{to}}",
+      "when": "When it takes this path",
+      "whenHint": "Your agent chooses it by this text when the step ends.",
+      "whenAlways": "It is the only path, so it is always taken.",
+      "default": "If no other applies",
+      "max": "How many times it can go back",
+      "maxHint": "From 1 to 20. At the limit, the agent asks you.",
+      "loops_one": "Goes back up to {{count}} time",
+      "loops_other": "Goes back up to {{count}} times",
+      "remove": "Remove the connection"
     },
     "palette": {
       "title": "Blocks",
