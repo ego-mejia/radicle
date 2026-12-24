@@ -1,5 +1,4 @@
 import styled from 'styled-components';
-import { darkTheme } from '../../../../../../styles/theme';
 
 export const Card = styled.a`
   display: flex;
@@ -17,19 +16,8 @@ export const Card = styled.a`
   }
 `;
 
-/** The dark cover with Radicle's roots, or the page's own cover image. */
 export const Cover = styled.div`
   height: 260px;
-  background: ${darkTheme.color.bg};
-  color: ${({ theme }) => theme.color.accentFill};
-
-  svg,
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 `;
 
 export const Body = styled.div`

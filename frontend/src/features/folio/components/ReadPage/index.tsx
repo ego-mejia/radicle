@@ -30,7 +30,6 @@ import { PageSocial } from '../PageSocial';
 import { PagePager } from '../PagePager';
 import { PageToc } from '../PageToc';
 import { CoverArt } from '../CoverArt';
-import { RootsArt } from '../RootsArt';
 import { SelectionComment } from '../SelectionComment';
 import * as S from './style';
 import { usePage } from '../../hooks/usePage';
@@ -202,7 +201,11 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
         </Suspense>
       )}
 
-      <S.Cover>{n.cover ? <CoverArt cover={n.cover} /> : <RootsArt />}</S.Cover>
+      {n.cover && (
+        <S.Cover>
+          <CoverArt cover={n.cover} />
+        </S.Cover>
+      )}
 
       <S.Layout>
         <S.Article>
