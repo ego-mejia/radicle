@@ -611,6 +611,8 @@ async def test_setting_the_level_needs_its_permission(client: AsyncClient, board
 
 
 READ_TOOLS = {
+    "search_visuals": {"q": "secreto"},
+    "get_visual": {"id": "no.existe"},
     "search_tickets": {"query": "project = PA"},
     "my_tickets": {},
     "get_ticket": {"key": "PA-1"},

@@ -188,3 +188,20 @@ async def test_pages_from_before_get_theirs(
     assert len((await find(client, team.viewer.headers))["items"]) == 2
     await rag.catch_up(db)
     assert await run_jobs(db) == []  # once
+
+
+async def test_the_project_gallery_shows_its_visuals(
+    client: AsyncClient, db: AsyncSession, team: Team
+) -> None:
+    i = team.instance.headers
+    await client.post(f"{API}/spaces", headers=i, json={"key": "docs", "name": "Docs"})
+    url = "/api/v1/projects/PA/view-blocks?block=visuals&lang=es"
+    [block] = (await client.get(url, headers=i)).json()["items"]
+    assert not block["live"] and "diagrama de los servicios" in block["prompt"]
+    r = await client.post(f"{API}/spaces/docs/visuals", headers=i, data=ABOUT | {"code": SVG})
+    assert r.status_code == 201, r.text
+    await run_jobs(db)
+    [block] = (await client.get(url, headers=i)).json()["items"]
+    assert block["live"] and block["tool"] == "search_visuals"
+    assert block["example"]["items"][0]["title"] == "Mapa de la bodega"
+    assert "¿Tienes el diagrama “Mapa de la bodega” de" in block["prompt"]

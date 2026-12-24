@@ -4,6 +4,7 @@ import httpx2
 import pytest
 from httpx import AsyncClient
 
+from radicle.folio.mcp import catalog as folio_catalog
 from tests.conftest import Team, new_ticket
 from tests.mcp.conftest import McpFor, error_text, payload
 
@@ -152,7 +153,7 @@ async def seeded(client: AsyncClient, board: Team) -> Team:
 async def test_tool_catalog(seeded: Team, mcp_for: McpFor) -> None:
     async with mcp_for(seeded.agent) as mcp:
         tools = (await mcp.list_tools()).tools
-        assert {t.name for t in tools} == TOOLS
+        assert {t.name for t in tools} == TOOLS | set(folio_catalog.ON_BOTH)
         assert all(t.description and len(t.description) > 20 for t in tools)
         update = next(t for t in tools if t.name == "update_ticket")
         assert "changes" in update.input_schema["properties"]
