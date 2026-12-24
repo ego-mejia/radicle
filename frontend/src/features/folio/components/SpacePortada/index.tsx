@@ -8,6 +8,7 @@ import {
 } from '../../../../services/api/folioSpaces';
 import { SECTIONS, sectionQuery } from '../../sections';
 import { CoverArt } from '../CoverArt';
+import { SpaceCover } from './components/SpaceCover';
 import * as S from './style';
 
 type Meta = { description?: string; owner?: string };
@@ -66,6 +67,7 @@ export function SpacePortada({ space }: { space: string }) {
               <CoverArt cover={home.data.cover} />
             </S.Cover>
           )}
+          {home.data?.permissions.includes('admin') && <SpaceCover space={home.data} />}
           <S.StartBody to={pagePath(start)}>
             <S.Tag>{t('folio.portada.startHere')}</S.Tag>
             <h2>{start.title}</h2>

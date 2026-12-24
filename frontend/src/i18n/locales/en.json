@@ -2075,9 +2075,6 @@
         "ticketProgress": "Ticket progress",
         "calendar": "Calendar"
       },
-      "addCover": "Add cover",
-      "changeCover": "Change cover",
-      "removeCover": "Remove cover",
       "actionItem": {
         "done": "Done",
         "assignee": "Assigned to",

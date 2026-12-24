@@ -2075,9 +2075,6 @@
         "ticketProgress": "Avance de tickets",
         "calendar": "Calendario"
       },
-      "addCover": "Agregar portada",
-      "changeCover": "Cambiar portada",
-      "removeCover": "Quitar portada",
       "actionItem": {
         "done": "Hecho",
         "assignee": "Asignado a",
