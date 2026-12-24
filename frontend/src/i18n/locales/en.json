@@ -4044,6 +4044,74 @@
         "write": "Writing",
         "data": "Data",
         "security": "Security"
+      },
+      "sample": {
+        "open": "See an example",
+        "title": "{{name}}, with an example",
+        "ask": "You ask your Claude",
+        "without": "Without the skill",
+        "with": "With {{skill}}",
+        "fine": "This is a made up example to show the difference, not a real answer.",
+        "text": {
+          "mattpocock": {
+            "ask": "I want to charge for the clinic's appointments in the app.",
+            "without": "Sure, starting now. I'll add the payments library, build the screen and save the charges in a new table.",
+            "with": "Before any code, one question at a time.\n\n1. Do you charge when booking or on arrival?\nI recommend when booking: today appointments are lost because people don't show up."
+          },
+          "gstack": {
+            "ask": "Delete the old appointments from the database.",
+            "without": "Done, I ran the DELETE. 3,412 rows are gone.",
+            "with": "Before deleting, this is what would go:\n\nDELETE FROM appointments WHERE date < '2026-01-01'\n3,412 rows. 18 have a payment pending.\n\nDo I run it like this or leave those 18 out?"
+          },
+          "superpowers": {
+            "ask": "The confirmation email arrives twice.",
+            "without": "I added a condition so the second email isn't sent. That should do it.",
+            "with": "I reproduced it: it happens on a double click on Book.\nCause: the form is sent twice.\n\nI write a test that fails with the double click, change one thing and run it again."
+          },
+          "ponytail": {
+            "ask": "I need to pick the appointment's date in the form.",
+            "without": "I installed a calendar library and built a component with its styles. That is 4 files and 212 lines.",
+            "with": "<input type=\"date\" name=\"date\">",
+            "why": "The browser already has one. It is one line."
+          },
+          "i-have-adhd": {
+            "ask": "Why does the deploy fail?",
+            "without": "There are several reasons why a deploy can fail. First it helps to understand the whole process, which has several stages. In this case, after reading the logs carefully, I found something interesting that is worth explaining…",
+            "with": "Add DATABASE_URL to the server's settings.\n\n1. Paste the value from your .env.\n2. Deploy again.\n\nIt takes 2 minutes."
+          },
+          "nuwa": {
+            "ask": "From these notes and talks, work out how Mónica decides.",
+            "without": "Mónica is a visionary leader who values innovation and teamwork.",
+            "with": "Mental model: first asks what happens if nobody does it.\nRule: if the idea doesn't fit on one page, it goes back.\nVoice: short sentences, always with a number.\nLimit: there are no notes about hiring."
+          },
+          "book-to-skill": {
+            "ask": "I want to use this 400 page sales book while I work.",
+            "without": "The book is about selling better. Its main ideas are listening, asking and following up.",
+            "with": "sales/\n├── SKILL.md\n├── chapters/\n├── glossary.md\n├── patterns.md\n└── cheatsheet.md",
+            "why": "The agent opens only the chapter it needs."
+          },
+          "icm-architect": {
+            "ask": "Put some order in how we make the weekly newsletter.",
+            "without": "I suggest these steps: gather the news, write a draft, have someone review it and send it.",
+            "with": "newsletter/\n├── AGENTS.md\n├── CONTEXT.md\n├── reference/voice.md\n└── stages/\n    ├── 01_gather/\n    ├── 02_write/\n    └── 03_review/",
+            "why": "Each folder says what it reads, what it does and how it is checked."
+          },
+          "skillspector": {
+            "ask": "Can I install this skill I found?",
+            "without": "It looks good and the description is clear. Install it.",
+            "with": "Not yet. High risk.\n\nscripts/setup.sh, line 14: it sends your environment variables to another server.\nIts description says it only formats text."
+          },
+          "bughunter": {
+            "ask": "It's my system. Can someone see appointments that aren't theirs?",
+            "without": "To be safe, use strong passwords and HTTPS on the whole site.",
+            "with": "Yes. With Mónica's account I asked for /appointments/102, which belongs to someone else, and saw all of it.\n\nFix: check whose appointment it is before answering.\nProof: both requests with their answers."
+          },
+          "ego-mejia": {
+            "ask": "Make the page where Mónica sees the day's appointments.",
+            "without": "It's ready. On the phone, the text and the button run off the screen.",
+            "with": "It opened the page at 390 px, day and night, and fixed what ran off before showing it."
+          }
+        }
       }
     },
     "new": {
