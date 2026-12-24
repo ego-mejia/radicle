@@ -33,3 +33,10 @@ export const Missing = styled.p`
   font-size: ${({ theme }) => theme.fontSize.sm};
   text-align: center;
 `;
+
+export const Nudge = styled.p`
+  margin: ${({ theme }) => theme.space.xs} 0 0;
+  color: ${({ theme }) => theme.color.textMuted};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+  text-align: center;
+`;

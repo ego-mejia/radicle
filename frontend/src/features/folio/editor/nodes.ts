@@ -99,26 +99,14 @@ function atom(name: string, attrs: Record<string, ReturnType<typeof data>> = {},
 }
 
 /** Uploaded media point at the asset; linked media keep their own src. */
-const source = (attrs: Attrs) =>
+export const source = (attrs: Attrs) =>
   typeof attrs.src === 'string' ? attrs.src : attrs.assetId ? assetUrl(String(attrs.assetId)) : '';
 
-const caption = (attrs: Attrs): DOMOutputSpec[] =>
+export const caption = (attrs: Attrs): DOMOutputSpec[] =>
   attrs.caption ? [['span', { class: 'caption' }, String(attrs.caption)]] : [];
 
 export const TableOfContents = atom('tableOfContents');
 export const ChildPages = atom('childPages');
-export const Image = atom(
-  'image',
-  {
-    assetId: data('assetId'),
-    src: data('src'),
-    alt: data('alt'),
-    caption: data('caption'),
-    size: data('size'),
-    align: data('align'),
-  },
-  (attrs) => [['img', { src: source(attrs), alt: String(attrs.alt ?? '') }], ...caption(attrs)],
-);
 export const File = atom(
   'file',
   {

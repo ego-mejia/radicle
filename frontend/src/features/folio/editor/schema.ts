@@ -16,6 +16,8 @@ export type ColumnLayout = (typeof COLUMN_LAYOUTS)[number];
 
 const CELL = ['colspan', 'rowspan', 'colwidth', 'background'];
 
+// What a visual is found by, besides its description.
+const ABOUT = ['tags', 'project'];
 const NODE_ATTRS: Record<string, string[]> = {
   doc: [],
   paragraph: [],
@@ -39,7 +41,7 @@ const NODE_ATTRS: Record<string, string[]> = {
   column: [],
   tableOfContents: [],
   childPages: [],
-  image: ['assetId', 'src', 'alt', 'caption', 'size', 'align'],
+  image: ['assetId', 'src', 'alt', 'caption', 'size', 'align', 'kind', ...ABOUT],
   file: ['assetId', 'name', 'mimeType', 'size'],
   video: ['assetId', 'src', 'caption'],
   embed: ['url', 'title', 'provider'],
@@ -47,9 +49,9 @@ const NODE_ATTRS: Record<string, string[]> = {
   whiteboard: ['whiteboard'],
   calendar: ['calendar', 'view'],
   pluginBlock: ['plugin', 'block', 'data'],
-  visual: ['format', 'code', 'title', 'description'],
-  diagram: ['language', 'source', 'caption'],
-  chart: ['kind', 'title', 'data', 'source'],
+  visual: ['format', 'code', 'title', 'description', 'kind', ...ABOUT],
+  diagram: ['language', 'source', 'caption', 'description', ...ABOUT],
+  chart: ['kind', 'title', 'data', 'source', 'description', ...ABOUT],
   timeline: ['items'],
   formula: ['latex'],
   inlineFormula: ['latex'],
@@ -122,6 +124,16 @@ export function incomplete(node: JSONContent): string | null {
     default:
       return null;
   }
+}
+
+// `IMG_2041.png`: what an image says when nobody has said what it shows.
+const FILENAME = /^\S+\.\w{2,5}$/;
+
+/** Whether a visual is saved but hard to find: nothing says what it shows. */
+export function undescribed(node: { type?: string; attrs?: JSONContent['attrs'] | null }): boolean {
+  const a = node.attrs ?? {};
+  if (node.type === 'image') return blank(a.alt) || FILENAME.test(String(a.alt).trim());
+  return (node.type === 'diagram' || node.type === 'chart') && blank(a.description);
 }
 
 function clean(node: JSONContent): JSONContent | null {
