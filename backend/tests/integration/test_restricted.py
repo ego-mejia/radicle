@@ -228,6 +228,7 @@ COVERED: dict[str, list[str]] = {
 EXEMPT = {
     # Saved tables of projects: rows, never tickets. See test_planning_views.py.
     "/api/v1/planning/views/{view_id}",
+    "/api/v1/planning/pub/{token}",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",

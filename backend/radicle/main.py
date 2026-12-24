@@ -28,6 +28,7 @@ from radicle.docket.api import (
     me,
     notebook,
     planning,
+    planning_links,
     planning_overview,
     planning_sharing,
     planning_table,
@@ -141,6 +142,7 @@ def create_app() -> FastAPI:
         planning_table,
         planning_views,
         planning_sharing,
+        planning_links,
         context,
         tag_catalog,
         bulk,
@@ -181,6 +183,7 @@ def create_app() -> FastAPI:
     app.include_router(public_router)
     app.include_router(folio_ical.router)
     app.include_router(folio_public_page)
+    app.include_router(planning_links.pages)
     mcp_server.mount(app)
     folio_mcp.mount(app)
     # Unversioned alias for container health checks and load balancers.
