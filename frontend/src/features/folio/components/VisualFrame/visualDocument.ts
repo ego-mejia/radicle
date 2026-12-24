@@ -19,6 +19,8 @@ export type VisualTheme = {
   reducedMotion: boolean;
   /** CSS variables, `--rdc-*`. */
   tokens: Record<string, string>;
+  /** Which of its states a UI element's preview draws (RAD-193); none is the normal one. */
+  state?: string;
 };
 
 function rules(tokens: Record<string, string>): string {
@@ -37,6 +39,8 @@ const HOST_SCRIPT = `(() => {
     if (e.source !== parent || !d || d.type !== '${THEME_MESSAGE}') return;
     root.dataset.theme = d.mode;
     root.dataset.reducedMotion = String(Boolean(d.reducedMotion));
+    if (d.state) root.dataset.state = String(d.state);
+    else delete root.dataset.state;
     style.textContent = ':root{' + Object.entries(d.tokens || {})
       .map(([k, v]) => k + ':' + String(v).replace(/[;{}<]/g, '')).join(';') + '}';
   });
