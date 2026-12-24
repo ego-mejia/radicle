@@ -17,7 +17,13 @@ from radicle.docket.api.schemas.tickets import (
 )
 from radicle.docket.api.ticket_views import event_out, summaries_out, ticket_out
 from radicle.docket.db.models import ProjectRole
-from radicle.docket.services import history, security, tickets, transitions
+from radicle.docket.services import (
+    estimate_comment,
+    history,
+    security,
+    tickets,
+    transitions,
+)
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.pagination import Limit
@@ -38,6 +44,7 @@ async def create_ticket(
     access = await project_access(db, principal.user, key, write=True, permission="ticket.create")
     data = tickets.NewTicket(**body.model_dump())
     ticket = await tickets.create_ticket(db, access, data)
+    await estimate_comment.on_create(db, access.project, ticket)
     return await ticket_out(db, ticket, viewer=principal.user)
 
 

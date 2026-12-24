@@ -6,6 +6,8 @@ from decimal import Decimal
 import pytest
 
 from radicle.docket.services import calibration as cal
+from radicle.docket.services.estimate_comment import body, language
+from radicle.docket.services.estimates import Reading
 
 
 def case(hours: float, minutes: float, area: str = "Docs", **more: object) -> cal.Case:
@@ -110,3 +112,46 @@ def test_five_scattered_tickets_are_not_sure() -> None:
     rest = [case(h, m, "API") for h, m in CURVE]
     docs = next(g for g in cal.groups(scattered + rest, used, "area") if g.name == "Docs")
     assert docs.factor > 1.2 and not docs.sure
+
+
+def reading(**more: object) -> Reading:
+    fields: dict = {
+        "project": "PA",
+        "hours": 2.0,
+        "minutes": 12,
+        "minutes_max": 27,
+        "calibration": cal.STARTING,
+        "group": None,
+        "suggested_hours": None,
+        **more,
+    }
+    return Reading(**fields)
+
+
+def test_the_comment_in_both_languages() -> None:
+    assert body(reading(), "es") == (
+        "Estimado: 2 h. **Con agentes: ~12 min (hasta 27 min).** PA tiene pocos tickets con "
+        "tiempo medido: uso el punto de partida de Radicle, de 15 tickets."
+    )
+    own = cal.Calibration("project", 40, 1, 0.5, 1)
+    group = cal.Group("area", "Docs", 12, 10, 14, True)
+    assert body(reading(calibration=own, group=group, suggested_hours=Decimal(3)), "es") == (
+        "Estimado: 2 h. **Con agentes: ~12 min (hasta 27 min).** En PA, los tickets de Docs "
+        "tardaron 1.4 veces lo normal (12 cerrados), así que propuse cambiarlo a 3 h en Por "
+        "aprobar. Sale de 40 tickets cerrados de PA con tiempo medido."
+    )
+    bugs = cal.Group("type", "bug", 20, 10, 8, False)
+    assert body(reading(calibration=own, group=bugs), "en") == (
+        "Estimate: 2 h. **With agents: ~12 min (up to 27 min).** In PA, bugs took 0.8 times "
+        "what is normal (20 closed), so I leave it as it is. From 40 closed tickets of PA with "
+        "a measured time."
+    )
+    # Close to the estimate, people did the work.
+    slow = body(reading(minutes=100, minutes_max=200), "en")
+    assert "**Likely: ~1.7 h (up to 3.3 h).**" in slow
+
+
+def test_the_language_of_a_ticket() -> None:
+    assert language("Arreglar el menú de la app cuando no hay proyectos") == "es"
+    assert language("Fix the menu of the app when there are no projects") == "en"
+    assert language("RAD-1") == "en"
