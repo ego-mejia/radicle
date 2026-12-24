@@ -1,7 +1,7 @@
 """A project's Context: the repos where its code lives and what an agent reads first.
 
-Only metadata. Radicle never stores credentials for a repo nor calls its host; reading
-the code is the agent's job (RAD-205)."""
+Only metadata, never credentials; reading the code is the agent's job (RAD-205). A repo on
+GitHub can also be connected, with its own token (services/github.py, ADR 0067)."""
 
 import re
 import uuid

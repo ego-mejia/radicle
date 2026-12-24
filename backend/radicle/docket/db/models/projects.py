@@ -179,7 +179,7 @@ class Milestone(Base):
 
 class ProjectRepo(Base):
     """A repo linked to a project: where its code lives, for the agents that work on it.
-    Only metadata: Radicle never stores credentials here nor calls the host."""
+    Only metadata, never credentials: a GitHubConnection keeps its token apart."""
 
     __tablename__ = "project_repos"
     __table_args__ = (
