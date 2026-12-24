@@ -1,4 +1,4 @@
-import type { GlossaryTerm } from '../../../services/api/folioAi';
+import type { GlossaryTerm } from '../../../services/api/folioGlossary';
 
 export type Match = { term: GlossaryTerm; range: Range };
 
