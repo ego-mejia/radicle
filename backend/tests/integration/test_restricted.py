@@ -8,6 +8,7 @@ from httpx import AsyncClient
 
 from radicle.main import create_app
 from tests.conftest import Actor, Team, bearer_for_new_human, make_project, new_ticket, patch_ticket
+from tests.fake_github_api import TOKEN, FakeGitHubAPI
 from tests.mcp.conftest import McpFor, error_text, payload
 from tests.mcp.conftest import mcp_for as mcp_for  # the fixture
 
@@ -29,9 +30,10 @@ async def restrict(client: AsyncClient, team: Team, key: str, level: str = "Lega
 
 
 @pytest.fixture
-async def world(client: AsyncClient, board: Team) -> dict:
+async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatch) -> dict:
     """PA-1 visible; PA-2 restricted (SECRETO) child of PA-1, blocking it, with a comment,
-    a file and a worklog; PA-3 visible child of PA-2. A legal user sees PA-2 via the group."""
+    a file and a worklog; PA-3 visible child of PA-2. PA-1 and PA-2 share a GitHub issue. A
+    legal user sees PA-2 via the group."""
     team = board
     legal = await bearer_for_new_human(client, team.instance, "legal")
     await client.post(f"{API}/groups", headers=team.instance.headers, json={"name": "equipo-legal"})
@@ -103,6 +105,20 @@ async def world(client: AsyncClient, board: Team) -> dict:
         json={"minutes": 30, "description": SECRET},
     )
     worklog = r.json()["id"]
+    FakeGitHubAPI().install(monkeypatch).issue("The cart loses its coupon")
+    shop = {"name": "shop", "url": "https://github.com/monica/shop"}
+    await client.post(f"{API}/projects/PA/repos", headers=team.admin.headers, json=shop)
+    r = await client.put(
+        f"{API}/projects/PA/repos/shop/github", headers=team.admin.headers, json={"token": TOKEN}
+    )
+    assert r.status_code == 200, r.text
+    for key in ("PA-1", "PA-2"):
+        r = await client.post(
+            f"{API}/tickets/{key}/github",
+            headers=team.admin.headers,
+            json={"repo": "shop", "number": 1},
+        )
+        assert r.status_code == 200, r.text
     r = await restrict(client, team, "PA-2")
     assert r.status_code == 200 and r.json()["security_level"] == "Legal confidencial", r.text
 
@@ -213,6 +229,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/repos": ["/projects/PA/repos"],
     "/api/v1/projects/{key}/github": ["/projects/PA/github"],
     "/api/v1/projects/{key}/github/items": ["/projects/PA/github/items"],
+    "/api/v1/tickets/{key}/github": ["/tickets/PA-1/github"],
     "/api/v1/projects/{key}/tag-catalog": ["/projects/PA/tag-catalog"],
     "/api/v1/projects/{key}/milestones/{name}": ["/projects/PA/milestones/V1"],
     "/api/v1/projects/{key}/milestones/{name}/recap": ["/projects/PA/milestones/V1/recap"],

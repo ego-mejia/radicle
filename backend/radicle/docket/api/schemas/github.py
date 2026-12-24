@@ -3,6 +3,7 @@ from pydantic import Field
 from radicle.docket.api.schemas.tickets import StatusRef
 from radicle.docket.db.models import GitHubConnection, GitHubItem, GitHubKind, GitHubState, Ticket
 from radicle.docket.services import github, github_api, github_sync
+from radicle.docket.services.github_links import TicketGitHub
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
@@ -124,3 +125,53 @@ class GitHubItemOut(Output):
             closed_at=i.closed_at,
             tickets=[ticket(key, t) for key, t in view.tickets],
         )
+
+
+class GitHubTargetOut(Output):
+    repo: str
+    full_name: str
+    private: bool = Field(description="False: anyone on the internet reads what you open there")
+    login: str = Field(description="Whose token it is: GitHub shows them as the author")
+
+
+class GitHubDraftOut(Output):
+    title: str
+    body: str
+
+
+class TicketGitHubOut(Output):
+    items: list[GitHubItemOut]
+    repos: list[GitHubTargetOut] = Field(description="Where an issue can be opened")
+    draft: GitHubDraftOut | None = Field(
+        description="What an issue opened from here would say; null on a restricted ticket"
+    )
+
+    @classmethod
+    def build(cls, found: TicketGitHub) -> "TicketGitHubOut":
+        return cls(
+            items=[GitHubItemOut.build(v) for v in found.items],
+            repos=[
+                GitHubTargetOut(
+                    repo=c.repo.name, full_name=c.full_name, private=c.private, login=c.login
+                )
+                for c in found.connections
+            ],
+            draft=None
+            if found.title is None or found.body is None
+            else GitHubDraftOut(title=found.title, body=found.body),
+        )
+
+
+class GitHubLinkIn(Input):
+    repo: str = Field(description="The repo's name in the project's Context")
+    number: int = Field(ge=1, le=2_000_000_000)
+
+
+class GitHubIssueIn(Input):
+    repo: str = Field(description="The repo's name in the project's Context")
+    title: str | None = Field(default=None, description="Default: the ticket's title")
+    body: str | None = Field(
+        default=None,
+        max_length=65_000,
+        description="Markdown. Default: the ticket's description and the way back to it",
+    )

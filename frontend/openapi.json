@@ -9101,6 +9101,64 @@
         "title": "GitHubConnectionOut",
         "type": "object"
       },
+      "GitHubDraftOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "GitHubDraftOut",
+        "type": "object"
+      },
+      "GitHubIssueIn": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 65000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Markdown. Default: the ticket's description and the way back to it",
+            "title": "Body"
+          },
+          "repo": {
+            "description": "The repo's name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the ticket's title",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "repo"
+        ],
+        "title": "GitHubIssueIn",
+        "type": "object"
+      },
       "GitHubItemOut": {
         "properties": {
           "author": {
@@ -9216,6 +9274,28 @@
         "title": "GitHubKind",
         "type": "string"
       },
+      "GitHubLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "maximum": 2000000000.0,
+            "minimum": 1.0,
+            "title": "Number",
+            "type": "integer"
+          },
+          "repo": {
+            "description": "The repo's name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "number"
+        ],
+        "title": "GitHubLinkIn",
+        "type": "object"
+      },
       "GitHubPatch": {
         "additionalProperties": false,
         "properties": {
@@ -9269,6 +9349,36 @@
         ],
         "title": "GitHubState",
         "type": "string"
+      },
+      "GitHubTargetOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "login": {
+            "description": "Whose token it is: GitHub shows them as the author",
+            "title": "Login",
+            "type": "string"
+          },
+          "private": {
+            "description": "False: anyone on the internet reads what you open there",
+            "title": "Private",
+            "type": "boolean"
+          },
+          "repo": {
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "full_name",
+          "private",
+          "login"
+        ],
+        "title": "GitHubTargetOut",
+        "type": "object"
       },
       "GitHubTicketOut": {
         "properties": {
@@ -23291,6 +23401,43 @@
           "project"
         ],
         "title": "TicketFromTextIn",
+        "type": "object"
+      },
+      "TicketGitHubOut": {
+        "properties": {
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitHubDraftOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What an issue opened from here would say; null on a restricted ticket"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "repos": {
+            "description": "Where an issue can be opened",
+            "items": {
+              "$ref": "#/components/schemas/GitHubTargetOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "repos",
+          "draft"
+        ],
+        "title": "TicketGitHubOut",
         "type": "object"
       },
       "TicketOut": {
@@ -48657,6 +48804,206 @@
         "summary": "Start Flow Run",
         "tags": [
           "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github": {
+      "get": {
+        "description": "The ticket's issues and pull requests, and where an issue can be opened from it.",
+        "operationId": "get_ticket_github_api_v1_tickets__key__github_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ticket Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "post": {
+        "description": "Links an issue or a pull request that Radicle already read.",
+        "operationId": "link_github_item_api_v1_tickets__key__github_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Github Item",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github/issues": {
+      "post": {
+        "description": "Opens an issue on GitHub with the connected token and links it. On a public repo\nanyone reads it.",
+        "operationId": "open_github_issue_api_v1_tickets__key__github_issues_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubIssueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Github Issue",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github/{repo}/{number}": {
+      "delete": {
+        "operationId": "unlink_github_item_api_v1_tickets__key__github__repo___number__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "title": "Repo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlink Github Item",
+        "tags": [
+          "github"
         ]
       }
     },
