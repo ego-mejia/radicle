@@ -17,12 +17,20 @@ from radicle.docket.api.schemas.tickets import UserRef
 from radicle.docket.api.schemas.waves import (
     LoadOut,
     MilestoneWavesOut,
+    TicketFlowOut,
+    WaveLinkOut,
     WaveOut,
     WaveTicketOut,
 )
 from radicle.docket.api.ticket_views import status_ref, user_ref
 from radicle.docket.db.models import MilestoneStatus
-from radicle.docket.services import milestone_recap, milestone_waves, planning, wave_blocks
+from radicle.docket.services import (
+    milestone_recap,
+    milestone_waves,
+    planning,
+    ticket_flows,
+    wave_blocks,
+)
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Page
@@ -192,6 +200,7 @@ async def get_milestone_waves(
             )
             for w in found.waves
         ],
+        links=[WaveLinkOut(id=str(x.link), source=x.source, target=x.target) for x in found.links],
         blocks=wave_blocks.blocks(found, lang),
     )
 
@@ -210,5 +219,10 @@ def _wave_ticket(row: milestone_waves.WaveTicket) -> WaveTicketOut:
         moved=row.moved,
         blocked_by=row.blocked_by,
         early=row.early,
+        flow=_flow(row.flow) if row.flow else None,
         version=t.version,
     )
+
+
+def _flow(f: ticket_flows.TicketFlow) -> TicketFlowOut:
+    return TicketFlowOut(**(asdict(f) | {"run": str(f.run)}), waiting=f.waiting)

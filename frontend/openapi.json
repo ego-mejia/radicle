@@ -13932,6 +13932,14 @@
             "description": "The first wave with work left; null when done",
             "title": "Current"
           },
+          "links": {
+            "description": "Which ticket blocks which, inside the milestone",
+            "items": {
+              "$ref": "#/components/schemas/WaveLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
           "milestone": {
             "title": "Milestone",
             "type": "string"
@@ -13957,6 +13965,7 @@
           "current",
           "total",
           "waves",
+          "links",
           "blocks"
         ],
         "title": "MilestoneWavesOut",
@@ -25262,6 +25271,74 @@
         "title": "TicketDocsOut",
         "type": "object"
       },
+      "TicketFlowOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "done": {
+            "description": "Steps done; going back to one undoes the ones after it",
+            "title": "Done",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "run": {
+            "title": "Run",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step it is at; null once it ended",
+            "title": "Step"
+          },
+          "step_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStepStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waiting": {
+            "description": "It stopped until a person approves or answers",
+            "title": "Waiting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run",
+          "slug",
+          "name",
+          "status",
+          "step",
+          "step_status",
+          "done",
+          "count",
+          "waiting"
+        ],
+        "title": "TicketFlowOut",
+        "type": "object"
+      },
       "TicketFromTextIn": {
         "additionalProperties": false,
         "properties": {
@@ -29047,6 +29124,32 @@
         "title": "WatchOut",
         "type": "object"
       },
+      "WaveLinkOut": {
+        "properties": {
+          "id": {
+            "description": "Its link: delete it to take the dependency away",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "The ticket that blocks",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "description": "The ticket that waits",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "title": "WaveLinkOut",
+        "type": "object"
+      },
       "WaveOut": {
         "properties": {
           "current": {
@@ -29104,6 +29207,17 @@
             },
             "title": "Early",
             "type": "array"
+          },
+          "flow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketFlowOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last run of the flow that solves it"
           },
           "hours": {
             "anyOf": [
@@ -29175,6 +29289,7 @@
           "moved",
           "blocked_by",
           "early",
+          "flow",
           "version"
         ],
         "title": "WaveTicketOut",
