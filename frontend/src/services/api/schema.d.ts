@@ -4482,6 +4482,27 @@ export interface paths {
         patch: operations["update_view_api_v1_planning_views__view_id__patch"];
         trace?: never;
     };
+    "/api/v1/planning/views/{view_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Share View
+         * @description Say who sees the view and who may change it. Sharing it never lets anyone into a
+         *     project: each person sees the rows of their own projects.
+         */
+        put: operations["share_view_api_v1_planning_views__view_id__shares_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -12304,6 +12325,49 @@ export interface components {
              */
             typed: ("start" | "end")[];
         };
+        /** PlanShareIn */
+        PlanShareIn: {
+            /**
+             * Can Edit
+             * @default false
+             */
+            can_edit?: boolean;
+            /**
+             * Name
+             * @description A handle or a group name
+             */
+            name: string;
+        };
+        /** PlanShareOut */
+        PlanShareOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "user" | "group";
+            /**
+             * Label
+             * @description How to show it
+             */
+            label: string;
+            /**
+             * Name
+             * @description A handle or a group name
+             */
+            name: string;
+        };
+        /**
+         * PlanSharesIn
+         * @description Everyone who sees the view: whoever isn't here stops seeing it.
+         */
+        PlanSharesIn: {
+            /** Groups */
+            groups?: components["schemas"]["PlanShareIn"][];
+            /** People */
+            people?: components["schemas"]["PlanShareIn"][];
+        };
         /** PlanTableOut */
         PlanTableOut: {
             /** Rows */
@@ -12351,6 +12415,8 @@ export interface components {
              * @description Only of projects you can see
              */
             rows: components["schemas"]["PlanRowOut"][];
+            /** Shared With */
+            shared_with: components["schemas"]["PlanShareOut"][];
             /**
              * States
              * @description Only rows in these states; empty for all
@@ -12400,6 +12466,8 @@ export interface components {
             /** Name */
             name: string;
             owner: components["schemas"]["PersonOut"];
+            /** Shared With */
+            shared_with: components["schemas"]["PlanShareOut"][];
             /**
              * Updated At
              * Format: date-time
@@ -25595,6 +25663,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PlanViewPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_view_api_v1_planning_views__view_id__shares_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanSharesIn"];
             };
         };
         responses: {

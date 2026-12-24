@@ -14995,6 +14995,82 @@
         "title": "PlanRowOut",
         "type": "object"
       },
+      "PlanShareIn": {
+        "additionalProperties": false,
+        "properties": {
+          "can_edit": {
+            "default": false,
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A handle or a group name",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlanShareIn",
+        "type": "object"
+      },
+      "PlanShareOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "user",
+              "group"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "How to show it",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "A handle or a group name",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label",
+          "can_edit"
+        ],
+        "title": "PlanShareOut",
+        "type": "object"
+      },
+      "PlanSharesIn": {
+        "additionalProperties": false,
+        "description": "Everyone who sees the view: whoever isn't here stops seeing it.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareIn"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareIn"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "title": "PlanSharesIn",
+        "type": "object"
+      },
       "PlanTableOut": {
         "properties": {
           "rows": {
@@ -15146,6 +15222,13 @@
             "title": "Rows",
             "type": "array"
           },
+          "shared_with": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
           "states": {
             "description": "Only rows in these states; empty for all",
             "items": {
@@ -15173,6 +15256,7 @@
           "owner",
           "mine",
           "can_edit",
+          "shared_with",
           "updated_at",
           "columns",
           "states",
@@ -15298,6 +15382,13 @@
           "owner": {
             "$ref": "#/components/schemas/PersonOut"
           },
+          "shared_with": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
@@ -15310,6 +15401,7 @@
           "owner",
           "mine",
           "can_edit",
+          "shared_with",
           "updated_at"
         ],
         "title": "PlanViewSummary",
@@ -40257,6 +40349,60 @@
           }
         },
         "summary": "Update View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}/shares": {
+      "put": {
+        "description": "Say who sees the view and who may change it. Sharing it never lets anyone into a\nproject: each person sees the rows of their own projects.",
+        "operationId": "share_view_api_v1_planning_views__view_id__shares_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Share View",
         "tags": [
           "planning"
         ]
