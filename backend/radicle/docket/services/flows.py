@@ -27,6 +27,7 @@ from radicle.docket.db.models import (
     TicketType,
     User,
     UserKind,
+    utcnow,
 )
 from radicle.docket.services import flow_graph
 from radicle.docket.services.access import project_access
@@ -117,6 +118,26 @@ async def get_flow(db: AsyncSession, user: User, slug: str, project: str | None)
             code="flow_not_found",
         )
     return (await _views(db, [flow]))[0]
+
+
+async def editable(db: AsyncSession, user: User, slug: str, project: str | None) -> FlowView:
+    """The flow to change: the project's own, never a template seen through the project."""
+    await _scope(db, user, project, write=True)
+    view = await get_flow(db, user, slug, project)
+    if project is not None and view.flow.project_id is None:
+        raise Conflict(
+            f"{project} uses the global template '{slug}'. Make {project}'s own copy with "
+            f'POST /api/v1/flows and {{"project": "{project}", "based_on": "{slug}"}}.',
+            code="flow_is_global",
+        )
+    return view
+
+
+def get_version(view: FlowView, number: int) -> FlowVersion:
+    version = next((v for v in view.versions if v.number == number), None)
+    if version is None:
+        raise NotFound(f"Flow '{view.flow.slug}' has no v{number}.", code="flow_version_not_found")
+    return version
 
 
 async def checked(db: AsyncSession, raw: dict[str, Any]) -> dict[str, Any]:
@@ -215,4 +236,35 @@ async def _add_version(
     db.add(version)
     await db.flush()
     await db.refresh(version, ["created_by", "published_by"])
+    return version
+
+
+async def save_draft(
+    db: AsyncSession, view: FlowView, by: User, definition: dict[str, Any], note: str
+) -> FlowVersion:
+    """Edit the newest version while it is a draft; once published, start a new draft."""
+    clean = await checked(db, definition)
+    latest = view.latest
+    if latest is not None and latest.status is FlowVersionStatus.draft:
+        latest.definition = clean
+        latest.note = note.strip()[:200] or latest.note
+        view.flow.updated_at = utcnow()
+        await db.flush()
+        return latest
+    return await _add_version(db, view.flow, by, clean, note)
+
+
+async def publish(
+    db: AsyncSession, view: FlowView, version: FlowVersion, by: User, project: str | None
+) -> FlowVersion:
+    """Tickets follow this version from now on. A person who administers the project
+    (or the instance, for a global template) publishes."""
+    await _scope(db, by, project, publish=True)
+    if version.status is not FlowVersionStatus.draft:
+        raise Conflict(f"v{version.number} is already published.", code="flow_already_published")
+    version.status = FlowVersionStatus.published
+    version.published_by_id = by.id
+    version.published_at = utcnow()
+    await db.flush()
+    await db.refresh(version, ["published_by"])
     return version

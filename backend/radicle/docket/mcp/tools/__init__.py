@@ -7,6 +7,7 @@ from radicle.docket.mcp.tools import (
     bulk,
     core,
     files,
+    flows,
     inbox,
     planning,
     skills,
@@ -20,5 +21,5 @@ __all__ = ["project_schema", "register"]
 
 
 def register(server: MCPServer) -> None:
-    for module in (core, files, time, bulk, work, planning, sprints, inbox, agents, skills):
+    for module in (core, files, time, bulk, work, planning, sprints, inbox, agents, skills, flows):
         module.register(server)

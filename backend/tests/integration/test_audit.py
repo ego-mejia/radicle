@@ -91,6 +91,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
     body = {"slug": "ship", "name": "Ship", "definition": flow}
     await client.post(f"{API}/flows", headers=i, json=body)
+    await client.post(f"{API}/flows/ship/versions", headers=i, json={"definition": flow})
+    await client.post(f"{API}/flows/ship/versions/1/publish", headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)

@@ -107,3 +107,61 @@ async def test_flow_permissions(client: AsyncClient, team: Team) -> None:
     # Agents draft a project's flows like any member.
     r = await client.post(URL, headers=team.agent.headers, json=body(project="PA"))
     assert r.status_code == 201 and r.json()["created_by"] == "agent-backend"
+
+
+async def test_drafts_and_publishing(client: AsyncClient, team: Team) -> None:
+    r = await client.post(URL, headers=team.member.headers, json=body(project="PA"))
+    assert r.status_code == 201, r.text
+    base = f"{URL}/ship-a-feature/versions"
+    pa = {"project": "PA"}
+    draft = {"definition": definition({"deliverable": "A PR"}), "note": "Deliverable"}
+    r = await client.post(base, headers=team.agent.headers, params=pa, json=draft)
+    assert r.status_code == 200, r.text
+    assert r.json()["number"] == 1 and r.json()["note"] == "Deliverable"
+    assert r.json()["definition"]["stages"][1]["deliverable"] == "A PR"
+
+    # A person who is a project admin publishes; agents and members only draft.
+    for actor, code in ((team.agent, "flow_publish_forbidden"), (team.member, "insufficient_role")):
+        r = await client.post(f"{base}/1/publish", headers=actor.headers, params=pa)
+        assert r.status_code == 403 and r.json()["type"].endswith(f"/{code}"), r.text
+    r = await client.post(f"{base}/1/publish", headers=team.admin.headers, params=pa)
+    assert r.status_code == 200 and r.json()["published_by"] == "ana", r.text
+    r = await client.post(f"{base}/1/publish", headers=team.admin.headers, params=pa)
+    assert r.status_code == 409 and r.json()["type"].endswith("/flow_already_published")
+
+    # Once v1 is published, a draft starts v2 and tickets keep following v1.
+    r = await client.post(base, headers=team.member.headers, params=pa, json=draft)
+    assert r.json()["number"] == 2 and r.json()["status"] == "draft"
+    r = await client.get(f"{URL}/ship-a-feature", headers=team.viewer.headers, params=pa)
+    assert r.json()["published_version"] == 1 and r.json()["latest"]["number"] == 2
+    assert [v["number"] for v in r.json()["versions"]] == [2, 1]
+    r = await client.get(f"{base}/1", headers=team.viewer.headers, params=pa)
+    v1 = r.json()
+    assert v1["status"] == "published" and v1["definition"]["stages"][1]["deliverable"] == "A PR"
+    r = await client.get(f"{base}/9", headers=team.viewer.headers, params=pa)
+    assert r.status_code == 404 and r.json()["type"].endswith("/flow_version_not_found")
+    r = await client.post(base, headers=team.viewer.headers, params=pa, json=draft)
+    assert r.status_code == 403
+
+
+async def test_templates_are_changed_globally(client: AsyncClient, team: Team) -> None:
+    await client.post(URL, headers=team.instance.headers, json=body())
+    base = f"{URL}/ship-a-feature/versions"
+    r = await client.post(f"{base}/1/publish", headers=team.instance.headers)
+    assert r.status_code == 200, r.text
+    later = {"definition": definition({"deliverable": "A PR"})}
+    assert (await client.post(base, headers=team.instance.headers, json=later)).json()[
+        "number"
+    ] == 2
+
+    # A project edits its own copy, never the template it sees.
+    r = await client.post(base, headers=team.member.headers, params={"project": "PA"}, json=later)
+    assert r.status_code == 409 and r.json()["type"].endswith("/flow_is_global")
+    assert "based_on" in r.json()["detail"]
+    r = await client.post(base, headers=team.admin.headers, json=later)
+    assert r.status_code == 403 and r.json()["type"].endswith("/flow_global_forbidden")
+
+    # A copy starts from the template's published version, not its newest draft.
+    copy = {"slug": "ship-a-feature", "name": "Ship", "project": "PA", "based_on": "ship-a-feature"}
+    r = await client.post(URL, headers=team.member.headers, json=copy)
+    assert r.status_code == 201 and r.json()["definition"]["stages"][1]["deliverable"] == ""
