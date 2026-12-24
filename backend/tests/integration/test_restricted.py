@@ -598,6 +598,7 @@ READ_TOOLS = {
     "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "list_skill_packs": {},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
