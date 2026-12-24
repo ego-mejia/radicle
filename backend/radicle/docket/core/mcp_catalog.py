@@ -39,6 +39,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "list_comments",
         "link_tickets",
         "unlink_tickets",
+        "invite_person",
         "add_collaborator",
         "remove_collaborator",
     ),

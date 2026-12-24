@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.platform.db.models import UserInvite
 from radicle.platform.db.models.base import utcnow
-from tests.conftest import Actor
+from tests.conftest import Actor, Team
+from tests.mcp.conftest import McpFor, error_text, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 API = "/api/v1"
 MONICA = {"handle": "monica", "display_name": "Mónica", "email": "monica@example.com"}
@@ -112,3 +114,20 @@ async def test_no_link_for_an_agent_or_someone_deactivated(
     assert (await visitor.get(link)).status_code == 404
     r = await client.post(f"{API}/users/monica/invite", headers=admin.headers)
     assert r.status_code == 409 and "Activate" in r.json()["detail"]
+
+
+async def test_over_mcp_an_admin_gets_the_link_and_nobody_else(
+    client: AsyncClient, board: Team, mcp_for: McpFor
+) -> None:
+    r = await client.post(
+        f"{API}/me/tokens", headers=board.instance.headers, json={"name": "claude"}
+    )
+    me = Actor(board.instance.handle, {"Authorization": f"Bearer {r.json()['token']}"})
+    async with mcp_for(me) as mcp:
+        made = payload(await mcp.call_tool("invite_person", MONICA))
+        assert made["handle"] == "monica" and "/invite/" in made["link"]
+        again = payload(await mcp.call_tool("invite_person", {"handle": "@monica"}))
+        assert again["link"] != made["link"]
+    async with mcp_for(board.member) as mcp:
+        refused = error_text(await mcp.call_tool("invite_person", {"handle": "monica"}))
+        assert "instance admins" in refused
