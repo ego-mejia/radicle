@@ -32,6 +32,7 @@ function stub(search: (r: Request) => { status: number; body: unknown }) {
   return mockFetch({
     'GET /api/v1/folio/spaces': { status: 200, body: { items: [{ key: 'docs', name: 'Docs' }] } },
     'GET /api/v1/folio/metadata-schema': SCHEMA,
+    'GET /api/v1/projects': { status: 200, body: { items: [{ key: 'PA', name: 'ProyectoA' }] } },
     'GET /api/v1/folio/search': (r) => search(r),
     'POST /api/v1/folio/analytics/searches/s1/click': { status: 200, body: {} },
   });
@@ -81,6 +82,20 @@ describe('FolioSearchView', () => {
       'how-to',
     );
     await waitFor(() => expect(calls.at(-1)?.path).toMatch(/q=deploy&mode=text.*doc_type=how-to/));
+  });
+
+  it('searches by meaning within a project and a date range, with each similarity', async () => {
+    const hit = { ...HIT, score: 0.874, matched_by: ['semantic'] };
+    const calls = stub(() => ({ status: 200, body: { mode: 'semantic', items: [hit] } }));
+    renderWithProviders(<FolioSearchView />, undefined, '/?q=docker&mode=semantic');
+    expect(await screen.findByText('similarity 0.87')).toBeInTheDocument();
+    expect(screen.getByText(/search_docs tool/)).toBeInTheDocument();
+    await screen.findByRole('option', { name: 'PA · ProyectoA' });
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'PA');
+    await userEvent.type(screen.getByLabelText('Published from'), '2026-12-01');
+    await waitFor(() =>
+      expect(calls.at(-1)?.path).toMatch(/mode=semantic.*project=PA.*from=2026-12-01/),
+    );
   });
 
   it('explains when semantic search has no AI provider', async () => {
