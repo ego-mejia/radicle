@@ -1,5 +1,22 @@
 import styled from 'styled-components';
-import type { DiffLine } from '../../../../lib/diff';
+import type { DiffLine } from '../../../lib/diff';
+
+export const Wrap = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.space.xs};
+`;
+
+export const Sides = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.space.md};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+`;
+
+export const Side = styled.span<{ $kind: 'added' | 'removed' }>`
+  color: ${({ theme, $kind }) => ($kind === 'added' ? theme.color.green : theme.color.danger)};
+  font-weight: 600;
+`;
 
 export const Diff = styled.pre`
   margin: 0;
