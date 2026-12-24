@@ -117,6 +117,15 @@ class RepoPatch(Input):
     position: int | None = None
 
 
+class ProjectContextOut(Output):
+    """What an agent needs before working on the project's code."""
+
+    key: str
+    name: str
+    description_md: str
+    repos: list[RepoOut]
+
+
 class MilestoneOut(Output):
     name: str
     description_md: str
@@ -217,6 +226,7 @@ class ProjectSettingsPut(Input):
 
 class ProjectDetail(ProjectOut):
     areas: list[AreaOut]
+    repos: list[RepoOut] = Field(default_factory=list, description="The project's Context")
     milestones: list[MilestoneOut]
     workflows: list[WorkflowOut]
     members: list[MemberOut]
