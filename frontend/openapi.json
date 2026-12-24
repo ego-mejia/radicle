@@ -12815,6 +12815,25 @@
         "title": "NotebookCounts",
         "type": "object"
       },
+      "NotebookDayOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "closed"
+        ],
+        "title": "NotebookDayOut",
+        "type": "object"
+      },
       "NotebookPageOut": {
         "properties": {
           "counts": {
@@ -12845,6 +12864,86 @@
           "counts"
         ],
         "title": "NotebookPageOut",
+        "type": "object"
+      },
+      "NotebookSummaryOut": {
+        "description": "Where you left off, counted from your notebook's dates in your time zone.",
+        "properties": {
+          "blocks": {
+            "description": "The same, as blocks of the UI kit",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "closed_by_day": {
+            "description": "The last 7 days, today last",
+            "items": {
+              "$ref": "#/components/schemas/NotebookDayOut"
+            },
+            "title": "Closed By Day",
+            "type": "array"
+          },
+          "closed_yesterday": {
+            "title": "Closed Yesterday",
+            "type": "integer"
+          },
+          "date": {
+            "description": "Today, in your time zone",
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "due_today": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Due Today",
+            "type": "array"
+          },
+          "focus": {
+            "description": "What matters most: started, late, due soonest",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Focus",
+            "type": "array"
+          },
+          "late": {
+            "description": "Pending with a due date before today",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Late",
+            "type": "array"
+          },
+          "left_yesterday": {
+            "description": "Written yesterday, still pending",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Left Yesterday",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "pending",
+          "due_today",
+          "late",
+          "left_yesterday",
+          "closed_yesterday",
+          "focus",
+          "closed_by_day",
+          "blocks"
+        ],
+        "title": "NotebookSummaryOut",
         "type": "object"
       },
       "NotesCreate": {
@@ -37937,6 +38036,54 @@
           }
         },
         "summary": "Add Entries",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/summary": {
+      "get": {
+        "description": "Where you left off: what you closed yesterday, what is due today and late, what\nmatters most and the week. Counted from your dates, in your time zone; no model.",
+        "operationId": "get_summary_api_v1_me_notebook_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebookSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Summary",
         "tags": [
           "notebook"
         ]

@@ -238,9 +238,10 @@ EXEMPT = {
     "/api/v1/me/notification-preferences",
     "/api/v1/me/tokens",
     # Only your own notebook; a linked ticket you can no longer see drops out of it:
-    # test_notebook.py.
+    # test_notebook_changes.py and test_notebook_summary.py.
     "/api/v1/me/notebook",
     "/api/v1/me/notebook/{entry_id}",
+    "/api/v1/me/notebook/summary",
     "/api/v1/users",
     "/api/v1/users/{handle}",
     "/api/v1/users/{handle}/tokens",
