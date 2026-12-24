@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
 import { useMe } from '../../../../hooks/useMe';
 import {
+  type Box,
+  cardPlace,
   findTarget,
   pageFor,
   projectInPath,
@@ -15,8 +17,13 @@ import {
 } from '../../lib/tour';
 import * as S from './style';
 
-type Props = { steps: TourStep[]; onDone: () => void };
-type Box = { top: number; left: number; width: number; height: number };
+type Props = {
+  steps: TourStep[];
+  index: number;
+  onIndex: (index: number) => void;
+  /** At the end, or when the person stops it before. */
+  onDone: (finished: boolean) => void;
+};
 
 const MOVE_MS = 750;
 
@@ -29,12 +36,11 @@ function withBold(text: string): React.ReactNode[] {
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Plays a tour: navigates, moves the cursor to each part, highlights it and explains. */
-export function TourPlayer({ steps, onDone }: Props) {
+export function TourPlayer({ steps, index, onIndex, onDone }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const me = useMe();
-  const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [cursor, setCursor] = useState(() => ({
     x: window.innerWidth - 60,
@@ -73,19 +79,23 @@ export function TourPlayer({ steps, onDone }: Props) {
       setBox(null);
       let el = findTarget(step.target);
       const page = pageFor(step, project.current);
+      // On a phone the menu is closed: go where its link leads and say the step there.
+      const menu = !el && step.target.startsWith('nav.');
       if (!el && page) {
         router.history.push(page);
-        el = await waitForTarget(step.target);
+        el = menu ? null : await waitForTarget(step.target);
       } else if (!el) {
         el = await waitForTarget(step.target, 1500);
       }
       if (cancelled) return;
       target.current = el;
       if (!el) {
-        setMissing(true);
+        setMissing(!menu);
         return;
       }
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // What is taller than the screen stays where it is: its start is what explains it.
+      const tall = el.getBoundingClientRect().height > window.innerHeight * 0.8;
+      el.scrollIntoView({ block: tall ? 'nearest' : 'center', behavior: 'smooth' });
       await pause(250);
       const r = el.getBoundingClientRect();
       const x = r.left + Math.min(r.width / 2, 40);
@@ -109,29 +119,23 @@ export function TourPlayer({ steps, onDone }: Props) {
   const next = useCallback(() => {
     if (index + 1 >= steps.length) {
       radiPlay('wink');
-      onDone();
-    } else setIndex(index + 1);
-  }, [index, steps.length, onDone]);
+      onDone(true);
+    } else onIndex(index + 1);
+  }, [index, steps.length, onDone, onIndex]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onDone();
+      if (e.key === 'Escape') onDone(false);
       else if (e.key === 'ArrowRight') next();
-      else if (e.key === 'ArrowLeft' && index > 0) setIndex(index - 1);
+      else if (e.key === 'ArrowLeft' && index > 0) onIndex(index - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [index, next, onDone]);
+  }, [index, next, onDone, onIndex]);
 
   if (!step) return null;
-  const below = !box || box.top + box.height + 180 < window.innerHeight;
-  const card = box
-    ? {
-        top: below ? box.top + box.height + 14 : Math.max(12, box.top - 14),
-        left: Math.min(Math.max(12, box.left), window.innerWidth - 340),
-        transform: below ? undefined : 'translateY(-100%)',
-      }
-    : { bottom: 110, right: 24 };
+  const screen = { width: window.innerWidth, height: window.innerHeight };
+  const card = box ? cardPlace(box, screen) : { bottom: 110, right: 24 };
 
   return (
     <S.Layer aria-live="polite">
@@ -162,14 +166,14 @@ export function TourPlayer({ steps, onDone }: Props) {
       >
         <S.CardHead>
           <small>{t('assistant.tour.step', { n: index + 1, total: steps.length })}</small>
-          <S.Stop type="button" aria-label={t('assistant.tour.stop')} onClick={onDone}>
+          <S.Stop type="button" aria-label={t('assistant.tour.stop')} onClick={() => onDone(false)}>
             <X size={14} />
           </S.Stop>
         </S.CardHead>
         <p>{missing ? t('assistant.tour.missing') : withBold(step.text)}</p>
         <S.CardActions>
           {index > 0 && (
-            <Button size="sm" variant="ghost" onClick={() => setIndex(index - 1)}>
+            <Button size="sm" variant="ghost" onClick={() => onIndex(index - 1)}>
               {t('assistant.tour.back')}
             </Button>
           )}

@@ -2274,6 +2274,18 @@
       "showMe": "Show me"
     }
   },
+  "help": {
+    "title": "Help",
+    "heading": "What Radicle does",
+    "intro": "One card per feature. Ask Radi for help and he walks you through it on the real screen.",
+    "seenCount": "{{seen}} of {{total}} seen",
+    "seen": "Seen",
+    "how": "How it is used:",
+    "ask": "Ask Radi for help",
+    "again": "See it again",
+    "done": "Done. It is marked as seen in Help.",
+    "failed": "Help could not be loaded."
+  },
   "celebration": {
     "title": "Milestone complete!",
     "badge": "Milestone complete",

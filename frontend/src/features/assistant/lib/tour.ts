@@ -5,10 +5,29 @@ export type TourStep = components['schemas']['TourStepOut'];
 /** The tour cursor is always white, like a real pointer, in light and dark mode. */
 export const CURSOR_FILL = '#FFFFFF';
 
-/** The element a step points at: the first visible one with that data-tour id. */
+/** The element a step points at: the first visible one with that data-tour id. On a phone the
+ * closed sidebar is off to the left, so what is in it doesn't count. */
 export function findTarget(target: string): HTMLElement | null {
   const all = document.querySelectorAll<HTMLElement>(`[data-tour="${CSS.escape(target)}"]`);
-  return [...all].find((el) => el.getClientRects().length > 0) ?? null;
+  return (
+    [...all].find((el) => el.getClientRects().length > 0 && el.getBoundingClientRect().right > 0) ??
+    null
+  );
+}
+
+export type Box = { top: number; left: number; width: number; height: number };
+
+const CARD = { width: 320, height: 180, gap: 14, edge: 12 };
+
+/** Where the step's card goes: under the part it explains, over it, or inside when the part is
+ * as tall as the screen. */
+export function cardPlace(box: Box, screen: { width: number; height: number }) {
+  const left = Math.max(CARD.edge, Math.min(box.left, screen.width - CARD.width - CARD.edge));
+  const under = box.top + box.height + CARD.gap;
+  if (under + CARD.height < screen.height) return { top: under, left };
+  if (box.top > CARD.height + CARD.gap)
+    return { top: box.top - CARD.gap, left, transform: 'translateY(-100%)' };
+  return { bottom: 110, left: Math.max(CARD.edge, screen.width - CARD.width - 24) };
 }
 
 /** Wait until a target shows up (after a navigation or a dialog opening). */
