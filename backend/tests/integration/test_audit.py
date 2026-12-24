@@ -88,6 +88,9 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skills/diagrams/versions/2/reject", headers=i)
     await client.put(f"{API}/skills/diagrams/agents/bot", headers=i)
     await client.delete(f"{API}/skills/diagrams/agents/bot", headers=i)
+    flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
+    body = {"slug": "ship", "name": "Ship", "definition": flow}
+    await client.post(f"{API}/flows", headers=i, json=body)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)
