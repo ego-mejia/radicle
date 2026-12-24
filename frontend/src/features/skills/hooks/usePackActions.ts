@@ -23,7 +23,8 @@ export function usePackActions(pack: SkillPack) {
   const onError = (e: unknown) => toast(errorMessage(e), 'error');
 
   const install = useMutation({
-    mutationFn: (skills?: string[]) => installSkillPack(pack.id, skills),
+    mutationFn: ({ skills, accept }: { skills?: string[]; accept?: boolean }) =>
+      installSkillPack(pack.id, skills, accept),
     onSuccess: (detail) => {
       queryClient.setQueryData(packKeys.detail(pack.id), detail);
       toast(t('skills.packs.installed', { name: pack.name }));

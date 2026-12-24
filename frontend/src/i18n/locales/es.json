@@ -4933,7 +4933,18 @@
       }
     },
     "link": {
-      "unreviewed": "Sin revisar"
+      "look": "Revisa antes lo que trae {{name}}.",
+      "unreviewed": "Sin revisar",
+      "ask": {
+        "title_one": "¿Instalar {{count}} skill de todos modos?",
+        "title_other": "¿Instalar {{count}} skills de todos modos?",
+        "message": "Tus agentes van a seguir lo que dicen. Mira antes estos puntos de {{repo}}:",
+        "license": "GitHub no le encontró una licencia al repositorio.",
+        "unreviewed": "No todo se pudo revisar.",
+        "findings_one": "La revisión encontró algo en {{skills}}.",
+        "findings_other": "La revisión encontró algo en {{count}} skills: {{skills}}.",
+        "confirm": "Instalar de todos modos"
+      }
     },
     "packs": {
       "installed": "{{name}} está instalado. Elige qué agentes cargan cada skill.",
