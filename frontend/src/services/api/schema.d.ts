@@ -3599,6 +3599,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/plans/{project}/{milestone}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Plan
+         * @description Its text, whether a person validated it and what changed since.
+         */
+        get: operations["get_milestone_plan_api_v1_folio_plans__project___milestone__get"];
+        /**
+         * Put Milestone Plan
+         * @description Write its draft. The version a person validated stays until they validate this one.
+         */
+        put: operations["put_milestone_plan_api_v1_folio_plans__project___milestone__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Use Page As Plan
+         * @description A page that already exists becomes the plan.
+         */
+        put: operations["use_page_as_plan_api_v1_folio_plans__project___milestone__page_put"];
+        post?: never;
+        /**
+         * Untie Plan Page
+         * @description The milestone goes without a plan. The page stays in Docs.
+         */
+        delete: operations["untie_plan_page_api_v1_folio_plans__project___milestone__page_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Plan Prompt
+         * @description The validated plan as a prompt for your Claude or Codex, with the tickets left. 409
+         *     `plan_not_validated` if no person has validated one.
+         */
+        get: operations["get_milestone_plan_prompt_api_v1_folio_plans__project___milestone__prompt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Milestone Plan
+         * @description What is written becomes the version that counts. A person does it in the app: with a
+         *     token it answers 403 `validate_in_app`.
+         */
+        post: operations["validate_milestone_plan_api_v1_folio_plans__project___milestone__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/plugin-blocks": {
         parameters: {
             query?: never;
@@ -14397,6 +14487,89 @@ export interface components {
              */
             target_date?: string | null;
         };
+        /** MilestonePlanIn */
+        MilestonePlanIn: {
+            /**
+             * Content Md
+             * @description The whole plan in Markdown. Left out, a new plan starts from its headings. The block with the waves is added if it has none
+             */
+            content_md?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "en" | "es";
+            /**
+             * Note
+             * @description What changed, and why
+             */
+            note?: string | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Send
+             * @description Send it to To approve
+             * @default false
+             */
+            send?: boolean;
+            /**
+             * Space
+             * @description Of a new one; the space with the project's pages if left out
+             */
+            space?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** MilestonePlanOut */
+        MilestonePlanOut: {
+            /**
+             * Can Validate
+             * @description There is something to validate, and you may
+             */
+            can_validate: boolean;
+            /** Can Write */
+            can_write: boolean;
+            /**
+             * Changes
+             * @description The draft against the version that counts, block by block; empty without both
+             */
+            changes: components["schemas"]["BlockChangeOut"][];
+            /** @description What was written after it, for who may edit the page or decide on it */
+            draft: components["schemas"]["PlanTextOut"] | null;
+            /**
+             * History
+             * @description Newest first
+             */
+            history: components["schemas"]["PlanVersionOut"][];
+            /** Milestone */
+            milestone: string;
+            page: components["schemas"]["NodeRef"] | null;
+            /** Project */
+            project: string;
+            /**
+             * State
+             * @description hidden: there is one, on a page you can't open. draft: nobody has validated it yet
+             * @enum {string}
+             */
+            state: "none" | "hidden" | "draft" | "validated";
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Url
+             * @description Its page in Docs
+             */
+            url: string | null;
+            /** @description The version that counts */
+            validated: components["schemas"]["PlanTextOut"] | null;
+            validated_version: components["schemas"]["PlanVersionOut"] | null;
+        };
         /**
          * MilestoneRecapOut
          * @description A milestone's numbers, for the celebration card when its last ticket is done.
@@ -15727,6 +15900,19 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** PlanPageIn */
+        PlanPageIn: {
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+        };
+        /** PlanPromptOut */
+        PlanPromptOut: {
+            /** Prompt */
+            prompt: string;
+        };
         /**
          * PlanRowIn
          * @description Leave a field out to keep it; null goes back to the calculated date, or to no lead.
@@ -15832,6 +16018,27 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["PlanRowOut"][];
         };
+        /** PlanTextOut */
+        PlanTextOut: {
+            /** At */
+            at: string;
+            /**
+             * By
+             * @description Who wrote it last
+             */
+            by: string | null;
+            /** Content Json */
+            content_json: {
+                [key: string]: unknown;
+            };
+            /** Content Md */
+            content_md: string;
+            /**
+             * Note
+             * @description What they said about it
+             */
+            note: string | null;
+        };
         /** PlanTicketIn */
         PlanTicketIn: {
             /**
@@ -15868,6 +16075,35 @@ export interface components {
              * @default task
              */
             type?: components["schemas"]["TicketType"];
+        };
+        /** PlanValidateIn */
+        PlanValidateIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** PlanVersionOut */
+        PlanVersionOut: {
+            /** At */
+            at: string;
+            /**
+             * Author
+             * @description Who wrote it, which may be an agent
+             */
+            author: string;
+            /**
+             * By
+             * @description Who validated it, or published it
+             */
+            by: string;
+            /** Note */
+            note: string | null;
+            /** Number */
+            number: number;
+            /**
+             * Validated
+             * @description A person read it. False: an agent's token published it
+             */
+            validated: boolean;
         };
         /** PlanViewIn */
         PlanViewIn: {
@@ -28347,6 +28583,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_FolioPersonOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_milestone_plan_api_v1_folio_plans__project___milestone__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_milestone_plan_api_v1_folio_plans__project___milestone__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MilestonePlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_page_as_plan_api_v1_folio_plans__project___milestone__page_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    untie_plan_page_api_v1_folio_plans__project___milestone__page_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_milestone_plan_prompt_api_v1_folio_plans__project___milestone__prompt_get: {
+        parameters: {
+            query?: {
+                language?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPromptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_milestone_plan_api_v1_folio_plans__project___milestone__validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanValidateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
                 };
             };
             /** @description Validation Error */

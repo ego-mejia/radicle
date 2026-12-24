@@ -3,19 +3,21 @@
 import uuid
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import Field
 
+import radicle.docket.public as docket
 from radicle.folio.api.publishing import BlockChangeOut
 from radicle.folio.api.spaces import NodeRef, _ref
 from radicle.folio.api.ui_elements import reads_docs
 from radicle.folio.db.models import FolioVersion
-from radicle.folio.services import convert, milestone_plans, versions
+from radicle.folio.services import convert, milestone_plans, plan_prompt, versions
 from radicle.folio.services.milestone_plans import Plan
 from radicle.folio.services.ticket_links import page_path
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 from radicle.platform.db.models import User
+from radicle.platform.errors import Conflict
 
 router = APIRouter(
     prefix="/plans/{project}/{milestone}", tags=["folio"], dependencies=[Depends(reads_docs)]
@@ -85,6 +87,10 @@ class PlanPageIn(Input):
 
 class PlanValidateIn(Input):
     note: str | None = Field(default=None, max_length=500)
+
+
+class PlanPromptOut(Output):
+    prompt: str
 
 
 async def _names(db: Db, versions: list[FolioVersion]) -> dict[uuid.UUID, str]:
@@ -201,3 +207,34 @@ async def validate_milestone_plan(
     token it answers 403 `validate_in_app`."""
     plan = await milestone_plans.validate(db, principal.user, project, milestone, note=body.note)
     return await _out(db, principal.user, plan)
+
+
+@router.get("/prompt", response_model=PlanPromptOut)
+async def get_milestone_plan_prompt(
+    project: str,
+    milestone: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    language: Literal["en", "es"] = Query(default="en"),
+) -> PlanPromptOut:
+    """The validated plan as a prompt for your Claude or Codex, with the tickets left. 409
+    `plan_not_validated` if no person has validated one."""
+    plan = await milestone_plans.get(db, principal.user, project, milestone)
+    version = plan.validated
+    if version is None:
+        raise Conflict(
+            f"Nobody has validated a plan of {plan.milestone.name} yet. A person does it in the "
+            "Plan tab of the milestone, or in To approve.",
+            code="plan_not_validated",
+        )
+    waves = await docket.milestone_waves(db, plan.milestone, principal.user)
+    return PlanPromptOut(
+        prompt=plan_prompt.build(
+            plan.milestone,
+            waves,
+            who=_version(version, await _names(db, [version])).by,
+            at=version.created_at,
+            version=version.number,
+            language=language,
+        )
+    )
