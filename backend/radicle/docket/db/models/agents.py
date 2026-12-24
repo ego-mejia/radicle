@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     Integer,
     Text,
     UniqueConstraint,
@@ -23,6 +24,7 @@ class AgentProfile(Base):
     """What the Agents screen shows about an agent besides its user row (ADR 0049)."""
 
     __tablename__ = "agent_profiles"
+    __table_args__ = (Index("uq_agent_profiles_builtin", "builtin", unique=True),)
 
     user_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
@@ -32,6 +34,8 @@ class AgentProfile(Base):
     color: Mapped[str | None] = mapped_column(Text)
     # leaves, bolt, pixels, magnifier, feather or fan (ADR 0050); null: the role suggests one.
     sprout: Mapped[str | None] = mapped_column(Text)
+    # The catalog folder it came from, for the agents that come with Radicle (ADR 0056).
+    builtin: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=func.now(), onupdate=utcnow
     )
