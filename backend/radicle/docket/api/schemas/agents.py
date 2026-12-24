@@ -22,6 +22,9 @@ class AgentOut(Output):
     prompt_in_use: int | None = Field(description="Number of the prompt version it loads")
     prompts_pending: int = Field(description="Prompt versions waiting for a decision")
     tasks_enabled: int = Field(description="Standing tasks that are on")
+    builtin: bool = Field(
+        description="Comes with Radicle (ADR 0056): it only reads, comments and proposes"
+    )
     created_at: UtcDatetime
 
     @classmethod
@@ -39,6 +42,7 @@ class AgentOut(Output):
             prompt_in_use=view.prompt_in_use,
             prompts_pending=view.prompts_pending,
             tasks_enabled=view.tasks_enabled,
+            builtin=bool(profile and profile.builtin),
             created_at=user.created_at,
         )
 
