@@ -1,4 +1,4 @@
-import type { PackSkill, SkillPack } from '../../../services/api/skillPacks';
+import type { SkillPack } from '../../../services/api/skillPacks';
 
 /** The picture each owner has on GitHub, kept in Radicle so the page asks nobody for it. */
 const PICTURES = import.meta.glob<string>('../art/packs/*.jpg', {
@@ -12,7 +12,7 @@ export const KINDS = ['code', 'plan', 'visual', 'write', 'data', 'security'] as 
 export type Kind = (typeof KINDS)[number];
 
 /** The kinds of skill in a list, in a fixed order, with how many there are of each. */
-export function kindsOf(skills: PackSkill[]): { kind: Kind; count: number }[] {
+export function kindsOf(skills: { kind: string | null }[]): { kind: Kind; count: number }[] {
   return KINDS.map((kind) => ({
     kind,
     count: skills.filter((s) => s.kind === kind).length,

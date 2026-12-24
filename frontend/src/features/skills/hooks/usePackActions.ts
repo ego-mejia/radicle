@@ -10,7 +10,8 @@ import {
   updateSkillPack,
   type SkillPack,
 } from '../../../services/api/skillPacks';
-import { assignSkill, skillKeys } from '../../../services/api/skills';
+import { skillKeys } from '../../../services/api/skills';
+import { useAssignSkill } from './useAssignSkill';
 
 /** What an admin does with a package and its skills; each one says how it went. */
 export function usePackActions(pack: SkillPack) {
@@ -48,11 +49,6 @@ export function usePackActions(pack: SkillPack) {
     onSuccess: refresh,
     onError,
   });
-  const assign = useMutation({
-    mutationFn: ({ slug, handle, on }: { slug: string; handle: string; on: boolean }) =>
-      assignSkill(slug, handle, on),
-    onSuccess: refresh,
-    onError,
-  });
+  const assign = useAssignSkill();
   return { install, uninstall, update, allow, assign };
 }
