@@ -1138,3 +1138,18 @@ Del 23 de diciembre de 2026, con la ADR 0065 y la maqueta S.
 
 - `uv run pytest tests/integration/test_flows.py` y `pnpm vitest run flows canvas`.
 - En la app: Agentes › Flujos › Nuevo flujo › Resolver un ticket.
+
+## Paquetes de skills (RAD-194)
+
+Del 24 de diciembre de 2026, con la ADR 0066 y la maqueta S.
+
+- **Skills › Paquetes**: 11 tarjetas con la foto del dueño, qué hace, licencia, tipos de skill y un ejemplo de antes y después.
+- **Instalar** todo o lo que elijas con casillas; las que dejaste fuera se agregan después. Cada skill se prende o apaga, y con un clic se dice qué agente la carga.
+- **Revisión honesta**: cada aviso dice qué encontró SkillSpector. Lo de riesgo alto llega apagado, y BugHunter completo.
+- **Buscar cambios** compara con GitHub sin escribir nada. Al mandarlos entran a Por aprobar, donde se ven todos los archivos que cambian.
+- **Desinstalar** quita el paquete con sus skills, después de confirmar.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "pack"` y `pnpm vitest run skills approvals`.
+- En la app: Skills › Paquetes › Ponytail › Instalar.
