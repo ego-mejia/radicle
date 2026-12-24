@@ -66,6 +66,7 @@ from radicle.platform.api import hooks as hooks_api
 from radicle.platform.api import integrations as integrations_api
 from radicle.platform.api import notifications as notifications_api
 from radicle.platform.api import plugins as plugins_api
+from radicle.platform.api import unsplash as unsplash_api
 from radicle.platform.api import view_blocks as view_blocks_api
 from radicle.platform.api import webhooks as webhooks_api
 from radicle.platform.config import get_settings
@@ -164,6 +165,7 @@ def create_app() -> FastAPI:
         hooks_api,
         automation_api,
         view_blocks_api,
+        unsplash_api,
     ):
         api.include_router(module.router)
     api.include_router(folio_router)
