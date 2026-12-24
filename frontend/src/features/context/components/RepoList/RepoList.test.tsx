@@ -31,6 +31,23 @@ describe('RepoList', () => {
     expect(screen.queryByRole('button', { name: '+ Link a repo' })).toBeNull();
   });
 
+  it('leads to GitHub for a repo that lives there', async () => {
+    mockFetch({
+      'GET /api/v1/projects/PA/github': {
+        status: 200,
+        body: {
+          host: 'github.com',
+          webhooks: false,
+          repos: [{ name: 'radicle', full_name: 'example/radicle', connection: null }],
+        },
+      },
+    });
+    renderWithProviders(<RepoList project={project} editable={false} />);
+    fireEvent.click(await screen.findByRole('button', { name: /radicle/ }));
+    const link = await screen.findByRole('link', { name: 'Connect to GitHub' });
+    expect(link).toHaveAttribute('href', '/p/PA/github');
+  });
+
   it('says when nothing is linked', async () => {
     renderWithProviders(<RepoList project={{ ...PROJECT, repos: [] }} editable />);
     expect(await screen.findByText(/No repos linked yet/)).toBeInTheDocument();

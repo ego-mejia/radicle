@@ -816,7 +816,7 @@
   },
   "context": {
     "title": "{{key}} context",
-    "help": "What agents read when they work on this project. Radicle keeps where each repo lives, never credentials.",
+    "help": "What agents read when they work on this project. It keeps where each repo lives, never its keys.",
     "empty": "No repos linked yet. Link the one where this project's code lives.",
     "add": "+ Link a repo",
     "addTitle": "Link a repo",
@@ -838,7 +838,14 @@
     "noReads": "None yet"
   },
   "github": {
+    "none": "This project has no repo on {{host}} yet",
+    "noneText": "Add the repo's address in Context, then connect it here.",
+    "toContext": "Go to Context",
     "connectTitle": "Connect a GitHub repo",
+    "connectText": "You'll see its issues and PRs here, link them to tickets and open issues from a ticket. What happens in the repo can tell your automations.",
+    "onlyAdmins": "A project admin connects it from here.",
+    "connectRepo": "Connect to GitHub",
+    "seeItems": "See its issues and PRs",
     "repo": "Repo",
     "how": "How to get the token",
     "step1": "Open GitHub. The name, the permissions and how long it lasts are already chosen.",
@@ -855,6 +862,7 @@
     "connected": "Connected",
     "withProblem": "Has a problem",
     "connectedToast": "{{repo}} is connected.",
+    "another": "Connect another repo",
     "whose": "with {{login}}'s token",
     "read": "read {{when}}",
     "readNow": "Read now",
@@ -875,8 +883,10 @@
       "github_failed": "GitHub answered with an error.",
       "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
     },
+    "search": "Search by title or number",
     "items": "Issues and PRs",
     "item": "Issue or PR",
+    "kind": "Kind",
     "state": "State",
     "ticket": "Ticket",
     "noItems": "No issues or PRs match these filters.",
@@ -893,6 +903,19 @@
         "closed": "Closed, not merged",
         "merged": "Merged"
       }
+    },
+    "filters": {
+      "allRepos": "All repos",
+      "both": "Issues and PRs",
+      "issue": "Only issues",
+      "pr": "Only PRs",
+      "anyState": "Any state",
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged",
+      "anyTicket": "With or without a ticket",
+      "linked": "With a ticket",
+      "unlinked": "Without a ticket"
     },
     "link": "Link",
     "linkOne": "Link #{{number}} to a ticket",
