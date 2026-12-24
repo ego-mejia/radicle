@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import delete, func, select, text, tuple_
 from sqlalchemy.exc import IntegrityError
@@ -24,6 +25,7 @@ _SETUP_LOCK_KEY = 0x5AD1C1E
 @dataclass(frozen=True)
 class UserChanges:
     display_name: str | None = None
+    timezone: str | None = None
     email: str | None = None
     password: str | None = None
     is_active: bool | None = None
@@ -31,6 +33,19 @@ class UserChanges:
     # Agents only. `set_mcp_tools` says whether to change them; None then means all tools.
     set_mcp_tools: bool = False
     mcp_tools: list[str] | None = None
+
+
+def check_timezone(name: str) -> str:
+    """An IANA name, such as America/Mexico_City: it decides which day is today for them."""
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
+        raise ValidationFailed(
+            "Use an IANA time zone name, such as America/Mexico_City.",
+            code="bad_timezone",
+            errors=[{"field": "timezone", "message": "not a known time zone"}],
+        ) from exc
+    return name
 
 
 def check_mcp_tools(names: list[str] | None) -> list[str] | None:
@@ -228,6 +243,8 @@ async def list_users(
 async def update_user(db: AsyncSession, user: User, changes: UserChanges) -> User:
     if changes.display_name is not None:
         user.display_name = normalize_display_name(changes.display_name)
+    if changes.timezone is not None:
+        user.timezone = check_timezone(changes.timezone)
     if changes.email is not None or changes.password is not None:
         if user.kind is UserKind.agent:
             raise ValidationFailed(

@@ -10969,6 +10969,11 @@ export interface components {
             mcp_tools: string[] | null;
             /** Projects */
             projects: components["schemas"]["MeProject"][];
+            /**
+             * Timezone
+             * @description IANA name; null means the instance's time zone
+             */
+            timezone: string | null;
         };
         /** MePatch */
         MePatch: {
@@ -10978,6 +10983,11 @@ export interface components {
             display_name?: string | null;
             /** New Password */
             new_password?: string | null;
+            /**
+             * Timezone
+             * @description IANA name, such as America/Mexico_City. The web app keeps it up to date
+             */
+            timezone?: string | null;
         };
         /** MeProject */
         MeProject: {
