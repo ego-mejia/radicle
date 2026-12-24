@@ -23,7 +23,7 @@ export const Topic = styled.span`
 const tones = {
   accepted: css`
     background: ${({ theme }) => theme.color.surface2};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   `,
   proposed: css`
     background: ${({ theme }) => theme.color.accentSoft};

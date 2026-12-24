@@ -73,8 +73,8 @@ export function transitionsBetween(
 
 const CATEGORY_STYLE: Record<string, string> = {
   todo: 'fill:#F1F2F4,stroke:#9CA3AF,color:#111827',
-  in_progress: 'fill:#ECF8C8,stroke:#4D7C0F,color:#1A2E05',
-  done: 'fill:#C6F432,stroke:#4D7C0F,color:#1A2E05',
+  in_progress: 'fill:#EEF9CF,stroke:#C6F432,color:#16171A',
+  done: 'fill:#C6F432,stroke:#16171A,color:#000000',
 };
 
 function label(text: string): string {

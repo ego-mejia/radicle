@@ -18,9 +18,8 @@ from sqlalchemy import ColumnElement, Float, and_, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioChunk, FolioNode, FolioSpace
-from radicle.folio.services import access, search
+from radicle.folio.services import access, search, vectors
 from radicle.platform.db.models import User
-from radicle.platform.services import ai
 
 TOP = 8
 CANDIDATES = 30
@@ -98,13 +97,13 @@ async def _matching(
 async def _semantic(
     db: AsyncSession, visible: ColumnElement[bool], q: str, f: search.Filters
 ) -> list[Passage]:
-    cfg = await ai.load(db)
-    if not cfg.enabled or not cfg.embedding_model:
-        return []
     try:
-        vector = (await ai.embed(cfg, q)).vector
-    except ai.AiUnavailable:
+        found = await vectors.query(db, q)
+    except vectors.Unavailable:
         return []  # embeddings are down: full text still answers
+    if found is None:
+        return []
+    model, vector = found
     as_dims = Vector(len(vector))
     distance = cast(FolioChunk.embedding, as_dims).op("<=>", return_type=Float)(
         cast(vector, as_dims)
@@ -113,6 +112,7 @@ async def _semantic(
         select(FolioChunk)
         .join(FolioNode, FolioNode.id == FolioChunk.node_id)
         .where(visible, FolioChunk.embedding_dims == len(vector), *search._where(f))
+        .where(FolioChunk.embedding_model == model)
         .order_by(distance, FolioChunk.id)
         .limit(CANDIDATES)
     )

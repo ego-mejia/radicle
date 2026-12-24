@@ -1,7 +1,8 @@
-// Radicle's identity (ADR 0047, docs/radicle/ui.md): lime #C6F432 with
-// black text on it, cool backgrounds, an ink sidebar, medium corners, Bricolage Grotesque
-// 800 titles and Figtree text. Components read the tokens through styled-components:
-// `${({ theme }) => theme.color.accent}`.
+// Radicle's identity (ADR 0047, docs/radicle/ui.md; main color per ADR 0053): lime
+// #C6F432 with black text on it, cool backgrounds, an ink sidebar, medium corners, Bricolage
+// Grotesque 800 titles and Figtree text. Lime is the main color in both themes; text never
+// goes lime on a light surface (accentText is ink there). Components read the tokens through
+// styled-components: `${({ theme }) => theme.color.accent}`.
 
 const fonts = {
   ui: "'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif",
@@ -23,6 +24,7 @@ type Palette = Record<
   | 'text'
   | 'textMuted'
   | 'accent'
+  | 'accentText'
   | 'accentFill'
   | 'onAccent'
   | 'accentSoft'
@@ -30,6 +32,7 @@ type Palette = Record<
   | 'warning'
   | 'info'
   | 'violet'
+  | 'green'
   | 'catTodo'
   | 'catProgress'
   | 'catDone'
@@ -59,8 +62,10 @@ export const lightTheme: Theme = {
     border: '#E5E9F0',
     text: '#16171A',
     textMuted: '#62666D',
-    // Lime as text, darkened until it reads at 4.5:1 on the background.
-    accent: '#4D7C0F',
+    // The main color (ADR 0053): fills, selected states, focus rings, progress and marks.
+    accent: '#C6F432',
+    // Text that carries the accent: ink on light surfaces, next to a lime mark or chip.
+    accentText: '#16171A',
     accentFill: '#C6F432',
     onAccent: '#000000',
     accentSoft: '#EEF9CF',
@@ -69,6 +74,9 @@ export const lightTheme: Theme = {
     // Folio's blue and purple status labels.
     info: '#1D4ED8',
     violet: '#6D28D9',
+    // Green as content, never the main color: a doc's green text or choice, added lines,
+    // passed checks, space tiles. Reads at 4.5:1 on the background.
+    green: '#4D7C0F',
     // Status categories in charts: grey to do, lime in progress, dark green done.
     catTodo: '#9CA3AF',
     catProgress: '#C6F432',
@@ -98,6 +106,7 @@ export const darkTheme: Theme = {
     text: '#E8E8EA',
     textMuted: '#A0A3A9',
     accent: '#C6F432',
+    accentText: '#C6F432',
     accentFill: '#C6F432',
     onAccent: '#000000',
     accentSoft: '#252E10',
@@ -105,6 +114,7 @@ export const darkTheme: Theme = {
     warning: '#F5A524',
     info: '#60A5FA',
     violet: '#A78BFA',
+    green: '#A3E635',
     catTodo: '#4B5563',
     catProgress: '#C6F432',
     catDone: '#65A30D',

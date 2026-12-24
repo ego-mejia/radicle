@@ -40,7 +40,7 @@ export const Row = styled.a`
   }
 
   &:hover {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 
   small {

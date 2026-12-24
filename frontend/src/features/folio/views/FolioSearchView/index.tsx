@@ -73,6 +73,7 @@ export function FolioSearchView() {
       />
       <SearchFilters value={filters} onChange={setFilters} />
       {!q && <S.Note>{t('folio.searchPage.hint')}</S.Note>}
+      {mode === 'semantic' && <S.Note>{t('folio.searchPage.semanticHint')}</S.Note>}
       {results.isFetching && <Spinner />}
       <FormError>{results.error?.message}</FormError>
       {results.data &&
@@ -81,7 +82,12 @@ export function FolioSearchView() {
         ) : (
           <S.Results aria-label={t('folio.searchPage.results')}>
             {results.data.items.map((hit) => (
-              <SearchHit key={hit.node_id} hit={hit} searchId={results.data.search_id} />
+              <SearchHit
+                key={hit.node_id}
+                hit={hit}
+                searchId={results.data.search_id}
+                similarity={mode === 'semantic'}
+              />
             ))}
           </S.Results>
         ))}

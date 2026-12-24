@@ -241,6 +241,17 @@ EXEMPT = {
     "/api/v1/agents/{handle}/tasks",
     "/api/v1/agents/{handle}/prompt-versions",
     "/api/v1/agents/{handle}/eval-cases",
+    "/api/v1/agents/{handle}/folder",
+    "/api/v1/agents/{handle}/folder.zip",
+    # Flows are a project's process (stages, gates, edges), never ticket content.
+    "/api/v1/flows",
+    "/api/v1/flows/{slug}",
+    "/api/v1/flows/{slug}/versions/{number}",
+    "/api/v1/flows/{slug}/workflow",
+    # The UI kit's block schemas and examples, the same for everyone.
+    "/api/v1/view-blocks",
+    # The search models an instance admin downloads; no Docs or Docket content.
+    "/api/v1/admin/embeddings",
     "/api/v1/skills",
     "/api/v1/skills/{slug}",
     "/api/v1/skills/{slug}/versions/{number}",
@@ -554,8 +565,12 @@ READ_TOOLS = {
     "list_approvals": {},
     "get_prompt": {"agent": "agent-backend"},
     "list_agent_tasks": {"agent": "agent-backend"},
+    "export_agent": {"agent": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "list_flows": {"project": "PA"},
+    "get_flow": {"slug": "nope"},
+    "list_view_blocks": {},
     "get_skill": {"slug": "nope"},
     "run_skill_test": {"slug": "nope"},
 }
