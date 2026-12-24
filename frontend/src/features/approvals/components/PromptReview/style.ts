@@ -7,7 +7,7 @@ export const Detail = styled.section`
   gap: ${({ theme }) => theme.space.md};
   min-width: 0;
 
-  h3 {
+  > h3 {
     margin: 0;
     color: ${({ theme }) => theme.color.textMuted};
     font-size: ${({ theme }) => theme.fontSize.sm};

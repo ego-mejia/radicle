@@ -16,6 +16,7 @@ type Props = {
 
 const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement &&
+  !(el instanceof HTMLInputElement && el.type === 'checkbox') &&
   (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 /** Approve or reject, also with A and C (ui.md, Por aprobar). Only a person decides. */
