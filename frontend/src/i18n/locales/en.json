@@ -4698,7 +4698,32 @@
         "bugs_open_other": "open bugs"
       },
       "before": "{{count}} before",
-      "milestone": "{{done}} of {{total}} done, {{left}} left"
+      "milestone": "{{done}} of {{total}} done, {{left}} left",
+      "written": "Reports",
+      "none": "{{project}} has no reports yet.",
+      "waits": "To approve",
+      "unwritten": "Closed and not documented",
+      "allWritten": "Everything closed lately has its page.",
+      "how": "How it writes",
+      "example": "The same report",
+      "loose": {
+        "name": "Loose",
+        "title": "Weekly report of the Shop project",
+        "text": "This week the team worked on several important initiatives that moved the project forward on many fronts. A detailed summary of the activities follows, along with the main achievements and some of the challenges.",
+        "why": "After reading it you still do not know how it is going."
+      },
+      "direct": {
+        "name": "Direct",
+        "title": "Shop is on time: 9 of 14 done, 5 left for January 4",
+        "text": "Only the payments page holds it up: it waits for the design since Monday. If it is approved on Friday, it gets there.",
+        "why": "The title is enough. Under it goes a table that says where the 9, the 14 and the 5 come from."
+      },
+      "rules": {
+        "answer": "The answer first, the detail after.",
+        "source": "Radicle checks each number and the page says where it comes from.",
+        "chart": "A chart only when it helps more than a sentence.",
+        "filler": "No filler, and no repeating the ticket."
+      }
     },
     "rules": {
       "proposed": "Proposed rule",

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { PenLine } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,13 +16,16 @@ import {
   writtenReportKeys,
 } from '../../../../services/api/folioReports';
 import { ReportDialog } from '../../../folio/components/ReportDialog';
+import { ReportStyle } from '../ReportStyle';
 import { Bar } from '../RulesWork/style';
 import { NumberTiles } from './components/NumberTiles';
+import { ReportList } from './components/ReportList';
 import * as S from './style';
 
 const DAYS = [7, 14, 30];
 
-/** What Pixel does, in one project: the numbers a report can use (RAD-192). */
+/** What Pixel does, in one project: the numbers a report can use, the reports there are and
+ * what was closed and nobody wrote about (RAD-192). */
 export function ReportsWork({ project, picker }: { project: string; picker: React.ReactNode }) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
@@ -65,13 +69,44 @@ export function ReportsWork({ project, picker }: { project: string; picker: Reac
       ) : !numbers.data || !written.data ? (
         <PageSpinner />
       ) : (
-        <S.Column>
-          <S.Card>
-            <h3>{t('agents.reports.numbers')}</h3>
-            <p>{t('agents.reports.numbersHint')}</p>
-            <NumberTiles project={project} numbers={numbers.data.items} />
-          </S.Card>
-        </S.Column>
+        <S.Cards>
+          <S.Column>
+            <S.Card>
+              <h3>{t('agents.reports.numbers')}</h3>
+              <p>{t('agents.reports.numbersHint')}</p>
+              <NumberTiles project={project} numbers={numbers.data.items} />
+            </S.Card>
+            <S.Card>
+              <h3>{t('agents.reports.written')}</h3>
+              <ReportList reports={written.data} project={project} />
+            </S.Card>
+          </S.Column>
+          <S.Column>
+            <S.Card>
+              <h3>{t('agents.reports.unwritten')}</h3>
+              {written.data.unwritten.length === 0 ? (
+                <p>{t('agents.reports.allWritten')}</p>
+              ) : (
+                <S.Tickets>
+                  {written.data.unwritten.map((one) => (
+                    <li key={one.key}>
+                      <Link to="/t/$key" params={{ key: one.key }}>
+                        <span>{one.key}</span> {one.title}
+                      </Link>
+                      <Button size="sm" onClick={() => setAsking({ ticket: one.key })}>
+                        {t('folio.reports.document')}
+                      </Button>
+                    </li>
+                  ))}
+                </S.Tickets>
+              )}
+            </S.Card>
+            <S.Card>
+              <h3>{t('agents.reports.how')}</h3>
+              <ReportStyle />
+            </S.Card>
+          </S.Column>
+        </S.Cards>
       )}
       {asking && (
         <ReportDialog
