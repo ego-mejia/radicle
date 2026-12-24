@@ -179,7 +179,7 @@ async def test_errors_explain_what_works(client: AsyncClient, db: AsyncSession, 
         text = error_text(await folio.call_tool("query_docs", {"rql": "spaec = docs"}))
         assert "Did you mean 'space'" in text
         text = error_text(await folio.call_tool("search_docs", {"query": "x", "mode": "semantic"}))
-        assert "AI provider" in text
+        assert "Semantic search needs a search model" in text
         assert (
             "not found"
             in error_text(await folio.call_tool("get_space_tree", {"space": "nada"})).lower()

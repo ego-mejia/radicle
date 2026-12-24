@@ -64,7 +64,7 @@ async def search(
     ),
 ) -> SearchOut:
     """Pages you can see, one result per page at its best section. Hybrid fuses text and
-    semantic search; without a search model or an AI provider it is text only."""
+    semantic search; without a search model it is text only."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     filters = search_service.Filters(
         space=space,
