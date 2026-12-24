@@ -377,207 +377,6 @@
         "title": "AgentTaskPatch",
         "type": "object"
       },
-      "AiSettingsIn": {
-        "additionalProperties": false,
-        "properties": {
-          "api_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "'' removes it; omit to keep it",
-            "title": "Api Key"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Empty uses the provider's default",
-            "title": "Base Url"
-          },
-          "chat_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chat Model"
-          },
-          "embedding_dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "null uses the model's",
-            "title": "Embedding Dimensions"
-          },
-          "embedding_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Embedding Model"
-          },
-          "features": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "boolean"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Which AI features are on, by name",
-            "title": "Features"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "enum": [
-                  "none",
-                  "anthropic",
-                  "openai",
-                  "openai_compatible",
-                  "ollama"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          }
-        },
-        "title": "AiSettingsIn",
-        "type": "object"
-      },
-      "AiSettingsOut": {
-        "properties": {
-          "base_url": {
-            "title": "Base Url",
-            "type": "string"
-          },
-          "chat_model": {
-            "title": "Chat Model",
-            "type": "string"
-          },
-          "embedding_dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Embedding Dimensions"
-          },
-          "embedding_model": {
-            "title": "Embedding Model",
-            "type": "string"
-          },
-          "features": {
-            "additionalProperties": {
-              "type": "boolean"
-            },
-            "title": "Features",
-            "type": "object"
-          },
-          "has_key": {
-            "description": "The key itself is never returned",
-            "title": "Has Key",
-            "type": "boolean"
-          },
-          "provider": {
-            "enum": [
-              "none",
-              "anthropic",
-              "openai",
-              "openai_compatible",
-              "ollama"
-            ],
-            "title": "Provider",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider",
-          "chat_model",
-          "embedding_model",
-          "embedding_dimensions",
-          "base_url",
-          "has_key",
-          "features"
-        ],
-        "title": "AiSettingsOut",
-        "type": "object"
-      },
-      "AiTestOut": {
-        "properties": {
-          "dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dimensions"
-          },
-          "latency_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latency Ms"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok",
-          "message",
-          "dimensions",
-          "latency_ms"
-        ],
-        "title": "AiTestOut",
-        "type": "object"
-      },
       "AnswerHuman": {
         "additionalProperties": false,
         "properties": {
@@ -989,118 +788,6 @@
           "created_at"
         ],
         "title": "AssetOut",
-        "type": "object"
-      },
-      "AssistantSettingsIn": {
-        "additionalProperties": false,
-        "properties": {
-          "api_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Write only; empty string removes it",
-            "title": "Api Key"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Empty for the provider's default",
-            "title": "Base Url"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "enum": [
-                  "none",
-                  "anthropic",
-                  "openai"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          }
-        },
-        "title": "AssistantSettingsIn",
-        "type": "object"
-      },
-      "AssistantSettingsOut": {
-        "properties": {
-          "base_url": {
-            "title": "Base Url",
-            "type": "string"
-          },
-          "has_key": {
-            "description": "The key is stored encrypted and never shown",
-            "title": "Has Key",
-            "type": "boolean"
-          },
-          "managed_by_env": {
-            "description": "RADICLE_ASSISTANT_* variables set it; read-only",
-            "title": "Managed By Env",
-            "type": "boolean"
-          },
-          "model": {
-            "title": "Model",
-            "type": "string"
-          },
-          "provider": {
-            "description": "anthropic, openai (any compatible server) or none",
-            "title": "Provider",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider",
-          "model",
-          "base_url",
-          "has_key",
-          "managed_by_env"
-        ],
-        "title": "AssistantSettingsOut",
-        "type": "object"
-      },
-      "AssistantTestOut": {
-        "properties": {
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok",
-          "message"
-        ],
-        "title": "AssistantTestOut",
         "type": "object"
       },
       "AttachmentOut": {
@@ -3643,62 +3330,6 @@
         "title": "CategoryCounts",
         "type": "object"
       },
-      "ChatAvailabilityOut": {
-        "properties": {
-          "available": {
-            "title": "Available",
-            "type": "boolean"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why it is off and who can turn it on",
-            "title": "Message"
-          }
-        },
-        "required": [
-          "available",
-          "message"
-        ],
-        "title": "ChatAvailabilityOut",
-        "type": "object"
-      },
-      "ChatFeedbackIn": {
-        "additionalProperties": false,
-        "properties": {
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "value": {
-            "enum": [
-              "up",
-              "down"
-            ],
-            "title": "Value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "value"
-        ],
-        "title": "ChatFeedbackIn",
-        "type": "object"
-      },
       "ChatIn": {
         "additionalProperties": false,
         "properties": {
@@ -3781,97 +3412,12 @@
         "title": "ChatMessage",
         "type": "object"
       },
-      "ChatMessageOut": {
-        "properties": {
-          "citations": {
-            "items": {
-              "$ref": "#/components/schemas/CitationOut"
-            },
-            "title": "Citations",
-            "type": "array"
-          },
-          "content": {
-            "title": "Content",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "enum": [
-                  "up",
-                  "down"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "role": {
-            "enum": [
-              "user",
-              "assistant"
-            ],
-            "title": "Role",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "role",
-          "content",
-          "citations",
-          "feedback",
-          "created_at"
-        ],
-        "title": "ChatMessageOut",
-        "type": "object"
-      },
       "ChatOut": {
         "properties": {
           "answer": {
             "description": "Markdown",
             "title": "Answer",
             "type": "string"
-          },
-          "autoplay": {
-            "default": false,
-            "description": "Start the tour right away",
-            "title": "Autoplay",
-            "type": "boolean"
-          },
-          "mode": {
-            "description": "Who wrote it: the LLM or the guide",
-            "enum": [
-              "llm",
-              "guide"
-            ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "notice": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the LLM was not used",
-            "title": "Notice"
           },
           "sources": {
             "description": "Guide sections it is based on",
@@ -3892,148 +3438,10 @@
         },
         "required": [
           "answer",
-          "mode",
           "sources",
-          "notice",
-          "tour",
-          "autoplay"
+          "tour"
         ],
         "title": "ChatOut",
-        "type": "object"
-      },
-      "ChatQuestionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "audience": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs for this audience",
-            "title": "Audience"
-          },
-          "content": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Content",
-            "type": "string"
-          },
-          "doc_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs of this type",
-            "title": "Doc Type"
-          },
-          "space": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs in this space",
-            "title": "Space"
-          }
-        },
-        "required": [
-          "content"
-        ],
-        "title": "ChatQuestionIn",
-        "type": "object"
-      },
-      "ChatSessionDetailOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "messages": {
-            "items": {
-              "$ref": "#/components/schemas/ChatMessageOut"
-            },
-            "title": "Messages",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "created_at",
-          "updated_at",
-          "messages"
-        ],
-        "title": "ChatSessionDetailOut",
-        "type": "object"
-      },
-      "ChatSessionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "title": {
-            "default": "",
-            "maxLength": 80,
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "title": "ChatSessionIn",
-        "type": "object"
-      },
-      "ChatSessionOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "ChatSessionOut",
         "type": "object"
       },
       "ChecklistItemOut": {
@@ -4089,73 +3497,6 @@
           "checked"
         ],
         "title": "ChecklistPatch",
-        "type": "object"
-      },
-      "CitationOut": {
-        "properties": {
-          "anchor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The section's anchor; None for the page's start",
-            "title": "Anchor"
-          },
-          "n": {
-            "description": "The [n] the answer uses",
-            "title": "N",
-            "type": "integer"
-          },
-          "node_id": {
-            "format": "uuid",
-            "title": "Node Id",
-            "type": "string"
-          },
-          "outdated": {
-            "description": "The doc is marked Outdated: show a warning",
-            "title": "Outdated",
-            "type": "boolean"
-          },
-          "section": {
-            "title": "Section",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "url": {
-            "description": "Link to the page at the section",
-            "title": "Url",
-            "type": "string"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "required": [
-          "n",
-          "node_id",
-          "version",
-          "anchor",
-          "title",
-          "section",
-          "url",
-          "outdated"
-        ],
-        "title": "CitationOut",
         "type": "object"
       },
       "Classification": {
@@ -10148,7 +9489,7 @@
             "type": "string"
           },
           "type": {
-            "description": "featured, announcement, posts, query, for_you, most_read, spaces, text, search, chat, calendar",
+            "description": "featured, announcement, posts, query, for_you, most_read, spaces, text, search, calendar",
             "title": "Type",
             "type": "string"
           },
@@ -13280,34 +12621,6 @@
         "title": "Page[BoardOut]",
         "type": "object"
       },
-      "Page_ChatSessionOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ChatSessionOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[ChatSessionOut]",
-        "type": "object"
-      },
       "Page_CommentOut_": {
         "properties": {
           "items": {
@@ -14202,34 +13515,6 @@
           "next_cursor"
         ],
         "title": "Page[TokenOut]",
-        "type": "object"
-      },
-      "Page_UnansweredOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/UnansweredOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[UnansweredOut]",
         "type": "object"
       },
       "Page_UserOut_": {
@@ -17635,14 +16920,6 @@
             "title": "Top Spaces",
             "type": "array"
           },
-          "unanswered": {
-            "description": "Chat questions the docs didn't answer",
-            "items": {
-              "$ref": "#/components/schemas/UnansweredQuestionOut"
-            },
-            "title": "Unanswered",
-            "type": "array"
-          },
           "views": {
             "title": "Views",
             "type": "integer"
@@ -17656,8 +16933,7 @@
           "top_spaces",
           "top_pages",
           "searches",
-          "no_results",
-          "unanswered"
+          "no_results"
         ],
         "title": "SiteAnalyticsOut",
         "type": "object"
@@ -18432,11 +17708,6 @@
       },
       "SpaceOut": {
         "properties": {
-          "ai_enabled": {
-            "description": "False when the space admin turned the editor AI off",
-            "title": "Ai Enabled",
-            "type": "boolean"
-          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -18520,7 +17791,6 @@
           "created_at",
           "permissions",
           "verify_days",
-          "ai_enabled",
           "show_readers"
         ],
         "title": "SpaceOut",
@@ -18618,18 +17888,6 @@
       "SpacePatch": {
         "additionalProperties": false,
         "properties": {
-          "ai_enabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Turn the editor AI on or off",
-            "title": "Ai Enabled"
-          },
           "description": {
             "anyOf": [
               {
@@ -23066,88 +22324,6 @@
         "title": "TypeChangeIn",
         "type": "object"
       },
-      "UnansweredOut": {
-        "properties": {
-          "answer": {
-            "title": "Answer",
-            "type": "string"
-          },
-          "asked_at": {
-            "format": "date-time",
-            "title": "Asked At",
-            "type": "string"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "enum": [
-                  "up",
-                  "down"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
-          "feedback_note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback Note"
-          },
-          "question": {
-            "title": "Question",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question",
-          "answer",
-          "feedback",
-          "feedback_note",
-          "asked_at"
-        ],
-        "title": "UnansweredOut",
-        "type": "object"
-      },
-      "UnansweredQuestionOut": {
-        "properties": {
-          "asked_at": {
-            "title": "Asked At",
-            "type": "string"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
-          "question": {
-            "title": "Question",
-            "type": "string"
-          }
-        },
-        "required": [
-          "question",
-          "feedback",
-          "asked_at"
-        ],
-        "title": "UnansweredQuestionOut",
-        "type": "object"
-      },
       "UserCreate": {
         "additionalProperties": false,
         "properties": {
@@ -24748,172 +23924,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/api/v1/admin/ai": {
-      "get": {
-        "operationId": "get_ai_api_v1_admin_ai_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Ai",
-        "tags": [
-          "ai"
-        ]
-      },
-      "put": {
-        "description": "Only the fields sent change. Without a provider, the rest of Radicle still works.",
-        "operationId": "put_ai_api_v1_admin_ai_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AiSettingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Put Ai",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/v1/admin/ai/test": {
-      "post": {
-        "description": "Embed a short text with the configured model and report dimensions and latency.",
-        "operationId": "test_ai_api_v1_admin_ai_test_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiTestOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Test Ai",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/v1/admin/assistant": {
-      "get": {
-        "operationId": "get_assistant_api_v1_admin_assistant_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Assistant",
-        "tags": [
-          "assistant"
-        ]
-      },
-      "put": {
-        "description": "Which LLM Radi uses. Without one, Radi answers from the usage guide.",
-        "operationId": "put_assistant_api_v1_admin_assistant_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssistantSettingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Put Assistant",
-        "tags": [
-          "assistant"
-        ]
-      }
-    },
-    "/api/v1/admin/assistant/test": {
-      "post": {
-        "description": "Send a tiny message to the configured model.",
-        "operationId": "test_assistant_api_v1_admin_assistant_test_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantTestOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Test Assistant",
-        "tags": [
-          "assistant"
-        ]
-      }
-    },
     "/api/v1/admin/embeddings": {
       "get": {
         "operationId": "list_models_api_v1_admin_embeddings_get",
@@ -26503,7 +25513,7 @@
     },
     "/api/v1/assistant/chat": {
       "post": {
-        "description": "Ask Radi how to use Radicle. Answers come from the usage guide, written by the\nconfigured LLM when there is one.",
+        "description": "Ask Radi how to use Radicle. Answers come from the usage guide.",
         "operationId": "assistant_chat_api_v1_assistant_chat_post",
         "requestBody": {
           "content": {
@@ -29411,53 +28421,6 @@
         ]
       }
     },
-    "/api/v1/folio/admin/chat/unanswered": {
-      "get": {
-        "description": "Folio admins: questions the docs didn't answer, or whose answer got a thumbs down.",
-        "operationId": "unanswered_questions_api_v1_folio_admin_chat_unanswered_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 200,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_UnansweredOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Unanswered Questions",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
     "/api/v1/folio/admin/grants": {
       "get": {
         "description": "Global Folio roles: everyone first, then groups and users. Folio admins only.",
@@ -30662,271 +29625,6 @@
           }
         },
         "summary": "Rotate Ical Token",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/availability": {
-      "get": {
-        "description": "Whether the chat shows at all: it needs an AI provider with a chat model.",
-        "operationId": "chat_availability_api_v1_folio_chat_availability_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatAvailabilityOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Chat Availability",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/messages/{message_id}/feedback": {
-      "post": {
-        "description": "Thumbs up or down on one of your answers, with an optional note.",
-        "operationId": "give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "message_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Message Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatFeedbackIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatMessageOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Give Chat Feedback",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions": {
-      "get": {
-        "description": "Your chat sessions, the most recent first.",
-        "operationId": "list_chat_sessions_api_v1_folio_chat_sessions_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 30,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_ChatSessionOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Chat Sessions",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      },
-      "post": {
-        "description": "A new, empty session; its title comes from the first question if you leave it out.",
-        "operationId": "create_chat_session_api_v1_folio_chat_sessions_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatSessionIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatSessionOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Chat Session",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions/{session_id}": {
-      "get": {
-        "description": "A session of yours with its questions and answers.",
-        "operationId": "get_chat_session_api_v1_folio_chat_sessions__session_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatSessionDetailOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Chat Session",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions/{session_id}/messages": {
-      "post": {
-        "description": "Ask the docs. The answer streams as server-sent events: `delta` with `{text}` as it is\nwritten, then `done` with the saved message and its citations, or `error`.",
-        "operationId": "ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatQuestionIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              },
-              "text/event-stream": {}
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ask In Chat Session",
         "tags": [
           "folio",
           "folio"
@@ -35149,7 +33847,7 @@
     },
     "/api/v1/folio/search": {
       "get": {
-        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model or an AI provider it is text only.",
+        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model it is text only.",
         "operationId": "search_api_v1_folio_search_get",
         "parameters": [
           {

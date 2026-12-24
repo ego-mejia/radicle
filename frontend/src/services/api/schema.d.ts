@@ -4,88 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/admin/ai": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ai */
-        get: operations["get_ai_api_v1_admin_ai_get"];
-        /**
-         * Put Ai
-         * @description Only the fields sent change. Without a provider, the rest of Radicle still works.
-         */
-        put: operations["put_ai_api_v1_admin_ai_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/ai/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Ai
-         * @description Embed a short text with the configured model and report dimensions and latency.
-         */
-        post: operations["test_ai_api_v1_admin_ai_test_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/assistant": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Assistant */
-        get: operations["get_assistant_api_v1_admin_assistant_get"];
-        /**
-         * Put Assistant
-         * @description Which LLM Radi uses. Without one, Radi answers from the usage guide.
-         */
-        put: operations["put_assistant_api_v1_admin_assistant_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/assistant/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Assistant
-         * @description Send a tiny message to the configured model.
-         */
-        post: operations["test_assistant_api_v1_admin_assistant_test_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/embeddings": {
         parameters: {
             query?: never;
@@ -632,8 +550,7 @@ export interface paths {
         put?: never;
         /**
          * Assistant Chat
-         * @description Ask Radi how to use Radicle. Answers come from the usage guide, written by the
-         *     configured LLM when there is one.
+         * @description Ask Radi how to use Radicle. Answers come from the usage guide.
          */
         post: operations["assistant_chat_api_v1_assistant_chat_post"];
         delete?: never;
@@ -1427,26 +1344,6 @@ export interface paths {
         patch: operations["check_off_api_v1_folio_action_items__item_id__patch"];
         trace?: never;
     };
-    "/api/v1/folio/admin/chat/unanswered": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Unanswered Questions
-         * @description Folio admins: questions the docs didn't answer, or whose answer got a thumbs down.
-         */
-        get: operations["unanswered_questions_api_v1_folio_admin_chat_unanswered_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/folio/admin/grants": {
         parameters: {
             query?: never;
@@ -1834,111 +1731,6 @@ export interface paths {
          * @description A new feed link; subscriptions to the old one stop updating. Space admins only.
          */
         post: operations["rotate_ical_token_api_v1_folio_calendars__calendar_id__ical_token_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Chat Availability
-         * @description Whether the chat shows at all: it needs an AI provider with a chat model.
-         */
-        get: operations["chat_availability_api_v1_folio_chat_availability_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/messages/{message_id}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Give Chat Feedback
-         * @description Thumbs up or down on one of your answers, with an optional note.
-         */
-        post: operations["give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Chat Sessions
-         * @description Your chat sessions, the most recent first.
-         */
-        get: operations["list_chat_sessions_api_v1_folio_chat_sessions_get"];
-        put?: never;
-        /**
-         * Create Chat Session
-         * @description A new, empty session; its title comes from the first question if you leave it out.
-         */
-        post: operations["create_chat_session_api_v1_folio_chat_sessions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions/{session_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Chat Session
-         * @description A session of yours with its questions and answers.
-         */
-        get: operations["get_chat_session_api_v1_folio_chat_sessions__session_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions/{session_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask In Chat Session
-         * @description Ask the docs. The answer streams as server-sent events: `delta` with `{text}` as it is
-         *     written, then `done` with the saved message and its citations, or `error`.
-         */
-        post: operations["ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3394,7 +3186,7 @@ export interface paths {
         /**
          * Search
          * @description Pages you can see, one result per page at its best section. Hybrid fuses text and
-         *     semantic search; without a search model or an AI provider it is text only.
+         *     semantic search; without a search model it is text only.
          */
         get: operations["search_api_v1_folio_search_get"];
         put?: never;
@@ -6727,73 +6519,6 @@ export interface components {
             /** Trigger */
             trigger?: string | null;
         };
-        /** AiSettingsIn */
-        AiSettingsIn: {
-            /**
-             * Api Key
-             * @description '' removes it; omit to keep it
-             */
-            api_key?: string | null;
-            /**
-             * Base Url
-             * @description Empty uses the provider's default
-             */
-            base_url?: string | null;
-            /** Chat Model */
-            chat_model?: string | null;
-            /**
-             * Embedding Dimensions
-             * @description null uses the model's
-             */
-            embedding_dimensions?: number | null;
-            /** Embedding Model */
-            embedding_model?: string | null;
-            /**
-             * Features
-             * @description Which AI features are on, by name
-             */
-            features?: {
-                [key: string]: boolean;
-            } | null;
-            /** Provider */
-            provider?: ("none" | "anthropic" | "openai" | "openai_compatible" | "ollama") | null;
-        };
-        /** AiSettingsOut */
-        AiSettingsOut: {
-            /** Base Url */
-            base_url: string;
-            /** Chat Model */
-            chat_model: string;
-            /** Embedding Dimensions */
-            embedding_dimensions: number | null;
-            /** Embedding Model */
-            embedding_model: string;
-            /** Features */
-            features: {
-                [key: string]: boolean;
-            };
-            /**
-             * Has Key
-             * @description The key itself is never returned
-             */
-            has_key: boolean;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "none" | "anthropic" | "openai" | "openai_compatible" | "ollama";
-        };
-        /** AiTestOut */
-        AiTestOut: {
-            /** Dimensions */
-            dimensions: number | null;
-            /** Latency Ms */
-            latency_ms: number | null;
-            /** Message */
-            message: string;
-            /** Ok */
-            ok: boolean;
-        };
         /** AnswerHuman */
         AnswerHuman: {
             /** Answer */
@@ -6927,52 +6652,6 @@ export interface components {
             url: string;
             /** Width */
             width: number | null;
-        };
-        /** AssistantSettingsIn */
-        AssistantSettingsIn: {
-            /**
-             * Api Key
-             * @description Write only; empty string removes it
-             */
-            api_key?: string | null;
-            /**
-             * Base Url
-             * @description Empty for the provider's default
-             */
-            base_url?: string | null;
-            /** Model */
-            model?: string | null;
-            /** Provider */
-            provider?: ("none" | "anthropic" | "openai") | null;
-        };
-        /** AssistantSettingsOut */
-        AssistantSettingsOut: {
-            /** Base Url */
-            base_url: string;
-            /**
-             * Has Key
-             * @description The key is stored encrypted and never shown
-             */
-            has_key: boolean;
-            /**
-             * Managed By Env
-             * @description RADICLE_ASSISTANT_* variables set it; read-only
-             */
-            managed_by_env: boolean;
-            /** Model */
-            model: string;
-            /**
-             * Provider
-             * @description anthropic, openai (any compatible server) or none
-             */
-            provider: string;
-        };
-        /** AssistantTestOut */
-        AssistantTestOut: {
-            /** Message */
-            message: string;
-            /** Ok */
-            ok: boolean;
         };
         /** AttachmentOut */
         AttachmentOut: {
@@ -7920,26 +7599,6 @@ export interface components {
              */
             todo: number;
         };
-        /** ChatAvailabilityOut */
-        ChatAvailabilityOut: {
-            /** Available */
-            available: boolean;
-            /**
-             * Message
-             * @description Why it is off and who can turn it on
-             */
-            message: string | null;
-        };
-        /** ChatFeedbackIn */
-        ChatFeedbackIn: {
-            /** Note */
-            note?: string | null;
-            /**
-             * Value
-             * @enum {string}
-             */
-            value: "up" | "down";
-        };
         /** ChatIn */
         ChatIn: {
             /**
@@ -7971,30 +7630,6 @@ export interface components {
              */
             role: "user" | "assistant";
         };
-        /** ChatMessageOut */
-        ChatMessageOut: {
-            /** Citations */
-            citations: components["schemas"]["CitationOut"][];
-            /** Content */
-            content: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Feedback */
-            feedback: ("up" | "down") | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "user" | "assistant";
-        };
         /** ChatOut */
         ChatOut: {
             /**
@@ -8002,23 +7637,6 @@ export interface components {
              * @description Markdown
              */
             answer: string;
-            /**
-             * Autoplay
-             * @description Start the tour right away
-             * @default false
-             */
-            autoplay: boolean;
-            /**
-             * Mode
-             * @description Who wrote it: the LLM or the guide
-             * @enum {string}
-             */
-            mode: "llm" | "guide";
-            /**
-             * Notice
-             * @description Why the LLM was not used
-             */
-            notice: string | null;
             /**
              * Sources
              * @description Guide sections it is based on
@@ -8029,76 +7647,6 @@ export interface components {
              * @description On-screen walkthrough
              */
             tour: components["schemas"]["TourStepOut"][];
-        };
-        /** ChatQuestionIn */
-        ChatQuestionIn: {
-            /**
-             * Audience
-             * @description Only docs for this audience
-             */
-            audience?: string | null;
-            /** Content */
-            content: string;
-            /**
-             * Doc Type
-             * @description Only docs of this type
-             */
-            doc_type?: string | null;
-            /**
-             * Space
-             * @description Only docs in this space
-             */
-            space?: string | null;
-        };
-        /** ChatSessionDetailOut */
-        ChatSessionDetailOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Messages */
-            messages: components["schemas"]["ChatMessageOut"][];
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ChatSessionIn */
-        ChatSessionIn: {
-            /**
-             * Title
-             * @default
-             */
-            title?: string;
-        };
-        /** ChatSessionOut */
-        ChatSessionOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
         };
         /** ChecklistItemOut */
         ChecklistItemOut: {
@@ -8120,40 +7668,6 @@ export interface components {
         ChecklistPatch: {
             /** Checked */
             checked: boolean;
-        };
-        /** CitationOut */
-        CitationOut: {
-            /**
-             * Anchor
-             * @description The section's anchor; None for the page's start
-             */
-            anchor: string | null;
-            /**
-             * N
-             * @description The [n] the answer uses
-             */
-            n: number;
-            /**
-             * Node Id
-             * Format: uuid
-             */
-            node_id: string;
-            /**
-             * Outdated
-             * @description The doc is marked Outdated: show a warning
-             */
-            outdated: boolean;
-            /** Section */
-            section: string;
-            /** Title */
-            title: string;
-            /**
-             * Url
-             * @description Link to the page at the section
-             */
-            url: string;
-            /** Version */
-            version: number | null;
         };
         /**
          * Classification
@@ -10438,7 +9952,7 @@ export interface components {
             id: string;
             /**
              * Type
-             * @description featured, announcement, posts, query, for_you, most_read, spaces, text, search, chat, calendar
+             * @description featured, announcement, posts, query, for_you, most_read, spaces, text, search, calendar
              */
             type: string;
             /** W */
@@ -11625,13 +11139,6 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[ChatSessionOut] */
-        Page_ChatSessionOut_: {
-            /** Items */
-            items: components["schemas"]["ChatSessionOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[CommentOut] */
         Page_CommentOut_: {
             /** Items */
@@ -11853,13 +11360,6 @@ export interface components {
         Page_TokenOut_: {
             /** Items */
             items: components["schemas"]["TokenOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** Page[UnansweredOut] */
-        Page_UnansweredOut_: {
-            /** Items */
-            items: components["schemas"]["UnansweredOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -13208,11 +12708,6 @@ export interface components {
             top_pages: components["schemas"]["TopPageOut"][];
             /** Top Spaces */
             top_spaces: components["schemas"]["SpaceActivityOut"][];
-            /**
-             * Unanswered
-             * @description Chat questions the docs didn't answer
-             */
-            unanswered: components["schemas"]["UnansweredQuestionOut"][];
             /** Views */
             views: number;
         };
@@ -13502,11 +12997,6 @@ export interface components {
         };
         /** SpaceOut */
         SpaceOut: {
-            /**
-             * Ai Enabled
-             * @description False when the space admin turned the editor AI off
-             */
-            ai_enabled: boolean;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Created At */
@@ -13590,11 +13080,6 @@ export interface components {
         };
         /** SpacePatch */
         SpacePatch: {
-            /**
-             * Ai Enabled
-             * @description Turn the editor AI on or off
-             */
-            ai_enabled?: boolean | null;
             /** Description */
             description?: string | null;
             /**
@@ -15111,31 +14596,6 @@ export interface components {
             area?: string | null;
             type: components["schemas"]["TicketType"];
         };
-        /** UnansweredOut */
-        UnansweredOut: {
-            /** Answer */
-            answer: string;
-            /**
-             * Asked At
-             * Format: date-time
-             */
-            asked_at: string;
-            /** Feedback */
-            feedback: ("up" | "down") | null;
-            /** Feedback Note */
-            feedback_note: string | null;
-            /** Question */
-            question: string;
-        };
-        /** UnansweredQuestionOut */
-        UnansweredQuestionOut: {
-            /** Asked At */
-            asked_at: string;
-            /** Feedback */
-            feedback: string | null;
-            /** Question */
-            question: string;
-        };
         /** UserCreate */
         UserCreate: {
             /** Display Name */
@@ -15733,152 +15193,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_ai_api_v1_admin_ai_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiSettingsOut"];
-                };
-            };
-        };
-    };
-    put_ai_api_v1_admin_ai_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiSettingsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_ai_api_v1_admin_ai_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiTestOut"];
-                };
-            };
-        };
-    };
-    get_assistant_api_v1_admin_assistant_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSettingsOut"];
-                };
-            };
-        };
-    };
-    put_assistant_api_v1_admin_assistant_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSettingsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_assistant_api_v1_admin_assistant_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantTestOut"];
-                };
-            };
-        };
-    };
     list_models_api_v1_admin_embeddings_get: {
         parameters: {
             query?: never;
@@ -18810,37 +18124,6 @@ export interface operations {
             };
         };
     };
-    unanswered_questions_api_v1_folio_admin_chat_unanswered_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_UnansweredOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_grants_api_v1_folio_admin_grants_get: {
         parameters: {
             query?: never;
@@ -19658,192 +18941,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    chat_availability_api_v1_folio_chat_availability_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatAvailabilityOut"];
-                };
-            };
-        };
-    };
-    give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                message_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatFeedbackIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatMessageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_chat_sessions_api_v1_folio_chat_sessions_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_ChatSessionOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_chat_session_api_v1_folio_chat_sessions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatSessionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatSessionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_chat_session_api_v1_folio_chat_sessions__session_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatSessionDetailOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatQuestionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                    "text/event-stream": unknown;
                 };
             };
             /** @description Validation Error */
