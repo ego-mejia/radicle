@@ -734,6 +734,15 @@
       "json": "That is not valid JSON.",
       "list": "The catalog is a list: [{\"tag\": \"...\", \"description\": \"...\", \"rules\": [\"...\"]}].",
       "entry": "Entry {{n}} needs a tag, and its rules must be a list of text."
+    },
+    "picker": {
+      "suggested": "suggested by the rules",
+      "because": "Holds: {{rules}}",
+      "catalog_one": "See the catalog ({{count}} tag)",
+      "catalog_other": "See the catalog ({{count}} tags)",
+      "add": "Add {{tag}}",
+      "holds": "holds",
+      "fails": "does not hold"
     }
   },
   "profile": {
