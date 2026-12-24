@@ -3113,6 +3113,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Report
+         * @description Writes the whole report again over the one it has, and sends it to To approve.
+         */
+        put: operations["replace_report_api_v1_folio_nodes__node_id__report_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/restore": {
         parameters: {
             query?: never;
@@ -3666,6 +3686,31 @@ export interface paths {
         post?: never;
         /** Unreact */
         delete: operations["unreact_api_v1_folio_reactions__target_type___target_id___emoji__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description The reports you can read and the ones that wait for you.
+         */
+        get: operations["list_reports_api_v1_folio_reports_get"];
+        put?: never;
+        /**
+         * Create Report
+         * @description Writes the page and sends it to To approve, also when a person writes it. 422
+         *     `report_numbers` says which numbers are wrong or have no source, and nothing is saved.
+         */
+        post: operations["create_report_api_v1_folio_reports_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5875,6 +5920,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/report-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project Report Numbers
+         * @description What happened in some days and how the project is now. Tickets with a security level
+         *     never count: a report ends in a page more people read.
+         */
+        get: operations["project_report_numbers_api_v1_projects__key__report_numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/repos": {
         parameters: {
             query?: never;
@@ -7566,6 +7632,26 @@ export interface paths {
          * @description Move the ticket right before or after another ticket of the same project.
          */
         post: operations["rank_ticket_api_v1_tickets__key__rank_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/report-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ticket Report Numbers
+         * @description What there is to count in a ticket. A ticket with a security level answers 422.
+         */
+        get: operations["ticket_report_numbers_api_v1_tickets__key__report_numbers_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16509,6 +16595,135 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /** ReportCreate */
+        ReportCreate: {
+            /**
+             * Answer
+             * @description What the reader wants to know, first
+             */
+            answer: string;
+            /**
+             * Detail Md
+             * @description The rest, in Markdown
+             * @default
+             */
+            detail_md?: string;
+            /**
+             * End
+             * @description Last one; today if left out
+             */
+            end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description How a project is going
+             */
+            project?: string | null;
+            /**
+             * Sources
+             * @description One per number the text says
+             */
+            sources?: components["schemas"]["ReportSourceIn"][];
+            /**
+             * Space
+             * @description Space key; the one with the project's pages if left out
+             */
+            space?: string | null;
+            /**
+             * Start
+             * @description First day of a project's report
+             */
+            start?: string | null;
+            /**
+             * Ticket
+             * @description Or a closed ticket
+             */
+            ticket?: string | null;
+            /**
+             * Title
+             * @description The result, not the topic
+             */
+            title: string;
+        };
+        /**
+         * ReportEstimateOut
+         * @description What writing one takes with your Claude, likely and at most.
+         */
+        ReportEstimateOut: {
+            /** Minutes */
+            minutes: number;
+            /** Minutes Max */
+            minutes_max: number;
+            /** Tokens */
+            tokens: number;
+            /** Tokens Max */
+            tokens_max: number;
+        };
+        /** ReportIn */
+        ReportIn: {
+            /**
+             * Answer
+             * @description What the reader wants to know, first
+             */
+            answer: string;
+            /**
+             * Detail Md
+             * @description The rest, in Markdown
+             * @default
+             */
+            detail_md?: string;
+            /**
+             * End
+             * @description Last one; today if left out
+             */
+            end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description How a project is going
+             */
+            project?: string | null;
+            /**
+             * Sources
+             * @description One per number the text says
+             */
+            sources?: components["schemas"]["ReportSourceIn"][];
+            /**
+             * Start
+             * @description First day of a project's report
+             */
+            start?: string | null;
+            /**
+             * Ticket
+             * @description Or a closed ticket
+             */
+            ticket?: string | null;
+            /**
+             * Title
+             * @description The result, not the topic
+             */
+            title: string;
+        };
         /** ReportItem */
         ReportItem: {
             /** Committed Hours */
@@ -16521,6 +16736,40 @@ export interface components {
             remaining_hours: number;
             /** Title */
             title: string;
+        };
+        /** ReportNumberOut */
+        ReportNumberOut: {
+            /**
+             * Id
+             * @description Its name as the source of a report's number
+             */
+            id: string;
+            /**
+             * Query
+             * @description RQL of the tickets it counts or measures
+             */
+            query: string | null;
+            /**
+             * Unit
+             * @description tickets, times, days, hours, minutes or percent
+             */
+            unit: string;
+            /** Value */
+            value: number;
+            /** What */
+            what: string;
+        };
+        /** ReportNumbersOut */
+        ReportNumbersOut: {
+            /** End */
+            end: string | null;
+            /** Items */
+            items: components["schemas"]["ReportNumberOut"][];
+            /**
+             * Start
+             * @description First day; null for a ticket
+             */
+            start: string | null;
         };
         /** ReportOut */
         ReportOut: {
@@ -16541,6 +16790,34 @@ export interface components {
             title: string;
             /** Type */
             type: string;
+        };
+        /** ReportSourceIn */
+        ReportSourceIn: {
+            /**
+             * Id
+             * @description An id of report-numbers, same project and days
+             */
+            id?: string | null;
+            /**
+             * Number
+             * @description As the text says it, e.g. 14 or 2.5
+             */
+            number: string;
+            /**
+             * Query
+             * @description Or RQL that gives that many tickets
+             */
+            query?: string | null;
+            /**
+             * Ticket
+             * @description Or the key of a ticket that says it
+             */
+            ticket?: string | null;
+            /**
+             * What
+             * @description What it counts, for who reads
+             */
+            what: string;
         };
         /** ResizeIn */
         ResizeIn: {
@@ -19544,6 +19821,13 @@ export interface components {
              */
             has_key: boolean;
         };
+        /** UnwrittenTicketOut */
+        UnwrittenTicketOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+        };
         /** UserCreate */
         UserCreate: {
             /** Display Name */
@@ -20295,6 +20579,53 @@ export interface components {
             minutes?: number | null;
             /** Started At */
             started_at?: string | null;
+        };
+        /** WrittenReportOut */
+        WrittenReportOut: {
+            /**
+             * About
+             * @description The project and its days, or the ticket
+             */
+            about: string;
+            node: components["schemas"]["NodeRef"];
+            /** Project */
+            project: string | null;
+            /** Space */
+            space: string;
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Ticket
+             * @description The closed ticket it is about, if it is about one
+             */
+            ticket: string | null;
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** WrittenReportsOut */
+        WrittenReportsOut: {
+            /**
+             * Items
+             * @description Published, newest first
+             */
+            items: components["schemas"]["WrittenReportOut"][];
+            project_estimate: components["schemas"]["ReportEstimateOut"];
+            ticket_estimate: components["schemas"]["ReportEstimateOut"];
+            /**
+             * Unwritten
+             * @description With project: tickets closed lately that no report tells about
+             */
+            unwritten: components["schemas"]["UnwrittenTicketOut"][];
+            /**
+             * Waiting
+             * @description Sent to To approve, for who decides or sent them
+             */
+            waiting: components["schemas"]["WrittenReportOut"][];
         };
     };
     responses: never;
@@ -26592,6 +26923,41 @@ export interface operations {
             };
         };
     };
+    replace_report_api_v1_folio_nodes__node_id__report_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     restore_node_api_v1_folio_nodes__node_id__restore_post: {
         parameters: {
             query?: never;
@@ -27608,6 +27974,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioReactionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_folio_reports_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; every one if not */
+                project?: string | null;
+                /** @description Only the ones about this ticket */
+                ticket?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrittenReportsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_folio_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
                 };
             };
             /** @description Validation Error */
@@ -32403,6 +32836,42 @@ export interface operations {
             };
         };
     };
+    project_report_numbers_api_v1_projects__key__report_numbers_get: {
+        parameters: {
+            query?: {
+                /** @description 7 days if left out */
+                from?: string | null;
+                /** @description Today if left out */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportNumbersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_repos_api_v1_projects__key__repos_get: {
         parameters: {
             query?: never;
@@ -35941,6 +36410,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ticket_report_numbers_api_v1_tickets__key__report_numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportNumbersOut"];
                 };
             };
             /** @description Validation Error */
