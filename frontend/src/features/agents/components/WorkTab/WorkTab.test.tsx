@@ -32,7 +32,7 @@ describe('WorkTab', () => {
   it('reads one project at a time, grouped as you ask', async () => {
     const calls = mockFetch({ 'GET /api/v1/reports/estimates': { status: 200, body: report(9) } });
     const projects = [project('PA', 'Shop'), project('PB', 'Blog')];
-    renderWithProviders(<WorkTab />, makeClient({ ...ME, projects }));
+    renderWithProviders(<WorkTab handle="rayo" />, makeClient({ ...ME, projects }));
     expect(await screen.findByText('From 9 closed tickets of this project.')).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Project' }), 'PB');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Group by' }), 'tag');
@@ -43,7 +43,10 @@ describe('WorkTab', () => {
 
   it('says what to do when nothing has been measured', async () => {
     mockFetch({ 'GET /api/v1/reports/estimates': { status: 200, body: report(0) } });
-    renderWithProviders(<WorkTab />, makeClient({ ...ME, projects: [project('PA', 'Shop')] }));
+    renderWithProviders(
+      <WorkTab handle="rayo" />,
+      makeClient({ ...ME, projects: [project('PA', 'Shop')] }),
+    );
     expect(await screen.findByText(/No closed ticket has an estimate and a time/)).toBeVisible();
   });
 
