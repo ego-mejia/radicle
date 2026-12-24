@@ -126,4 +126,28 @@ describe('UiKitView', () => {
     expect(within(card).queryByRole('button', { name: 'Copy prompt' })).not.toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Data from' })).not.toBeInTheDocument();
   });
+
+  it('draws the visuals of the project from Docs; an example keeps its icon', async () => {
+    const items = (id: string, title: string) => [{ id, title, kind: 'image' }];
+    mockFetch({
+      'GET /api/v1/projects': { status: 200, body: { items: projects } },
+      'GET /api/v1/projects/WEB/view-blocks': kit(
+        'WEB',
+        entry('visuals', 'flows', {
+          items: [...items('p1.aa', 'Shop front'), ...items('example-a', 'Made up')],
+        }),
+      ),
+      'GET /api/v1/folio/visuals/p1.aa': {
+        status: 200,
+        body: { id: 'p1.aa', kind: 'image', block: { type: 'image', attrs: { assetId: 'a1' } } },
+      },
+    });
+    renderWithProviders(<UiKitView />);
+    const card = await screen.findByRole('article', { name: 'Visuals' });
+    await waitFor(() =>
+      expect(card.querySelector('img')).toHaveAttribute('src', '/api/v1/folio/assets/a1'),
+    );
+    expect(card.querySelectorAll('img')).toHaveLength(1);
+    expect(card).toHaveTextContent('Made up');
+  });
 });
