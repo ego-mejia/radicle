@@ -10,6 +10,12 @@ const tone = (theme: DefaultTheme, status: Status) =>
       ? theme.color.info
       : theme.color.textMuted;
 
+/** Measures the block's own width: in a narrow column or a chat the line turns vertical
+ * instead of scrolling sideways. */
+export const Frame = styled.div`
+  container-type: inline-size;
+`;
+
 export const Line = styled.ol`
   display: grid;
   grid-auto-flow: column;
@@ -19,6 +25,12 @@ export const Line = styled.ol`
   padding: ${({ theme }) => theme.space.sm} 0;
   list-style: none;
   overflow-x: auto;
+
+  @container (max-width: 480px) {
+    grid-auto-flow: row;
+    gap: ${({ theme }) => theme.space.md};
+    overflow-x: visible;
+  }
 `;
 
 export const Item = styled.li<{ $status: Status }>`
@@ -41,6 +53,25 @@ export const Item = styled.li<{ $status: Status }>`
 
   &:last-child::before {
     right: 0;
+  }
+
+  @container (max-width: 480px) {
+    padding-top: 0;
+    padding-left: ${({ theme }) => theme.space.xl};
+
+    &::before {
+      top: 16px;
+      bottom: ${({ theme }) => `-${theme.space.md}`};
+      left: 7px;
+      right: auto;
+      border-top: 0;
+      border-left: 2px ${({ $status }) => ($status === 'planned' ? 'dashed' : 'solid')}
+        ${({ theme }) => theme.color.border};
+    }
+
+    &:last-child::before {
+      display: none;
+    }
   }
 
   --tone: ${({ theme, $status }) => tone(theme, $status)};

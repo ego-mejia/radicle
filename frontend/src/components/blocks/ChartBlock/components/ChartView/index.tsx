@@ -40,13 +40,22 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
   const rows = body.map((r) =>
     Object.fromEntries([['label', String(r[0])], ...series.map((s, i) => [s, r[i + 1]])]),
   );
+  // Text keeps the text color; the swatch next to it carries the series color (lime text on
+  // white is unreadable, ADR 0053).
+  const tooltip = (
+    <Tooltip
+      contentStyle={{ background: c.surface, borderColor: c.border, color: c.text }}
+      itemStyle={{ color: c.text }}
+    />
+  );
+  const legend = <Legend formatter={(value) => <span style={{ color: c.text }}>{value}</span>} />;
   const axes = (
     <>
       <CartesianGrid stroke={c.border} strokeDasharray="3 3" />
       <XAxis dataKey="label" stroke={c.textMuted} fontSize={11} />
       <YAxis stroke={c.textMuted} fontSize={11} />
-      <Tooltip contentStyle={{ background: c.surface, borderColor: c.border, color: c.text }} />
-      {series.length > 1 ? <Legend /> : null}
+      {tooltip}
+      {series.length > 1 ? legend : null}
       {goal !== null ? (
         <ReferenceLine
           y={goal}
@@ -62,8 +71,8 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
     <ResponsiveContainer width="100%" height={280}>
       {kind === 'pie' ? (
         <PieChart>
-          <Tooltip contentStyle={{ background: c.surface, borderColor: c.border }} />
-          <Legend />
+          {tooltip}
+          {legend}
           <Pie data={rows} dataKey={series[0]} nameKey="label" outerRadius="80%">
             {rows.map((_, i) => (
               <Cell key={i} fill={palette[i % palette.length]} stroke={c.surface} />
