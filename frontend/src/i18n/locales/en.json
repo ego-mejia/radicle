@@ -1454,7 +1454,7 @@
       "by": "made by {{name}}",
       "byYou": "made by you",
       "sharedWith": "shared with {{names}}",
-      "onlyLook": "you can look at it",
+      "onlyLook": "view only",
       "unsaved": "Save it with a name to type dates and leads, and to share it.",
       "views": "Saved views",
       "withoutView": "Table without a view",
@@ -1502,7 +1502,8 @@
       "export": "Export",
       "image": "Image",
       "noImage": "The image couldn't be made. Try the CSV.",
-      "note": "Whoever can't see a project doesn't see its row, and the link shows only projects you administer."
+      "note": "Whoever can't see a project doesn't see its row, and the link shows only projects you administer.",
+      "localOnly": "This link opens only on this computer, since your Radicle runs here. To show it to others, download the CSV or the image."
     },
     "public": {
       "badge": "Read-only",

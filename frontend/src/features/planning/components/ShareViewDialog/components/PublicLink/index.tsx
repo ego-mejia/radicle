@@ -7,6 +7,9 @@ import type { PlanView } from '../../../../../../services/api/planningViews';
 import { Row, Text } from '../../style';
 import * as S from './style';
 
+/** The address of a Radicle that only answers on its own computer, like the Mac app's. */
+const isLocal = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url);
+
 type Props = { link: PlanView['public_link']; busy: boolean; onChange: (on: boolean) => void };
 
 /** A read-only link that opens without an account until it is revoked. */
@@ -54,6 +57,7 @@ export function PublicLink({ link, busy, onChange }: Props) {
               {t('planning.share.revoke')}
             </Button>
           </Row>
+          {isLocal(link.url) && <Text>{t('planning.share.localOnly')}</Text>}
           {link.left_out.length > 0 && (
             <Text>{t('planning.share.leftOut', { projects: link.left_out.join(', ') })}</Text>
           )}
