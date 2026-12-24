@@ -214,6 +214,7 @@
       "summary": "{{flow}} · v{{version}}",
       "steps": "Flow stages",
       "nobody": "Nobody",
+      "live": "See it live",
       "run": {
         "active": "Running",
         "done": "Done",

@@ -414,8 +414,10 @@ const flowRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/flows/$slug',
   component: FlowView,
-  validateSearch: (search: Record<string, unknown>): { project?: string } => ({
+  // ticket: shows it going through the flow, instead of the editor (RAD-201).
+  validateSearch: (search: Record<string, unknown>): { project?: string; ticket?: string } => ({
     project: str(search.project),
+    ticket: str(search.ticket),
   }),
 });
 
