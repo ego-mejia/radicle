@@ -203,6 +203,7 @@
     "docs": {
       "title": "Docs",
       "none": "No docs link to this ticket.",
+      "waiting": "Its report waits to be approved",
       "kinds": {
         "mention": "mentions it",
         "created_from_text": "created it",
@@ -3074,6 +3075,26 @@
       "none": "No plans for {{space}} yet",
       "noneText": "Ask for a review and paste the prompt in your Claude. The plan arrives in To approve and what came of it stays here.",
       "noSpaces": "You need to be able to write in a Docs space to review it."
+    },
+    "reports": {
+      "write": "Write a report",
+      "document": "Document",
+      "prompt": "Work as Pixel, the Radicle agent that writes reports. Read its instructions with get_prompt(\"pixel\") and its skills direct-reports and clear-writing with get_skill.",
+      "decide": "Approve nothing: I decide in To approve.",
+      "note": "Your connected Claude runs it, not Radicle. The page arrives in To approve with where each number comes from, and nobody else sees it until you approve it.",
+      "project": {
+        "title": "Write how {{project}} is going",
+        "intro": "Pixel writes a page that starts with how the project is going and follows with what holds it up. Radicle checks each number before it saves the page.",
+        "about_one": "ticket closed in those days",
+        "about_other": "tickets closed in those days",
+        "prompt": "Then write how {{project}} is going from {{start}} to {{end}}: the numbers with get_report_numbers and the page with save_report, in English and with @{{owner}} as its owner."
+      },
+      "ticket": {
+        "title": "Document {{ticket}}",
+        "intro": "Pixel reads the ticket and its comments and writes in about five lines what it left done: what you can do now, what was decided and what was left out.",
+        "about": "closed, with no page yet",
+        "prompt": "Then write what {{ticket}} left done: read it with get_ticket and list_comments and write the page with save_report, in English and with @{{owner}} as its owner."
+      }
     },
     "shortcuts": {
       "favorites": "Favorites",
