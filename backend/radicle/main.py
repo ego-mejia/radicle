@@ -72,7 +72,7 @@ from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
 from radicle.folio.authz import FolioAuthz
 from radicle.folio.mcp import catalog as folio_catalog
-from radicle.folio.mcp import cleanups, read, visual_search
+from radicle.folio.mcp import cleanups, plans, read, visual_search
 from radicle.folio.mcp import reports as folio_reports
 from radicle.folio.mcp import server as folio_mcp
 from radicle.folio.services import (
@@ -117,11 +117,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await dispose_engine()
 
 
-# Finding a visual (RAD-204), tidying a space (RAD-195) and writing a report (RAD-192) also work
-# where most chats connect, /mcp: only here do Docket's server and Docs' tools meet.
+# Finding a visual (RAD-204), tidying a space (RAD-195), writing a report (RAD-192) and the plan
+# of a milestone (RAD-212) also work where most chats connect, /mcp: only here do Docket's
+# server and Docs' tools meet.
 visual_search.register(mcp_server.server)
 cleanups.register(mcp_server.server)
 folio_reports.register(mcp_server.server)
+plans.register(mcp_server.server)
 read.register_page(mcp_server.server)
 
 
