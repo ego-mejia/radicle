@@ -152,6 +152,7 @@ export type LeafBlock =
   | DiffBlock
   | PipelineBlock
   | WavesBlock
+  | BranchesBlock
   | VisualsBlock
   | NoteBlock
   | ConfirmBlock;
