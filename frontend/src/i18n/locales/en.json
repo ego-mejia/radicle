@@ -4157,6 +4157,31 @@
       "loops_other": "Goes back up to {{count}} times",
       "remove": "Remove the connection"
     },
+    "check": {
+      "title": "Check",
+      "fine": "The flow is complete.",
+      "count_one": "{{count}} thing missing",
+      "count_other": "{{count}} things missing",
+      "noName": "A step has no name.",
+      "sameName": "Two steps are called {{what}}.",
+      "reservedName": "{{what}} is already a status of every flow. Give the step another name.",
+      "nobody": "Nobody does {{name}}.",
+      "agentGone": "{{name}} uses @{{what}}, who no longer exists.",
+      "skillGone": "{{name}} uses the skill {{what}}, which no longer exists.",
+      "loose": "{{name}} is not connected to the start.",
+      "openPort": "The way out {{what}} of {{name}} leads nowhere.",
+      "noWhen": "{{name}} has several paths without saying when to take each one.",
+      "sameWhen": "{{name}} has two paths with the same condition.",
+      "neverEnds": "The flow never ends: leave a step with no way out.",
+      "tooMany": "A flow has {{what}} steps at most."
+    },
+    "versions": {
+      "title": "Versions",
+      "current": "The one tickets follow",
+      "published": "Published",
+      "draft": "Draft",
+      "help": "A ticket ends with the version it started with, even if you publish another."
+    },
     "palette": {
       "title": "Blocks",
       "step": "Step",
