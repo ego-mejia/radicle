@@ -159,3 +159,51 @@ async def test_catalog_permissions(client: AsyncClient, board: Team) -> None:
     details = r.json()["items"][0]["details"]
     assert details["before"] == {"entries": []}
     assert details["after"]["entries"][0]["tag"] == "quick-fix"
+
+
+async def test_suggest_tags_from_checked_rules(client: AsyncClient, team: Team) -> None:
+    bug = {
+        "tag": "bug-chico",
+        "description": "Bug corto",
+        "rules": ["type = bug", *SIMPLE["rules"]],
+    }
+    infra = {"tag": "infra", "rules": ["text ~ postgres OR text ~ docker"]}
+    entries = [QUICK, SIMPLE, bug, infra]
+    r = await client.put(
+        f"{API}/projects/PA/tag-catalog", headers=team.admin.headers, json={"entries": entries}
+    )
+    assert [e["checked"] for e in r.json()["entries"]] == [
+        [False, False],
+        [True],
+        [True, True],
+        [True],
+    ]
+    url = f"{API}/projects/PA/tag-catalog/suggest"
+    draft = {
+        "title": "Postgres se reinicia solo",
+        "type": "bug",
+        "estimate_hours": 3,
+        "tags": ["#INFRA"],
+    }
+    r = await client.post(url, headers=team.member.headers, json=draft)
+    assert r.status_code == 200, r.text
+    result = r.json()
+    assert result["suggested"] == ["simple", "bug-chico"]  # infra is already on it
+    assert [(t["tag"], t["suggested"]) for t in result["tags"]] == [
+        ("quick-fix", False),
+        ("simple", True),
+        ("bug-chico", True),
+        ("infra", True),
+    ]
+    assert result["tags"][0]["rules"][0] == {
+        "text": "estimado de 2 h o menos",
+        "checked": False,
+        "holds": None,
+    }
+    r = await client.post(url, headers=team.member.headers, json={"title": "Sin estimado"})
+    assert r.json()["suggested"] == [] and r.json()["tags"][1]["rules"][0]["holds"] is None
+
+    r = await client.post(url, headers=team.member.headers, json={"priority": "urgent"})
+    assert r.status_code == 422 and r.json()["errors"][0]["field"] == "priority"
+    r = await client.post(url, headers=team.outsider.headers, json={})
+    assert r.status_code in (403, 404)
