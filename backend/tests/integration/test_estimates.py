@@ -60,6 +60,14 @@ async def report(client: AsyncClient, actor: Actor, **params: object) -> dict:
     return r.json()
 
 
+async def read(client: AsyncClient, actor: Actor, **params: object) -> dict:
+    r = await client.get(
+        f"{API}/projects/PA/calibrated-estimate", headers=actor.headers, params=params
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
 async def test_the_report_by_area(client: AsyncClient, history: Team, clock: Clock) -> None:
     await close(client, history, clock, 4, 0.2)  # closed in bulk: no time to measure
     await close(client, history, clock, None, 30)
@@ -114,3 +122,54 @@ async def test_the_worst_cases(client: AsyncClient, history: Team, clock: Clock)
     worst = (await report(client, history.viewer, by="area"))["summary"]["worst"]
     assert worst[0]["key"] == key and worst[0]["title"] == "Forgotten"
     assert worst[0]["real_minutes"] == 200 and worst[0]["times_normal"] > 4
+
+
+async def test_an_estimate_read_with_closed_tickets(client: AsyncClient, history: Team) -> None:
+    out = await read(client, history.viewer, hours=4, area="Legal")
+    assert (out["source"], out["tickets"]) == ("project", 10)
+    assert out["agent_minutes"] == pytest.approx(44, abs=2)
+    assert out["similar"] == {
+        "by": "area",
+        "name": "Legal",
+        "tickets": 5,
+        "times_normal": pytest.approx(1.41, abs=0.02),
+    }
+    assert out["suggested_hours"] == 6
+    out = await read(client, history.viewer, hours=4, area="Frontend")
+    assert out["similar"]["by"] == "type" and out["suggested_hours"] is None
+
+    ticket = await new_ticket(client, history.member, estimate_hours=4, area="Legal")
+    r = await client.get(
+        f"{API}/tickets/{ticket['key']}/calibrated-estimate", headers=history.viewer.headers
+    )
+    assert r.json()["suggested_hours"] == 6
+
+    r = await client.get(
+        f"{API}/projects/PA/calibrated-estimate?hours=0", headers=history.viewer.headers
+    )
+    assert r.status_code == 422
+    r = await client.get(
+        f"{API}/projects/PA/calibrated-estimate?hours=2", headers=history.outsider.headers
+    )
+    assert r.status_code == 404
+
+
+async def test_few_tickets_use_the_starting_point(client: AsyncClient, board: Team) -> None:
+    out = await read(client, board.viewer, hours=2)
+    assert (out["source"], out["tickets"], out["similar"]) == ("starting", 15, None)
+    assert (out["agent_minutes"], out["agent_minutes_max"]) == (12, 27)
+    ticket = await new_ticket(client, board.member)
+    r = await client.get(
+        f"{API}/tickets/{ticket['key']}/calibrated-estimate", headers=board.viewer.headers
+    )
+    assert r.status_code == 422 and "no estimate" in r.json()["detail"]
+
+
+async def test_another_project_borrows_the_curve(client: AsyncClient, history: Team) -> None:
+    r = await client.post(
+        f"{API}/projects", headers=history.instance.headers, json={"key": "PB", "name": "B"}
+    )
+    assert r.status_code == 201
+    url = f"{API}/projects/PB/calibrated-estimate?hours=4"
+    out = (await client.get(url, headers=history.instance.headers)).json()
+    assert (out["source"], out["tickets"], out["similar"]) == ("instance", 10, None)

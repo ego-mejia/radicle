@@ -4816,6 +4816,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/calibrated-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calibrated Estimate
+         * @description The same for a ticket that does not exist yet.
+         */
+        get: operations["calibrated_estimate_api_v1_projects__key__calibrated_estimate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/context": {
         parameters: {
             query?: never;
@@ -6356,6 +6376,26 @@ export interface paths {
          * @description Upload a file (multipart). Images lose their EXIF and are shrunk to `resize`.
          */
         post: operations["upload_attachment_api_v1_tickets__key__attachments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/calibrated-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ticket Calibrated Estimate
+         * @description The ticket's estimate in minutes with agents, from what closed tickets took.
+         */
+        get: operations["ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8334,6 +8374,40 @@ export interface components {
         CalendarsOut: {
             /** Items */
             items: components["schemas"]["CalendarOut"][];
+        };
+        /** CalibratedEstimateOut */
+        CalibratedEstimateOut: {
+            /**
+             * Agent Minutes
+             * @description The likely time with agents (P50)
+             */
+            agent_minutes: number;
+            /**
+             * Agent Minutes Max
+             * @description Nine of ten tickets stay under it (P90)
+             */
+            agent_minutes_max: number;
+            /** Estimate Hours */
+            estimate_hours: number;
+            /** Project */
+            project: string;
+            similar: components["schemas"]["SimilarOut"] | null;
+            /**
+             * Source
+             * @description Whose closed tickets it comes from: the project's, every project you see, or Radicle's starting point
+             * @enum {string}
+             */
+            source: "project" | "instance" | "starting";
+            /**
+             * Suggested Hours
+             * @description The estimate to propose; null when the current one is fine
+             */
+            suggested_hours: number | null;
+            /**
+             * Tickets
+             * @description How many closed tickets it comes from
+             */
+            tickets: number;
         };
         /** CandidateGroup */
         CandidateGroup: {
@@ -14624,6 +14698,26 @@ export interface components {
              * @description Handles who will hear about it
              */
             notified: string[];
+        };
+        /**
+         * SimilarOut
+         * @description Closed tickets like this one.
+         */
+        SimilarOut: {
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "area" | "type" | "tag";
+            /** Name */
+            name: string;
+            /** Tickets */
+            tickets: number;
+            /**
+             * Times Normal
+             * @description 1.4: they took 1.4 times what is normal here
+             */
+            times_normal: number;
         };
         /** SimilarityIn */
         SimilarityIn: {
@@ -27650,6 +27744,43 @@ export interface operations {
             };
         };
     };
+    calibrated_estimate_api_v1_projects__key__calibrated_estimate_get: {
+        parameters: {
+            query: {
+                /** @description The estimate, in hours of hand work */
+                hours: number | string;
+                area?: string | null;
+                type?: components["schemas"]["TicketType"];
+                tag?: string[] | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibratedEstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_context_api_v1_projects__key__context_get: {
         parameters: {
             query?: never;
@@ -31028,6 +31159,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttachmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibratedEstimateOut"];
                 };
             };
             /** @description Validation Error */
