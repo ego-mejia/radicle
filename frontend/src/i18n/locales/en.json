@@ -743,6 +743,7 @@
         "agents": "Agents and prompts",
         "skills": "Skills",
         "flows": "Flows",
+        "github": "GitHub",
         "notebook": "Notebook",
         "views": "Views in the chat"
       }

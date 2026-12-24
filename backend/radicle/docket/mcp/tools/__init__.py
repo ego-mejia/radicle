@@ -11,6 +11,7 @@ from radicle.docket.mcp.tools import (
     files,
     flow_runs,
     flows,
+    github,
     inbox,
     notebook,
     planning,
@@ -47,6 +48,7 @@ def register(server: MCPServer) -> None:
         bundles,
         flows,
         flow_runs,
+        github,
         notebook,
         views,
     ):

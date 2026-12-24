@@ -12,6 +12,8 @@ from tests.conftest import Team, make_project, new_ticket, patch_ticket
 from tests.fake_github_api import FakeGitHubAPI
 from tests.integration.test_github import P, connect, items, read_again
 from tests.integration.test_github import gh as gh  # the fixture
+from tests.mcp.conftest import McpFor, error_text, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 T = "/api/v1/tickets/PA-1/github"
 
@@ -160,3 +162,31 @@ async def test_a_restricted_ticket_never_goes_to_github(
     r = await client.post(f"{T}/issues", headers=board.member.headers, json={"repo": "shop"})
     assert r.status_code == 409 and r.json()["type"].endswith("/github_restricted")
     assert gh.issues == {}
+
+
+async def test_over_mcp(
+    client: AsyncClient, board: Team, gh: FakeGitHubAPI, mcp_for: McpFor
+) -> None:
+    await new_ticket(client, board.member, title="Coupons")
+    gh.pull("Pay by card", "feat/card")
+    async with mcp_for(board.agent) as mcp:
+        nothing = payload(await mcp.call_tool("list_github_items", {"project": "PA"}))
+        assert "GitHub tab" in nothing["connected"] and nothing["items"] == []
+        await connect(client, board)
+        found = payload(await mcp.call_tool("list_github_items", {"project": "PA", "kind": "pr"}))
+        assert found["connected"] == [{"repo": "shop", "full_name": "monica/shop", "problem": None}]
+        assert [(i["number"], i["branch"], i["tickets"]) for i in found["items"]] == [
+            (1, "feat/card", [])
+        ]
+        pr = {"ticket": "PA-1", "repo": "shop", "number": 1}
+        linked = payload(await mcp.call_tool("link_github_item", pr))
+        assert linked["items"][0]["tickets"] == ["PA-1"]
+        assert payload(await mcp.call_tool("unlink_github_item", pr))["items"] == []
+        missing = await mcp.call_tool("link_github_item", pr | {"number": 9})
+        assert "doesn't have #9" in error_text(missing)
+        opened = payload(
+            await mcp.call_tool("open_github_issue", {"ticket": "PA-1", "repo": "shop"})
+        )
+        assert opened["items"][0]["url"] == "https://github.com/monica/shop/issues/2"
+        no_repo = await mcp.call_tool("open_github_issue", {"ticket": "PA-1", "repo": "web"})
+        assert "web" in error_text(no_repo)
