@@ -4820,6 +4820,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/github/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Github Items
+         * @description The issues and pull requests of the connected repos, the last to change first.
+         */
+        get: operations["list_github_items_api_v1_projects__key__github_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/group-roles": {
         parameters: {
             query?: never;
@@ -10462,6 +10482,48 @@ export interface components {
              */
             webhook: boolean;
         };
+        /** GitHubItemOut */
+        GitHubItemOut: {
+            /** Author */
+            author: string;
+            /** Base */
+            base: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Changed At */
+            changed_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Draft */
+            draft: boolean;
+            /** Full Name */
+            full_name: string;
+            kind: components["schemas"]["GitHubKind"];
+            /** Number */
+            number: number;
+            /** Opened At */
+            opened_at: string;
+            /**
+             * Repo
+             * @description Its name in the project's Context
+             */
+            repo: string;
+            state: components["schemas"]["GitHubState"];
+            /**
+             * Tickets
+             * @description The linked tickets you can see
+             */
+            tickets: components["schemas"]["GitHubTicketOut"][];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * GitHubKind
+         * @enum {string}
+         */
+        GitHubKind: "issue" | "pr";
         /** GitHubPatch */
         GitHubPatch: {
             /**
@@ -10480,6 +10542,19 @@ export interface components {
              * @description Its name in the project's Context
              */
             name: string;
+        };
+        /**
+         * GitHubState
+         * @enum {string}
+         */
+        GitHubState: "open" | "closed" | "merged";
+        /** GitHubTicketOut */
+        GitHubTicketOut: {
+            /** Key */
+            key: string;
+            status: components["schemas"]["StatusRef"];
+            /** Title */
+            title: string;
         };
         /** GlossarySource */
         GlossarySource: {
@@ -12508,6 +12583,13 @@ export interface components {
         Page_FolioThreadOut_: {
             /** Items */
             items: components["schemas"]["FolioThreadOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[GitHubItemOut] */
+        Page_GitHubItemOut_: {
+            /** Items */
+            items: components["schemas"]["GitHubItemOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -27114,6 +27196,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_github_items_api_v1_projects__key__github_items_get: {
+        parameters: {
+            query?: {
+                repo?: string | null;
+                kind?: components["schemas"]["GitHubKind"] | null;
+                state?: components["schemas"]["GitHubState"] | null;
+                /** @description With a ticket, or without one */
+                linked?: boolean | null;
+                /** @description In the title, or a number */
+                q?: string;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_GitHubItemOut_"];
                 };
             };
             /** @description Validation Error */

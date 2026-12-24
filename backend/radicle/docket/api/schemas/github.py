@@ -1,6 +1,7 @@
 from pydantic import Field
 
-from radicle.docket.db.models import GitHubConnection
+from radicle.docket.api.schemas.tickets import StatusRef
+from radicle.docket.db.models import GitHubConnection, GitHubItem, GitHubKind, GitHubState, Ticket
 from radicle.docket.services import github, github_api, github_sync
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -68,3 +69,53 @@ class GitHubConnect(Input):
 
 class GitHubPatch(Input):
     issues_to_inbox: bool = Field(description="New issues become drafts in the Inbox")
+
+
+class GitHubTicketOut(Output):
+    key: str
+    title: str
+    status: StatusRef
+
+
+class GitHubItemOut(Output):
+    repo: str = Field(description="Its name in the project's Context")
+    full_name: str
+    number: int
+    kind: GitHubKind
+    state: GitHubState
+    title: str
+    url: str
+    author: str
+    draft: bool
+    branch: str | None
+    base: str | None
+    opened_at: UtcDatetime
+    changed_at: UtcDatetime
+    closed_at: UtcDatetime | None
+    tickets: list[GitHubTicketOut] = Field(description="The linked tickets you can see")
+
+    @classmethod
+    def build(cls, view: github.ItemView) -> "GitHubItemOut":
+        i: GitHubItem = view.item
+
+        def ticket(key: str, t: Ticket) -> GitHubTicketOut:
+            status = StatusRef(name=t.status.name, category=t.status.category)
+            return GitHubTicketOut(key=key, title=t.title, status=status)
+
+        return cls(
+            repo=view.repo,
+            full_name=i.connection.full_name,
+            number=i.number,
+            kind=GitHubKind(i.kind),
+            state=GitHubState(i.state),
+            title=i.title,
+            url=i.url,
+            author=i.author,
+            draft=i.draft,
+            branch=i.branch,
+            base=i.base,
+            opened_at=i.opened_at,
+            changed_at=i.changed_at,
+            closed_at=i.closed_at,
+            tickets=[ticket(key, t) for key, t in view.tickets],
+        )

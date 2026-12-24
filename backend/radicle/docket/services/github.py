@@ -1,20 +1,29 @@
 """GitHub in a project (RAD-198, ADR 0067): connect a repo of its Context with a token that
-only opens what it needs, and disconnect it. The reading itself is in `github_sync`."""
+only opens what it needs, see its issues and pull requests, and disconnect it. The reading
+itself is in `github_sync`, and what a ticket does with them in `github_links`."""
 
 import re
-from dataclasses import dataclass
+import uuid
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import (
     GitHubConnection,
+    GitHubItem,
+    GitHubKind,
+    GitHubLink,
+    GitHubState,
     Project,
     ProjectRepo,
+    Ticket,
     User,
 )
-from radicle.docket.services import github_api, github_sync
+from radicle.docket.services import github_api, github_sync, search
 from radicle.docket.services.github_api import GitHubProblem, full_name, host
 from radicle.docket.services.project_context import get_repo, list_repos
 from radicle.platform import crypto
@@ -112,6 +121,84 @@ async def disconnect(db: AsyncSession, connection: GitHubConnection) -> None:
     changes on GitHub, and the repo stays in the Context."""
     await db.delete(connection)
     await db.flush()
+
+
+# --- what there is -------------------------------------------------------------------------
+
+
+@dataclass
+class ItemView:
+    item: GitHubItem
+    repo: str
+    # With their key, only the ones the reader can see. One moved to another project keeps it.
+    tickets: list[tuple[str, Ticket]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ItemFilter:
+    repo: str | None = None
+    kind: GitHubKind | None = None
+    state: GitHubState | None = None
+    linked: bool | None = None
+    text: str = ""
+
+
+async def with_tickets(db: AsyncSession, user: User, items: Sequence[GitHubItem]) -> list[ItemView]:
+    """Each with its repo and the tickets it is linked to that this person can see."""
+    links: dict[uuid.UUID, list[tuple[str, Ticket]]] = defaultdict(list)
+    query = (
+        search.base_query(user)
+        .add_columns(GitHubLink.item_id, Project.key)
+        .join(GitHubLink, GitHubLink.ticket_id == Ticket.id)
+        .where(GitHubLink.item_id.in_([i.id for i in items]))
+        .order_by(Project.key, Ticket.number)
+    )
+    for ticket, item_id, key in (await db.execute(query)).unique():
+        links[item_id].append((f"{key}-{ticket.number}", ticket))
+    return [ItemView(i, i.connection.repo.name, links[i.id]) for i in items]
+
+
+async def list_items(
+    db: AsyncSession,
+    user: User,
+    project: Project,
+    wanted: ItemFilter,
+    *,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[list[ItemView], bool]:
+    """The issues and pull requests of the project's repos, the last to change first, and
+    whether there are more."""
+    query = (
+        select(GitHubItem)
+        .join(GitHubConnection, GitHubConnection.id == GitHubItem.connection_id)
+        .join(ProjectRepo, ProjectRepo.id == GitHubConnection.repo_id)
+        .where(ProjectRepo.project_id == project.id)
+    )
+    if wanted.repo:
+        connection = await connection_of(db, project, wanted.repo)
+        query = query.where(GitHubItem.connection_id == connection.id)
+    if wanted.kind:
+        query = query.where(GitHubItem.kind == wanted.kind)
+    if wanted.state:
+        query = query.where(GitHubItem.state == wanted.state)
+    if wanted.linked is not None:
+        # By what this person sees: a link to a ticket they can't see must not show.
+        linked = (
+            search.base_query(user)
+            .join(GitHubLink, GitHubLink.ticket_id == Ticket.id)
+            .where(GitHubLink.item_id == GitHubItem.id)
+            .correlate(GitHubItem)
+            .exists()
+        )
+        query = query.where(linked if wanted.linked else ~linked)
+    if text := wanted.text.strip().lstrip("#"):
+        named = func.lower(GitHubItem.title).contains(text.lower(), autoescape=True)
+        same = GitHubItem.number == int(text) if text.isdecimal() and len(text) < 10 else None
+        query = query.where(named if same is None else or_(named, same))
+    order = (GitHubItem.changed_at.desc(), GitHubItem.id)
+    found = list(await db.scalars(query.order_by(*order).offset(offset).limit(limit + 1)))
+    return await with_tickets(db, user, found[:limit]), len(found) > limit
 
 
 async def sync_now(db: AsyncSession, connection: GitHubConnection) -> None:
