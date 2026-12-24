@@ -6,21 +6,30 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { useToast } from '../../../../hooks/useToast';
+import { asTicketKey } from '../../../../lib/format';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { createFlow, fetchFlow, flowKeys } from '../../../../services/api/flows';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
 import { FlowEditor } from '../../components/FlowEditor';
+import { FlowLive } from '../../components/FlowLive';
 import { flowAccess } from '../../lib/access';
 
 /** What your Claude changes over MCP shows up here within a few seconds. */
 const EVERY = 4000;
 
-/** /flows/$slug?project=KEY: a project's flow, or a template without a project. */
+/** /flows/$slug?project=KEY: a project's flow, or a template without a project. With
+ * `&ticket=KEY-1`, that ticket going through it. */
 export function FlowView() {
-  const { t } = useTranslation();
   const { slug } = useParams({ strict: false }) as { slug: string };
-  const { project } = useSearch({ strict: false }) as { project?: string };
+  const search = useSearch({ strict: false }) as { project?: string; ticket?: string };
+  const ticket = asTicketKey(search.ticket ?? '');
+  if (ticket) return <FlowLive key={`${slug}/${ticket}`} slug={slug} ticket={ticket} />;
+  return <Editor slug={slug} project={search.project} />;
+}
+
+function Editor({ slug, project }: { slug: string; project?: string }) {
+  const { t } = useTranslation();
   const me = useMe();
   const client = useQueryClient();
   const navigate = useNavigate();

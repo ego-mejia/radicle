@@ -1,21 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
+import { Workflow } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
-import type { Tone } from '../../../../components/ui/Badge/style';
+import { ButtonLink } from '../../../../components/ui/Button';
+import { projectOf } from '../../../../lib/format';
 import { fetchFlowRuns, flowRunKeys } from '../../../../services/api/flowRuns';
+import { STEP_TONE } from '../../../flows/lib/progress';
 import { Section, SectionParts as S } from '../Section';
 import * as F from './style';
 
-const TONE: Record<string, Tone> = {
-  running: 'accent',
-  asking: 'warning',
-  review: 'warning',
-  approval: 'warning',
-  returned: 'danger',
-};
-
 /** The ticket's latest flow run, read only (RAD-114): each stage, who has it and where it
- * waits. Your Claude moves it over MCP; people decide in To approve. Hidden without runs. */
+ * waits. Your Claude moves it over MCP; people decide in To approve or on its canvas, which
+ * this opens. Hidden without runs. */
 export function FlowRunPanel({ ticketKey }: { ticketKey: string }) {
   const { t } = useTranslation();
   const { data } = useQuery({
@@ -32,6 +28,16 @@ export function FlowRunPanel({ ticketKey }: { ticketKey: string }) {
         <Badge tone={run.status === 'active' ? 'accent' : 'neutral'}>
           {t(`ticket.flowRun.run.${run.status}`)}
         </Badge>
+        <ButtonLink
+          size="sm"
+          variant="ghost"
+          to="/flows/$slug"
+          params={{ slug: run.flow }}
+          search={{ project: projectOf(run.ticket), ticket: run.ticket }}
+        >
+          <Workflow aria-hidden />
+          {t('ticket.flowRun.live')}
+        </ButtonLink>
       </F.Summary>
       <F.Steps aria-label={t('ticket.flowRun.steps')}>
         {run.steps.map((step) => (
@@ -39,7 +45,7 @@ export function FlowRunPanel({ ticketKey }: { ticketKey: string }) {
             <S.Row>
               <F.Number>{step.number}</F.Number>
               <span className="title">{step.stage_name}</span>
-              <Badge tone={TONE[step.status] ?? 'neutral'}>
+              <Badge tone={STEP_TONE[step.status] ?? 'neutral'}>
                 {t(`ticket.flowRun.step.${step.status}`)}
               </Badge>
               <F.Meta>
