@@ -12,10 +12,11 @@ import { fetchSchema, screenKeys } from '../../../../services/api/screens';
 import { useTicketCommand } from '../../../../hooks/useTicketCommand';
 import type { TicketActions } from '../../hooks/useTicket';
 import { TimeTracking } from '../TimeTracking';
+import { AgentTime } from './components/AgentTime';
 import { CustomFieldRows } from './components/CustomFieldRows';
 import { FieldRow, InlineInput, InlineSelect } from './components/FieldRow';
 import { PersonChip, PersonSelect } from './components/PeopleField';
-import { TagsField } from './components/TagsField';
+import { TagPicker } from '../../../tags/components/TagPicker';
 import * as S from './style';
 
 type Props = {
@@ -166,14 +167,24 @@ export function FieldsPanel({ ticket, project, actions, canEdit }: Props) {
           onCommit={(value) => patch({ estimate_hours: value === '' ? null : Number(value) })}
         />
       </FieldRow>
+      <AgentTime ticket={ticket} patch={patch} can={can} />
       <S.Time>
         <TimeTracking ticket={ticket} actions={actions} canEdit={can('estimate_hours')} />
       </S.Time>
       <FieldRow label={t('ticket.fields.tags')} name="tags">
-        <TagsField
+        <TagPicker
+          project={ticket.project}
           tags={ticket.tags}
           disabled={!can('tags')}
           onChange={(tags) => patch({ tags })}
+          draft={{
+            title: ticket.title,
+            description_md: ticket.description_md,
+            type: ticket.type,
+            priority: ticket.priority,
+            area: ticket.area,
+            estimate_hours: ticket.estimate_hours,
+          }}
         />
       </FieldRow>
       <FieldRow label={t('ticket.fields.parent')}>

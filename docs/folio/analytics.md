@@ -13,9 +13,9 @@
 | Analytics de una página (`GET /analytics/pages/{id}`, botón Analytics, tool `get_page_analytics`) | Dueño de la página (metadata `owner`) y admins del space |
 | Nombres de lectores | Solo si el space lo permite: ajuste "Mostrar quién leyó" (`show_readers`, apagado por default). Si no, solo se cuentan |
 | Tablero del sitio (`GET /analytics/site`, Admin → Analytics) | Admins de Folio |
-| Búsquedas sin resultados y preguntas del chat sin respuesta (tool `get_search_gaps`) | Admins de Folio |
+| Búsquedas sin resultados (tool `get_search_gaps`) | Admins de Folio |
 
-El tablero del sitio solo lista páginas que el admin puede ver. Las preguntas sin respuesta son las de 4.5 (`chat.unanswered`): sin cita o con pulgar abajo.
+El tablero del sitio solo lista páginas que el admin puede ver.
 
 ## Audit
 

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from sqlalchemy import delete, func, select, text, tuple_
 from sqlalchemy.exc import IntegrityError
@@ -24,6 +25,7 @@ _SETUP_LOCK_KEY = 0x5AD1C1E
 @dataclass(frozen=True)
 class UserChanges:
     display_name: str | None = None
+    timezone: str | None = None
     email: str | None = None
     password: str | None = None
     is_active: bool | None = None
@@ -31,6 +33,19 @@ class UserChanges:
     # Agents only. `set_mcp_tools` says whether to change them; None then means all tools.
     set_mcp_tools: bool = False
     mcp_tools: list[str] | None = None
+
+
+def check_timezone(name: str) -> str:
+    """An IANA name, such as America/Mexico_City: it decides which day is today for them."""
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError) as exc:
+        raise ValidationFailed(
+            "Use an IANA time zone name, such as America/Mexico_City.",
+            code="bad_timezone",
+            errors=[{"field": "timezone", "message": "not a known time zone"}],
+        ) from exc
+    return name
 
 
 def check_mcp_tools(names: list[str] | None) -> list[str] | None:
@@ -50,8 +65,9 @@ def check_mcp_tools(names: list[str] | None) -> list[str] | None:
 
 
 async def needs_setup(db: AsyncSession) -> bool:
+    """True until the first person exists. Agents can come first: some ship with Radicle."""
     count = await db.scalar(
-        select(func.count()).select_from(User).where(User.kind != UserKind.system)
+        select(func.count()).select_from(User).where(User.kind == UserKind.human)
     )
     return count == 0
 
@@ -100,7 +116,7 @@ async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> 
             code="no_owner",
         )
     user = User(
-        handle=normalize_handle(handle),
+        handle=await _free_handle(db, normalize_handle(handle)),
         display_name=normalize_display_name(display_name),
         email=None,
         kind=UserKind.human,
@@ -108,6 +124,15 @@ async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> 
         is_instance_admin=True,
     )
     return await _insert(db, user), True
+
+
+async def _free_handle(db: AsyncSession, handle: str) -> str:
+    """The handle, or the first free one with a number, e.g. when an agent already has it."""
+    candidate, n = handle, 1
+    while await db.scalar(select(User.id).where(User.handle == candidate)):
+        n += 1
+        candidate = f"{handle[: 31 - len(str(n))]}-{n}"
+    return candidate
 
 
 async def create_human(
@@ -138,15 +163,24 @@ async def create_agent(
     token_name: str,
     mcp_tools: list[str] | None = None,
 ) -> tuple[User, auth.IssuedToken]:
+    user = await create_agent_user(
+        db, handle=handle, display_name=display_name, mcp_tools=mcp_tools
+    )
+    issued = await auth.issue_token(db, user, token_name)
+    return user, issued
+
+
+async def create_agent_user(
+    db: AsyncSession, *, handle: str, display_name: str, mcp_tools: list[str] | None = None
+) -> User:
+    """An agent without a token: an admin issues one to connect it."""
     user = User(
         handle=normalize_handle(handle),
         display_name=normalize_display_name(display_name),
         kind=UserKind.agent,
         mcp_tools=check_mcp_tools(mcp_tools),
     )
-    user = await _insert(db, user)
-    issued = await auth.issue_token(db, user, token_name)
-    return user, issued
+    return await _insert(db, user)
 
 
 async def _insert(db: AsyncSession, user: User) -> User:
@@ -209,6 +243,8 @@ async def list_users(
 async def update_user(db: AsyncSession, user: User, changes: UserChanges) -> User:
     if changes.display_name is not None:
         user.display_name = normalize_display_name(changes.display_name)
+    if changes.timezone is not None:
+        user.timezone = check_timezone(changes.timezone)
     if changes.email is not None or changes.password is not None:
         if user.kind is UserKind.agent:
             raise ValidationFailed(

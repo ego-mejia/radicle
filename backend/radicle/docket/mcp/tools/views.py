@@ -27,7 +27,7 @@ def register(server: MCPServer) -> None:
     async def list_view_blocks(
         ctx: Context, group: GroupArg = None, block: BlockArg = None, lang: LangArg = "en"
     ) -> dict[str, Any]:
-        """The 14 blocks of Radicle's UI kit, the same ones Docs pages use: id, group, what
+        """The 15 blocks of Radicle's UI kit, the same ones Docs pages use: id, group, what
         it shows, its JSON Schema and an example. Build a view only from these blocks, as
         data that passes the schema; never send HTML or code."""
         params = {k: v for k, v in {"group": group, "block": block, "lang": lang}.items() if v}
@@ -50,7 +50,8 @@ def register(server: MCPServer) -> None:
         VIEW,
         name="view-blocks-view",
         title="UI block kit",
-        description="The block kit's catalog, drawn inline in the chat for list_view_blocks",
+        description="Drawn inline in the chat: the kit's catalog for list_view_blocks, and "
+        "views made of its blocks, like get_notebook_summary's",
         mime_type=mcp_apps.MIME,
         meta={"ui": {"prefersBorder": True}},
     )

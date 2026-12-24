@@ -79,3 +79,9 @@ export const Group = styled.div`
     font-weight: 600;
   }
 `;
+
+export const Actions = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.space.sm};
+  flex-wrap: wrap;
+`;

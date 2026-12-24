@@ -9,6 +9,7 @@ export function card(id: string, title: string, extra: Partial<FolioCard> = {}):
     slug: title.toLowerCase().replace(/ /g, '-'),
     icon: null,
     cover_asset_id: null,
+    cover: null,
     space: 'eng',
     space_name: 'Ingeniería',
     description: `About ${title}`,

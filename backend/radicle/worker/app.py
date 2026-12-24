@@ -21,6 +21,7 @@ JOB_MODULES: tuple[str, ...] = (
     "radicle.docket.services.bulk",
     "radicle.docket.services.ranking",
     "radicle.docket.services.periods",
+    "radicle.docket.services.flow_events",
     "radicle.platform.services.audit",
     "radicle.folio.services.rag",
     "radicle.folio.services.quality",

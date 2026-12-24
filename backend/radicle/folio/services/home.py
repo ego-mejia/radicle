@@ -9,6 +9,7 @@ Every block reads only published docs the caller may see, through the visibility
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -32,6 +33,7 @@ class Card:
     slug: str
     icon: str | None
     cover_asset_id: uuid.UUID | None
+    cover: dict[str, Any] | None
     space: str
     space_name: str
     description: str
@@ -85,6 +87,7 @@ def _card(node: FolioNode, space: FolioSpace, version: FolioVersion, author: Use
         slug=node.slug,
         icon=node.icon,
         cover_asset_id=node.cover_asset_id,
+        cover=node.cover,
         space=space.key,
         space_name=space.name,
         description=str(meta.get("description", "")),

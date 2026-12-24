@@ -125,6 +125,11 @@
       },
       "AgentOut": {
         "properties": {
+          "builtin": {
+            "description": "Comes with Radicle (ADR 0056): it only reads, comments and proposes",
+            "title": "Builtin",
+            "type": "boolean"
+          },
           "color": {
             "anyOf": [
               {
@@ -217,6 +222,7 @@
           "prompt_in_use",
           "prompts_pending",
           "tasks_enabled",
+          "builtin",
           "created_at"
         ],
         "title": "AgentOut",
@@ -371,248 +377,20 @@
         "title": "AgentTaskPatch",
         "type": "object"
       },
-      "AiAvailabilityOut": {
-        "properties": {
-          "available": {
-            "title": "Available",
-            "type": "boolean"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why it is off and who can turn it on",
-            "title": "Message"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "enum": [
-                  "no_provider",
-                  "off_for_folio",
-                  "off_in_space"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          }
-        },
-        "required": [
-          "available",
-          "reason",
-          "message"
-        ],
-        "title": "AiAvailabilityOut",
-        "type": "object"
-      },
-      "AiSettingsIn": {
+      "AnswerHuman": {
         "additionalProperties": false,
         "properties": {
-          "api_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "'' removes it; omit to keep it",
-            "title": "Api Key"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Empty uses the provider's default",
-            "title": "Base Url"
-          },
-          "chat_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chat Model"
-          },
-          "embedding_dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "null uses the model's",
-            "title": "Embedding Dimensions"
-          },
-          "embedding_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Embedding Model"
-          },
-          "features": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "type": "boolean"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Which AI features are on, by name",
-            "title": "Features"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "enum": [
-                  "none",
-                  "anthropic",
-                  "openai",
-                  "openai_compatible",
-                  "ollama"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          }
-        },
-        "title": "AiSettingsIn",
-        "type": "object"
-      },
-      "AiSettingsOut": {
-        "properties": {
-          "base_url": {
-            "title": "Base Url",
-            "type": "string"
-          },
-          "chat_model": {
-            "title": "Chat Model",
-            "type": "string"
-          },
-          "embedding_dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Embedding Dimensions"
-          },
-          "embedding_model": {
-            "title": "Embedding Model",
-            "type": "string"
-          },
-          "features": {
-            "additionalProperties": {
-              "type": "boolean"
-            },
-            "title": "Features",
-            "type": "object"
-          },
-          "has_key": {
-            "description": "The key itself is never returned",
-            "title": "Has Key",
-            "type": "boolean"
-          },
-          "provider": {
-            "enum": [
-              "none",
-              "anthropic",
-              "openai",
-              "openai_compatible",
-              "ollama"
-            ],
-            "title": "Provider",
+          "answer": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Answer",
             "type": "string"
           }
         },
         "required": [
-          "provider",
-          "chat_model",
-          "embedding_model",
-          "embedding_dimensions",
-          "base_url",
-          "has_key",
-          "features"
+          "answer"
         ],
-        "title": "AiSettingsOut",
-        "type": "object"
-      },
-      "AiTestOut": {
-        "properties": {
-          "dimensions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dimensions"
-          },
-          "latency_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Latency Ms"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok",
-          "message",
-          "dimensions",
-          "latency_ms"
-        ],
-        "title": "AiTestOut",
+        "title": "AnswerHuman",
         "type": "object"
       },
       "AppendIn": {
@@ -932,6 +710,22 @@
         "title": "AreaPatch",
         "type": "object"
       },
+      "AskHuman": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskHuman",
+        "type": "object"
+      },
       "AssetOut": {
         "properties": {
           "created_at": {
@@ -994,118 +788,6 @@
           "created_at"
         ],
         "title": "AssetOut",
-        "type": "object"
-      },
-      "AssistantSettingsIn": {
-        "additionalProperties": false,
-        "properties": {
-          "api_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Write only; empty string removes it",
-            "title": "Api Key"
-          },
-          "base_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Empty for the provider's default",
-            "title": "Base Url"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "provider": {
-            "anyOf": [
-              {
-                "enum": [
-                  "none",
-                  "anthropic",
-                  "openai"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider"
-          }
-        },
-        "title": "AssistantSettingsIn",
-        "type": "object"
-      },
-      "AssistantSettingsOut": {
-        "properties": {
-          "base_url": {
-            "title": "Base Url",
-            "type": "string"
-          },
-          "has_key": {
-            "description": "The key is stored encrypted and never shown",
-            "title": "Has Key",
-            "type": "boolean"
-          },
-          "managed_by_env": {
-            "description": "RADICLE_ASSISTANT_* variables set it; read-only",
-            "title": "Managed By Env",
-            "type": "boolean"
-          },
-          "model": {
-            "title": "Model",
-            "type": "string"
-          },
-          "provider": {
-            "description": "anthropic, openai (any compatible server) or none",
-            "title": "Provider",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider",
-          "model",
-          "base_url",
-          "has_key",
-          "managed_by_env"
-        ],
-        "title": "AssistantSettingsOut",
-        "type": "object"
-      },
-      "AssistantTestOut": {
-        "properties": {
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "ok": {
-            "title": "Ok",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok",
-          "message"
-        ],
-        "title": "AssistantTestOut",
         "type": "object"
       },
       "AttachmentOut": {
@@ -2119,6 +1801,21 @@
         "title": "BoardStatus",
         "type": "object"
       },
+      "Body_add_image_api_v1_me_notebook__entry_id__images_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "PNG, JPEG, WebP or GIF",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_image_api_v1_me_notebook__entry_id__images_post",
+        "type": "object"
+      },
       "Body_create_import_api_v1_folio_imports_post": {
         "properties": {
           "file": {
@@ -2150,6 +1847,60 @@
           "space"
         ],
         "title": "Body_create_import_api_v1_folio_imports_post",
+        "type": "object"
+      },
+      "Body_import_bundle_api_v1_bundles_import_post": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prompts only: the agent that takes it, if not its own",
+            "title": "Agent"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The .radicle file",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_bundle_api_v1_bundles_import_post",
+        "type": "object"
+      },
+      "Body_preview_bundle_api_v1_bundles_preview_post": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prompts only: the agent that takes it, if not its own",
+            "title": "Agent"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The .radicle file",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_bundle_api_v1_bundles_preview_post",
         "type": "object"
       },
       "Body_upload_asset_api_v1_folio_nodes__node_id__assets_post": {
@@ -2216,6 +1967,21 @@
           "file"
         ],
         "title": "Body_upload_attachment_api_v1_tickets__key__attachments_post",
+        "type": "object"
+      },
+      "Body_upload_space_asset_api_v1_folio_spaces__key__assets_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PNG, JPEG, WebP or GIF image",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_space_asset_api_v1_folio_spaces__key__assets_post",
         "type": "object"
       },
       "BuildSpecItemOut": {
@@ -2513,6 +2279,176 @@
           "error"
         ],
         "title": "BulkTicketResult",
+        "type": "object"
+      },
+      "BundleItemOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "unchanged"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "prompt",
+              "skill"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "new_cases": {
+            "title": "New Cases",
+            "type": "integer"
+          },
+          "new_tasks": {
+            "title": "New Tasks",
+            "type": "integer"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "name",
+          "action",
+          "version",
+          "new_tasks",
+          "new_cases"
+        ],
+        "title": "BundleItemOut",
+        "type": "object"
+      },
+      "BundlePlanOut": {
+        "description": "What a .radicle file brings and what importing it creates, updates or leaves as is.",
+        "properties": {
+          "exported_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exported At"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BundleItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "prompt",
+              "skill"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "radicle_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radicle Version"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/BundleWarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "version",
+          "radicle_version",
+          "exported_at",
+          "files",
+          "imported",
+          "items",
+          "warnings"
+        ],
+        "title": "BundlePlanOut",
+        "type": "object"
+      },
+      "BundleWarningOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "items"
+        ],
+        "title": "BundleWarningOut",
         "type": "object"
       },
       "CalendarEventIn": {
@@ -3276,6 +3212,16 @@
             ],
             "title": "Author Name"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -3384,6 +3330,7 @@
           "slug",
           "icon",
           "cover_asset_id",
+          "cover",
           "space",
           "space_name",
           "description",
@@ -3422,62 +3369,6 @@
           "done"
         ],
         "title": "CategoryCounts",
-        "type": "object"
-      },
-      "ChatAvailabilityOut": {
-        "properties": {
-          "available": {
-            "title": "Available",
-            "type": "boolean"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why it is off and who can turn it on",
-            "title": "Message"
-          }
-        },
-        "required": [
-          "available",
-          "message"
-        ],
-        "title": "ChatAvailabilityOut",
-        "type": "object"
-      },
-      "ChatFeedbackIn": {
-        "additionalProperties": false,
-        "properties": {
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 1000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "value": {
-            "enum": [
-              "up",
-              "down"
-            ],
-            "title": "Value",
-            "type": "string"
-          }
-        },
-        "required": [
-          "value"
-        ],
-        "title": "ChatFeedbackIn",
         "type": "object"
       },
       "ChatIn": {
@@ -3562,97 +3453,12 @@
         "title": "ChatMessage",
         "type": "object"
       },
-      "ChatMessageOut": {
-        "properties": {
-          "citations": {
-            "items": {
-              "$ref": "#/components/schemas/CitationOut"
-            },
-            "title": "Citations",
-            "type": "array"
-          },
-          "content": {
-            "title": "Content",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "enum": [
-                  "up",
-                  "down"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "role": {
-            "enum": [
-              "user",
-              "assistant"
-            ],
-            "title": "Role",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "role",
-          "content",
-          "citations",
-          "feedback",
-          "created_at"
-        ],
-        "title": "ChatMessageOut",
-        "type": "object"
-      },
       "ChatOut": {
         "properties": {
           "answer": {
             "description": "Markdown",
             "title": "Answer",
             "type": "string"
-          },
-          "autoplay": {
-            "default": false,
-            "description": "Start the tour right away",
-            "title": "Autoplay",
-            "type": "boolean"
-          },
-          "mode": {
-            "description": "Who wrote it: the LLM or the guide",
-            "enum": [
-              "llm",
-              "guide"
-            ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "notice": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the LLM was not used",
-            "title": "Notice"
           },
           "sources": {
             "description": "Guide sections it is based on",
@@ -3673,148 +3479,10 @@
         },
         "required": [
           "answer",
-          "mode",
           "sources",
-          "notice",
-          "tour",
-          "autoplay"
+          "tour"
         ],
         "title": "ChatOut",
-        "type": "object"
-      },
-      "ChatQuestionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "audience": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs for this audience",
-            "title": "Audience"
-          },
-          "content": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Content",
-            "type": "string"
-          },
-          "doc_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs of this type",
-            "title": "Doc Type"
-          },
-          "space": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only docs in this space",
-            "title": "Space"
-          }
-        },
-        "required": [
-          "content"
-        ],
-        "title": "ChatQuestionIn",
-        "type": "object"
-      },
-      "ChatSessionDetailOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "messages": {
-            "items": {
-              "$ref": "#/components/schemas/ChatMessageOut"
-            },
-            "title": "Messages",
-            "type": "array"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "created_at",
-          "updated_at",
-          "messages"
-        ],
-        "title": "ChatSessionDetailOut",
-        "type": "object"
-      },
-      "ChatSessionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "title": {
-            "default": "",
-            "maxLength": 80,
-            "title": "Title",
-            "type": "string"
-          }
-        },
-        "title": "ChatSessionIn",
-        "type": "object"
-      },
-      "ChatSessionOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "ChatSessionOut",
         "type": "object"
       },
       "ChecklistItemOut": {
@@ -3870,73 +3538,6 @@
           "checked"
         ],
         "title": "ChecklistPatch",
-        "type": "object"
-      },
-      "CitationOut": {
-        "properties": {
-          "anchor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The section's anchor; None for the page's start",
-            "title": "Anchor"
-          },
-          "n": {
-            "description": "The [n] the answer uses",
-            "title": "N",
-            "type": "integer"
-          },
-          "node_id": {
-            "format": "uuid",
-            "title": "Node Id",
-            "type": "string"
-          },
-          "outdated": {
-            "description": "The doc is marked Outdated: show a warning",
-            "title": "Outdated",
-            "type": "boolean"
-          },
-          "section": {
-            "title": "Section",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "url": {
-            "description": "Link to the page at the section",
-            "title": "Url",
-            "type": "string"
-          },
-          "version": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Version"
-          }
-        },
-        "required": [
-          "n",
-          "node_id",
-          "version",
-          "anchor",
-          "title",
-          "section",
-          "url",
-          "outdated"
-        ],
-        "title": "CitationOut",
         "type": "object"
       },
       "Classification": {
@@ -4255,6 +3856,210 @@
           "count"
         ],
         "title": "Count",
+        "type": "object"
+      },
+      "CoverCreditOut": {
+        "description": "Unsplash's guidelines: name the photographer and Unsplash, each with its link.",
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_url": {
+            "description": "The photographer's profile on Unsplash",
+            "title": "Author Url",
+            "type": "string"
+          },
+          "photo_url": {
+            "description": "The photo's page on Unsplash",
+            "title": "Photo Url",
+            "type": "string"
+          },
+          "source_url": {
+            "description": "Unsplash itself",
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "author_url",
+          "photo_url",
+          "source_url"
+        ],
+        "title": "CoverCreditOut",
+        "type": "object"
+      },
+      "CoverIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An image uploaded to this page, or to the space for its cover",
+            "title": "Asset Id"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A key from GET /folio/covers",
+            "title": "Preset"
+          },
+          "unsplash_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A photo id from GET /folio/covers/unsplash",
+            "title": "Unsplash Id"
+          }
+        },
+        "title": "CoverIn",
+        "type": "object"
+      },
+      "CoverOptionsOut": {
+        "properties": {
+          "presets": {
+            "description": "What `cover.preset` accepts",
+            "items": {
+              "$ref": "#/components/schemas/CoverPresetOut"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "unsplash": {
+            "description": "An instance admin turned Unsplash on",
+            "title": "Unsplash",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "presets",
+          "unsplash"
+        ],
+        "title": "CoverOptionsOut",
+        "type": "object"
+      },
+      "CoverOut": {
+        "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unsplash's average color, while the photo loads",
+            "title": "Color"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverCreditOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Show it with every Unsplash photo"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the Unsplash photo shows",
+            "title": "Description"
+          },
+          "kind": {
+            "enum": [
+              "preset",
+              "image",
+              "unsplash"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A catalog key, e.g. gradient-lime",
+            "title": "Preset"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The image to show: uploaded, or hotlinked from Unsplash (ADR 0060)",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "preset",
+          "url",
+          "color",
+          "description",
+          "credit"
+        ],
+        "title": "CoverOut",
+        "type": "object"
+      },
+      "CoverPresetOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "color",
+              "gradient",
+              "gallery"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind"
+        ],
+        "title": "CoverPresetOut",
         "type": "object"
       },
       "CustomFieldCreate": {
@@ -5152,6 +4957,27 @@
           "items"
         ],
         "title": "DbRowsOut",
+        "type": "object"
+      },
+      "DecideStep": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "description": "True passes the gate; false sends the stage back",
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "DecideStep",
         "type": "object"
       },
       "DecisionIn": {
@@ -6317,6 +6143,16 @@
             ],
             "title": "Author Name"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -6434,6 +6270,7 @@
           "slug",
           "icon",
           "cover_asset_id",
+          "cover",
           "space",
           "space_name",
           "description",
@@ -6876,6 +6713,79 @@
         "title": "FilterVisibility",
         "type": "string"
       },
+      "FinishStep": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The way out: its condition (when) or port. Needed when the stage has several ways out without a default",
+            "title": "Outcome"
+          },
+          "summary": {
+            "default": "",
+            "description": "What was delivered",
+            "maxLength": 4000,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "title": "FinishStep",
+        "type": "object"
+      },
+      "FlowApprovalOut": {
+        "description": "A step that waits for the caller: a review, an approval or an answer.",
+        "properties": {
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The open question, when it waits for an answer",
+            "title": "Question"
+          },
+          "step": {
+            "$ref": "#/components/schemas/FlowStepOut"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
+          "title",
+          "flow",
+          "flow_name",
+          "step",
+          "question"
+        ],
+        "title": "FlowApprovalOut",
+        "type": "object"
+      },
       "FlowCreate": {
         "additionalProperties": false,
         "properties": {
@@ -7228,6 +7138,257 @@
         "title": "FlowOut",
         "type": "object"
       },
+      "FlowQuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          },
+          "asked_at": {
+            "title": "Asked At",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "asked_at",
+          "answer",
+          "answered_by",
+          "answered_at"
+        ],
+        "title": "FlowQuestionOut",
+        "type": "object"
+      },
+      "FlowRunOut": {
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStageBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage; null once it ends"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outcomes": {
+            "description": "What finish_step accepts as outcome now",
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "flow",
+          "flow_name",
+          "version",
+          "status",
+          "stage",
+          "outcomes",
+          "brief",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "steps"
+        ],
+        "title": "FlowRunOut",
+        "type": "object"
+      },
+      "FlowRunStart": {
+        "additionalProperties": false,
+        "properties": {
+          "flow": {
+            "description": "Slug of a flow with a published version, e.g. ship-a-feature",
+            "title": "Flow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flow"
+        ],
+        "title": "FlowRunStart",
+        "type": "object"
+      },
+      "FlowRunStatus": {
+        "enum": [
+          "active",
+          "done",
+          "cancelled"
+        ],
+        "title": "FlowRunStatus",
+        "type": "string"
+      },
+      "FlowStageBrief": {
+        "description": "What the current stage asks for, from the run's flow version.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent"
+          },
+          "deliverable": {
+            "title": "Deliverable",
+            "type": "string"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "role",
+          "agent",
+          "gate",
+          "deliverable",
+          "instructions",
+          "skills"
+        ],
+        "title": "FlowStageBrief",
+        "type": "object"
+      },
       "FlowStatusOut": {
         "properties": {
           "category": {
@@ -7278,6 +7439,152 @@
         ],
         "title": "FlowStatusOut",
         "type": "object"
+      },
+      "FlowStepOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "title": "Decision Note",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "notice": {
+            "description": "Why nobody is assigned, if so",
+            "title": "Notice",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/FlowQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_name": {
+            "title": "Stage Name",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowStepStatus"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "stage",
+          "stage_name",
+          "gate",
+          "status",
+          "assignee",
+          "notice",
+          "outcome",
+          "summary",
+          "questions",
+          "decided_by",
+          "decision_note",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "decided_at"
+        ],
+        "title": "FlowStepOut",
+        "type": "object"
+      },
+      "FlowStepStatus": {
+        "enum": [
+          "ready",
+          "running",
+          "asking",
+          "review",
+          "approval",
+          "done",
+          "returned",
+          "cancelled"
+        ],
+        "title": "FlowStepStatus",
+        "type": "string"
       },
       "FlowTransitionOut": {
         "properties": {
@@ -8687,6 +8994,50 @@
         "title": "GlossarySource",
         "type": "object"
       },
+      "GlossarySuggestionsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermIn"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "terms"
+        ],
+        "title": "GlossarySuggestionsIn",
+        "type": "object"
+      },
+      "GlossarySuggestionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "skipped": {
+            "description": "Terms already in the glossary, in any status",
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "skipped"
+        ],
+        "title": "GlossarySuggestionsOut",
+        "type": "object"
+      },
       "GlossaryTermIn": {
         "additionalProperties": false,
         "properties": {
@@ -9394,7 +9745,7 @@
             "type": "string"
           },
           "type": {
-            "description": "featured, announcement, posts, query, for_you, most_read, spaces, text, search, chat, calendar",
+            "description": "featured, announcement, posts, query, for_you, most_read, spaces, text, search, calendar",
             "title": "Type",
             "type": "string"
           },
@@ -10797,6 +11148,62 @@
         "title": "LiveOut",
         "type": "object"
       },
+      "LoadOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "hours": {
+            "description": "Estimated hours by hand",
+            "title": "Hours",
+            "type": "number"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents: a wave lasts as long as its slowest ticket, a milestone the sum of its waves. null when no ticket has them",
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents",
+            "title": "Minutes Max"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "without_minutes": {
+            "description": "Tickets with no minutes with agents yet",
+            "title": "Without Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tickets",
+          "done",
+          "hours",
+          "minutes",
+          "minutes_max",
+          "without_minutes"
+        ],
+        "title": "LoadOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -10922,6 +11329,18 @@
             },
             "title": "Projects",
             "type": "array"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name; null means the instance's time zone",
+            "title": "Timezone"
           }
         },
         "required": [
@@ -10934,6 +11353,7 @@
           "auth_source",
           "created_at",
           "mcp_tools",
+          "timezone",
           "projects",
           "has_password",
           "desktop"
@@ -10976,6 +11396,19 @@
               }
             ],
             "title": "New Password"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name, such as America/Mexico_City. The web app keeps it up to date",
+            "title": "Timezone"
           }
         },
         "title": "MePatch",
@@ -11141,47 +11574,6 @@
           "languages"
         ],
         "title": "MetadataSchemaOut",
-        "type": "object"
-      },
-      "MetadataSuggestionOut": {
-        "properties": {
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "doc_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "A key of the document types",
-            "title": "Doc Type"
-          },
-          "labels": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Labels",
-            "type": "array"
-          }
-        },
-        "required": [
-          "description",
-          "labels",
-          "doc_type"
-        ],
-        "title": "MetadataSuggestionOut",
         "type": "object"
       },
       "MilestoneCreate": {
@@ -11540,6 +11932,59 @@
         "title": "MilestoneStatus",
         "type": "string"
       },
+      "MilestoneWavesOut": {
+        "properties": {
+          "blocks": {
+            "description": "The same, as blocks of the UI kit",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first wave with work left; null when done",
+            "title": "Current"
+          },
+          "milestone": {
+            "title": "Milestone",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/LoadOut"
+          },
+          "waves": {
+            "items": {
+              "$ref": "#/components/schemas/WaveOut"
+            },
+            "title": "Waves",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project",
+          "milestone",
+          "current",
+          "total",
+          "waves",
+          "blocks"
+        ],
+        "title": "MilestoneWavesOut",
+        "type": "object"
+      },
       "MoveIn": {
         "additionalProperties": false,
         "properties": {
@@ -11648,21 +12093,6 @@
           "ticket"
         ],
         "title": "NextOut",
-        "type": "object"
-      },
-      "NodeAiIn": {
-        "additionalProperties": false,
-        "properties": {
-          "node_id": {
-            "format": "uuid",
-            "title": "Node Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "node_id"
-        ],
-        "title": "NodeAiIn",
         "type": "object"
       },
       "NodeFromTemplateIn": {
@@ -11871,6 +12301,17 @@
             "description": "Published content (TipTap)",
             "title": "Content Json"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for none"
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -12013,6 +12454,7 @@
           "space",
           "parent_id",
           "cover_asset_id",
+          "cover",
           "published_at",
           "created_at",
           "updated_at",
@@ -12031,6 +12473,17 @@
       "NodePatch": {
         "additionalProperties": false,
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A preset or an image of this page; null removes it"
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -12130,6 +12583,605 @@
           "status"
         ],
         "title": "NodeRef",
+        "type": "object"
+      },
+      "NoteCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Git branch, e.g. fix/login-error",
+            "title": "Branch"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "links": {
+            "description": "https:// links",
+            "items": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person said, as they said it",
+            "title": "Source"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "text": {
+            "description": "The entry, already tidy",
+            "title": "Text",
+            "type": "string"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ticket key to link, e.g. PA-4",
+            "title": "Ticket"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "NoteCreate",
+        "type": "object"
+      },
+      "NoteImageOut": {
+        "properties": {
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mime_type": {
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "url": {
+            "description": "Its bytes, for the entry's owner",
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "mime_type",
+          "width",
+          "height",
+          "size_bytes",
+          "url"
+        ],
+        "title": "NoteImageOut",
+        "type": "object"
+      },
+      "NoteOut": {
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was validated; null if pending",
+            "title": "Closed At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/NoteImageOut"
+            },
+            "title": "Images",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was said in the chat, as it was said",
+            "title": "Source"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteTicketOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when none, or you can't see it"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "due_date",
+          "links",
+          "tags",
+          "ticket",
+          "branch",
+          "source",
+          "images",
+          "started_at",
+          "closed_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "NoteOut",
+        "type": "object"
+      },
+      "NotePatch": {
+        "additionalProperties": false,
+        "description": "Only the fields you send change; null clears due_date, ticket or branch.",
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A new date postpones it",
+            "title": "Due Date"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket"
+          }
+        },
+        "title": "NotePatch",
+        "type": "object"
+      },
+      "NoteStart": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required by tasks and bugs",
+            "title": "Area"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The branch you will work on",
+            "title": "Branch"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key. With it, an entry without ticket gets one",
+            "title": "Project"
+          },
+          "type": {
+            "default": "task",
+            "enum": [
+              "task",
+              "bug",
+              "draft"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "NoteStart",
+        "type": "object"
+      },
+      "NoteTicketOut": {
+        "properties": {
+          "category": {
+            "description": "todo, in_progress or done",
+            "title": "Category",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "category"
+        ],
+        "title": "NoteTicketOut",
+        "type": "object"
+      },
+      "NotebookCounts": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending",
+          "closed"
+        ],
+        "title": "NotebookCounts",
+        "type": "object"
+      },
+      "NotebookDayOut": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "closed"
+        ],
+        "title": "NotebookDayOut",
+        "type": "object"
+      },
+      "NotebookPageOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/NotebookCounts"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "counts"
+        ],
+        "title": "NotebookPageOut",
+        "type": "object"
+      },
+      "NotebookSummaryOut": {
+        "description": "Where you left off, counted from your notebook's dates in your time zone.",
+        "properties": {
+          "blocks": {
+            "description": "The same, as blocks of the UI kit",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "closed_by_day": {
+            "description": "The last 7 days, today last",
+            "items": {
+              "$ref": "#/components/schemas/NotebookDayOut"
+            },
+            "title": "Closed By Day",
+            "type": "array"
+          },
+          "closed_yesterday": {
+            "title": "Closed Yesterday",
+            "type": "integer"
+          },
+          "date": {
+            "description": "Today, in your time zone",
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "due_today": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Due Today",
+            "type": "array"
+          },
+          "focus": {
+            "description": "What matters most: started, late, due soonest",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Focus",
+            "type": "array"
+          },
+          "late": {
+            "description": "Pending with a due date before today",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Late",
+            "type": "array"
+          },
+          "left_yesterday": {
+            "description": "Written yesterday, still pending",
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Left Yesterday",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "pending",
+          "due_today",
+          "late",
+          "left_yesterday",
+          "closed_yesterday",
+          "focus",
+          "closed_by_day",
+          "blocks"
+        ],
+        "title": "NotebookSummaryOut",
+        "type": "object"
+      },
+      "NotesCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/NoteCreate"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "NotesCreate",
+        "type": "object"
+      },
+      "NotesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NoteOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "NotesOut",
         "type": "object"
       },
       "NoticeRoute": {
@@ -12580,34 +13632,6 @@
           "next_cursor"
         ],
         "title": "Page[BoardOut]",
-        "type": "object"
-      },
-      "Page_ChatSessionOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ChatSessionOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[ChatSessionOut]",
         "type": "object"
       },
       "Page_CommentOut_": {
@@ -13506,34 +14530,6 @@
         "title": "Page[TokenOut]",
         "type": "object"
       },
-      "Page_UnansweredOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/UnansweredOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[UnansweredOut]",
-        "type": "object"
-      },
       "Page_UserOut_": {
         "properties": {
           "items": {
@@ -13724,6 +14720,251 @@
           }
         },
         "title": "PermissionsPut",
+        "type": "object"
+      },
+      "PlanningMilestone": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Target date, else the forecast, else the last date among its tickets",
+            "title": "End Date"
+          },
+          "forecast_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "percent_by_count": {
+            "title": "Percent By Count",
+            "type": "number"
+          },
+          "percent_by_hours": {
+            "title": "Percent By Hours",
+            "type": "number"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "start_date": {
+            "description": "First start or due date among its tickets you can see; the day it was created when none has dates",
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "state": {
+            "description": "on_track, at_risk, no_forecast or done",
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MilestoneStatus"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_key",
+          "name",
+          "status",
+          "target_date",
+          "start_date",
+          "end_date",
+          "forecast_date",
+          "state",
+          "tickets",
+          "done",
+          "percent_by_count",
+          "percent_by_hours"
+        ],
+        "title": "PlanningMilestone",
+        "type": "object"
+      },
+      "PlanningOut": {
+        "properties": {
+          "milestones": {
+            "description": "By project, open before closed, soonest target first",
+            "items": {
+              "$ref": "#/components/schemas/PlanningMilestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "projects": {
+            "description": "The projects shown: the ones you asked for that you can see, or all yours",
+            "items": {
+              "$ref": "#/components/schemas/PlanningProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "sprints": {
+            "description": "Active first, then future by start date",
+            "items": {
+              "$ref": "#/components/schemas/PlanningSprint"
+            },
+            "title": "Sprints",
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects",
+          "milestones",
+          "sprints"
+        ],
+        "title": "PlanningOut",
+        "type": "object"
+      },
+      "PlanningProject": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "PlanningProject",
+        "type": "object"
+      },
+      "PlanningSprint": {
+        "properties": {
+          "board_id": {
+            "title": "Board Id",
+            "type": "string"
+          },
+          "board_name": {
+            "title": "Board Name",
+            "type": "string"
+          },
+          "done_count": {
+            "title": "Done Count",
+            "type": "integer"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "estimate_hours": {
+            "title": "Estimate Hours",
+            "type": "number"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "remaining_hours": {
+            "title": "Remaining Hours",
+            "type": "number"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SprintState",
+            "description": "active or future"
+          },
+          "ticket_count": {
+            "description": "Tickets you can see",
+            "title": "Ticket Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "project_key",
+          "board_id",
+          "board_name",
+          "name",
+          "goal",
+          "state",
+          "start_date",
+          "end_date",
+          "ticket_count",
+          "done_count",
+          "estimate_hours",
+          "remaining_hours"
+        ],
+        "title": "PlanningSprint",
         "type": "object"
       },
       "PluginBlockField": {
@@ -14528,8 +15769,16 @@
             "title": "Statuses",
             "type": "array"
           },
+          "tag_descriptions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What each catalog tag means, by tag",
+            "title": "Tag Descriptions",
+            "type": "object"
+          },
           "tags": {
-            "description": "Most used tags first",
+            "description": "The tag catalog's, then the most used",
             "items": {
               "type": "string"
             },
@@ -14544,6 +15793,7 @@
           "milestones",
           "handles",
           "tags",
+          "tag_descriptions",
           "custom_fields"
         ],
         "title": "ProjectValues",
@@ -15085,6 +16335,16 @@
             "title": "Content Json",
             "type": "object"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -15167,6 +16427,7 @@
           "icon",
           "parent_id",
           "cover_asset_id",
+          "cover",
           "published_at",
           "version",
           "metadata",
@@ -15178,6 +16439,16 @@
       },
       "PublicSpaceOut": {
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -15214,7 +16485,8 @@
           "name",
           "description",
           "icon",
-          "cover_asset_id"
+          "cover_asset_id",
+          "cover"
         ],
         "title": "PublicSpaceOut",
         "type": "object"
@@ -15813,64 +17085,6 @@
           }
         },
         "title": "RestrictionsIO",
-        "type": "object"
-      },
-      "RewriteIn": {
-        "additionalProperties": false,
-        "properties": {
-          "language": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only for translate, e.g. English",
-            "title": "Language"
-          },
-          "mode": {
-            "enum": [
-              "clearer",
-              "shorter",
-              "formal",
-              "translate"
-            ],
-            "title": "Mode",
-            "type": "string"
-          },
-          "node_id": {
-            "format": "uuid",
-            "title": "Node Id",
-            "type": "string"
-          },
-          "text": {
-            "description": "The selected passage, in Markdown",
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "node_id",
-          "text",
-          "mode"
-        ],
-        "title": "RewriteIn",
-        "type": "object"
-      },
-      "RewriteOut": {
-        "properties": {
-          "text": {
-            "description": "The proposed passage; nothing changes until you accept it",
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "title": "RewriteOut",
         "type": "object"
       },
       "RuleConf": {
@@ -16741,14 +17955,6 @@
             "title": "Top Spaces",
             "type": "array"
           },
-          "unanswered": {
-            "description": "Chat questions the docs didn't answer",
-            "items": {
-              "$ref": "#/components/schemas/UnansweredQuestionOut"
-            },
-            "title": "Unanswered",
-            "type": "array"
-          },
           "views": {
             "title": "Views",
             "type": "integer"
@@ -16762,8 +17968,7 @@
           "top_spaces",
           "top_pages",
           "searches",
-          "no_results",
-          "unanswered"
+          "no_results"
         ],
         "title": "SiteAnalyticsOut",
         "type": "object"
@@ -17538,10 +18743,16 @@
       },
       "SpaceOut": {
         "properties": {
-          "ai_enabled": {
-            "description": "False when the space admin turned the editor AI off",
-            "title": "Ai Enabled",
-            "type": "boolean"
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown on the Start here card; null for none"
           },
           "cover_asset_id": {
             "anyOf": [
@@ -17623,10 +18834,10 @@
           "kind",
           "icon",
           "cover_asset_id",
+          "cover",
           "created_at",
           "permissions",
           "verify_days",
-          "ai_enabled",
           "show_readers"
         ],
         "title": "SpaceOut",
@@ -17724,17 +18935,16 @@
       "SpacePatch": {
         "additionalProperties": false,
         "properties": {
-          "ai_enabled": {
+          "cover": {
             "anyOf": [
               {
-                "type": "boolean"
+                "$ref": "#/components/schemas/CoverIn"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Turn the editor AI on or off",
-            "title": "Ai Enabled"
+            "description": "Space admins; null removes it"
           },
           "description": {
             "anyOf": [
@@ -19127,20 +20337,6 @@
         "title": "SubmissionOut",
         "type": "object"
       },
-      "SummaryOut": {
-        "properties": {
-          "summary": {
-            "description": "Markdown bullets; insert it as a block if you want",
-            "title": "Summary",
-            "type": "string"
-          }
-        },
-        "required": [
-          "summary"
-        ],
-        "title": "SummaryOut",
-        "type": "object"
-      },
       "Swimlane": {
         "enum": [
           "none",
@@ -19232,6 +20428,323 @@
         "title": "SyncStatus",
         "type": "string"
       },
+      "TagCatalogEntryOut": {
+        "properties": {
+          "checked": {
+            "description": "Per rule: Radicle checks it (an RQL condition like estimate_hours <= 4); the others are for people and agents to judge",
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Checked",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "description": "When a ticket takes the tag",
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "source": {
+            "description": "template: it comes from the template and is edited there",
+            "enum": [
+              "template",
+              "project"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "tickets": {
+            "description": "Live tickets with this tag that you can see",
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tag",
+          "description",
+          "rules",
+          "checked",
+          "source",
+          "tickets"
+        ],
+        "title": "TagCatalogEntryOut",
+        "type": "object"
+      },
+      "TagCatalogOut": {
+        "properties": {
+          "entries": {
+            "description": "The template's and the project's",
+            "items": {
+              "$ref": "#/components/schemas/TagCatalogEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "own": {
+            "description": "Only the project's entries, as PUT takes them",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Own",
+            "type": "array"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Template the catalog inherits from, if linked",
+            "title": "Template"
+          }
+        },
+        "required": [
+          "project",
+          "template",
+          "entries",
+          "own"
+        ],
+        "title": "TagCatalogOut",
+        "type": "object"
+      },
+      "TagCatalogPut": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "description": "[{\"tag\", \"description\", \"rules\"}]",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "mode": {
+            "default": "replace",
+            "description": "replace the project's entries, or merge: same tag updates, new ones add",
+            "enum": [
+              "replace",
+              "merge"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "TagCatalogPut",
+        "type": "object"
+      },
+      "TagCheckOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/TagRuleCheckOut"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "suggested": {
+            "description": "It has checked rules and every one holds",
+            "title": "Suggested",
+            "type": "boolean"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "description",
+          "suggested",
+          "rules"
+        ],
+        "title": "TagCheckOut",
+        "type": "object"
+      },
+      "TagDraft": {
+        "additionalProperties": false,
+        "description": "The ticket being written or edited; only what the rules can look at.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "description_md": {
+            "default": "",
+            "maxLength": 200000,
+            "title": "Description Md",
+            "type": "string"
+          },
+          "estimate_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Hours"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Priority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "TagDraft",
+        "type": "object"
+      },
+      "TagEntry": {
+        "additionalProperties": false,
+        "description": "One catalog entry, exactly as it is imported and exported.",
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "description": "When a ticket takes the tag",
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Rules",
+            "type": "array"
+          },
+          "tag": {
+            "description": "Like a ticket tag: lowercase letters, digits, - or _",
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "title": "TagEntry",
+        "type": "object"
+      },
+      "TagRuleCheckOut": {
+        "properties": {
+          "checked": {
+            "description": "An RQL condition Radicle evaluates",
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "holds": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: not checked, or the ticket lacks that field",
+            "title": "Holds"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "checked",
+          "holds"
+        ],
+        "title": "TagRuleCheckOut",
+        "type": "object"
+      },
+      "TagSuggestOut": {
+        "properties": {
+          "suggested": {
+            "description": "Suggested tags the ticket does not have yet",
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested",
+            "type": "array"
+          },
+          "tags": {
+            "description": "Every catalog tag, in catalog order",
+            "items": {
+              "$ref": "#/components/schemas/TagCheckOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggested",
+          "tags"
+        ],
+        "title": "TagSuggestOut",
+        "type": "object"
+      },
       "TemplateConfig": {
         "additionalProperties": false,
         "properties": {
@@ -19258,6 +20771,14 @@
           },
           "settings": {
             "$ref": "#/components/schemas/SettingsConf"
+          },
+          "tag_catalog": {
+            "description": "What each tag means and when it goes (RAD-200)",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Tag Catalog",
+            "type": "array"
           },
           "tags": {
             "items": {
@@ -19546,6 +21067,30 @@
       "TicketCreate": {
         "additionalProperties": false,
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -19674,6 +21219,18 @@
           },
           "type": {
             "$ref": "#/components/schemas/TicketType"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "required": [
@@ -19855,6 +21412,30 @@
       },
       "TicketOut": {
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -20201,6 +21782,18 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "required": [
@@ -20222,6 +21815,9 @@
           "due_date",
           "estimate_hours",
           "original_estimate_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "wave",
           "remaining_hours",
           "remaining_mode",
           "spent_hours",
@@ -20259,6 +21855,30 @@
         "additionalProperties": false,
         "description": "Only the fields you send change; null clears a field.",
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -20480,6 +22100,18 @@
               }
             ],
             "title": "Title"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "title": "TicketPatch",
@@ -21861,33 +23493,17 @@
         "title": "TypeChangeIn",
         "type": "object"
       },
-      "UnansweredOut": {
+      "UnsplashPhotoOut": {
         "properties": {
-          "answer": {
-            "title": "Answer",
+          "author": {
+            "title": "Author",
             "type": "string"
           },
-          "asked_at": {
-            "format": "date-time",
-            "title": "Asked At",
+          "author_url": {
+            "title": "Author Url",
             "type": "string"
           },
-          "feedback": {
-            "anyOf": [
-              {
-                "enum": [
-                  "up",
-                  "down"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback"
-          },
-          "feedback_note": {
+          "color": {
             "anyOf": [
               {
                 "type": "string"
@@ -21896,51 +23512,106 @@
                 "type": "null"
               }
             ],
-            "title": "Feedback Note"
+            "title": "Color"
           },
-          "question": {
-            "title": "Question",
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send it as `cover.unsplash_id`",
+            "title": "Id",
+            "type": "string"
+          },
+          "thumb_url": {
+            "description": "Hotlinked from Unsplash, for the picker",
+            "title": "Thumb Url",
             "type": "string"
           }
         },
         "required": [
-          "question",
-          "answer",
-          "feedback",
-          "feedback_note",
-          "asked_at"
+          "id",
+          "description",
+          "thumb_url",
+          "color",
+          "author",
+          "author_url"
         ],
-        "title": "UnansweredOut",
+        "title": "UnsplashPhotoOut",
         "type": "object"
       },
-      "UnansweredQuestionOut": {
+      "UnsplashResultsOut": {
         "properties": {
-          "asked_at": {
-            "title": "Asked At",
-            "type": "string"
-          },
-          "feedback": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UnsplashPhotoOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "UnsplashResultsOut",
+        "type": "object"
+      },
+      "UnsplashSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "access_key": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Feedback"
+            "description": "Write only; an empty string turns it off",
+            "title": "Access Key"
           },
-          "question": {
-            "title": "Question",
+          "app_name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Name"
+          }
+        },
+        "title": "UnsplashSettingsIn",
+        "type": "object"
+      },
+      "UnsplashSettingsOut": {
+        "properties": {
+          "app_name": {
+            "description": "The app's name on Unsplash, for the credit links",
+            "title": "App Name",
             "type": "string"
+          },
+          "enabled": {
+            "description": "Docs can search Unsplash for covers",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "has_key": {
+            "description": "The key is stored encrypted and never shown",
+            "title": "Has Key",
+            "type": "boolean"
           }
         },
         "required": [
-          "question",
-          "feedback",
-          "asked_at"
+          "enabled",
+          "has_key",
+          "app_name"
         ],
-        "title": "UnansweredQuestionOut",
+        "title": "UnsplashSettingsOut",
         "type": "object"
       },
       "UserCreate": {
@@ -22589,6 +24260,139 @@
           "watching"
         ],
         "title": "WatchOut",
+        "type": "object"
+      },
+      "WaveOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "load": {
+            "$ref": "#/components/schemas/LoadOut"
+          },
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/WaveTicketOut"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "wave": {
+            "title": "Wave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wave",
+          "current",
+          "load",
+          "tickets"
+        ],
+        "title": "WaveOut",
+        "type": "object"
+      },
+      "WaveTicketOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked_by": {
+            "description": "Tickets of the milestone that block it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked By",
+            "type": "array"
+          },
+          "early": {
+            "description": "Blockers that are not in an earlier wave",
+            "items": {
+              "type": "string"
+            },
+            "title": "Early",
+            "type": "array"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Max"
+          },
+          "moved": {
+            "description": "Someone moved it to this wave; its links did not",
+            "title": "Moved",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TicketType"
+          },
+          "version": {
+            "description": "Send it when you move the ticket",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "type",
+          "status",
+          "assignee",
+          "hours",
+          "minutes",
+          "minutes_max",
+          "moved",
+          "blocked_by",
+          "early",
+          "version"
+        ],
+        "title": "WaveTicketOut",
         "type": "object"
       },
       "WebhookCreatedOut": {
@@ -23543,172 +25347,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/api/v1/admin/ai": {
-      "get": {
-        "operationId": "get_ai_api_v1_admin_ai_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Ai",
-        "tags": [
-          "ai"
-        ]
-      },
-      "put": {
-        "description": "Only the fields sent change. Without a provider, the rest of Radicle still works.",
-        "operationId": "put_ai_api_v1_admin_ai_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AiSettingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Put Ai",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/v1/admin/ai/test": {
-      "post": {
-        "description": "Embed a short text with the configured model and report dimensions and latency.",
-        "operationId": "test_ai_api_v1_admin_ai_test_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiTestOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Test Ai",
-        "tags": [
-          "ai"
-        ]
-      }
-    },
-    "/api/v1/admin/assistant": {
-      "get": {
-        "operationId": "get_assistant_api_v1_admin_assistant_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Get Assistant",
-        "tags": [
-          "assistant"
-        ]
-      },
-      "put": {
-        "description": "Which LLM Radi uses. Without one, Radi answers from the usage guide.",
-        "operationId": "put_assistant_api_v1_admin_assistant_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssistantSettingsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantSettingsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Put Assistant",
-        "tags": [
-          "assistant"
-        ]
-      }
-    },
-    "/api/v1/admin/assistant/test": {
-      "post": {
-        "description": "Send a tiny message to the configured model.",
-        "operationId": "test_assistant_api_v1_admin_assistant_test_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssistantTestOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Test Assistant",
-        "tags": [
-          "assistant"
-        ]
-      }
-    },
     "/api/v1/admin/embeddings": {
       "get": {
         "operationId": "list_models_api_v1_admin_embeddings_get",
@@ -24350,6 +25988,67 @@
         ]
       }
     },
+    "/api/v1/admin/unsplash": {
+      "get": {
+        "operationId": "get_unsplash_api_v1_admin_unsplash_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Unsplash",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "put": {
+        "description": "Save the access key of your app on unsplash.com/developers, or remove it.",
+        "operationId": "put_unsplash_api_v1_admin_unsplash_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsplashSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Unsplash",
+        "tags": [
+          "integrations"
+        ]
+      }
+    },
     "/api/v1/agents": {
       "get": {
         "description": "Every agent with its department, role and color.",
@@ -24505,6 +26204,45 @@
         "summary": "Patch Agent",
         "tags": [
           "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/bundle": {
+      "get": {
+        "description": "The agent as a .radicle file: its folder (prompt in use, approved skills, permissions,\ntasks and evals) and manifest.json. Never a token.",
+        "operationId": "export_agent_bundle_api_v1_agents__handle__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Agent Bundle",
+        "tags": [
+          "bundles"
         ]
       }
     },
@@ -24997,6 +26735,64 @@
         ]
       }
     },
+    "/api/v1/agents/{handle}/prompt/bundle": {
+      "get": {
+        "description": "The agent's prompt as a .radicle file: the version in use, or the newest one.",
+        "operationId": "export_prompt_bundle_api_v1_agents__handle__prompt_bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Another version than the default",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Another version than the default",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Prompt Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
     "/api/v1/agents/{handle}/tasks": {
       "get": {
         "description": "The agent's standing tasks, in order.",
@@ -25201,7 +26997,7 @@
     },
     "/api/v1/assistant/chat": {
       "post": {
-        "description": "Ask Radi how to use Radicle. Answers come from the usage guide, written by the\nconfigured LLM when there is one.",
+        "description": "Ask Radi how to use Radicle. Answers come from the usage guide.",
         "operationId": "assistant_chat_api_v1_assistant_chat_post",
         "requestBody": {
           "content": {
@@ -26741,6 +28537,90 @@
         ]
       }
     },
+    "/api/v1/bundles/import": {
+      "post": {
+        "description": "Import the file: every skill and prompt version waits in To approve. Importing it twice\nchanges nothing the second time.",
+        "operationId": "import_bundle_api_v1_bundles_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_bundle_api_v1_bundles_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundlePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
+    "/api/v1/bundles/preview": {
+      "post": {
+        "description": "What the file brings and what importing it would create, update or leave as it is.\nWrites nothing.",
+        "operationId": "preview_bundle_api_v1_bundles_preview_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_bundle_api_v1_bundles_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundlePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
     "/api/v1/comments/{comment_id}": {
       "delete": {
         "description": "The author or a project admin can delete. History records 'comment deleted'.",
@@ -27497,6 +29377,32 @@
         ]
       }
     },
+    "/api/v1/flow-approvals": {
+      "get": {
+        "description": "Flow stages that wait for you, newest first: reviews, approvals and questions.",
+        "operationId": "list_flow_approvals_api_v1_flow_approvals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlowApprovalOut"
+                  },
+                  "title": "Response List Flow Approvals Api V1 Flow Approvals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Flow Approvals",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
     "/api/v1/flows": {
       "get": {
         "description": "The project's flows and the templates it has not overridden, by name.",
@@ -27999,53 +29905,6 @@
         ]
       }
     },
-    "/api/v1/folio/admin/chat/unanswered": {
-      "get": {
-        "description": "Folio admins: questions the docs didn't answer, or whose answer got a thumbs down.",
-        "operationId": "unanswered_questions_api_v1_folio_admin_chat_unanswered_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 200,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_UnansweredOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Unanswered Questions",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
     "/api/v1/folio/admin/grants": {
       "get": {
         "description": "Global Folio roles: everyone first, then groups and users. Folio admins only.",
@@ -28516,181 +30375,6 @@
           }
         },
         "summary": "Update Entry",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/ai/availability": {
-      "get": {
-        "description": "Whether the editor shows its AI in this space.",
-        "operationId": "ai_availability_api_v1_folio_ai_availability_get",
-        "parameters": [
-          {
-            "description": "The space key",
-            "in": "query",
-            "name": "space",
-            "required": true,
-            "schema": {
-              "description": "The space key",
-              "title": "Space",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AiAvailabilityOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ai Availability",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/ai/rewrite": {
-      "post": {
-        "description": "A clearer, shorter, more formal or translated version of a selection.",
-        "operationId": "ai_rewrite_api_v1_folio_ai_rewrite_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RewriteIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RewriteOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ai Rewrite",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/ai/suggest-metadata": {
-      "post": {
-        "description": "Description, labels and document type for the publish dialog. It never publishes.",
-        "operationId": "ai_suggest_metadata_api_v1_folio_ai_suggest_metadata_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NodeAiIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MetadataSuggestionOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ai Suggest Metadata",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/ai/summarize": {
-      "post": {
-        "description": "A summary of the page you can read: the draft if you may edit it.",
-        "operationId": "ai_summarize_api_v1_folio_ai_summarize_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NodeAiIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SummaryOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ai Summarize",
         "tags": [
           "folio",
           "folio"
@@ -29431,271 +31115,6 @@
         ]
       }
     },
-    "/api/v1/folio/chat/availability": {
-      "get": {
-        "description": "Whether the chat shows at all: it needs an AI provider with a chat model.",
-        "operationId": "chat_availability_api_v1_folio_chat_availability_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatAvailabilityOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Chat Availability",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/messages/{message_id}/feedback": {
-      "post": {
-        "description": "Thumbs up or down on one of your answers, with an optional note.",
-        "operationId": "give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "message_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Message Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatFeedbackIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatMessageOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Give Chat Feedback",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions": {
-      "get": {
-        "description": "Your chat sessions, the most recent first.",
-        "operationId": "list_chat_sessions_api_v1_folio_chat_sessions_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 30,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Page_ChatSessionOut_"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "List Chat Sessions",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      },
-      "post": {
-        "description": "A new, empty session; its title comes from the first question if you leave it out.",
-        "operationId": "create_chat_session_api_v1_folio_chat_sessions_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatSessionIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatSessionOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Create Chat Session",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions/{session_id}": {
-      "get": {
-        "description": "A session of yours with its questions and answers.",
-        "operationId": "get_chat_session_api_v1_folio_chat_sessions__session_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ChatSessionDetailOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Get Chat Session",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
-    "/api/v1/folio/chat/sessions/{session_id}/messages": {
-      "post": {
-        "description": "Ask the docs. The answer streams as server-sent events: `delta` with `{text}` as it is\nwritten, then `done` with the saved message and its citations, or `error`.",
-        "operationId": "ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "session_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Session Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChatQuestionIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              },
-              "text/event-stream": {}
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Ask In Chat Session",
-        "tags": [
-          "folio",
-          "folio"
-        ]
-      }
-    },
     "/api/v1/folio/comments/{comment_id}": {
       "delete": {
         "description": "Delete your own comment, or any as an admin of the space.",
@@ -29870,6 +31289,87 @@
           }
         },
         "summary": "Resolve Comment",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/covers": {
+      "get": {
+        "description": "The covers a space or a page can pick from the catalog.",
+        "operationId": "cover_options_api_v1_folio_covers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Cover Options",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/covers/unsplash": {
+      "get": {
+        "description": "Landscape photos from Unsplash for a cover (Docs creators and admins). 409 while\nUnsplash is off.",
+        "operationId": "search_unsplash_api_v1_folio_covers_unsplash_get",
+        "parameters": [
+          {
+            "description": "What to look for, e.g. mountains",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "What to look for, e.g. mountains",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Unsplash",
         "tags": [
           "folio",
           "folio"
@@ -30490,18 +31990,38 @@
     },
     "/api/v1/folio/glossary/suggestions": {
       "post": {
-        "description": "Ask the AI for new terms from the newest Verified docs; they wait for approval.",
+        "description": "Terms an MCP client wrote from the docs (prompt build_glossary). New ones wait for a\nFolio admin's approval; those already in the glossary come back in `skipped`.",
         "operationId": "suggest_glossary_terms_api_v1_folio_glossary_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlossarySuggestionsIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GlossaryTermsOut"
+                  "$ref": "#/components/schemas/GlossarySuggestionsOut"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Suggest Glossary Terms",
@@ -33892,7 +35412,7 @@
     },
     "/api/v1/folio/search": {
       "get": {
-        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model or an AI provider it is text only.",
+        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model it is text only.",
         "operationId": "search_api_v1_folio_search_get",
         "parameters": [
           {
@@ -34478,6 +35998,60 @@
           }
         },
         "summary": "List Archived",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/assets": {
+      "post": {
+        "description": "Upload an image to the space itself, to make it its cover (space admins). Whoever sees\nthe space sees it.",
+        "operationId": "upload_space_asset_api_v1_folio_spaces__key__assets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_space_asset_api_v1_folio_spaces__key__assets_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Space Asset",
         "tags": [
           "folio",
           "folio"
@@ -36214,7 +37788,7 @@
     },
     "/api/v1/hooks/chat/{integration_id}/command": {
       "post": {
-        "description": "Slack slash commands (`/radicle search \u2026`, `/radicle ask \u2026`) and Teams\noutgoing webhooks. The answer uses the permissions of the Radicle user behind the\nsender.",
+        "description": "Slack slash commands (`/radicle search \u2026`) and Teams\noutgoing webhooks. The answer uses the permissions of the Radicle user behind the\nsender.",
         "operationId": "chat_command_api_v1_hooks_chat__integration_id__command_post",
         "parameters": [
           {
@@ -36782,6 +38356,609 @@
         ]
       }
     },
+    "/api/v1/me/notebook": {
+      "get": {
+        "description": "One page of your notebook: pending by due date (started first) or as you wrote them;\nclosed newest first. Keep reading with `next_cursor`.",
+        "operationId": "list_notebook_api_v1_me_notebook_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "pending",
+                "closed"
+              ],
+              "title": "Page",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Pending only",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "due",
+              "description": "Pending only",
+              "enum": [
+                "due",
+                "added"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebookPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Notebook",
+        "tags": [
+          "notebook"
+        ]
+      },
+      "post": {
+        "description": "Add up to 20 entries at once to your Pending page; all or none are saved.",
+        "operationId": "add_entries_api_v1_me_notebook_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotesCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Entries",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/summary": {
+      "get": {
+        "description": "Where you left off: what you closed yesterday, what is due today and late, what\nmatters most and the week. Counted from your dates, in your time zone; no model.",
+        "operationId": "get_summary_api_v1_me_notebook_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotebookSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Summary",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}": {
+      "delete": {
+        "operationId": "delete_entry_api_v1_me_notebook__entry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Entry",
+        "tags": [
+          "notebook"
+        ]
+      },
+      "get": {
+        "operationId": "get_entry_api_v1_me_notebook__entry_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Entry",
+        "tags": [
+          "notebook"
+        ]
+      },
+      "patch": {
+        "description": "Edit an entry, or postpone it with a new due_date. Only the fields you send change.",
+        "operationId": "patch_entry_api_v1_me_notebook__entry_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/close": {
+      "post": {
+        "description": "Mark it validated: it moves to Closed with today's date.",
+        "operationId": "close_entry_api_v1_me_notebook__entry_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/images": {
+      "post": {
+        "description": "Add a screenshot or a photo to an entry. It loses EXIF and shrinks to 2048 px.",
+        "operationId": "add_image_api_v1_me_notebook__entry_id__images_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_image_api_v1_me_notebook__entry_id__images_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Image",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/images/{image_id}": {
+      "delete": {
+        "operationId": "remove_image_api_v1_me_notebook__entry_id__images__image_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Image",
+        "tags": [
+          "notebook"
+        ]
+      },
+      "get": {
+        "description": "The image's bytes, only for the entry's owner.",
+        "operationId": "get_image_api_v1_me_notebook__entry_id__images__image_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Image Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Image",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/reopen": {
+      "post": {
+        "description": "Back to Pending.",
+        "operationId": "reopen_entry_api_v1_me_notebook__entry_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reopen Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/start": {
+      "post": {
+        "description": "Start it: on top as in progress. With `project` and no linked ticket, the ticket is\ncreated and assigned to you.",
+        "operationId": "start_entry_api_v1_me_notebook__entry_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
     "/api/v1/me/notification-preferences": {
       "get": {
         "description": "Every notification type with whether it reaches you in the app and by email.",
@@ -37134,6 +39311,58 @@
         "summary": "Revoke My Token",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/planning": {
+      "get": {
+        "description": "Milestones and open sprints of several projects, for the Planning page. Projects you\ncannot see never show, even when asked for by key.",
+        "operationId": "get_planning_api_v1_planning_get",
+        "parameters": [
+          {
+            "description": "Comma-separated project keys, like RAD,VG. Leave it out for all yours.",
+            "in": "query",
+            "name": "projects",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated project keys, like RAD,VG. Leave it out for all yours.",
+              "title": "Projects"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Planning",
+        "tags": [
+          "planning"
         ]
       }
     },
@@ -38812,6 +41041,72 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/milestones/{name}/waves": {
+      "get": {
+        "description": "The milestone's tickets in waves, from their blocking links: what can be done at the\nsame time and what waits. Move one by changing its `wave`; null follows its links.",
+        "operationId": "get_milestone_waves_api_v1_projects__key__milestones__name__waves_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneWavesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Milestone Waves",
+        "tags": [
+          "areas and milestones"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/permissions": {
       "delete": {
         "description": "Back to the defaults of the catalog.",
@@ -39510,6 +41805,153 @@
         "summary": "Put Settings",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/tag-catalog": {
+      "get": {
+        "description": "The template's entries plus the project's own, with how many tickets use each.",
+        "operationId": "get_tag_catalog_api_v1_projects__key__tag_catalog_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Tag Catalog",
+        "tags": [
+          "tag catalog"
+        ]
+      },
+      "put": {
+        "description": "Replace the project's own entries, or merge an imported JSON into them. An own\nentry with a template tag replaces the template's in this project.",
+        "operationId": "put_tag_catalog_api_v1_projects__key__tag_catalog_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagCatalogPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Tag Catalog",
+        "tags": [
+          "tag catalog"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/tag-catalog/suggest": {
+      "post": {
+        "description": "Tags whose rules the ticket meets, without a model: a rule written as an RQL\ncondition (`estimate_hours <= 4`, `type = bug`, `title ~ error`) is checked; any\nother rule comes back unchecked, for whoever picks the tags to judge.",
+        "operationId": "suggest_tags_api_v1_projects__key__tag_catalog_suggest_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagSuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest Tags",
+        "tags": [
+          "tag catalog"
         ]
       }
     },
@@ -40703,6 +43145,64 @@
         "summary": "Assign Skill",
         "tags": [
           "skills"
+        ]
+      }
+    },
+    "/api/v1/skills/{slug}/bundle": {
+      "get": {
+        "description": "The skill as a .radicle file: its newest approved version, or the newest one.",
+        "operationId": "export_skill_bundle_api_v1_skills__slug__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Another version than the default",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Another version than the default",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Skill Bundle",
+        "tags": [
+          "bundles"
         ]
       }
     },
@@ -42563,6 +45063,401 @@
         "summary": "Create Comment",
         "tags": [
           "links and comments"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/answer": {
+      "post": {
+        "description": "A person answers the agent's question and the stage goes on.",
+        "operationId": "answer_human_api_v1_tickets__key__flow_run_answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerHuman"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Human",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/ask": {
+      "post": {
+        "description": "The agent asks a person; the stage waits in To approve for the answer.",
+        "operationId": "ask_human_api_v1_tickets__key__flow_run_ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskHuman"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Human",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/cancel": {
+      "post": {
+        "operationId": "cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Flow Run",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/decide": {
+      "post": {
+        "description": "Pass a delivered stage through its gate or send it back.",
+        "operationId": "decide_flow_step_api_v1_tickets__key__flow_run_decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/finish-step": {
+      "post": {
+        "description": "Deliver the current stage; its gate decides whether the next one opens now.",
+        "operationId": "finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/start-step": {
+      "post": {
+        "description": "The agent starts the current stage. Agents take their own or unassigned stages.",
+        "operationId": "start_flow_step_api_v1_tickets__key__flow_run_start_step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-runs": {
+      "get": {
+        "description": "The ticket's flow runs with their steps, newest first.",
+        "operationId": "list_flow_runs_api_v1_tickets__key__flow_runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlowRunOut"
+                  },
+                  "title": "Response List Flow Runs Api V1 Tickets  Key  Flow Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Flow Runs",
+        "tags": [
+          "flow runs"
+        ]
+      },
+      "post": {
+        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.",
+        "operationId": "start_flow_run_api_v1_tickets__key__flow_runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowRunStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Flow Run",
+        "tags": [
+          "flow runs"
         ]
       }
     },

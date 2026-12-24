@@ -1,6 +1,5 @@
 """Searching Folio (Folio 1.6): full text in English and Spanish, semantic with the local
-search model or the AI provider's embeddings (RAD-203), and hybrid (the default) fusing
-both with Reciprocal Rank Fusion.
+search model (RAD-203), and hybrid (the default) fusing both with Reciprocal Rank Fusion.
 
 The visibility rule goes into the SQL of every query, before ranking: a page you may not
 see never takes a slot, a rank or a snippet.
@@ -268,10 +267,10 @@ async def search(
     if mode == "semantic":
         if semantic is None:
             raise ValidationFailed(
-                "Semantic search needs a search model or an AI provider. An instance admin "
-                "downloads a model in Admin, Search models; meanwhile use mode=text.",
+                "Semantic search needs a search model. An instance admin downloads one in "
+                "Admin, Search models; meanwhile use mode=text.",
                 code="no_embeddings",
-                errors=[{"field": "mode", "message": "no provider"}],
+                errors=[{"field": "mode", "message": "no search model"}],
             )
         for h in semantic:
             h.matched_by = ["semantic"]

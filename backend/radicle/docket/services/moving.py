@@ -181,6 +181,8 @@ async def clone_ticket(
             parent=parent_key,
             due_date=ticket.due_date,
             estimate_hours=ticket.estimate_hours,
+            agent_minutes=ticket.agent_minutes,
+            agent_minutes_max=ticket.agent_minutes_max,
             tags=list(ticket.tags) if "tags" in wanted else [],
             custom_fields=custom,
         ),

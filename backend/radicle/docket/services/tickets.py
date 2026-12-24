@@ -47,6 +47,9 @@ UPDATABLE = (
     "due_date",
     "start_date",
     "estimate_hours",
+    "agent_minutes",
+    "agent_minutes_max",
+    "wave",
     "tags",
     "custom_fields",
     "remaining_hours",
@@ -83,6 +86,9 @@ class NewTicket:
     due_date: date | None = None
     start_date: date | None = None
     estimate_hours: float | Decimal | None = None
+    agent_minutes: int | None = None
+    agent_minutes_max: int | None = None
+    wave: int | None = None
     tags: list[str] = field(default_factory=list)
     custom_fields: dict[str, Any] = field(default_factory=dict)
     classification: Classification | None = None
@@ -223,6 +229,8 @@ async def create_ticket(db: AsyncSession, access: ProjectAccess, data: NewTicket
     ]
     tags = fields.normalize_tags(data.tags)
     estimate = fields.normalize_estimate(data.estimate_hours)
+    minutes, minutes_max = fields.check_agent_minutes(data.agent_minutes, data.agent_minutes_max)
+    wave = fields.check_wave(data.wave, milestone.id if milestone else None)
     custom_values, custom_diffs = await custom_fields.apply_values(
         db, project, data.type, area.id if area else None, {}, data.custom_fields or {}
     )
@@ -255,6 +263,9 @@ async def create_ticket(db: AsyncSession, access: ProjectAccess, data: NewTicket
         due_date=data.due_date,
         start_date=data.start_date,
         estimate_hours=estimate,
+        agent_minutes=minutes,
+        agent_minutes_max=minutes_max,
+        wave=wave,
         tags=tags,
         custom_fields=custom_values,
         rank=rank.after(last_rank),
@@ -350,6 +361,8 @@ async def update_ticket(
         if (milestone.id if milestone else None) != ticket.milestone_id:
             diffs.append(("milestone", old_milestone, milestone.name if milestone else None))
             ticket.milestone_id = milestone.id if milestone else None
+            # A wave counts inside its milestone: in another one the ticket follows its links.
+            changes = {"wave": None, **changes}
     if "parent" in changes:
         old_parent = await _ticket_key(db, project, ticket.parent_id)
         parent = (
@@ -396,6 +409,20 @@ async def update_ticket(
             )
             ticket.estimate_hours = new_estimate
             estimate_changed(ticket)
+    if "agent_minutes" in changes or "agent_minutes_max" in changes:
+        # Clearing the likely time clears both.
+        likely = changes.get("agent_minutes", ticket.agent_minutes)
+        up_to = changes.get("agent_minutes_max", ticket.agent_minutes_max if likely else None)
+        minutes = fields.check_agent_minutes(likely, up_to)
+        for name, new in zip(("agent_minutes", "agent_minutes_max"), minutes, strict=True):
+            if new != getattr(ticket, name):
+                diffs.append((name, getattr(ticket, name), new))
+                setattr(ticket, name, new)
+    if "wave" in changes:
+        new_wave = fields.check_wave(changes["wave"], ticket.milestone_id)
+        if new_wave != ticket.wave:
+            diffs.append(("wave", ticket.wave, new_wave))
+            ticket.wave = new_wave
     if "remaining_hours" in changes:
         new_remaining = fields.normalize_estimate(changes["remaining_hours"])
         if new_remaining != ticket.remaining_hours:

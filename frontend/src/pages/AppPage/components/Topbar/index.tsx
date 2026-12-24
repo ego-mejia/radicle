@@ -49,6 +49,14 @@ export function Topbar({ project, onMenu }: Props) {
     <Link to="/agents">{t('nav.agents')}</Link>
   ) : first === 'approvals' ? (
     <Link to="/approvals">{t('approvals.title')}</Link>
+  ) : first === 'notebook' ? (
+    <Link to="/notebook">{t('nav.notebook')}</Link>
+  ) : first === 'planning' ? (
+    <Link to="/planning">{t('nav.planning')}</Link>
+  ) : first === 'admin' ? (
+    <Link to="/admin">{t('nav.admin')}</Link>
+  ) : first === 'dashboards' || first === 'd' ? (
+    <Link to="/dashboards">{t('nav.dashboards')}</Link>
   ) : (
     <Link to="/">{t('nav.projects')}</Link>
   );

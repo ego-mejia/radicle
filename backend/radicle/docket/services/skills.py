@@ -189,6 +189,24 @@ async def save_draft(
     return await _add_version(db, view.skill, by, files, note)
 
 
+async def propose_files(
+    db: AsyncSession, view: SkillView, by: User, files: list[dict[str, Any]], note: str
+) -> SkillVersion:
+    """Files straight to To approve (the .radicle import, ADR 0054): they replace the newest
+    version while it is a draft or in review, else they start a new version in review."""
+    latest = view.latest
+    if latest is None or latest.status not in (SkillStatus.draft, SkillStatus.in_review):
+        latest = await _add_version(db, view.skill, by, files, note)
+    else:
+        latest.files = check_files(files)
+        latest.note = note.strip()[:200] or latest.note
+        latest.tests_passed = latest.tests_total = None
+        latest.test_log = latest.tested_at = None
+    latest.status = SkillStatus.in_review
+    await db.flush()
+    return latest
+
+
 async def submit(db: AsyncSession, version: SkillVersion) -> SkillVersion:
     """Send a draft to To approve. Agents load it only once a person approves it."""
     if version.status is not SkillStatus.draft:

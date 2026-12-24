@@ -145,6 +145,28 @@ export const AREA_COLORS = {
 
 export type AreaColorName = keyof typeof AREA_COLORS;
 
+/** Colors of the Docs covers (RAD-186): the palette's, saved with a cover by key, so a
+ * cover looks the same in both themes. Text over a cover is heroText with a shadow. */
+export const COVER_COLORS = {
+  night: '#0F1012',
+  ink: '#16171A',
+  lime: '#C6F432',
+  limeSoft: '#EEF9CF',
+  sprout: '#7BC62D',
+  moss: '#4D7C0F',
+  teal: '#0E7490',
+  blue: '#1D4ED8',
+  sky: '#60A5FA',
+  violet: '#7764FD',
+  lilac: '#A78BFA',
+  magenta: '#C026D3',
+  red: '#E11D48',
+  orange: '#EA580C',
+  amber: '#B45309',
+  sun: '#F5A524',
+  mist: '#EEF1F6',
+} as const;
+
 /** The sidebar is ink in both themes: what is inside it reads this theme instead. */
 export const inkTheme: Theme = {
   ...darkTheme,

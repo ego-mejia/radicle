@@ -5,6 +5,7 @@ import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
 import { AgentsView } from './features/agents/views/AgentsView';
 import { ApprovalsView } from './features/approvals/views/ApprovalsView';
+import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
 import { SkillView } from './features/skills/views/SkillView';
@@ -23,6 +24,7 @@ import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
 import { ListView } from './features/list/views/ListView';
 import { ContextView } from './features/context/views/ContextView';
+import { MilestoneView } from './features/milestones/views/MilestoneView';
 import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
 import { TicketsView, type TicketsScope } from './features/mytickets/views/TicketsView';
@@ -254,6 +256,14 @@ const milestonesRoute = createRoute({
   component: MilestonesView,
 });
 
+const milestoneRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/p/$key/milestones/$name',
+  component: MilestoneView,
+  validateSearch: (search: Record<string, unknown>): { tab?: 'load' } =>
+    search.tab === 'load' ? { tab: 'load' } : {},
+});
+
 const contextRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/p/$key/context',
@@ -326,10 +336,24 @@ const approvalsRoute = createRoute({
   component: ApprovalsView,
 });
 
+const notebookRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/notebook',
+  component: NotebookView,
+  validateSearch: (search: Record<string, unknown>): { tab?: 'closed' } => ({
+    tab: search.tab === 'closed' ? 'closed' : undefined,
+  }),
+});
+
 const planningRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/planning',
   component: PlanningView,
+  // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
+  validateSearch: (search: Record<string, unknown>): { p?: string; tab?: string } => ({
+    p: str(search.p),
+    tab: str(search.tab),
+  }),
 });
 
 const promptsRoute = createRoute({
@@ -408,6 +432,7 @@ const routeTree = rootRoute.addChildren([
     summaryRoute,
     listRoute,
     milestonesRoute,
+    milestoneRoute,
     contextRoute,
     settingsRoute,
     ticketRoute,
@@ -418,6 +443,7 @@ const routeTree = rootRoute.addChildren([
     agentsRoute,
     agentRoute,
     approvalsRoute,
+    notebookRoute,
     planningRoute,
     promptsRoute,
     skillsRoute,

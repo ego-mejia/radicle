@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
-import { formatDate } from '../../../../lib/format';
+import { formatDay } from '../../../../lib/format';
 import { fetchArchived, socialKeys, unarchiveNode } from '../../../../services/api/folioSocial';
 import * as S from './style';
 
@@ -46,7 +46,7 @@ export function ArchivedList({ space, canRestore }: { space: string; canRestore:
                 <small>
                   {t('folio.organize.archivedBy', {
                     who: item.archived_by ?? '—',
-                    date: formatDate(item.archived_at.slice(0, 10)),
+                    date: formatDay(item.archived_at),
                   })}
                 </small>
               </S.Text>

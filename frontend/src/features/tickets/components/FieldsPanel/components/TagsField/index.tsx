@@ -2,9 +2,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as S from './style';
 
-type Props = { tags: string[]; onChange: (tags: string[]) => void; disabled?: boolean };
+type Props = {
+  tags: string[];
+  onChange: (tags: string[]) => void;
+  disabled?: boolean;
+  /** What each tag means, shown on hover (from the tag catalog). */
+  titles?: Record<string, string>;
+  /** A <datalist> of tags to offer while typing. */
+  listId?: string;
+  id?: string;
+};
 
-export function TagsField({ tags, onChange, disabled }: Props) {
+export function TagsField({ tags, onChange, disabled, titles, listId, id }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const add = () => {
@@ -15,7 +24,7 @@ export function TagsField({ tags, onChange, disabled }: Props) {
   return (
     <>
       {tags.map((tag) => (
-        <S.Tag key={tag}>
+        <S.Tag key={tag} title={titles?.[tag]}>
           #{tag}
           {!disabled && (
             <button
@@ -30,6 +39,8 @@ export function TagsField({ tags, onChange, disabled }: Props) {
       ))}
       {!disabled && (
         <S.Add
+          id={id}
+          list={listId}
           value={draft}
           placeholder={`+ ${t('ticket.addTag')}`}
           aria-label={t('ticket.addTag')}

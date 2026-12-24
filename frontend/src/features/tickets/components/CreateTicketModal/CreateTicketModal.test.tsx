@@ -256,4 +256,43 @@ describe('when the ticket has nowhere to go yet', () => {
     expect(await screen.findByText(/Ask a project admin/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add area' })).not.toBeInTheDocument();
   });
+
+  it('puts tags under the title and adds the ones the rules suggest', async () => {
+    const tags = { field: 'tags', label: 'Tags', kind: 'tags', required: false };
+    const schema = {
+      ...SCHEMA,
+      fields: [SCHEMA.fields[0], { ...tags, options: null, areas: null }],
+    };
+    const entry = { tag: 'simple', description: 'Up to 4 h', rules: ['type = task'] };
+    const calls = mockFetch({
+      'GET /api/v1/projects/PA': { status: 200, body: PROJECT },
+      'GET /api/v1/projects/PA/schema': { status: 200, body: schema },
+      'GET /api/v1/projects/PA/tag-catalog': {
+        status: 200,
+        body: {
+          project: 'PA',
+          template: null,
+          own: [entry],
+          entries: [{ ...entry, checked: [true], source: 'project', tickets: 0 }],
+        },
+      },
+      'POST /api/v1/projects/PA/tag-catalog/suggest': {
+        status: 200,
+        body: { suggested: ['simple'], tags: [] },
+      },
+      'POST /api/v1/projects/PA/tickets': { status: 201, body: TICKET },
+    });
+    renderWithProviders(
+      <CreateTicketModal defaults={{ project: 'PA' }} onClose={() => undefined} />,
+    );
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Title *' }), 'Tema');
+    await userEvent.click(await screen.findByRole('button', { name: '+ simple' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.path.endsWith('/tickets'))?.body).toMatchObject({
+        title: 'Tema',
+        tags: ['simple'],
+      }),
+    );
+  });
 });

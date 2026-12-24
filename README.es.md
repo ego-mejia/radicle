@@ -48,7 +48,7 @@ Esta es la versión en español del README. La versión principal, en inglés, e
 | 📮 **Escucha a tus usuarios** | Cada proyecto puede abrir un formulario público. Quejas e ideas llegan a un **Buzón**, las calificas en una matriz de impacto por esfuerzo y conviertes las buenas en tareas o bugs. Quien las mandó las sigue con un código. |
 | 🔒 **Control de acceso en serio** | Grupos, matriz de permisos por proyecto, tickets restringidos que no aparecen en ningún lado (búsqueda, boards, reportes, MCP), SSO con OpenID Connect y un audit log que nadie puede modificar. |
 | 🗺️ **Planea y ve** | Boards Kanban y Scrum, sprints, timeline con pronóstico, diez reportes agile y generales, y dashboards que armas arrastrando. |
-| 🟢 **Una guía adentro** | Radi, la mascota, responde cómo hacer las cosas con la guía de uso y, con el LLM que elijas, te lleva por la pantalla paso a paso. |
+| 🟢 **Una guía adentro** | Radi, la mascota, responde cómo hacer las cosas con la guía de uso y te enseña dónde está cada una, paso a paso. |
 | 📚 **Docs junto a los tickets** | **Folio**, la segunda app, guarda la documentación del equipo: spaces, un editor por bloques, versiones, permisos por página, búsqueda y un chat que responden con citas, edición en tiempo real, templates, bloques visuales, whiteboards y databases, ligas a tickets de Docket, páginas públicas, importar desde Confluence y Notion, exportar a PDF, Slack y Teams, webhooks, calendarios, analytics y un MCP para que los agentes lean y propongan docs que un admin aprueba. |
 | ⚡ **Rápido para trabajar** | Lenguaje de queries (RQL), paleta de comandos, atajos para todo y temas claro y oscuro. En inglés y en español. |
 | 🏠 **Tuyo** | Un `docker compose up`. PostgreSQL, tu servidor, tus datos. |
@@ -97,8 +97,8 @@ Mientras abre, Radi brinca en la pantalla. No hay que iniciar sesión: la primer
 
 Radi responde preguntas sobre cómo usar Radicle y te enseña dónde están las cosas.
 
-- **Sin configurar nada**, Radi responde con la guía de uso incluida (en inglés y español) y ofrece un recorrido ya hecho para los temas principales: da clic en **Show me**.
-- **Con un LLM** (Anthropic, OpenAI o cualquier servidor compatible con OpenAI, como Ollama), Radi responde en el idioma en que preguntaste y te lleva por la pantalla: un cursor blanco con brillo verde va a cada botón, abre páginas y diálogos, ilumina cada campo y lo explica. Nunca da clic en **Create**, **Save** ni **Add** por ti; solo los señala.
+- Radi responde con la guía de uso incluida (en inglés y español) y ofrece un recorrido ya hecho para los temas principales: da clic en **Show me** y un cursor blanco con brillo verde va a cada botón, abre páginas y diálogos, ilumina cada campo y lo explica. Nunca da clic en **Create**, **Save** ni **Add** por ti; solo los señala.
+- Radi no llama a ningún modelo de lenguaje, y el resto de Radicle tampoco: no hay llaves que pegar. Para preguntar por tus propios tickets y docs, conecta Claude o cualquier cliente MCP (ve [MCP de Folio](#15-folio-los-docs-de-tu-equipo)); los lee con tus permisos.
 - Después de cada respuesta Radi vuelve a mostrar las preguntas sugeridas para que sigas preguntando.
 
 <p align="center">
@@ -106,18 +106,7 @@ Radi responde preguntas sobre cómo usar Radicle y te enseña dónde están las 
   <img src="docs/images/radi-tour.png" alt="El recorrido de Radi explicando el diálogo de crear proyecto" width="49%">
 </p>
 
-**Configura el LLM** en **Admin → Settings → Assistant**: elige el proveedor, pega la API key (se guarda cifrada y no se vuelve a mostrar) y, si quieres, el modelo y la base URL; luego da clic en **Test**. Las variables de entorno mandan sobre lo de la app, útil cuando no quieres secretos en la base de datos:
-
-| Variable | Qué hace |
-| --- | --- |
-| `RADICLE_ASSISTANT_PROVIDER` | `anthropic`, `openai` o `none` |
-| `RADICLE_ASSISTANT_API_KEY` | La API key del proveedor |
-| `RADICLE_ASSISTANT_MODEL` | Opcional; por defecto `claude-haiku-5-5` o `gpt-4o-mini` |
-| `RADICLE_ASSISTANT_BASE_URL` | Opcional; para servidores compatibles con OpenAI, como `http://ollama:11434/v1` |
-
-<p align="center"><img src="docs/images/assistant-settings.png" alt="Ajustes del asistente" width="820"></p>
-
-Radi solo puede señalar un catálogo fijo de lugares de la app, así que un modelo no puede inventar botones. La guía con la que responde vive en `backend/radicle/docket/services/assistant/guide/`.
+Radi solo puede señalar un catálogo fijo de lugares de la app. La guía con la que responde vive en `backend/radicle/docket/services/assistant/guide/`.
 
 ## 📖 Guía de uso
 
@@ -361,7 +350,11 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) como puente: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
-Hay 74 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills y flujos. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+**Tu libreta.** Dile a tu Claude lo que tienes pendiente ("apunta que mañana reviso PA-4, te paso el link y una captura") y, cuando confirmas, queda en **Libreta** con su fecha. "¿Dónde me quedé?" trae el resumen del día al chat. Lo que validas pasa a **Cerrado**, y al empezar algo puedes crear su ticket. Tu libreta solo la ves tú.
+
+**Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
+
+Hay 102 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 
@@ -408,12 +401,11 @@ En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo
   <img src="docs/images/folio-guides.png" alt="Guías con un camino de primeros pasos" width="49%">
 </p>
 
-- **Radi en Folio.** El botón verde de Radi también está abajo a la derecha en Folio, con las herramientas de Folio: busca en los docs que puedes ver, responde citando la sección exacta y te escribe un borrador. En la sección Documentación, una tarjeta oscura de Radi te avisa cuando una página de referencia quedó vieja y ofrece actualizarla.
+- **Radi en Folio.** El botón verde de Radi también está abajo a la derecha en Folio. En la sección Documentación, una tarjeta oscura de Radi te avisa cuando una página de referencia quedó vieja y ofrece actualizarla.
 - **Administrar.** **Administrar** en un space abre su modo admin: páginas, permisos, qué secciones se ven y en qué orden, y ajustes.
 
 <p align="center">
   <img src="docs/images/folio-docs-radi.png" alt="Documentación por módulo" width="49%">
-  <img src="docs/images/folio-radi.png" alt="Radi respondiendo en Folio con citas" width="49%">
 </p>
 <p align="center">
   <img src="docs/images/folio-manage.png" alt="El modo admin de un space" width="49%">
@@ -439,11 +431,11 @@ En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo
   <img src="docs/images/folio-approvals.png" alt="La cola de aprobación" width="49%">
 </p>
 
-- **Búsqueda.** Escribe una pregunta en la barra de arriba y Folio encuentra la sección que la responde, en español e inglés. La búsqueda híbrida mezcla palabras y significado (con un proveedor de IA para los embeddings); los filtros la acotan por space, tipo, tipo de documento, idioma o label. El mismo RQL de Docket consulta docs: `space = ai-tools AND #onboarding AND published >= -30d ORDER BY published DESC`.
+- **Búsqueda.** Escribe una pregunta en la barra de arriba y Folio encuentra la sección que la responde, en español e inglés. La búsqueda híbrida mezcla palabras y significado (con un modelo de búsqueda local); los filtros la acotan por space, tipo, tipo de documento, idioma o label. El mismo RQL de Docket consulta docs: `space = ai-tools AND #onboarding AND published >= -30d ORDER BY published DESC`.
 
 <p align="center"><img src="docs/images/folio-search.png" alt="Resultados de búsqueda con las coincidencias resaltadas" width="820"></p>
 
-- **Proveedor de IA.** **Admin → Settings → AI provider** define un solo proveedor para chat y embeddings (OpenAI, un servidor compatible con OpenAI como Voyage, Ollama, o Anthropic para chat). La llave se guarda cifrada; **Test connection** muestra dimensiones y latencia. Sin proveedor, la búsqueda usa solo palabras.
+- **Modelos para buscar.** **Folio → Admin → Modelos para buscar** baja un modelo de embeddings de Hugging Face y lo corre en tu máquina: tus docs no salen de ahí y nada se descarga hasta que un admin lo pide. Sin modelo, la búsqueda usa solo palabras.
 - **Escribir juntos.** Quienes editan una página escriben en ella al mismo tiempo: ves sus carets y selecciones en su color, quién está en el documento y su mouse con su nombre. Un agente que edita por REST o MCP aparece como "está escribiendo". Publicar toma lo que está en pantalla.
 - **Live docs.** Para minutas y bitácoras: siempre editables, nunca se publican. Folio toma un snapshot cada 10 minutos con quién escribió desde el anterior; **Snapshots** los muestra y restaura cualquiera. Los agentes usan `create_live_doc` y `append_to_live_doc`.
 - **Comentarios.** Comenta al pie de una página, o selecciona texto y presiona **Comentar** para anclar el hilo a esa frase: se queda en su lugar aunque editen alrededor, y si se borra el texto el hilo queda huérfano con su cita. Responde, menciona con `@`, resuelve y reabre. Comentar es el permiso `comment` del space.
@@ -464,22 +456,22 @@ En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo
 - **Embeds.** Pega un link de YouTube o Figma en su propia línea y se ve dentro de la página; los demás links quedan como tarjeta con su vista previa.
 - **Tickets dentro de los docs.** Pega una clave o un link de Docket y se vuelve un chip con el estado y el responsable del ticket en vivo; el bloque **Tabla de tickets** lista los tickets de una consulta RQL de Docket. Selecciona texto y presiona **Crear ticket** (o usa el botón de un action item) para abrir un ticket ligado a esa sección. Cada ticket en Docket tiene un panel **Docs** con los docs que lo mencionan o lo ligan, y cada milestone lista los docs que lo nombran en su metadata.
 - **Del build spec a sus tickets.** En un build spec, **Crear tickets** encuentra los entregables (la tabla de entregables o los encabezados numerados) y crea una tarea de Docket por cada uno, con sus criterios de aceptación como checklist y un link a su sección. Volver a correrlo solo agrega los nuevos. El bloque **Avance de tickets** (`::progress{}`) muestra el estado, el responsable y el checklist de cada ticket en vivo.
-- **Pregunta a los docs.** **Radi**, el botón verde abajo a la derecha en Folio (o <kbd>A</kbd>), responde con los docs que puedes leer, cita cada afirmación con `[n]` y cada fuente abre el doc en esa sección con el párrafo resaltado. Si los docs no lo dicen, lo dice y sugiere a quién preguntar; **Folio → Admin → Chat** junta esas preguntas para saber qué escribir.
-- **IA en el editor.** **IA** resume la página; selecciona texto para reescribirlo más claro, más corto, más formal o en otro idioma; **Publicar** sugiere descripción, labels y tipo de documento para los campos vacíos. Un **Glosario** de términos que aprueba un admin muestra su definición al pasar el cursor. La IA solo propone: nada cambia hasta que lo aceptas, y nada aparece sin proveedor de IA o con la IA apagada en el space.
+- **Pregúntale a tus docs desde Claude.** Radicle no llama a ningún modelo de lenguaje: tu cliente MCP lee y escribe. Cinco prompts de `/mcp/folio` le dicen cómo: `ask_your_docs` responde citando la sección de cada afirmación, `summarize_page`, `rewrite_page`, `review_before_publishing` sugiere descripción, labels y tipo de documento, y `build_glossary` propone términos. Los cambios quedan en un borrador o en Por aprobar, nunca directo en la página publicada.
+- **Glosario.** Los términos que aprueba un admin muestran su definición al pasar el cursor en cualquier página. Los escriben las personas, o los sugiere tu cliente MCP con `suggest_glossary_terms`.
 
 <p align="center">
   <img src="docs/images/folio-visual.png" alt="Un diagrama Mermaid y una tabla en una página" width="49%">
   <img src="docs/images/folio-database.png" alt="Una database vista como tablero agrupado por estado" width="49%">
 </p>
 <p align="center">
-  <img src="docs/images/folio-chat.png" alt="El chat de los docs respondiendo con una cita que abre la sección resaltada" width="49%">
   <img src="docs/images/folio-build-spec.png" alt="Los entregables de un build spec y el avance en vivo de sus tickets de Docket" width="49%">
 </p>
 
 - **Páginas públicas.** **Compartir → Link público** le da a una página o a todo un space un link de solo lectura que abre sin cuenta, en la vista revista, sin datos de personas y oculto de los buscadores por default. Las páginas restringidas nunca salen por ahí, y **Revocar** lo vuelve un 404. Solo los admins del space los crean.
 - **Exportar.** **Exportar** en una página o un space baja un PDF que se ve como la lectura (lo imprime Chromium sin interfaz, así que visuales, diagramas y fórmulas salen como en pantalla), un Word, un sitio HTML que abre desde el disco o Markdown con front matter. Construye con `--build-arg PDF=false` para dejar fuera Chromium (unos 290 MB).
 - **Importar.** **Folio → Admin → Importar** trae un space de Confluence (export HTML), un export de Notion (Markdown y CSV, donde los CSV se vuelven databases), archivos de Word o carpetas de Markdown. Un dry run muestra cada página, sus autores (por email), labels y archivos antes de crear nada; las páginas llegan como borrador, e importar el mismo export otra vez al mismo space las actualiza en vez de duplicarlas.
-- **Slack, Teams, webhooks y reglas.** **Admin → Integraciones** publica lo que pasa en un space en canales de Slack o Teams, responde `/radicle search` y `/radicle ask` (el chat de los docs, con citas, como quien pregunta) y muestra la vista previa de los links de Folio pegados en Slack a quien puede verlos. Los webhooks mandan eventos firmados (`page.published`, `page.outdated`, `submission.created`…) con reintentos y un log de entregas. Las reglas de automatización corren con un evento o un horario y avisan a un canal o una persona, cambian el estado de una página, agregan un label, abren un ticket en Docket o archivan; una regla lista avisa en un canal cuando una página se vence.
+- **Portadas.** Un espacio y cada una de sus páginas llevan portada: un color, un degradado, una imagen de la galería, una propia o una foto de Unsplash con el crédito de su autor. Unsplash está apagado hasta que un admin pone una llave en **Admin → Integraciones**. Por MCP: `list_covers` y `set_cover`.
+- **Slack, Teams, webhooks y reglas.** **Admin → Integraciones** publica lo que pasa en un space en canales de Slack o Teams, responde `/radicle search` con los permisos de quien pregunta y muestra la vista previa de los links de Folio pegados en Slack a quien puede verlos. Los webhooks mandan eventos firmados (`page.published`, `page.outdated`, `submission.created`…) con reintentos y un log de entregas. Las reglas de automatización corren con un evento o un horario y avisan a un canal o una persona, cambian el estado de una página, agregan un label, abren un ticket en Docket o archivan; una regla lista avisa en un canal cuando una página se vence.
 - **Calendarios.** Cada space puede tener calendarios con vista de mes y semana, eventos por categoría (release, vacaciones, guardia…), personas y los milestones de proyectos de Docket. Suscríbete desde Google Calendar u Outlook con su link iCal, o pon un calendario dentro de una página o en la home.
 - **Plugins.** **Admin → Plugins** instala plugins en JSON que agregan bloques al editor, dibujados en el mismo sandbox que el bloque Visual (sin red ni acceso a la página). El ejemplo **Cuenta regresiva** se instala con un clic.
 - **Analytics.** Dueños y admins del space ven las vistas, lectores únicos y tiempo de lectura de cada página; **Folio → Admin → Analytics** muestra las páginas más leídas, los spaces más activos, lo que se buscó sin encontrar y las preguntas del chat sin respuesta: lo que toca documentar. Los agentes reciben esa lista con `get_search_gaps`.
@@ -493,7 +485,7 @@ En la app se llaman **Docs** y **Tickets**; en el código y la API siguen siendo
   <img src="docs/images/folio-calendar.png" alt="El calendario de releases de un space con milestones de Docket" width="49%">
 </p>
 
-- **MCP de Folio.** `/mcp/folio` acepta los mismos tokens que `/mcp`. Los agentes buscan (`search_docs`, `query_docs`), leen páginas en Markdown (`get_page`), ven qué pide publicar (`get_metadata_schema`), escriben (`create_page`, `update_draft`) y mandan a aprobación (`submit_for_publication`, `list_my_submissions`). También preguntan a los docs (`ask_docs`), ligan docs con tickets (`link_ticket`, `get_docs_for_ticket`) y convierten un build spec en tickets (`create_tickets_from_build_spec`, que solo simula salvo con `dry_run=false`). Exportan una página (`export_page`), leen y agregan eventos del calendario (`list_calendar_events`, `add_calendar_event`) y ven los lectores de una página y lo que se busca sin encontrar (`get_page_analytics`, `get_search_gaps`). Tres prompts guían a un agente que trabaja en un codebase: `weekly_changes_post`, `document_module` y `build_spec_from_discussion`; todos terminan esperando aprobación. Los admins eligen qué tools de Folio puede usar cada agente, igual que con las de Docket.
+- **MCP de Folio.** `/mcp/folio` acepta los mismos tokens que `/mcp`. Los agentes buscan (`search_docs`, `query_docs`), leen páginas en Markdown (`get_page`), ven qué pide publicar (`get_metadata_schema`), escriben (`create_page`, `update_draft`) y mandan a aprobación (`submit_for_publication`, `list_my_submissions`). También ligan docs con tickets (`link_ticket`, `get_docs_for_ticket`) y convierten un build spec en tickets (`create_tickets_from_build_spec`, que solo simula salvo con `dry_run=false`). Exportan una página (`export_page`), leen y agregan eventos del calendario (`list_calendar_events`, `add_calendar_event`) y ven los lectores de una página y lo que se busca sin encontrar (`get_page_analytics`, `get_search_gaps`). Ocho prompts le dicen a tu cliente qué hacer: los cinco de arriba, y tres para un agente que trabaja en un codebase (`weekly_changes_post`, `document_module` y `build_spec_from_discussion`), que terminan esperando aprobación. Los admins eligen qué tools de Folio puede usar cada agente, igual que con las de Docket.
 
 ```bash
 claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/folio \
@@ -506,12 +498,15 @@ claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/fo
 
 El sidebar empieza con **Por aprobar**, **Planeación**, **Tickets** y **Docs**; luego el grupo **Agentes** (Agentes, Skills y Prompts), tus proyectos y tus vistas guardadas. Los contadores dicen qué te espera. Al iniciar sesión, al tocar el logo y al abrir la app de Mac llegas a **Por aprobar**. En el teléfono, una barra abajo tiene Por aprobar, Planeación, Tickets y **Más**, que abre el sidebar. Radi no está en el sidebar: abre su chat con su botón abajo a la derecha, o con **Hablar con Radi** en ⌘K.
 
-- **Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión y páginas de Docs que los agentes mandaron a publicar. Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
+- **Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión, páginas de Docs que los agentes mandaron a publicar y etapas de flujos que esperan tu decisión (aprobar o regresar, o contestar la pregunta de un agente). Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
 - **Agentes.** Todos los agentes en una fila, con lo que están haciendo, dibujados como Radi con su color y su propio brote: dos hojas, un rayo, pixeles, una lupa, una pluma o un abanico. Su rol sugiere uno y un admin de la instancia elige otro en la página del agente. La página de cada uno tiene sus tickets, su prompt, sus permisos del MCP y sus tareas fijas. **Nuevo agente** crea uno con su token.
 - **Skills.** Una skill es un `SKILL.md` con sus archivos: instrucciones que un agente carga para un tipo de trabajo. El catálogo filtra por estado y proyecto. La página de una skill muestra sus instrucciones, archivos, agentes, versiones y su última corrida de pruebas. **Editar** guarda un borrador; **Mandar a aprobación** lo pone en Por aprobar, y un admin de la instancia lo aprueba o lo rechaza. Un switch por agente se la asigna. **Nueva skill** empieza de una plantilla.
 - **Prompts.** El laboratorio de prompts: elige un agente y compara su prompt propuesto con el que está en uso, y apruébalo o recházalo. **Casos de prueba** guarda un set de evaluación por agente (una entrada y qué hace una buena respuesta) y muestra el puntaje de cada versión, caso por caso.
 - **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 17 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
 - **Un agente es una carpeta.** Radicle nunca llama a un modelo ni corre un agente: Claude, Codex o cualquier cliente MCP hace el trabajo. `export_agent`, `GET /api/v1/agents/{handle}/folder` y `GET /api/v1/agents/{handle}/folder.zip` entregan el agente como carpeta ICM: `AGENTS.md`, `CONTEXT.md`, el prompt aprobado y todas sus versiones, las skills aprobadas, los permisos, las tareas fijas, el set de evaluación y `agent.json`. Nunca incluye un token.
+- **Agentes que vienen con Radicle.** Una instalación nueva y una que se actualiza reciben los agentes que vienen con Radicle, apagados. Un admin de la instancia prende o apaga cualquier agente con el switch de su tarjeta o de su página; apagado, sus tokens dejan de servir. Solo leen, comentan y proponen: lo que proponen (versiones de prompt, versiones de skills, páginas de Docs) espera en **Por aprobar**, y un admin les puede quitar tools pero no darles otras (`builtin_agent_tools`). Radicle nunca los corre: prende uno, agrégalo a los proyectos que debe leer en **Settings → Members**, dale a tu Claude o Codex un token de **Admin → Agents** y tu cliente hace el trabajo con su propio modelo ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Cada uno es una carpeta en `backend/radicle/docket/builtin_agents/` con la forma de la carpeta exportada: agregar un agente es agregar una carpeta. Un prompt o una skill nuevos en una versión posterior llegan como versión por aprobar, nunca en uso.
+- **Compartir como archivo .radicle.** **Compartir** en un agente, un skill o en Prompts descarga un archivo `.radicle`: un zip con `manifest.json` y los archivos tal cual (ADR 0054). Otro Radicle lo importa con **Importar .radicle** en Agentes o en Skills, o soltando el archivo en cualquier parte de la app. Primero muestra qué trae y qué va a crear, actualizar o dejar igual; luego cada versión de prompt y de skill espera en Por aprobar, e importar dos veces el mismo archivo no cambia nada. Por MCP: `export_bundle` e `import_bundle`. Un archivo nunca lleva tokens, llaves, emails ni datos de tickets, y al leerlo se rechazan las bombas zip y las rutas que salen del archivo.
+- **Corridas de flujos.** Un ticket corre la versión publicada de un flujo y Radicle guarda cada paso; nunca corre al agente ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Tu Claude lo mueve por MCP: `start_flow`, `start_step`, `finish_step` (con la salida cuando la etapa tiene varias), `ask_human`, `review_step`, `get_flow_run` y `cancel_flow_run`. Al terminar una etapa se toma la arista que corresponde, se respeta `max_loops` y se aplica el gate de la etapa: automático le pasa la siguiente al agente de su rol (nunca a una persona), de agente espera la revisión de otro agente y de persona espera en **Por aprobar**. Las preguntas de un agente también esperan ahí. Cada etapa lista, cada espera y cada fin salen por el outbox: un aviso despierta al siguiente agente o a los admins del proyecto, y webhooks, chat y reglas reciben `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`. El ticket muestra su corrida, solo de lectura.
 
 ## ⚙️ Configuración
 
@@ -531,7 +526,6 @@ Todo se configura con variables de entorno (ve [`.env.example`](.env.example)).
 | `RADICLE_IMAGE_DEFAULT_RESIZE` | `large` | Tamaño default de imágenes: `original`, `large` (2048 px), `medium` o `small`. |
 | `RADICLE_AUDIT_RETENTION_DAYS` | `730` | Días que se guarda el audit log. |
 | `RADICLE_SESSION_DAYS` | `14` | Duración de la sesión (se renueva con el uso). |
-| `RADICLE_ASSISTANT_*` | sin definir | El LLM de Radi; ve [Conoce a Radi](#-conoce-a-radi). Sin él, Radi responde con la guía. |
 | `RADICLE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_TLS` | sin definir, `587` | Avisos por email. Sin host, los avisos son solo en la app. El puerto 465 usa TLS implícito. |
 | `RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Intentos de inicio de sesión por IP por minuto. |
 | `POSTGRES_*` | `radicle` | Credenciales de la base. Cambia el password en producción. |
@@ -585,11 +579,11 @@ Las etapas 1 a 4 están completas: core y MCP, configuración y trabajo diario, 
 
 **Radicle Folio (docs)**
 
-- [x] Fase 0: plataforma compartida (backend partido en `platform`, `docket` y `folio`, autorización genérica, proveedor de IA, switch de suite, esqueleto de Folio).
+- [x] Fase 0: plataforma compartida (backend partido en `platform`, `docket` y `folio`, autorización genérica, switch de suite, esqueleto de Folio).
 - [x] Fase 1: spaces y páginas, editor, publicación con versiones, permisos, envíos de agentes con aprobación, búsqueda RAG y MCP de Folio.
 - [x] Fase 2: edición en tiempo real con carets y punteros con nombre, comentarios anclados al texto, menciones, avisos en la app y por email, reacciones, seguir, compartir, action items y Mis tareas, live docs con snapshots, mover, copiar y archivar páginas, dueños y estados que vencen, y el feed Para ti.
 - [x] Fase 3: templates de páginas y spaces, editor de la home, bloques visuales (diagramas, gráficas, timelines, fórmulas y visuales en sandbox), whiteboards, databases y embeds.
-- [x] Fase 4: tickets dentro de los docs, build specs que crean sus tickets, ligas a milestones y áreas, el chat de los docs con citas, IA en el editor con glosario y prompts del MCP para agentes que escriben desde un codebase.
+- [x] Fase 4: tickets dentro de los docs, build specs que crean sus tickets, ligas a milestones y áreas, un glosario y prompts del MCP para preguntar, resumir, reescribir y revisar tus docs desde tu propio cliente.
 - [x] Fase 5: páginas públicas, exportar a PDF, Word, HTML y Markdown, importar desde Confluence, Notion, Word y Markdown, Slack y Teams, webhooks, reglas de automatización, plugins, calendarios con feed iCal, analytics y el audit de Folio.
 
 **Etapa 5: integraciones**

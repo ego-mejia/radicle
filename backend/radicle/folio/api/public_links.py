@@ -9,6 +9,7 @@ from fastapi import APIRouter, Query, Response
 from fastapi.responses import RedirectResponse
 from pydantic import Field
 
+from radicle.folio.api.covers import CoverOut, cover_out
 from radicle.folio.db.models import FolioNode, FolioSpace
 from radicle.folio.db.public_links import FolioPublicLink, PublicTarget
 from radicle.folio.services import assets, audit_log, nodes, public_links, spaces
@@ -47,6 +48,7 @@ class PublicSpaceOut(Output):
     description: str
     icon: str | None
     cover_asset_id: uuid.UUID | None
+    cover: CoverOut | None
 
 
 class PublicNodeOut(Output):
@@ -60,6 +62,7 @@ class PublicNodeOut(Output):
 
 class PublicPageOut(PublicNodeOut):
     cover_asset_id: uuid.UUID | None
+    cover: CoverOut | None
     published_at: UtcDatetime | None
     version: int
     metadata: dict[str, Any] = Field(description="Only what a stranger may see")
@@ -100,12 +103,16 @@ def _headers(response: Response, noindex: bool) -> None:
 
 
 def _view_out(v: public_links.PublicView) -> PublicViewOut:
+    def asset_url(asset_id: uuid.UUID) -> str:
+        return f"/api/v1/folio/pub/{v.link.token}/assets/{asset_id}"
+
     page = None
     if v.page is not None:
         n, version = v.page.node, v.page.version
         page = PublicPageOut(
             **_node_out(n).model_dump(),
             cover_asset_id=n.cover_asset_id,
+            cover=cover_out(n, asset_url),
             published_at=n.published_at,
             version=version.number,
             metadata=public_links.public_metadata(version.metadata_),
@@ -119,6 +126,7 @@ def _view_out(v: public_links.PublicView) -> PublicViewOut:
             description=v.space.description,
             icon=v.space.icon,
             cover_asset_id=v.space.cover_asset_id,
+            cover=cover_out(v.space, asset_url),
         ),
         nodes=[_node_out(n) for n in v.nodes],
         page=page,

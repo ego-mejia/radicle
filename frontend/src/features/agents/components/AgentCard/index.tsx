@@ -2,9 +2,11 @@ import { createLink, Link } from '@tanstack/react-router';
 import { CircleCheck, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
+import { useMe } from '../../../../hooks/useMe';
 import type { Agent } from '../../../../services/api/agents';
 import type { Workload } from '../../lib/work';
 import { AgentFigure } from '../AgentFigure';
+import { AgentSwitch } from '../AgentSwitch';
 import * as S from './style';
 
 const NameLink = createLink(S.Name);
@@ -15,6 +17,7 @@ type Props = { agent: Agent; work: Workload | undefined };
 /** One agent on the Agents page: who it is, what it is on, and its four facts. */
 export function AgentCard({ agent, work }: Props) {
   const { t } = useTranslation();
+  const me = useMe();
   const to = '/agents/$handle' as const;
   const params = { handle: agent.handle };
   const facts = [
@@ -37,14 +40,20 @@ export function AgentCard({ agent, work }: Props) {
           </NameLink>
           <S.Role>{[agent.role, `@${agent.handle}`].filter(Boolean).join(' · ')}</S.Role>
         </div>
-        {agent.prompts_pending > 0 && (
-          <S.Pending>
+        <S.Pending>
+          {agent.prompts_pending > 0 && (
             <Badge tone="warning">
               {t('agents.promptPending', { count: agent.prompts_pending })}
             </Badge>
-          </S.Pending>
-        )}
+          )}
+          {me.is_instance_admin && <AgentSwitch agent={agent} />}
+        </S.Pending>
       </S.Head>
+      {agent.builtin && (
+        <S.Builtin>
+          <Badge tone="accent">{t('agents.builtin')}</Badge>
+        </S.Builtin>
+      )}
       <S.Now>
         {work?.now ? (
           <>

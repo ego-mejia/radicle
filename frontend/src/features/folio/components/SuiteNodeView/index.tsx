@@ -20,9 +20,9 @@ export function SuiteNodeView({ node, selected, editor, getPos, updateAttributes
   const type = node.type.name;
   const json = node.toJSON() as DocNode;
   const missing = incomplete(node.toJSON());
-  // A new visual or page list opens its panel: it can't be saved without what it asks.
+  // A new visual, page list or live block opens its panel: it can't be saved without what it asks.
   const [open, setOpen] = useState(
-    (type === 'visual' || type === 'pageList' || type === 'ticketTable') &&
+    ['visual', 'pageList', 'ticketTable', 'milestoneWaves'].includes(type) &&
       missing !== null &&
       missing !== 'code',
   );

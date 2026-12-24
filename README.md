@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-110%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-146%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -63,7 +63,7 @@
 | 📮 **Hear your users** | Every project can open a public form. Complaints and ideas land in an **Inbox**, you score them on an impact × effort matrix and turn the good ones into tasks or bugs. The sender follows it with a tracking code. |
 | 🔒 **Serious access control** | Groups, a permission matrix per project, restricted tickets that are invisible everywhere (search, boards, reports, MCP), OpenID Connect SSO and an append-only audit log. |
 | 🗺️ **Plan and see** | Kanban and Scrum boards, sprints, a timeline with forecasts, ten agile and general reports and drag-and-drop dashboards. |
-| 🟢 **A guide inside** | Radi, the mascot, answers how-to questions from the usage guide and, with an LLM of your choice, walks you through the screen step by step. |
+| 🟢 **A guide inside** | Radi, the mascot, answers how-to questions from the usage guide and shows you where things are, step by step. |
 | 📚 **Docs next to the tickets** | **Folio**, the second app, keeps the team's documentation: spaces, a block editor, versions, per-page permissions, search and a chat that answer with citations, real-time editing, templates, visual blocks, whiteboards and databases, links to Docket tickets, public pages, import from Confluence and Notion, export to PDF, Slack and Teams, webhooks, calendars, analytics, and an MCP so agents read and propose docs that an admin approves. |
 | ⚡ **Fast to work in** | A query language (RQL), a command palette, keyboard shortcuts for everything and light and dark themes. In English and Spanish. |
 | 🏠 **Yours** | One `docker compose up`. PostgreSQL, your server, your data. |
@@ -112,8 +112,8 @@ Radi hops on the start screen while it opens. There is no sign-in: the first lau
 
 Radi answers questions about using Radicle and shows you where things are.
 
-- **Without any setup** Radi answers from the built-in usage guide (English and Spanish) and offers a ready-made tour for the main topics: click **Show me**.
-- **With an LLM** (Anthropic, OpenAI or any OpenAI-compatible server such as Ollama), Radi writes the answer in the language you asked in and walks you through the screen: a white cursor with a green glow moves to each button, opens pages and dialogs, highlights each field and explains it. It never clicks **Create**, **Save** or **Add** for you; it only points at them.
+- Radi answers from the built-in usage guide (English and Spanish) and offers a ready-made tour for the main topics: click **Show me** and a white cursor with a green glow moves to each button, opens pages and dialogs, highlights each field and explains it. It never clicks **Create**, **Save** or **Add** for you; it only points at them.
+- Radi calls no language model, and neither does the rest of Radicle: there is no key to paste. To ask about your own tickets and docs, connect Claude or any MCP client (see [Folio's MCP](#15-folio-your-teams-docs)); it reads them with your permissions.
 - After each answer Radi shows the suggested questions again, so you can keep asking.
 
 <p align="center">
@@ -121,18 +121,7 @@ Radi answers questions about using Radicle and shows you where things are.
   <img src="docs/images/radi-tour.png" alt="Radi's tour explaining the create project dialog" width="49%">
 </p>
 
-**Set up the LLM** in **Admin → Settings → Assistant**: pick the provider, paste the API key (stored encrypted, never shown again) and optionally the model and base URL, then click **Test**. Environment variables override the app settings, which suits deployments that keep secrets out of the database:
-
-| Variable | What it does |
-| --- | --- |
-| `RADICLE_ASSISTANT_PROVIDER` | `anthropic`, `openai` or `none` |
-| `RADICLE_ASSISTANT_API_KEY` | The provider's API key |
-| `RADICLE_ASSISTANT_MODEL` | Optional; defaults to `claude-haiku-5-5` or `gpt-4o-mini` |
-| `RADICLE_ASSISTANT_BASE_URL` | Optional; for OpenAI-compatible servers, like `http://ollama:11434/v1` |
-
-<p align="center"><img src="docs/images/assistant-settings.png" alt="Assistant settings" width="820"></p>
-
-Radi can only point at a fixed catalog of places in the app, so a model cannot invent buttons. The guide it answers from lives in `backend/radicle/docket/services/assistant/guide/`.
+Radi can only point at a fixed catalog of places in the app. The guide it answers from lives in `backend/radicle/docket/services/assistant/guide/`.
 
 ## 📖 User guide
 
@@ -376,21 +365,27 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
+**Your notebook.** Tell your Claude what is on your plate ("note that tomorrow I review PA-4, here is the link and a screenshot") and, once you confirm, it lands in **Notebook** with its date. "Where did I leave off?" brings the day's summary into the chat. Validated entries move to **Closed**, and starting one can create its ticket. Only you see your notebook.
+
+**Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
+
 <details>
-<summary><b>All 74 tools</b></summary>
+<summary><b>All 102 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
-| Context | `whoami`, `list_projects`, `get_project`, `get_ticket_schema` |
+| Context | `whoami`, `list_projects`, `get_project`, `get_ticket_schema`, `get_project_context` |
 | Find work | `search_tickets`, `my_tickets`, `next_ticket`, `list_filters`, `run_filter`, `save_filter` |
 | Tickets | `get_ticket`, `create_ticket`, `update_ticket`, `get_transitions`, `transition_ticket`, `change_ticket_type`, `set_checklist_item`, `clone_ticket`, `move_ticket`, `bulk_update`, `rank_ticket`, `get_history` |
 | Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator` |
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
-| Planning | `create_area`, `update_area`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_report` |
+| Planning | `create_area`, `update_area`, `get_tag_catalog`, `set_tag_catalog`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_milestone_waves`, `get_planning`, `get_report` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
-| Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent` |
+| Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent`, `export_bundle`, `import_bundle` |
 | Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill` |
-| Flows | `list_flows`, `get_flow`, `create_flow`, `update_flow`, `publish_flow_version`, `flow_workflow` |
+| Flows | `list_flows`, `get_flow`, `create_flow`, `update_flow`, `publish_flow_version`, `flow_workflow`, `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
+| Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
+| Views | `list_view_blocks` |
 
 Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents follow the same permission matrix and security levels as people, and can be limited to some of these tools. `GET /api/v1/mcp/tools` lists them with their group and whether they only read.
 
@@ -441,12 +436,11 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
   <img src="docs/images/folio-guides.png" alt="Guides with a getting-started path" width="49%">
 </p>
 
-- **Radi in Folio.** Radi's green button sits bottom right in Folio too, with Folio's own tools: it searches the docs you can see, answers citing the exact section, and writes a draft for you. On the Docs section, a dark card from Radi tells you when a reference page went stale and offers to update it.
+- **Radi in Folio.** Radi's green button sits bottom right in Folio too. On the Docs section, a dark card from Radi tells you when a reference page went stale and offers to update it.
 - **Manage.** **Manage** on a space opens its admin mode: pages, permissions, which sections show and in what order, and settings.
 
 <p align="center">
   <img src="docs/images/folio-docs-radi.png" alt="Docs grouped by module" width="49%">
-  <img src="docs/images/folio-radi.png" alt="Radi answering in Folio with citations" width="49%">
 </p>
 <p align="center">
   <img src="docs/images/folio-manage.png" alt="A space's admin mode" width="49%">
@@ -492,22 +486,22 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **Embeds.** Paste a YouTube or Figma link on its own line and it plays in the page; other links become a card with their preview.
 - **Tickets inside docs.** Paste a Docket key or link and it becomes a chip with the ticket's live status and assignee; the **Ticket table** block lists the tickets of a Docket RQL query. Select text and press **Create ticket** (or use the button on an action item) to open a ticket linked to that section. Each ticket in Docket has a **Docs** panel with the docs that mention or link it, and each milestone lists the docs that name it in their publishing metadata.
 - **From a build spec to its tickets.** On a build spec, **Create tickets** finds the deliverables (the deliverables table or numbered headings) and makes one Docket task per deliverable, with its acceptance criteria as a checklist and a link back to its section. Running it again only adds new ones. The **Ticket progress** block (`::progress{}`) shows each ticket's status, assignee and checklist live.
-- **Ask the docs.** **Radi**, the green button at the bottom right of Folio (or <kbd>A</kbd>), answers from the docs you can read, cites every claim with `[n]`, and each source opens the doc at that section with the paragraph highlighted. When the docs don't say, it says so and suggests who to ask; **Folio → Admin → Chat** lists those questions so you know what to write next.
-- **AI in the editor.** **AI** summarizes the page; select text to rewrite it clearer, shorter, more formal or in another language; **Publish** suggests a description, labels and document type for empty fields. A **Glossary** of terms approved by an admin shows their definition when you hover over them. The AI only proposes: nothing changes until you accept it, and nothing shows without an AI provider or with AI off in the space.
+- **Ask your docs from Claude.** Radicle calls no language model: your MCP client does the reading and writing. Five prompts of `/mcp/folio` say how: `ask_your_docs` answers citing the section of each claim, `summarize_page`, `rewrite_page`, `review_before_publishing` suggests a description, labels and document type, and `build_glossary` proposes terms. Changes land in a draft or in the approvals inbox, never straight on the published page.
+- **Glossary.** Terms approved by an admin show their definition when you hover over them in any page. People write them, or your MCP client suggests them with `suggest_glossary_terms`.
 
 <p align="center">
   <img src="docs/images/folio-visual.png" alt="A Mermaid diagram and a table in a page" width="49%">
   <img src="docs/images/folio-database.png" alt="A database seen as a board grouped by status" width="49%">
 </p>
 <p align="center">
-  <img src="docs/images/folio-chat.png" alt="The docs chat answering with a citation that opens the highlighted section" width="49%">
   <img src="docs/images/folio-build-spec.png" alt="A build spec's deliverables and the live progress of their Docket tickets" width="49%">
 </p>
 
 - **Public pages.** **Share → Public link** gives a page or a whole space a read-only link that opens without an account, in the magazine view, with no people data and hidden from search engines by default. Restricted pages never show through it, and **Revoke** turns it into a 404. Only the space's admins create them.
 - **Export.** **Export** on a page or a space downloads a PDF that looks like the reader (printed by headless Chromium, so visuals, diagrams and formulas come out as on screen), a Word file, a static HTML site that opens from disk, or Markdown with front matter. Build with `--build-arg PDF=false` to leave Chromium out (about 290 MB).
 - **Import.** **Folio → Admin → Import** brings in a Confluence space (HTML export), a Notion export (Markdown and CSV, where CSVs become databases), Word files or folders of Markdown. A dry run shows every page, its authors (matched by email), labels and files before anything is created; pages arrive as drafts, and importing the same export again into the same space updates them instead of duplicating them.
-- **Slack, Teams, webhooks and rules.** **Admin → Integrations** posts what happens in a space to Slack or Teams channels, answers `/radicle search` and `/radicle ask` (the docs chat, with citations, as the person asking), and previews Folio links pasted in Slack for people who can see them. Webhooks send signed events (`page.published`, `page.outdated`, `submission.created`…) with retries and a delivery log. Automation rules run on an event or a schedule and notify a channel or a person, change a page's status, add a label, open a Docket ticket or archive; one ready-made rule tells a channel when a page goes out of date.
+- **Covers.** A space and each of its pages take a cover: a color, a gradient, an image from the gallery, your own, or an Unsplash photo with its author's credit. Unsplash stays off until an admin adds an access key in **Admin → Integrations**. Over MCP: `list_covers` and `set_cover`.
+- **Slack, Teams, webhooks and rules.** **Admin → Integrations** posts what happens in a space to Slack or Teams channels, answers `/radicle search` as the person asking, and previews Folio links pasted in Slack for people who can see them. Webhooks send signed events (`page.published`, `page.outdated`, `submission.created`…) with retries and a delivery log. Automation rules run on an event or a schedule and notify a channel or a person, change a page's status, add a label, open a Docket ticket or archive; one ready-made rule tells a channel when a page goes out of date.
 - **Calendars.** Each space can have calendars with month and week views, events by category (release, vacation, on-call…), people, and the milestones of Docket projects. Subscribe from Google Calendar or Outlook with its iCal link, or embed a calendar in a page or on the home.
 - **Plugins.** **Admin → Plugins** installs JSON plugins that add editor blocks, drawn in the same sandbox as the Visual block (no network, no access to the page). The **Countdown** example installs with one click.
 - **Analytics.** Owners and space admins see each page's views, unique readers and reading time; **Folio → Admin → Analytics** shows the most read pages and active spaces, the searches that found nothing and the chat questions without an answer: what to document next. Agents get the same list with `get_search_gaps`.
@@ -521,12 +515,12 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
   <img src="docs/images/folio-calendar.png" alt="A space's release calendar with Docket milestones" width="49%">
 </p>
 
-- **Search.** Type a question in the bar at the top and Folio finds the section that answers it, in English and Spanish. Hybrid search mixes words and meaning (with an AI provider for embeddings); filters narrow it by space, type, document type, language or label. The same RQL as Docket queries docs: `space = ai-tools AND #onboarding AND published >= -30d ORDER BY published DESC`.
+- **Search.** Type a question in the bar at the top and Folio finds the section that answers it, in English and Spanish. Hybrid search mixes words and meaning (with a local search model); filters narrow it by space, type, document type, language or label. The same RQL as Docket queries docs: `space = ai-tools AND #onboarding AND published >= -30d ORDER BY published DESC`.
 
 <p align="center"><img src="docs/images/folio-search.png" alt="Search results with highlighted matches" width="820"></p>
 
-- **AI provider.** **Admin → Settings → AI provider** sets one provider for chat and embeddings (OpenAI, an OpenAI-compatible server such as Voyage, Ollama, or Anthropic for chat). The key is stored encrypted; **Test connection** shows the dimensions and latency. Without one, search uses words only.
-- **Folio's MCP.** `/mcp/folio` takes the same tokens as `/mcp`. Agents search (`search_docs`, `query_docs`), read pages in Markdown (`get_page`), learn what publishing needs (`get_metadata_schema`), write (`create_page`, `update_draft`) and send for approval (`submit_for_publication`, `list_my_submissions`). They also ask the docs (`ask_docs`), link docs to tickets (`link_ticket`, `get_docs_for_ticket`) and turn a build spec into tickets (`create_tickets_from_build_spec`, a dry run unless `dry_run=false`). They export a page (`export_page`), read and add calendar events (`list_calendar_events`, `add_calendar_event`) and see a page's readers and what people search without finding (`get_page_analytics`, `get_search_gaps`). Three prompts guide an agent working in a codebase: `weekly_changes_post`, `document_module` and `build_spec_from_discussion`; all of them end waiting for approval. Admins pick which Folio tools each agent may use, as with Docket's.
+- **Search models.** **Folio → Admin → Search models** downloads an embedding model from Hugging Face and runs it on your machine: your docs stay there and nothing downloads until an admin asks for it. Without one, search uses words only.
+- **Folio's MCP.** `/mcp/folio` takes the same tokens as `/mcp`. Agents search (`search_docs`, `query_docs`), read pages in Markdown (`get_page`), learn what publishing needs (`get_metadata_schema`), write (`create_page`, `update_draft`) and send for approval (`submit_for_publication`, `list_my_submissions`). They also link docs to tickets (`link_ticket`, `get_docs_for_ticket`) and turn a build spec into tickets (`create_tickets_from_build_spec`, a dry run unless `dry_run=false`). They export a page (`export_page`), read and add calendar events (`list_calendar_events`, `add_calendar_event`) and see a page's readers and what people search without finding (`get_page_analytics`, `get_search_gaps`). Eight prompts tell your client what to do: the five above, and three for an agent working in a codebase (`weekly_changes_post`, `document_module` and `build_spec_from_discussion`), which end waiting for approval. Admins pick which Folio tools each agent may use, as with Docket's.
 
 ```bash
 claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/folio \
@@ -539,12 +533,15 @@ claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/fo
 
 The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, then the **Agents** group (Agents, Skills and Prompts), your projects and saved views. Counts show what waits for you. Signing in, the logo and the Mac app open **To approve**. On a phone a bottom bar holds To approve, Planning, Tickets and **More**, which opens the sidebar. Radi is not in the sidebar: open its chat from its button at the bottom right, or with **Talk to Radi** in ⌘K.
 
-- **To approve.** One inbox for what waits for a person: proposed prompt versions, skill versions in review and Docs pages agents sent to publish. Each item shows its change against what is in use, line by line. Move with <kbd>j</kbd> and <kbd>k</kbd>, approve with <kbd>a</kbd> and reject with <kbd>c</kbd>. Agents read the same list with `list_approvals`.
+- **To approve.** One inbox for what waits for a person: proposed prompt versions, skill versions in review, Docs pages agents sent to publish and flow stages waiting for you (approve or send back, or answer an agent's question). Each item shows its change against what is in use, line by line. Move with <kbd>j</kbd> and <kbd>k</kbd>, approve with <kbd>a</kbd> and reject with <kbd>c</kbd>. Agents read the same list with `list_approvals`.
 - **Agents.** Every agent in a row, with what it is working on, drawn like Radi in its own color and with its own sprout: two leaves, a bolt, pixels, a magnifier, a feather or a fan. Its role suggests one; an instance admin picks another on the agent's page. An agent's page has its tickets, its prompt, its MCP permissions and its standing tasks. **New agent** creates one with its token.
 - **Skills.** A skill is a `SKILL.md` with its files: instructions an agent loads to do one kind of work. The catalog filters by state and project. A skill's page shows its instructions, files, agents, versions and last test run. **Edit** saves a draft; **Send to approval** puts it in To approve, and an instance admin approves or rejects it. A switch per agent assigns it. **New skill** starts from a template.
 - **Prompts.** The prompt lab: pick an agent and compare its proposed prompt with the one in use, then approve or reject it. **Test cases** keep an eval set per agent (an input and what a good answer does) and show each version's score, case by case.
 - **Over MCP.** The **Agents and prompts** and **Skills** groups add 17 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
 - **An agent is a folder.** Radicle never calls a model or runs an agent: Claude, Codex or any MCP client does the work. `export_agent`, `GET /api/v1/agents/{handle}/folder` and `GET /api/v1/agents/{handle}/folder.zip` hand over the agent as an ICM folder: `AGENTS.md`, `CONTEXT.md`, the approved prompt and every version, approved skills, permissions, standing tasks, the eval set and `agent.json`. It never includes a token.
+- **Agents that come with Radicle.** A new install and an upgraded one get the built-in agents, turned off. An instance admin turns any agent on or off with the switch on its card or its page; off, its tokens stop working. They only read, comment and propose: what they propose (prompt versions, skill versions, Docs pages) waits in **To approve**, and an admin can take tools away from them but not add others (`builtin_agent_tools`). Radicle never runs them: turn one on, add it to the projects it should read in **Settings → Members**, give your Claude or Codex a token from **Admin → Agents**, and your client does the work with its own model ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Each one is a folder in `backend/radicle/docket/builtin_agents/`, shaped like the exported folder: adding an agent is adding a folder. A newer prompt or skill in a later release arrives as a version to approve, never in use.
+- **Share as a .radicle file.** **Share** on an agent, a skill or the Prompts page downloads a `.radicle` file: a zip with `manifest.json` and the files as they are (ADR 0054). Another Radicle imports it with **Import .radicle** on the Agents or Skills page, or by dropping the file anywhere in the app. It first shows what the file brings and what it will create, update or leave as it is; every prompt and skill version then waits in To approve, and importing the same file twice changes nothing. Over MCP: `export_bundle` and `import_bundle`. A file never carries tokens, keys, emails or ticket data, and the reader refuses zip bombs and paths that leave the file.
+- **Flow runs.** A ticket runs a flow's published version and Radicle records each step; it never runs an agent ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Your Claude moves it over MCP: `start_flow`, `start_step`, `finish_step` (with the outcome when a stage has several ways out), `ask_human`, `review_step`, `get_flow_run` and `cancel_flow_run`. Finishing a stage takes the matching edge, honors `max_loops` and applies the stage's gate: automatic hands the next stage to the agent with its role (never to a person), agent waits for another agent's review, human waits in **To approve**. An agent's questions wait there too. Each ready, waiting and finished stage goes through the outbox: a notification wakes the next agent or the project's admins, and webhooks, chat and rules get `flow.step_ready`, `flow.step_waiting` and `flow.run_finished`. The ticket shows its run, read only.
 
 ## ⚙️ Configuration
 
@@ -564,7 +561,6 @@ Everything is set with environment variables (see [`.env.example`](.env.example)
 | `RADICLE_IMAGE_DEFAULT_RESIZE` | `large` | Default image size: `original`, `large` (2048 px), `medium` or `small`. |
 | `RADICLE_AUDIT_RETENTION_DAYS` | `730` | Days the audit log is kept. |
 | `RADICLE_SESSION_DAYS` | `14` | Session length (sliding). |
-| `RADICLE_ASSISTANT_*` | unset | Radi's LLM; see [Meet Radi](#-meet-radi). Without it, Radi answers from the guide. |
 | `RADICLE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_TLS` | unset, `587` | Email notifications. Without a host, notifications are in-app only. Port 465 uses implicit TLS. |
 | `RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Sign-in attempts per IP per minute. |
 | `POSTGRES_*` | `radicle` | Database credentials. Change the password in production. |
@@ -618,11 +614,11 @@ Stages 1 to 4 are complete: core and MCP, configuration and daily work, planning
 
 **Radicle Folio (docs)**
 
-- [x] Phase 0: shared platform (one backend split into `platform`, `docket` and `folio`, generic authorization, AI provider, suite switch, Folio's skeleton).
+- [x] Phase 0: shared platform (one backend split into `platform`, `docket` and `folio`, generic authorization, suite switch, Folio's skeleton).
 - [x] Phase 1: spaces and pages, the editor, publishing with versions, permissions, agent submissions with approval, RAG search and Folio's MCP.
 - [x] Phase 2: real-time editing with named carets and pointers, comments anchored to the text, mentions, notifications in the app and by email, reactions, following, sharing, action items and My tasks, live docs with snapshots, moving, copying and archiving pages, owners and statuses that expire, and the For you feed.
 - [x] Phase 3: templates for pages and spaces, the home editor, visual blocks (diagrams, charts, timelines, formulas and sandboxed visuals), whiteboards, databases and embeds.
-- [x] Phase 4: tickets inside docs, build specs that make their tickets, links to milestones and areas, the docs chat with citations, AI in the editor with a glossary, and MCP prompts for agents writing from a codebase.
+- [x] Phase 4: tickets inside docs, build specs that make their tickets, links to milestones and areas, a glossary, and MCP prompts to ask, summarize, rewrite and review your docs from your own client.
 - [x] Phase 5: public pages, export to PDF, Word, HTML and Markdown, import from Confluence, Notion, Word and Markdown, Slack and Teams, webhooks, automation rules, plugins, calendars with an iCal feed, analytics and Folio's audit.
 
 **Stage 5: integrations**

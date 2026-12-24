@@ -10,6 +10,7 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { agentKeys, fetchAgents, fetchPromptVersions } from '../../../../services/api/agents';
 import { AgentFigure } from '../../../agents/components/AgentFigure';
+import { ShareButton } from '../../../agents/components/ShareButton';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { PromptReview } from '../../../approvals/components/PromptReview';
 import { EvalCases } from '../../components/EvalCases';
@@ -39,7 +40,15 @@ export function PromptsView() {
   const compared = [inUse?.number, proposed?.number].filter((n): n is number => !!n);
   return (
     <S.Page>
-      <PageTitle title={t('prompts.title')} subtitle={t('prompts.subtitle')} />
+      <PageTitle
+        title={t('prompts.title')}
+        subtitle={t('prompts.subtitle')}
+        actions={
+          agent && versions?.length ? (
+            <ShareButton kind="prompt" id={agent.handle} name={agent.display_name} />
+          ) : undefined
+        }
+      />
       {!agent ? (
         <EmptyState plant="pot" title={t('agents.none')} />
       ) : (

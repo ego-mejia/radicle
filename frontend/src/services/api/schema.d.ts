@@ -4,88 +4,6 @@
  */
 
 export interface paths {
-    "/api/v1/admin/ai": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Ai */
-        get: operations["get_ai_api_v1_admin_ai_get"];
-        /**
-         * Put Ai
-         * @description Only the fields sent change. Without a provider, the rest of Radicle still works.
-         */
-        put: operations["put_ai_api_v1_admin_ai_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/ai/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Ai
-         * @description Embed a short text with the configured model and report dimensions and latency.
-         */
-        post: operations["test_ai_api_v1_admin_ai_test_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/assistant": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Assistant */
-        get: operations["get_assistant_api_v1_admin_assistant_get"];
-        /**
-         * Put Assistant
-         * @description Which LLM Radi uses. Without one, Radi answers from the usage guide.
-         */
-        put: operations["put_assistant_api_v1_admin_assistant_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/assistant/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Test Assistant
-         * @description Send a tiny message to the configured model.
-         */
-        post: operations["test_assistant_api_v1_admin_assistant_test_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/embeddings": {
         parameters: {
             query?: never;
@@ -331,6 +249,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/unsplash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Unsplash */
+        get: operations["get_unsplash_api_v1_admin_unsplash_get"];
+        /**
+         * Put Unsplash
+         * @description Save the access key of your app on unsplash.com/developers, or remove it.
+         */
+        put: operations["put_unsplash_api_v1_admin_unsplash_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents": {
         parameters: {
             query?: never;
@@ -371,6 +310,27 @@ export interface paths {
         head?: never;
         /** Patch Agent */
         patch: operations["patch_agent_api_v1_agents__handle__patch"];
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Agent Bundle
+         * @description The agent as a .radicle file: its folder (prompt in use, approved skills, permissions,
+         *     tasks and evals) and manifest.json. Never a token.
+         */
+        get: operations["export_agent_bundle_api_v1_agents__handle__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/agents/{handle}/eval-cases": {
@@ -541,6 +501,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/{handle}/prompt/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Prompt Bundle
+         * @description The agent's prompt as a .radicle file: the version in use, or the newest one.
+         */
+        get: operations["export_prompt_bundle_api_v1_agents__handle__prompt_bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/tasks": {
         parameters: {
             query?: never;
@@ -591,8 +571,7 @@ export interface paths {
         put?: never;
         /**
          * Assistant Chat
-         * @description Ask Radi how to use Radicle. Answers come from the usage guide, written by the
-         *     configured LLM when there is one.
+         * @description Ask Radi how to use Radicle. Answers come from the usage guide.
          */
         post: operations["assistant_chat_api_v1_assistant_chat_post"];
         delete?: never;
@@ -996,6 +975,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bundles/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Bundle
+         * @description Import the file: every skill and prompt version waits in To approve. Importing it twice
+         *     changes nothing the second time.
+         */
+        post: operations["import_bundle_api_v1_bundles_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bundles/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Bundle
+         * @description What the file brings and what importing it would create, update or leave as it is.
+         *     Writes nothing.
+         */
+        post: operations["preview_bundle_api_v1_bundles_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/comments/{comment_id}": {
         parameters: {
             query?: never;
@@ -1181,6 +1202,26 @@ export interface paths {
         patch: operations["patch_filter_api_v1_filters__filter_id__patch"];
         trace?: never;
     };
+    "/api/v1/flow-approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flow Approvals
+         * @description Flow stages that wait for you, newest first: reviews, approvals and questions.
+         */
+        get: operations["list_flow_approvals_api_v1_flow_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows": {
         parameters: {
             query?: never;
@@ -1322,26 +1363,6 @@ export interface paths {
          * @description Check an item off (or back on). The document changes too, live if it is open.
          */
         patch: operations["check_off_api_v1_folio_action_items__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/folio/admin/chat/unanswered": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Unanswered Questions
-         * @description Folio admins: questions the docs didn't answer, or whose answer got a thumbs down.
-         */
-        get: operations["unanswered_questions_api_v1_folio_admin_chat_unanswered_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/folio/admin/grants": {
@@ -1520,86 +1541,6 @@ export interface paths {
         head?: never;
         /** Update Entry */
         patch: operations["update_entry_api_v1_folio_admin__catalog___key__patch"];
-        trace?: never;
-    };
-    "/api/v1/folio/ai/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Ai Availability
-         * @description Whether the editor shows its AI in this space.
-         */
-        get: operations["ai_availability_api_v1_folio_ai_availability_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/ai/rewrite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ai Rewrite
-         * @description A clearer, shorter, more formal or translated version of a selection.
-         */
-        post: operations["ai_rewrite_api_v1_folio_ai_rewrite_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/ai/suggest-metadata": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ai Suggest Metadata
-         * @description Description, labels and document type for the publish dialog. It never publishes.
-         */
-        post: operations["ai_suggest_metadata_api_v1_folio_ai_suggest_metadata_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/ai/summarize": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ai Summarize
-         * @description A summary of the page you can read: the draft if you may edit it.
-         */
-        post: operations["ai_summarize_api_v1_folio_ai_summarize_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/folio/analytics/pages/{node_id}": {
@@ -1817,111 +1758,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/folio/chat/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Chat Availability
-         * @description Whether the chat shows at all: it needs an AI provider with a chat model.
-         */
-        get: operations["chat_availability_api_v1_folio_chat_availability_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/messages/{message_id}/feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Give Chat Feedback
-         * @description Thumbs up or down on one of your answers, with an optional note.
-         */
-        post: operations["give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Chat Sessions
-         * @description Your chat sessions, the most recent first.
-         */
-        get: operations["list_chat_sessions_api_v1_folio_chat_sessions_get"];
-        put?: never;
-        /**
-         * Create Chat Session
-         * @description A new, empty session; its title comes from the first question if you leave it out.
-         */
-        post: operations["create_chat_session_api_v1_folio_chat_sessions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions/{session_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Chat Session
-         * @description A session of yours with its questions and answers.
-         */
-        get: operations["get_chat_session_api_v1_folio_chat_sessions__session_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/folio/chat/sessions/{session_id}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ask In Chat Session
-         * @description Ask the docs. The answer streams as server-sent events: `delta` with `{text}` as it is
-         *     written, then `done` with the saved message and its citations, or `error`.
-         */
-        post: operations["ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/folio/comments/{comment_id}": {
         parameters: {
             query?: never;
@@ -1977,6 +1813,47 @@ export interface paths {
          * @description Resolve the comment's thread: it and its highlight hide, and it stays in history.
          */
         post: operations["resolve_comment_api_v1_folio_comments__comment_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cover Options
+         * @description The covers a space or a page can pick from the catalog.
+         */
+        get: operations["cover_options_api_v1_folio_covers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/covers/unsplash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Unsplash
+         * @description Landscape photos from Unsplash for a cover (Docs creators and admins). 409 while
+         *     Unsplash is off.
+         */
+        get: operations["search_unsplash_api_v1_folio_covers_unsplash_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2167,7 +2044,8 @@ export interface paths {
         put?: never;
         /**
          * Suggest Glossary Terms
-         * @description Ask the AI for new terms from the newest Verified docs; they wait for approval.
+         * @description Terms an MCP client wrote from the docs (prompt build_glossary). New ones wait for a
+         *     Folio admin's approval; those already in the glossary come back in `skipped`.
          */
         post: operations["suggest_glossary_terms_api_v1_folio_glossary_suggestions_post"];
         delete?: never;
@@ -3370,7 +3248,7 @@ export interface paths {
         /**
          * Search
          * @description Pages you can see, one result per page at its best section. Hybrid fuses text and
-         *     semantic search; without a search model or an AI provider it is text only.
+         *     semantic search; without a search model it is text only.
          */
         get: operations["search_api_v1_folio_search_get"];
         put?: never;
@@ -3482,6 +3360,27 @@ export interface paths {
         get: operations["list_archived_api_v1_folio_spaces__key__archived_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Space Asset
+         * @description Upload an image to the space itself, to make it its cover (space admins). Whoever sees
+         *     the space sees it.
+         */
+        post: operations["upload_space_asset_api_v1_folio_spaces__key__assets_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3949,7 +3848,7 @@ export interface paths {
         put?: never;
         /**
          * Chat Command
-         * @description Slack slash commands (`/radicle search …`, `/radicle ask …`) and Teams
+         * @description Slack slash commands (`/radicle search …`) and Teams
          *     outgoing webhooks. The answer uses the permissions of the Radicle user behind the
          *     sender.
          */
@@ -4158,6 +4057,176 @@ export interface paths {
         patch: operations["patch_me_api_v1_me_patch"];
         trace?: never;
     };
+    "/api/v1/me/notebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Notebook
+         * @description One page of your notebook: pending by due date (started first) or as you wrote them;
+         *     closed newest first. Keep reading with `next_cursor`.
+         */
+        get: operations["list_notebook_api_v1_me_notebook_get"];
+        put?: never;
+        /**
+         * Add Entries
+         * @description Add up to 20 entries at once to your Pending page; all or none are saved.
+         */
+        post: operations["add_entries_api_v1_me_notebook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description Where you left off: what you closed yesterday, what is due today and late, what
+         *     matters most and the week. Counted from your dates, in your time zone; no model.
+         */
+        get: operations["get_summary_api_v1_me_notebook_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Entry */
+        get: operations["get_entry_api_v1_me_notebook__entry_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Entry */
+        delete: operations["delete_entry_api_v1_me_notebook__entry_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Entry
+         * @description Edit an entry, or postpone it with a new due_date. Only the fields you send change.
+         */
+        patch: operations["patch_entry_api_v1_me_notebook__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Entry
+         * @description Mark it validated: it moves to Closed with today's date.
+         */
+        post: operations["close_entry_api_v1_me_notebook__entry_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Image
+         * @description Add a screenshot or a photo to an entry. It loses EXIF and shrinks to 2048 px.
+         */
+        post: operations["add_image_api_v1_me_notebook__entry_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/images/{image_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Image
+         * @description The image's bytes, only for the entry's owner.
+         */
+        get: operations["get_image_api_v1_me_notebook__entry_id__images__image_id__get"];
+        put?: never;
+        post?: never;
+        /** Remove Image */
+        delete: operations["remove_image_api_v1_me_notebook__entry_id__images__image_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Entry
+         * @description Back to Pending.
+         */
+        post: operations["reopen_entry_api_v1_me_notebook__entry_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Entry
+         * @description Start it: on top as in progress. With `project` and no linked ticket, the ticket is
+         *     created and assigned to you.
+         */
+        post: operations["start_entry_api_v1_me_notebook__entry_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -4290,6 +4359,27 @@ export interface paths {
         post?: never;
         /** Revoke My Token */
         delete: operations["revoke_my_token_api_v1_me_tokens__token_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Planning
+         * @description Milestones and open sprints of several projects, for the Planning page. Projects you
+         *     cannot see never show, even when asked for by key.
+         */
+        get: operations["get_planning_api_v1_planning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4728,6 +4818,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/milestones/{name}/waves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Waves
+         * @description The milestone's tickets in waves, from their blocking links: what can be done at the
+         *     same time and what waits. Move one by changing its `wave`; null follows its links.
+         */
+        get: operations["get_milestone_waves_api_v1_projects__key__milestones__name__waves_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/permissions": {
         parameters: {
             query?: never;
@@ -4899,6 +5010,53 @@ export interface paths {
          */
         put: operations["put_settings_api_v1_projects__key__settings_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/tag-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tag Catalog
+         * @description The template's entries plus the project's own, with how many tickets use each.
+         */
+        get: operations["get_tag_catalog_api_v1_projects__key__tag_catalog_get"];
+        /**
+         * Put Tag Catalog
+         * @description Replace the project's own entries, or merge an imported JSON into them. An own
+         *     entry with a template tag replaces the template's in this project.
+         */
+        put: operations["put_tag_catalog_api_v1_projects__key__tag_catalog_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/tag-catalog/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Tags
+         * @description Tags whose rules the ticket meets, without a model: a rule written as an RQL
+         *     condition (`estimate_hours <= 4`, `type = bug`, `title ~ error`) is checked; any
+         *     other rule comes back unchecked, for whoever picks the tags to judge.
+         */
+        post: operations["suggest_tags_api_v1_projects__key__tag_catalog_suggest_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5200,6 +5358,26 @@ export interface paths {
         post?: never;
         /** Unassign Skill */
         delete: operations["unassign_skill_api_v1_skills__slug__agents__handle__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skills/{slug}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Skill Bundle
+         * @description The skill as a .radicle file: its newest approved version, or the newest one.
+         */
+        get: operations["export_skill_bundle_api_v1_skills__slug__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5744,6 +5922,147 @@ export interface paths {
          * @description Comment in markdown. @handles outside code are recorded as mentions.
          */
         post: operations["create_comment_api_v1_tickets__key__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Human
+         * @description A person answers the agent's question and the stage goes on.
+         */
+        post: operations["answer_human_api_v1_tickets__key__flow_run_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Human
+         * @description The agent asks a person; the stage waits in To approve for the answer.
+         */
+        post: operations["ask_human_api_v1_tickets__key__flow_run_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Flow Run */
+        post: operations["cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Flow Step
+         * @description Pass a delivered stage through its gate or send it back.
+         */
+        post: operations["decide_flow_step_api_v1_tickets__key__flow_run_decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/finish-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Flow Step
+         * @description Deliver the current stage; its gate decides whether the next one opens now.
+         */
+        post: operations["finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/start-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Flow Step
+         * @description The agent starts the current stage. Agents take their own or unassigned stages.
+         */
+        post: operations["start_flow_step_api_v1_tickets__key__flow_run_start_step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flow Runs
+         * @description The ticket's flow runs with their steps, newest first.
+         */
+        get: operations["list_flow_runs_api_v1_tickets__key__flow_runs_get"];
+        put?: never;
+        /**
+         * Start Flow Run
+         * @description Run a flow's published version on the ticket; its first stage goes to its agent.
+         */
+        post: operations["start_flow_run_api_v1_tickets__key__flow_runs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6371,6 +6690,11 @@ export interface components {
         /** AgentOut */
         AgentOut: {
             /**
+             * Builtin
+             * @description Comes with Radicle (ADR 0056): it only reads, comments and proposes
+             */
+            builtin: boolean;
+            /**
              * Color
              * @description Hex color of the agent's figure; null uses the default
              */
@@ -6469,84 +6793,10 @@ export interface components {
             /** Trigger */
             trigger?: string | null;
         };
-        /** AiAvailabilityOut */
-        AiAvailabilityOut: {
-            /** Available */
-            available: boolean;
-            /**
-             * Message
-             * @description Why it is off and who can turn it on
-             */
-            message: string | null;
-            /** Reason */
-            reason: ("no_provider" | "off_for_folio" | "off_in_space") | null;
-        };
-        /** AiSettingsIn */
-        AiSettingsIn: {
-            /**
-             * Api Key
-             * @description '' removes it; omit to keep it
-             */
-            api_key?: string | null;
-            /**
-             * Base Url
-             * @description Empty uses the provider's default
-             */
-            base_url?: string | null;
-            /** Chat Model */
-            chat_model?: string | null;
-            /**
-             * Embedding Dimensions
-             * @description null uses the model's
-             */
-            embedding_dimensions?: number | null;
-            /** Embedding Model */
-            embedding_model?: string | null;
-            /**
-             * Features
-             * @description Which AI features are on, by name
-             */
-            features?: {
-                [key: string]: boolean;
-            } | null;
-            /** Provider */
-            provider?: ("none" | "anthropic" | "openai" | "openai_compatible" | "ollama") | null;
-        };
-        /** AiSettingsOut */
-        AiSettingsOut: {
-            /** Base Url */
-            base_url: string;
-            /** Chat Model */
-            chat_model: string;
-            /** Embedding Dimensions */
-            embedding_dimensions: number | null;
-            /** Embedding Model */
-            embedding_model: string;
-            /** Features */
-            features: {
-                [key: string]: boolean;
-            };
-            /**
-             * Has Key
-             * @description The key itself is never returned
-             */
-            has_key: boolean;
-            /**
-             * Provider
-             * @enum {string}
-             */
-            provider: "none" | "anthropic" | "openai" | "openai_compatible" | "ollama";
-        };
-        /** AiTestOut */
-        AiTestOut: {
-            /** Dimensions */
-            dimensions: number | null;
-            /** Latency Ms */
-            latency_ms: number | null;
-            /** Message */
-            message: string;
-            /** Ok */
-            ok: boolean;
+        /** AnswerHuman */
+        AnswerHuman: {
+            /** Answer */
+            answer: string;
         };
         /** AppendIn */
         AppendIn: {
@@ -6647,6 +6897,11 @@ export interface components {
             /** Position */
             position?: number | null;
         };
+        /** AskHuman */
+        AskHuman: {
+            /** Question */
+            question: string;
+        };
         /** AssetOut */
         AssetOut: {
             /** Created At */
@@ -6671,52 +6926,6 @@ export interface components {
             url: string;
             /** Width */
             width: number | null;
-        };
-        /** AssistantSettingsIn */
-        AssistantSettingsIn: {
-            /**
-             * Api Key
-             * @description Write only; empty string removes it
-             */
-            api_key?: string | null;
-            /**
-             * Base Url
-             * @description Empty for the provider's default
-             */
-            base_url?: string | null;
-            /** Model */
-            model?: string | null;
-            /** Provider */
-            provider?: ("none" | "anthropic" | "openai") | null;
-        };
-        /** AssistantSettingsOut */
-        AssistantSettingsOut: {
-            /** Base Url */
-            base_url: string;
-            /**
-             * Has Key
-             * @description The key is stored encrypted and never shown
-             */
-            has_key: boolean;
-            /**
-             * Managed By Env
-             * @description RADICLE_ASSISTANT_* variables set it; read-only
-             */
-            managed_by_env: boolean;
-            /** Model */
-            model: string;
-            /**
-             * Provider
-             * @description anthropic, openai (any compatible server) or none
-             */
-            provider: string;
-        };
-        /** AssistantTestOut */
-        AssistantTestOut: {
-            /** Message */
-            message: string;
-            /** Ok */
-            ok: boolean;
         };
         /** AttachmentOut */
         AttachmentOut: {
@@ -7096,6 +7305,14 @@ export interface components {
             name: string;
             type: components["schemas"]["TicketType"];
         };
+        /** Body_add_image_api_v1_me_notebook__entry_id__images_post */
+        Body_add_image_api_v1_me_notebook__entry_id__images_post: {
+            /**
+             * File
+             * @description PNG, JPEG, WebP or GIF
+             */
+            file: string;
+        };
         /** Body_create_import_api_v1_folio_imports_post */
         Body_create_import_api_v1_folio_imports_post: {
             /**
@@ -7114,6 +7331,32 @@ export interface components {
              * @description Key of the space to import into
              */
             space: string;
+        };
+        /** Body_import_bundle_api_v1_bundles_import_post */
+        Body_import_bundle_api_v1_bundles_import_post: {
+            /**
+             * Agent
+             * @description Prompts only: the agent that takes it, if not its own
+             */
+            agent?: string | null;
+            /**
+             * File
+             * @description The .radicle file
+             */
+            file: string;
+        };
+        /** Body_preview_bundle_api_v1_bundles_preview_post */
+        Body_preview_bundle_api_v1_bundles_preview_post: {
+            /**
+             * Agent
+             * @description Prompts only: the agent that takes it, if not its own
+             */
+            agent?: string | null;
+            /**
+             * File
+             * @description The .radicle file
+             */
+            file: string;
         };
         /** Body_upload_asset_api_v1_folio_nodes__node_id__assets_post */
         Body_upload_asset_api_v1_folio_nodes__node_id__assets_post: {
@@ -7142,6 +7385,14 @@ export interface components {
              * @description Images: original, large, medium or small
              */
             resize?: string | null;
+        };
+        /** Body_upload_space_asset_api_v1_folio_spaces__key__assets_post */
+        Body_upload_space_asset_api_v1_folio_spaces__key__assets_post: {
+            /**
+             * File
+             * @description A PNG, JPEG, WebP or GIF image
+             */
+            file: string;
         };
         /** BuildSpecItemOut */
         BuildSpecItemOut: {
@@ -7260,6 +7511,63 @@ export interface components {
             key: string;
             /** Ok */
             ok: boolean;
+        };
+        /** BundleItemOut */
+        BundleItemOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "create" | "update" | "unchanged";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "prompt" | "skill";
+            /** Name */
+            name: string;
+            /** New Cases */
+            new_cases: number;
+            /** New Tasks */
+            new_tasks: number;
+            /** Ref */
+            ref: string;
+            /** Version */
+            version: number | null;
+        };
+        /**
+         * BundlePlanOut
+         * @description What a .radicle file brings and what importing it creates, updates or leaves as is.
+         */
+        BundlePlanOut: {
+            /** Exported At */
+            exported_at: string | null;
+            /** Files */
+            files: string[];
+            /** Imported */
+            imported: boolean;
+            /** Items */
+            items: components["schemas"]["BundleItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "prompt" | "skill";
+            /** Name */
+            name: string;
+            /** Radicle Version */
+            radicle_version: string | null;
+            /** Version */
+            version: number | null;
+            /** Warnings */
+            warnings: components["schemas"]["BundleWarningOut"][];
+        };
+        /** BundleWarningOut */
+        BundleWarningOut: {
+            /** Code */
+            code: string;
+            /** Items */
+            items: string[];
         };
         /** CalendarEventIn */
         CalendarEventIn: {
@@ -7525,6 +7833,7 @@ export interface components {
             author: string | null;
             /** Author Name */
             author_name: string | null;
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -7581,26 +7890,6 @@ export interface components {
              */
             todo: number;
         };
-        /** ChatAvailabilityOut */
-        ChatAvailabilityOut: {
-            /** Available */
-            available: boolean;
-            /**
-             * Message
-             * @description Why it is off and who can turn it on
-             */
-            message: string | null;
-        };
-        /** ChatFeedbackIn */
-        ChatFeedbackIn: {
-            /** Note */
-            note?: string | null;
-            /**
-             * Value
-             * @enum {string}
-             */
-            value: "up" | "down";
-        };
         /** ChatIn */
         ChatIn: {
             /**
@@ -7632,30 +7921,6 @@ export interface components {
              */
             role: "user" | "assistant";
         };
-        /** ChatMessageOut */
-        ChatMessageOut: {
-            /** Citations */
-            citations: components["schemas"]["CitationOut"][];
-            /** Content */
-            content: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Feedback */
-            feedback: ("up" | "down") | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "user" | "assistant";
-        };
         /** ChatOut */
         ChatOut: {
             /**
@@ -7663,23 +7928,6 @@ export interface components {
              * @description Markdown
              */
             answer: string;
-            /**
-             * Autoplay
-             * @description Start the tour right away
-             * @default false
-             */
-            autoplay: boolean;
-            /**
-             * Mode
-             * @description Who wrote it: the LLM or the guide
-             * @enum {string}
-             */
-            mode: "llm" | "guide";
-            /**
-             * Notice
-             * @description Why the LLM was not used
-             */
-            notice: string | null;
             /**
              * Sources
              * @description Guide sections it is based on
@@ -7690,76 +7938,6 @@ export interface components {
              * @description On-screen walkthrough
              */
             tour: components["schemas"]["TourStepOut"][];
-        };
-        /** ChatQuestionIn */
-        ChatQuestionIn: {
-            /**
-             * Audience
-             * @description Only docs for this audience
-             */
-            audience?: string | null;
-            /** Content */
-            content: string;
-            /**
-             * Doc Type
-             * @description Only docs of this type
-             */
-            doc_type?: string | null;
-            /**
-             * Space
-             * @description Only docs in this space
-             */
-            space?: string | null;
-        };
-        /** ChatSessionDetailOut */
-        ChatSessionDetailOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Messages */
-            messages: components["schemas"]["ChatMessageOut"][];
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ChatSessionIn */
-        ChatSessionIn: {
-            /**
-             * Title
-             * @default
-             */
-            title?: string;
-        };
-        /** ChatSessionOut */
-        ChatSessionOut: {
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Title */
-            title: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
         };
         /** ChecklistItemOut */
         ChecklistItemOut: {
@@ -7781,40 +7959,6 @@ export interface components {
         ChecklistPatch: {
             /** Checked */
             checked: boolean;
-        };
-        /** CitationOut */
-        CitationOut: {
-            /**
-             * Anchor
-             * @description The section's anchor; None for the page's start
-             */
-            anchor: string | null;
-            /**
-             * N
-             * @description The [n] the answer uses
-             */
-            n: number;
-            /**
-             * Node Id
-             * Format: uuid
-             */
-            node_id: string;
-            /**
-             * Outdated
-             * @description The doc is marked Outdated: show a warning
-             */
-            outdated: boolean;
-            /** Section */
-            section: string;
-            /** Title */
-            title: string;
-            /**
-             * Url
-             * @description Link to the page at the section
-             */
-            url: string;
-            /** Version */
-            version: number | null;
         };
         /**
          * Classification
@@ -7935,6 +8079,100 @@ export interface components {
             count: number;
             /** Value */
             value: string;
+        };
+        /**
+         * CoverCreditOut
+         * @description Unsplash's guidelines: name the photographer and Unsplash, each with its link.
+         */
+        CoverCreditOut: {
+            /** Author */
+            author: string;
+            /**
+             * Author Url
+             * @description The photographer's profile on Unsplash
+             */
+            author_url: string;
+            /**
+             * Photo Url
+             * @description The photo's page on Unsplash
+             */
+            photo_url: string;
+            /**
+             * Source Url
+             * @description Unsplash itself
+             */
+            source_url: string;
+        };
+        /** CoverIn */
+        CoverIn: {
+            /**
+             * Asset Id
+             * @description An image uploaded to this page, or to the space for its cover
+             */
+            asset_id?: string | null;
+            /**
+             * Preset
+             * @description A key from GET /folio/covers
+             */
+            preset?: string | null;
+            /**
+             * Unsplash Id
+             * @description A photo id from GET /folio/covers/unsplash
+             */
+            unsplash_id?: string | null;
+        };
+        /** CoverOptionsOut */
+        CoverOptionsOut: {
+            /**
+             * Presets
+             * @description What `cover.preset` accepts
+             */
+            presets: components["schemas"]["CoverPresetOut"][];
+            /**
+             * Unsplash
+             * @description An instance admin turned Unsplash on
+             */
+            unsplash: boolean;
+        };
+        /** CoverOut */
+        CoverOut: {
+            /**
+             * Color
+             * @description Unsplash's average color, while the photo loads
+             */
+            color: string | null;
+            /** @description Show it with every Unsplash photo */
+            credit: components["schemas"]["CoverCreditOut"] | null;
+            /**
+             * Description
+             * @description What the Unsplash photo shows
+             */
+            description: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preset" | "image" | "unsplash";
+            /**
+             * Preset
+             * @description A catalog key, e.g. gradient-lime
+             */
+            preset: string | null;
+            /**
+             * Url
+             * @description The image to show: uploaded, or hotlinked from Unsplash (ADR 0060)
+             */
+            url: string | null;
+        };
+        /** CoverPresetOut */
+        CoverPresetOut: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "color" | "gradient" | "gallery";
         };
         /** CustomFieldCreate */
         CustomFieldCreate: {
@@ -8285,6 +8523,19 @@ export interface components {
             view: {
                 [key: string]: unknown;
             };
+        };
+        /** DecideStep */
+        DecideStep: {
+            /**
+             * Approve
+             * @description True passes the gate; false sends the stage back
+             */
+            approve: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
         };
         /** DecisionIn */
         DecisionIn: {
@@ -8750,6 +9001,7 @@ export interface components {
             author: string | null;
             /** Author Name */
             author_name: string | null;
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -8928,6 +9180,40 @@ export interface components {
          * @enum {string}
          */
         FilterVisibility: "private" | "project" | "instance";
+        /** FinishStep */
+        FinishStep: {
+            /**
+             * Outcome
+             * @description The way out: its condition (when) or port. Needed when the stage has several ways out without a default
+             */
+            outcome?: string | null;
+            /**
+             * Summary
+             * @description What was delivered
+             * @default
+             */
+            summary?: string;
+        };
+        /**
+         * FlowApprovalOut
+         * @description A step that waits for the caller: a review, an approval or an answer.
+         */
+        FlowApprovalOut: {
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /**
+             * Question
+             * @description The open question, when it waits for an answer
+             */
+            question: string | null;
+            step: components["schemas"]["FlowStepOut"];
+            /** Ticket */
+            ticket: string;
+            /** Title */
+            title: string;
+        };
         /** FlowCreate */
         FlowCreate: {
             /**
@@ -9073,6 +9359,87 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
+        /** FlowQuestionOut */
+        FlowQuestionOut: {
+            /** Answer */
+            answer: string | null;
+            /** Answered At */
+            answered_at: string | null;
+            /** Answered By */
+            answered_by: string | null;
+            /** Asked At */
+            asked_at: string;
+            /** Question */
+            question: string;
+        };
+        /** FlowRunOut */
+        FlowRunOut: {
+            /** @description The current stage; null once it ends */
+            brief: components["schemas"]["FlowStageBrief"] | null;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Outcomes
+             * @description What finish_step accepts as outcome now
+             */
+            outcomes: string[];
+            /**
+             * Stage
+             * @description The current stage's key; null once the run ends
+             */
+            stage: string | null;
+            /** Started By */
+            started_by: string | null;
+            status: components["schemas"]["FlowRunStatus"];
+            /** Steps */
+            steps: components["schemas"]["FlowStepOut"][];
+            /** Ticket */
+            ticket: string;
+            /** Version */
+            version: number;
+        };
+        /** FlowRunStart */
+        FlowRunStart: {
+            /**
+             * Flow
+             * @description Slug of a flow with a published version, e.g. ship-a-feature
+             */
+            flow: string;
+        };
+        /**
+         * FlowRunStatus
+         * @enum {string}
+         */
+        FlowRunStatus: "active" | "done" | "cancelled";
+        /**
+         * FlowStageBrief
+         * @description What the current stage asks for, from the run's flow version.
+         */
+        FlowStageBrief: {
+            /** Agent */
+            agent: string | null;
+            /** Deliverable */
+            deliverable: string;
+            gate: components["schemas"]["Gate"];
+            /** Instructions */
+            instructions: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string | null;
+            /** Skills */
+            skills: string[];
+        };
         /** FlowStatusOut */
         FlowStatusOut: {
             category: components["schemas"]["StatusCategory"];
@@ -9089,6 +9456,47 @@ export interface components {
              */
             stage: string | null;
         };
+        /** FlowStepOut */
+        FlowStepOut: {
+            /** Assignee */
+            assignee: string | null;
+            /** Created At */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decision Note */
+            decision_note: string;
+            /** Finished At */
+            finished_at: string | null;
+            gate: components["schemas"]["Gate"];
+            /**
+             * Notice
+             * @description Why nobody is assigned, if so
+             */
+            notice: string;
+            /** Number */
+            number: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Questions */
+            questions: components["schemas"]["FlowQuestionOut"][];
+            /** Stage */
+            stage: string;
+            /** Stage Name */
+            stage_name: string;
+            /** Started At */
+            started_at: string | null;
+            status: components["schemas"]["FlowStepStatus"];
+            /** Summary */
+            summary: string;
+        };
+        /**
+         * FlowStepStatus
+         * @enum {string}
+         */
+        FlowStepStatus: "ready" | "running" | "asking" | "review" | "approval" | "done" | "returned" | "cancelled";
         /** FlowTransitionOut */
         FlowTransitionOut: {
             /** Allowed Resolutions */
@@ -9634,6 +10042,21 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** GlossarySuggestionsIn */
+        GlossarySuggestionsIn: {
+            /** Terms */
+            terms: components["schemas"]["GlossaryTermIn"][];
+        };
+        /** GlossarySuggestionsOut */
+        GlossarySuggestionsOut: {
+            /** Items */
+            items: components["schemas"]["GlossaryTermOut"][];
+            /**
+             * Skipped
+             * @description Terms already in the glossary, in any status
+             */
+            skipped: string[];
+        };
         /** GlossaryTermIn */
         GlossaryTermIn: {
             /** Aliases */
@@ -9915,7 +10338,7 @@ export interface components {
             id: string;
             /**
              * Type
-             * @description featured, announcement, posts, query, for_you, most_read, spaces, text, search, chat, calendar
+             * @description featured, announcement, posts, query, for_you, most_read, spaces, text, search, calendar
              */
             type: string;
             /** W */
@@ -10453,6 +10876,33 @@ export interface components {
              */
             content_md: string;
         };
+        /** LoadOut */
+        LoadOut: {
+            /** Done */
+            done: number;
+            /**
+             * Hours
+             * @description Estimated hours by hand
+             */
+            hours: number;
+            /**
+             * Minutes
+             * @description Likely minutes with agents: a wave lasts as long as its slowest ticket, a milestone the sum of its waves. null when no ticket has them
+             */
+            minutes: number | null;
+            /**
+             * Minutes Max
+             * @description The most it should take with agents
+             */
+            minutes_max: number | null;
+            /** Tickets */
+            tickets: number;
+            /**
+             * Without Minutes
+             * @description Tickets with no minutes with agents yet
+             */
+            without_minutes: number;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -10519,6 +10969,11 @@ export interface components {
             mcp_tools: string[] | null;
             /** Projects */
             projects: components["schemas"]["MeProject"][];
+            /**
+             * Timezone
+             * @description IANA name; null means the instance's time zone
+             */
+            timezone: string | null;
         };
         /** MePatch */
         MePatch: {
@@ -10528,6 +10983,11 @@ export interface components {
             display_name?: string | null;
             /** New Password */
             new_password?: string | null;
+            /**
+             * Timezone
+             * @description IANA name, such as America/Mexico_City. The web app keeps it up to date
+             */
+            timezone?: string | null;
         };
         /** MeProject */
         MeProject: {
@@ -10583,18 +11043,6 @@ export interface components {
             fields: components["schemas"]["FieldRule"][];
             /** Languages */
             languages: components["schemas"]["EntryOut"][];
-        };
-        /** MetadataSuggestionOut */
-        MetadataSuggestionOut: {
-            /** Description */
-            description: string | null;
-            /**
-             * Doc Type
-             * @description A key of the document types
-             */
-            doc_type: string | null;
-            /** Labels */
-            labels: string[];
         };
         /** MilestoneCreate */
         MilestoneCreate: {
@@ -10716,6 +11164,28 @@ export interface components {
          * @enum {string}
          */
         MilestoneStatus: "open" | "closed";
+        /** MilestoneWavesOut */
+        MilestoneWavesOut: {
+            /**
+             * Blocks
+             * @description The same, as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Current
+             * @description The first wave with work left; null when done
+             */
+            current: number | null;
+            /** Milestone */
+            milestone: string;
+            /** Project */
+            project: string;
+            total: components["schemas"]["LoadOut"];
+            /** Waves */
+            waves: components["schemas"]["WaveOut"][];
+        };
         /** MoveIn */
         MoveIn: {
             /** Area Mapping */
@@ -10757,14 +11227,6 @@ export interface components {
         NextOut: {
             /** @description null when nothing is ready to work on */
             ticket: components["schemas"]["TicketOut"] | null;
-        };
-        /** NodeAiIn */
-        NodeAiIn: {
-            /**
-             * Node Id
-             * Format: uuid
-             */
-            node_id: string;
         };
         /** NodeFromTemplateIn */
         NodeFromTemplateIn: {
@@ -10860,6 +11322,8 @@ export interface components {
             content_json: {
                 [key: string]: unknown;
             } | null;
+            /** @description Null for none */
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Created At */
@@ -10910,6 +11374,8 @@ export interface components {
         };
         /** NodePatch */
         NodePatch: {
+            /** @description A preset or an image of this page; null removes it */
+            cover?: components["schemas"]["CoverIn"] | null;
             /**
              * Cover Asset Id
              * @description null removes it
@@ -10946,6 +11412,238 @@ export interface components {
             status: "draft" | "published" | "in_review" | "verified" | "outdated";
             /** Title */
             title: string;
+        };
+        /** NoteCreate */
+        NoteCreate: {
+            /**
+             * Branch
+             * @description Git branch, e.g. fix/login-error
+             */
+            branch?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * Links
+             * @description https:// links
+             */
+            links?: string[];
+            /**
+             * Source
+             * @description What the person said, as they said it
+             */
+            source?: string | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Text
+             * @description The entry, already tidy
+             */
+            text: string;
+            /**
+             * Ticket
+             * @description Ticket key to link, e.g. PA-4
+             */
+            ticket?: string | null;
+        };
+        /** NoteImageOut */
+        NoteImageOut: {
+            /** Filename */
+            filename: string;
+            /** Height */
+            height: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Url
+             * @description Its bytes, for the entry's owner
+             */
+            url: string;
+            /** Width */
+            width: number;
+        };
+        /** NoteOut */
+        NoteOut: {
+            /** Branch */
+            branch: string | null;
+            /**
+             * Closed At
+             * @description When it was validated; null if pending
+             */
+            closed_at: string | null;
+            /** Created At */
+            created_at: string;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Images */
+            images: components["schemas"]["NoteImageOut"][];
+            /** Links */
+            links: string[];
+            /**
+             * Source
+             * @description What was said in the chat, as it was said
+             */
+            source: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Tags */
+            tags: string[];
+            /** Text */
+            text: string;
+            /** @description null when none, or you can't see it */
+            ticket: components["schemas"]["NoteTicketOut"] | null;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * NotePatch
+         * @description Only the fields you send change; null clears due_date, ticket or branch.
+         */
+        NotePatch: {
+            /** Branch */
+            branch?: string | null;
+            /**
+             * Due Date
+             * @description A new date postpones it
+             */
+            due_date?: string | null;
+            /** Links */
+            links?: string[] | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Text */
+            text?: string | null;
+            /** Ticket */
+            ticket?: string | null;
+        };
+        /** NoteStart */
+        NoteStart: {
+            /**
+             * Area
+             * @description Required by tasks and bugs
+             */
+            area?: string | null;
+            /**
+             * Branch
+             * @description The branch you will work on
+             */
+            branch?: string | null;
+            /**
+             * Project
+             * @description Project key. With it, an entry without ticket gets one
+             */
+            project?: string | null;
+            /**
+             * Type
+             * @default task
+             * @enum {string}
+             */
+            type?: "task" | "bug" | "draft";
+        };
+        /** NoteTicketOut */
+        NoteTicketOut: {
+            /**
+             * Category
+             * @description todo, in_progress or done
+             */
+            category: string;
+            /** Key */
+            key: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
+        /** NotebookCounts */
+        NotebookCounts: {
+            /** Closed */
+            closed: number;
+            /** Pending */
+            pending: number;
+        };
+        /** NotebookDayOut */
+        NotebookDayOut: {
+            /** Closed */
+            closed: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
+        /** NotebookPageOut */
+        NotebookPageOut: {
+            counts: components["schemas"]["NotebookCounts"];
+            /** Items */
+            items: components["schemas"]["NoteOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /**
+         * NotebookSummaryOut
+         * @description Where you left off, counted from your notebook's dates in your time zone.
+         */
+        NotebookSummaryOut: {
+            /**
+             * Blocks
+             * @description The same, as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Closed By Day
+             * @description The last 7 days, today last
+             */
+            closed_by_day: components["schemas"]["NotebookDayOut"][];
+            /** Closed Yesterday */
+            closed_yesterday: number;
+            /**
+             * Date
+             * Format: date
+             * @description Today, in your time zone
+             */
+            date: string;
+            /** Due Today */
+            due_today: components["schemas"]["NoteOut"][];
+            /**
+             * Focus
+             * @description What matters most: started, late, due soonest
+             */
+            focus: components["schemas"]["NoteOut"][];
+            /**
+             * Late
+             * @description Pending with a due date before today
+             */
+            late: components["schemas"]["NoteOut"][];
+            /**
+             * Left Yesterday
+             * @description Written yesterday, still pending
+             */
+            left_yesterday: components["schemas"]["NoteOut"][];
+            /** Pending */
+            pending: number;
+        };
+        /** NotesCreate */
+        NotesCreate: {
+            /** Entries */
+            entries: components["schemas"]["NoteCreate"][];
+        };
+        /** NotesOut */
+        NotesOut: {
+            /** Items */
+            items: components["schemas"]["NoteOut"][];
         };
         /** NoticeRoute */
         NoticeRoute: {
@@ -11119,13 +11817,6 @@ export interface components {
         Page_BoardOut_: {
             /** Items */
             items: components["schemas"]["BoardOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** Page[ChatSessionOut] */
-        Page_ChatSessionOut_: {
-            /** Items */
-            items: components["schemas"]["ChatSessionOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -11353,13 +12044,6 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[UnansweredOut] */
-        Page_UnansweredOut_: {
-            /** Items */
-            items: components["schemas"]["UnansweredOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[UserOut] */
         Page_UserOut_: {
             /** Items */
@@ -11420,6 +12104,99 @@ export interface components {
             viewer?: {
                 [key: string]: boolean;
             };
+        };
+        /** PlanningMilestone */
+        PlanningMilestone: {
+            /** Done */
+            done: number;
+            /**
+             * End Date
+             * @description Target date, else the forecast, else the last date among its tickets
+             */
+            end_date: string | null;
+            /** Forecast Date */
+            forecast_date: string | null;
+            /** Name */
+            name: string;
+            /** Percent By Count */
+            percent_by_count: number;
+            /** Percent By Hours */
+            percent_by_hours: number;
+            /** Project Key */
+            project_key: string;
+            /**
+             * Start Date
+             * Format: date
+             * @description First start or due date among its tickets you can see; the day it was created when none has dates
+             */
+            start_date: string;
+            /**
+             * State
+             * @description on_track, at_risk, no_forecast or done
+             */
+            state: string;
+            status: components["schemas"]["MilestoneStatus"];
+            /** Target Date */
+            target_date: string | null;
+            /** Tickets */
+            tickets: number;
+        };
+        /** PlanningOut */
+        PlanningOut: {
+            /**
+             * Milestones
+             * @description By project, open before closed, soonest target first
+             */
+            milestones: components["schemas"]["PlanningMilestone"][];
+            /**
+             * Projects
+             * @description The projects shown: the ones you asked for that you can see, or all yours
+             */
+            projects: components["schemas"]["PlanningProject"][];
+            /**
+             * Sprints
+             * @description Active first, then future by start date
+             */
+            sprints: components["schemas"]["PlanningSprint"][];
+        };
+        /** PlanningProject */
+        PlanningProject: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** PlanningSprint */
+        PlanningSprint: {
+            /** Board Id */
+            board_id: string;
+            /** Board Name */
+            board_name: string;
+            /** Done Count */
+            done_count: number;
+            /** End Date */
+            end_date: string | null;
+            /** Estimate Hours */
+            estimate_hours: number;
+            /** Goal */
+            goal: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Project Key */
+            project_key: string;
+            /** Remaining Hours */
+            remaining_hours: number;
+            /** Start Date */
+            start_date: string | null;
+            /** @description active or future */
+            state: components["schemas"]["SprintState"];
+            /**
+             * Ticket Count
+             * @description Tickets you can see
+             */
+            ticket_count: number;
         };
         /** PluginBlockField */
         PluginBlockField: {
@@ -11754,8 +12531,15 @@ export interface components {
             /** Statuses */
             statuses: string[];
             /**
+             * Tag Descriptions
+             * @description What each catalog tag means, by tag
+             */
+            tag_descriptions: {
+                [key: string]: string;
+            };
+            /**
              * Tags
-             * @description Most used tags first
+             * @description The tag catalog's, then the most used
              */
             tags: string[];
         };
@@ -11973,6 +12757,7 @@ export interface components {
             content_json: {
                 [key: string]: unknown;
             };
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Icon */
@@ -12004,6 +12789,7 @@ export interface components {
         };
         /** PublicSpaceOut */
         PublicSpaceOut: {
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -12251,37 +13037,6 @@ export interface components {
              * @description Hides the page and its children
              */
             view?: components["schemas"]["GranteeIO"][];
-        };
-        /** RewriteIn */
-        RewriteIn: {
-            /**
-             * Language
-             * @description Only for translate, e.g. English
-             */
-            language?: string | null;
-            /**
-             * Mode
-             * @enum {string}
-             */
-            mode: "clearer" | "shorter" | "formal" | "translate";
-            /**
-             * Node Id
-             * Format: uuid
-             */
-            node_id: string;
-            /**
-             * Text
-             * @description The selected passage, in Markdown
-             */
-            text: string;
-        };
-        /** RewriteOut */
-        RewriteOut: {
-            /**
-             * Text
-             * @description The proposed passage; nothing changes until you accept it
-             */
-            text: string;
         };
         /** RuleConf */
         RuleConf: {
@@ -12636,11 +13391,6 @@ export interface components {
             top_pages: components["schemas"]["TopPageOut"][];
             /** Top Spaces */
             top_spaces: components["schemas"]["SpaceActivityOut"][];
-            /**
-             * Unanswered
-             * @description Chat questions the docs didn't answer
-             */
-            unanswered: components["schemas"]["UnansweredQuestionOut"][];
             /** Views */
             views: number;
         };
@@ -12930,11 +13680,8 @@ export interface components {
         };
         /** SpaceOut */
         SpaceOut: {
-            /**
-             * Ai Enabled
-             * @description False when the space admin turned the editor AI off
-             */
-            ai_enabled: boolean;
+            /** @description Shown on the Start here card; null for none */
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Created At */
@@ -13018,11 +13765,8 @@ export interface components {
         };
         /** SpacePatch */
         SpacePatch: {
-            /**
-             * Ai Enabled
-             * @description Turn the editor AI on or off
-             */
-            ai_enabled?: boolean | null;
+            /** @description Space admins; null removes it */
+            cover?: components["schemas"]["CoverIn"] | null;
             /** Description */
             description?: string | null;
             /**
@@ -13483,14 +14227,6 @@ export interface components {
              */
             version: number | null;
         };
-        /** SummaryOut */
-        SummaryOut: {
-            /**
-             * Summary
-             * @description Markdown bullets; insert it as a block if you want
-             */
-            summary: string;
-        };
         /**
          * Swimlane
          * @enum {string}
@@ -13519,6 +14255,156 @@ export interface components {
          * @enum {string}
          */
         SyncStatus: "pending" | "running" | "succeeded" | "failed";
+        /** TagCatalogEntryOut */
+        TagCatalogEntryOut: {
+            /**
+             * Checked
+             * @description Per rule: Radicle checks it (an RQL condition like estimate_hours <= 4); the others are for people and agents to judge
+             */
+            checked: boolean[];
+            /** Description */
+            description: string;
+            /**
+             * Rules
+             * @description When a ticket takes the tag
+             */
+            rules: string[];
+            /**
+             * Source
+             * @description template: it comes from the template and is edited there
+             * @enum {string}
+             */
+            source: "template" | "project";
+            /** Tag */
+            tag: string;
+            /**
+             * Tickets
+             * @description Live tickets with this tag that you can see
+             */
+            tickets: number;
+        };
+        /** TagCatalogOut */
+        TagCatalogOut: {
+            /**
+             * Entries
+             * @description The template's and the project's
+             */
+            entries: components["schemas"]["TagCatalogEntryOut"][];
+            /**
+             * Own
+             * @description Only the project's entries, as PUT takes them
+             */
+            own: components["schemas"]["TagEntry"][];
+            /** Project */
+            project: string;
+            /**
+             * Template
+             * @description Template the catalog inherits from, if linked
+             */
+            template: string | null;
+        };
+        /** TagCatalogPut */
+        TagCatalogPut: {
+            /**
+             * Entries
+             * @description [{"tag", "description", "rules"}]
+             */
+            entries: components["schemas"]["TagEntry"][];
+            /**
+             * Mode
+             * @description replace the project's entries, or merge: same tag updates, new ones add
+             * @default replace
+             * @enum {string}
+             */
+            mode?: "replace" | "merge";
+        };
+        /** TagCheckOut */
+        TagCheckOut: {
+            /** Description */
+            description: string;
+            /** Rules */
+            rules: components["schemas"]["TagRuleCheckOut"][];
+            /**
+             * Suggested
+             * @description It has checked rules and every one holds
+             */
+            suggested: boolean;
+            /** Tag */
+            tag: string;
+        };
+        /**
+         * TagDraft
+         * @description The ticket being written or edited; only what the rules can look at.
+         */
+        TagDraft: {
+            /** Area */
+            area?: string | null;
+            /**
+             * Description Md
+             * @default
+             */
+            description_md?: string;
+            /** Estimate Hours */
+            estimate_hours?: number | null;
+            priority?: components["schemas"]["Priority"] | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Title
+             * @default
+             */
+            title?: string;
+            type?: components["schemas"]["TicketType"] | null;
+        };
+        /**
+         * TagEntry
+         * @description One catalog entry, exactly as it is imported and exported.
+         */
+        TagEntry: {
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Rules
+             * @description When a ticket takes the tag
+             */
+            rules?: string[];
+            /**
+             * Tag
+             * @description Like a ticket tag: lowercase letters, digits, - or _
+             */
+            tag: string;
+        };
+        /** TagRuleCheckOut */
+        TagRuleCheckOut: {
+            /**
+             * Checked
+             * @description An RQL condition Radicle evaluates
+             */
+            checked: boolean;
+            /**
+             * Holds
+             * @description null: not checked, or the ticket lacks that field
+             */
+            holds: boolean | null;
+            /** Text */
+            text: string;
+        };
+        /** TagSuggestOut */
+        TagSuggestOut: {
+            /**
+             * Suggested
+             * @description Suggested tags the ticket does not have yet
+             */
+            suggested: string[];
+            /**
+             * Tags
+             * @description Every catalog tag, in catalog order
+             */
+            tags: components["schemas"]["TagCheckOut"][];
+        };
         /** TemplateConfig */
         TemplateConfig: {
             /** Areas */
@@ -13528,6 +14414,11 @@ export interface components {
             /** Screens */
             screens?: components["schemas"]["ScreenConf"][];
             settings?: components["schemas"]["SettingsConf"];
+            /**
+             * Tag Catalog
+             * @description What each tag means and when it goes (RAD-200)
+             */
+            tag_catalog?: components["schemas"]["TagEntry"][];
             /** Tags */
             tags?: string[];
             /** Workflows */
@@ -13637,6 +14528,16 @@ export interface components {
         /** TicketCreate */
         TicketCreate: {
             /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes?: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max?: number | null;
+            /**
              * Area
              * @description Area name; required for task and bug
              */
@@ -13682,6 +14583,11 @@ export interface components {
             /** Title */
             title: string;
             type: components["schemas"]["TicketType"];
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave?: number | null;
         };
         /** TicketDocOut */
         TicketDocOut: {
@@ -13746,6 +14652,16 @@ export interface components {
         };
         /** TicketOut */
         TicketOut: {
+            /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max: number | null;
             /** Area */
             area: string | null;
             assignee: components["schemas"]["UserRef"] | null;
@@ -13852,12 +14768,27 @@ export interface components {
             voted_by_me: boolean;
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave: number | null;
         };
         /**
          * TicketPatch
          * @description Only the fields you send change; null clears a field.
          */
         TicketPatch: {
+            /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes?: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max?: number | null;
             /** Area */
             area?: string | null;
             /** Assignee */
@@ -13918,6 +14849,11 @@ export interface components {
             tags?: string[] | null;
             /** Title */
             title?: string | null;
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave?: number | null;
         };
         /**
          * TicketRef
@@ -14392,30 +15328,59 @@ export interface components {
             area?: string | null;
             type: components["schemas"]["TicketType"];
         };
-        /** UnansweredOut */
-        UnansweredOut: {
-            /** Answer */
-            answer: string;
+        /** UnsplashPhotoOut */
+        UnsplashPhotoOut: {
+            /** Author */
+            author: string;
+            /** Author Url */
+            author_url: string;
+            /** Color */
+            color: string | null;
+            /** Description */
+            description: string;
             /**
-             * Asked At
-             * Format: date-time
+             * Id
+             * @description Send it as `cover.unsplash_id`
              */
-            asked_at: string;
-            /** Feedback */
-            feedback: ("up" | "down") | null;
-            /** Feedback Note */
-            feedback_note: string | null;
-            /** Question */
-            question: string;
+            id: string;
+            /**
+             * Thumb Url
+             * @description Hotlinked from Unsplash, for the picker
+             */
+            thumb_url: string;
         };
-        /** UnansweredQuestionOut */
-        UnansweredQuestionOut: {
-            /** Asked At */
-            asked_at: string;
-            /** Feedback */
-            feedback: string | null;
-            /** Question */
-            question: string;
+        /** UnsplashResultsOut */
+        UnsplashResultsOut: {
+            /** Items */
+            items: components["schemas"]["UnsplashPhotoOut"][];
+        };
+        /** UnsplashSettingsIn */
+        UnsplashSettingsIn: {
+            /**
+             * Access Key
+             * @description Write only; an empty string turns it off
+             */
+            access_key?: string | null;
+            /** App Name */
+            app_name?: string | null;
+        };
+        /** UnsplashSettingsOut */
+        UnsplashSettingsOut: {
+            /**
+             * App Name
+             * @description The app's name on Unsplash, for the credit links
+             */
+            app_name: string;
+            /**
+             * Enabled
+             * @description Docs can search Unsplash for covers
+             */
+            enabled: boolean;
+            /**
+             * Has Key
+             * @description The key is stored encrypted and never shown
+             */
+            has_key: boolean;
         };
         /** UserCreate */
         UserCreate: {
@@ -14672,6 +15637,52 @@ export interface components {
         WatchOut: {
             /** Watching */
             watching: boolean;
+        };
+        /** WaveOut */
+        WaveOut: {
+            /** Current */
+            current: boolean;
+            load: components["schemas"]["LoadOut"];
+            /** Tickets */
+            tickets: components["schemas"]["WaveTicketOut"][];
+            /** Wave */
+            wave: number;
+        };
+        /** WaveTicketOut */
+        WaveTicketOut: {
+            assignee: components["schemas"]["UserRef"] | null;
+            /**
+             * Blocked By
+             * @description Tickets of the milestone that block it
+             */
+            blocked_by: string[];
+            /**
+             * Early
+             * @description Blockers that are not in an earlier wave
+             */
+            early: string[];
+            /** Hours */
+            hours: number | null;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Minutes Max */
+            minutes_max: number | null;
+            /**
+             * Moved
+             * @description Someone moved it to this wave; its links did not
+             */
+            moved: boolean;
+            status: components["schemas"]["StatusRef"];
+            /** Title */
+            title: string;
+            type: components["schemas"]["TicketType"];
+            /**
+             * Version
+             * @description Send it when you move the ticket
+             */
+            version: number;
         };
         /** WebhookCreatedOut */
         WebhookCreatedOut: {
@@ -15014,152 +16025,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_ai_api_v1_admin_ai_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiSettingsOut"];
-                };
-            };
-        };
-    };
-    put_ai_api_v1_admin_ai_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AiSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiSettingsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_ai_api_v1_admin_ai_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiTestOut"];
-                };
-            };
-        };
-    };
-    get_assistant_api_v1_admin_assistant_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSettingsOut"];
-                };
-            };
-        };
-    };
-    put_assistant_api_v1_admin_assistant_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssistantSettingsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantSettingsOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    test_assistant_api_v1_admin_assistant_test_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssistantTestOut"];
-                };
-            };
-        };
-    };
     list_models_api_v1_admin_embeddings_get: {
         parameters: {
             query?: never;
@@ -15655,6 +16520,59 @@ export interface operations {
             };
         };
     };
+    get_unsplash_api_v1_admin_unsplash_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashSettingsOut"];
+                };
+            };
+        };
+    };
+    put_unsplash_api_v1_admin_unsplash_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsplashSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_agents_api_v1_agents_get: {
         parameters: {
             query?: never;
@@ -15761,6 +16679,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_agent_bundle_api_v1_agents__handle__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
@@ -16085,6 +17034,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromptVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_prompt_bundle_api_v1_agents__handle__prompt_bundle_get: {
+        parameters: {
+            query?: {
+                /** @description Another version than the default */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
@@ -17127,6 +18110,72 @@ export interface operations {
             };
         };
     };
+    import_bundle_api_v1_bundles_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_bundle_api_v1_bundles_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundlePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_bundle_api_v1_bundles_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_bundle_api_v1_bundles_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundlePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_comment_api_v1_comments__comment_id__delete: {
         parameters: {
             query?: never;
@@ -17662,6 +18711,26 @@ export interface operations {
             };
         };
     };
+    list_flow_approvals_api_v1_flow_approvals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowApprovalOut"][];
+                };
+            };
+        };
+    };
     list_flows_api_v1_flows_get: {
         parameters: {
             query?: {
@@ -17927,37 +18996,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioTaskOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unanswered_questions_api_v1_folio_admin_chat_unanswered_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_UnansweredOut_"];
                 };
             };
             /** @description Validation Error */
@@ -18301,137 +19339,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntryOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ai_availability_api_v1_folio_ai_availability_get: {
-        parameters: {
-            query: {
-                /** @description The space key */
-                space: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AiAvailabilityOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ai_rewrite_api_v1_folio_ai_rewrite_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RewriteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RewriteOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ai_suggest_metadata_api_v1_folio_ai_suggest_metadata_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NodeAiIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MetadataSuggestionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ai_summarize_api_v1_folio_ai_summarize_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NodeAiIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
             /** @description Validation Error */
@@ -18932,192 +19839,6 @@ export interface operations {
             };
         };
     };
-    chat_availability_api_v1_folio_chat_availability_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatAvailabilityOut"];
-                };
-            };
-        };
-    };
-    give_chat_feedback_api_v1_folio_chat_messages__message_id__feedback_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                message_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatFeedbackIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatMessageOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_chat_sessions_api_v1_folio_chat_sessions_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_ChatSessionOut_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_chat_session_api_v1_folio_chat_sessions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatSessionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatSessionOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_chat_session_api_v1_folio_chat_sessions__session_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatSessionDetailOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ask_in_chat_session_api_v1_folio_chat_sessions__session_id__messages_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                session_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatQuestionIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                    "text/event-stream": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     delete_comment_api_v1_folio_comments__comment_id__delete: {
         parameters: {
             query?: never;
@@ -19231,6 +19952,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cover_options_api_v1_folio_covers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverOptionsOut"];
+                };
+            };
+        };
+    };
+    search_unsplash_api_v1_folio_covers_unsplash_get: {
+        parameters: {
+            query: {
+                /** @description What to look for, e.g. mountains */
+                q: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashResultsOut"];
                 };
             };
             /** @description Validation Error */
@@ -19659,7 +20433,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GlossarySuggestionsIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {
@@ -19667,7 +20445,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GlossaryTermsOut"];
+                    "application/json": components["schemas"]["GlossarySuggestionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -22123,6 +22910,41 @@ export interface operations {
             };
         };
     };
+    upload_space_asset_api_v1_folio_spaces__key__assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_space_asset_api_v1_folio_spaces__key__assets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_decisions_api_v1_folio_spaces__key__decisions_get: {
         parameters: {
             query?: {
@@ -23581,6 +24403,394 @@ export interface operations {
             };
         };
     };
+    list_notebook_api_v1_me_notebook_get: {
+        parameters: {
+            query?: {
+                page?: "pending" | "closed";
+                /** @description Pending only */
+                order?: "due" | "added";
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_entries_api_v1_me_notebook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_me_notebook_summary_get: {
+        parameters: {
+            query?: {
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_entry_api_v1_me_notebook__entry_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_entry_api_v1_me_notebook__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_entry_api_v1_me_notebook__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_entry_api_v1_me_notebook__entry_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_image_api_v1_me_notebook__entry_id__images_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_image_api_v1_me_notebook__entry_id__images_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_image_api_v1_me_notebook__entry_id__images__image_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_image_api_v1_me_notebook__entry_id__images__image_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_entry_api_v1_me_notebook__entry_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_entry_api_v1_me_notebook__entry_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_preferences_api_v1_me_notification_preferences_get: {
         parameters: {
             query?: never;
@@ -23845,6 +25055,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_planning_api_v1_planning_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated project keys, like RAD,VG. Leave it out for all yours. */
+                projects?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -24943,6 +26185,40 @@ export interface operations {
             };
         };
     };
+    get_milestone_waves_api_v1_projects__key__milestones__name__waves_get: {
+        parameters: {
+            query?: {
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestoneWavesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_permissions_api_v1_projects__key__permissions_get: {
         parameters: {
             query?: never;
@@ -25396,6 +26672,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tag_catalog_api_v1_projects__key__tag_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_tag_catalog_api_v1_projects__key__tag_catalog_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagCatalogPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_tags_api_v1_projects__key__tag_catalog_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagSuggestOut"];
                 };
             };
             /** @description Validation Error */
@@ -25988,6 +27365,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_skill_bundle_api_v1_skills__slug__bundle_get: {
+        parameters: {
+            query?: {
+                /** @description Another version than the default */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
@@ -27208,6 +28619,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_human_api_v1_tickets__key__flow_run_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerHuman"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_human_api_v1_tickets__key__flow_run_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskHuman"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_flow_step_api_v1_tickets__key__flow_run_decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_flow_step_api_v1_tickets__key__flow_run_start_step_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_flow_runs_api_v1_tickets__key__flow_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_flow_run_api_v1_tickets__key__flow_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowRunStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
                 };
             };
             /** @description Validation Error */

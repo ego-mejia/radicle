@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '../../../../lib/format';
+import { formatDay } from '../../../../lib/format';
 import {
   fetchDecisions,
   sectionKeys,
@@ -146,9 +146,7 @@ export function DecisionsTable({ space, filters, onFiltersChange }: Props) {
                     </S.Status>
                   </td>
                   <td>{d.replaces ? <S.Number>{number(d.replaces)}</S.Number> : '—'}</td>
-                  <S.Muted as="td">
-                    {d.published_at ? formatDate(d.published_at.slice(0, 10)) : ''}
-                  </S.Muted>
+                  <S.Muted as="td">{formatDay(d.published_at)}</S.Muted>
                 </tr>
               ))}
             </tbody>

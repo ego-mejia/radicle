@@ -30,6 +30,13 @@ from radicle.docket.db.models.discussion import (
 )
 from radicle.docket.db.models.fields import CustomFieldDefinition, CustomFieldType
 from radicle.docket.db.models.filters import FilterVisibility, SavedFilter, UserPreferences
+from radicle.docket.db.models.flow_runs import (
+    OPEN_STEPS,
+    FlowRun,
+    FlowRunStatus,
+    FlowStep,
+    FlowStepStatus,
+)
 from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
 from radicle.docket.db.models.inbox import (
     Captcha,
@@ -38,6 +45,7 @@ from radicle.docket.db.models.inbox import (
     UsedChallenge,
 )
 from radicle.docket.db.models.metrics import DailyStatusCount, TicketStatusPeriod
+from radicle.docket.db.models.notebook import NotebookEntry
 from radicle.docket.db.models.projects import (
     Area,
     BlockedPolicy,
@@ -95,6 +103,7 @@ from radicle.platform.db.models.users import ApiToken, Session, User, UserKind
 
 __all__ = [
     "LINK_LABELS",
+    "OPEN_STEPS",
     "PRIORITY_ORDER",
     "AgentProfile",
     "AgentTask",
@@ -120,6 +129,10 @@ __all__ = [
     "EventType",
     "FilterVisibility",
     "Flow",
+    "FlowRun",
+    "FlowRunStatus",
+    "FlowStep",
+    "FlowStepStatus",
     "FlowVersion",
     "FlowVersionStatus",
     "Group",
@@ -133,6 +146,7 @@ __all__ = [
     "Mention",
     "Milestone",
     "MilestoneStatus",
+    "NotebookEntry",
     "Origin",
     "Priority",
     "Project",

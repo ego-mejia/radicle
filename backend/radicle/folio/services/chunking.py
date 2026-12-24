@@ -58,6 +58,7 @@ def _block_text(node: Node) -> str:
         "pageList",
         "ticketTable",
         "ticketProgress",
+        "milestoneWaves",
     ):
         return ""
     if node["type"] in ("visual", "diagram", "formula", "chart", "timeline"):

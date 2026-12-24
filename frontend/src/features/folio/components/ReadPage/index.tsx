@@ -7,8 +7,7 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
-import { formatDate } from '../../../../lib/format';
-import { assetUrl } from '../../../../services/api/folio';
+import { formatDay } from '../../../../lib/format';
 import { useCitedSection } from '../../hooks/useCitedSection';
 import { useCommentHighlights } from '../../hooks/useCommentHighlights';
 import { useComments } from '../../hooks/useComments';
@@ -30,7 +29,7 @@ import { StalePageSuggestion } from '../StalePageSuggestion';
 import { PageSocial } from '../PageSocial';
 import { PagePager } from '../PagePager';
 import { PageToc } from '../PageToc';
-import { RootsArt } from '../RootsArt';
+import { CoverArt } from '../CoverArt';
 import { SelectionComment } from '../SelectionComment';
 import * as S from './style';
 import { usePage } from '../../hooks/usePage';
@@ -202,9 +201,11 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
         </Suspense>
       )}
 
-      <S.Cover $image={n.cover_asset_id ? assetUrl(n.cover_asset_id) : null} aria-hidden>
-        {!n.cover_asset_id && <RootsArt />}
-      </S.Cover>
+      {n.cover && (
+        <S.Cover>
+          <CoverArt cover={n.cover} />
+        </S.Cover>
+      )}
 
       <S.Layout>
         <S.Article>
@@ -220,7 +221,7 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
             {owner && <Avatar handle={owner} size={36} />}
             <span>
               {owner && <strong>@{owner}</strong>}
-              {n.published_at && <> · {formatDate(n.published_at.slice(0, 10))}</>}
+              {n.published_at && <> · {formatDay(n.published_at)}</>}
               {' · '}
               {t('folio.reader.minutes', { count: readingMinutes(page.content) })}
               {page.author && page.author !== owner && (

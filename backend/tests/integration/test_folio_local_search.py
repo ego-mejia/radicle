@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, update
+from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioChunk
@@ -61,11 +61,15 @@ async def _search(client: AsyncClient, team: Team, **params: str) -> list[dict]:
 
 
 async def test_publishing_embeds_with_the_local_model(
-    db: AsyncSession, docs: dict[str, str]
+    client: AsyncClient, db: AsyncSession, team: Team, docs: dict[str, str]
 ) -> None:
     rows = list(await db.scalars(select(FolioChunk).where(FolioChunk.node_id == docs["Facturas"])))
     assert rows and all(c.embedding_model == SMALL and c.embedding_dims == DIMS for c in rows)
     assert rows[0].metadata_["project"] == "PA"
+    index = text("SELECT count(*) FROM pg_indexes WHERE indexname = :name")
+    assert await db.scalar(index, {"name": f"ix_folio_chunks_embedding_{DIMS}"}) == 1
+    [both, *_] = await _search(client, team, q="factura vencida")
+    assert both["title"] == "Facturas" and sorted(both["matched_by"]) == ["semantic", "text"]
 
 
 async def test_semantic_search_filters_by_project_and_model(
@@ -77,7 +81,7 @@ async def test_semantic_search_filters_by_project_and_model(
     assert [h["title"] for h in hits] == ["Facturas"]  # the garden doc has no project
 
     # Vectors another model made are never compared with this one's.
-    await db.execute(update(FolioChunk).values(embedding_model="provider:old"))
+    await db.execute(update(FolioChunk).values(embedding_model="another-model"))
     assert await _search(client, team, q="factura", mode="semantic") == []
 
 

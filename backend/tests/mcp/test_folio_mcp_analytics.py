@@ -42,7 +42,6 @@ async def test_acceptance_an_agent_sees_what_people_do_not_find(
         gaps = payload(await folio.call_tool("get_search_gaps", {"days": 7}))
         stats = payload(await folio.call_tool("get_page_analytics", {"id": page}))
     assert [(g["query"], g["times"]) for g in gaps["no_results"]] == [("vpn", 2), ("onboarding", 1)]
-    assert gaps["unanswered"] == []
     assert stats["views"] == 1 and stats["unique_readers"] == 1
 
 

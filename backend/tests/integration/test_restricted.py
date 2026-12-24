@@ -170,6 +170,8 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/tickets/{key}/transitions": ["/tickets/PA-1/transitions"],
     "/api/v1/tickets/{key}/voters": ["/tickets/PA-1/voters"],
     "/api/v1/tickets/{key}/worklogs": ["/tickets/PA-1/worklogs"],
+    "/api/v1/tickets/{key}/flow-runs": ["/tickets/PA-1/flow-runs"],
+    "/api/v1/flow-approvals": ["/flow-approvals"],
     "/api/v1/attachments/{attachment_id}/content": [],  # 404 check below
     "/api/v1/boards/{board_id}": ["/boards/{main}"],
     "/api/v1/boards/{board_id}/backlog": ["/boards/{scrum}/backlog"],
@@ -183,6 +185,8 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/sprints/{sprint_id}": ["/sprints/{sprint}"],
     "/api/v1/sprints/{sprint_id}/report": ["/sprints/{sprint}/report"],
     "/api/v1/projects/{key}/timeline": ["/projects/PA/timeline"],
+    "/api/v1/planning": ["/planning", "/planning?projects=PA"],
+    "/api/v1/projects/{key}/milestones/{name}/waves": ["/projects/PA/milestones/V1/waves"],
     "/api/v1/projects/{key}/dashboard": ["/projects/PA/dashboard"],
     "/api/v1/dashboards": ["/dashboards"],
     "/api/v1/dashboards/{dashboard_id}": ["/dashboards/{dashboard}"],
@@ -204,6 +208,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/milestones": ["/projects/PA/milestones"],
     "/api/v1/projects/{key}/context": ["/projects/PA/context"],
     "/api/v1/projects/{key}/repos": ["/projects/PA/repos"],
+    "/api/v1/projects/{key}/tag-catalog": ["/projects/PA/tag-catalog"],
     "/api/v1/projects/{key}/milestones/{name}": ["/projects/PA/milestones/V1"],
     "/api/v1/projects/{key}/milestones/{name}/recap": ["/projects/PA/milestones/V1/recap"],
     "/api/v1/filters": ["/filters"],
@@ -233,6 +238,12 @@ EXEMPT = {
     "/api/v1/me/notifications/stream",
     "/api/v1/me/notification-preferences",
     "/api/v1/me/tokens",
+    # Only your own notebook; a linked ticket you can no longer see drops out of it:
+    # test_notebook_changes.py and test_notebook_summary.py.
+    "/api/v1/me/notebook",
+    "/api/v1/me/notebook/{entry_id}",
+    "/api/v1/me/notebook/summary",
+    "/api/v1/me/notebook/{entry_id}/images/{image_id}",
     "/api/v1/users",
     "/api/v1/users/{handle}",
     "/api/v1/users/{handle}/tokens",
@@ -243,6 +254,10 @@ EXEMPT = {
     "/api/v1/agents/{handle}/eval-cases",
     "/api/v1/agents/{handle}/folder",
     "/api/v1/agents/{handle}/folder.zip",
+    # .radicle files (ADR 0054): agents, prompts and skills, never ticket content.
+    "/api/v1/agents/{handle}/bundle",
+    "/api/v1/agents/{handle}/prompt/bundle",
+    "/api/v1/skills/{slug}/bundle",
     # Flows are a project's process (stages, gates, edges), never ticket content.
     "/api/v1/flows",
     "/api/v1/flows/{slug}",
@@ -278,9 +293,8 @@ EXEMPT = {
     "/api/v1/admin/settings",
     "/api/v1/audit",
     "/api/v1/audit.csv",
-    "/api/v1/admin/assistant",
-    "/api/v1/admin/ai",
     "/api/v1/admin/plugins",  # manifests, for instance admins (ADR 0043)
+    "/api/v1/admin/unsplash",  # instance admins, never the key (test_unsplash.py)
     # Instance admins only (test_webhooks_api.py); deliveries carry ids and titles, never
     # ticket or page content.
     "/api/v1/webhooks",
@@ -329,12 +343,7 @@ EXEMPT = {
     "/api/v1/folio/page-list",
     "/api/v1/folio/spaces/{key}/specs",
     "/api/v1/folio/spaces/{key}/decisions",
-    "/api/v1/folio/ai/availability",
     "/api/v1/folio/glossary",
-    "/api/v1/folio/chat/availability",
-    "/api/v1/folio/chat/sessions",
-    "/api/v1/folio/chat/sessions/{session_id}",
-    "/api/v1/folio/admin/chat/unanswered",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
     "/api/v1/folio/templates/{template_id}",
@@ -363,6 +372,10 @@ EXEMPT = {
     "/api/v1/folio/calendars/{calendar_id}",
     "/api/v1/folio/calendars/{calendar_id}/events",
     "/api/v1/folio/plugin-blocks",
+    # The cover catalog, the same for everyone (RAD-186): test_folio_covers.py.
+    "/api/v1/folio/covers",
+    # Photos from Unsplash, never Docs or Docket content: test_folio_unsplash_covers.py.
+    "/api/v1/folio/covers/unsplash",
     # Folio pages hold no Docket tickets beyond a key (ticket chips aren't resolved there).
     "/api/v1/folio/public-links",
     # Without an account, by token: no Docket data at all; test_folio_public_links_api.py
@@ -413,6 +426,7 @@ async def test_nothing_leaks_through_get_routes(
         "/tickets/PA-2/history",
         "/tickets/PA-2/links",
         "/tickets/PA-2/attachments",
+        "/tickets/PA-2/flow-runs",
         f"/attachments/{world['attachment']}/content",
         "/folio/links?ticket=PA-2",
     ):
@@ -551,6 +565,7 @@ READ_TOOLS = {
     "list_projects": {},
     "get_project": {"project": "PA"},
     "get_project_context": {"project": "PA"},
+    "get_tag_catalog": {"project": "PA", "ticket": "PA-1"},
     "whoami": {},
     "list_filters": {},
     "run_filter": {"name": "Todo"},
@@ -559,6 +574,8 @@ READ_TOOLS = {
     "list_sprints": {"board": "{scrum}"},
     "get_sprint": {"sprint": "{sprint}"},
     "get_milestone_progress": {"project": "PA", "milestone": "V1"},
+    "get_milestone_waves": {"project": "PA", "milestone": "V1"},
+    "get_planning": {"projects": ["PA"]},
     "get_report": {"type": "time", "project": "PA"},
     "next_ticket": {"project": "PA"},
     "list_inbox": {"project": "PA"},
@@ -566,11 +583,15 @@ READ_TOOLS = {
     "get_prompt": {"agent": "agent-backend"},
     "list_agent_tasks": {"agent": "agent-backend"},
     "export_agent": {"agent": "agent-backend"},
+    "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
+    "get_flow_run": {"key": "PA-1"},
     "list_view_blocks": {},
+    "list_notes": {},
+    "get_notebook_summary": {},
     "get_skill": {"slug": "nope"},
     "run_skill_test": {"slug": "nope"},
 }

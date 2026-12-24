@@ -66,6 +66,7 @@ VISUAL_CALLS = {
 
 # Tools that take or return docs, each checked below; the rest never touch a page.
 COVERED = {
+    "suggest_glossary_terms",
     "get_space_tree",
     "search_docs",
     "query_docs",
@@ -73,6 +74,7 @@ COVERED = {
     "get_versions",
     "update_draft",
     "submit_for_publication",
+    "set_cover",
     "list_comments",
     "add_comment",
     "resolve_comment",
@@ -89,7 +91,6 @@ COVERED = {
     "insert_timeline",
     "link_ticket",
     "unlink_ticket",
-    "ask_docs",
     "get_build_spec_items",
     "create_tickets_from_build_spec",
     "get_page_analytics",
@@ -114,6 +115,7 @@ EXEMPT = {
     # Events, not pages; a space you can't see is not found: test_folio_mcp_calendars.py
     "list_calendar_events",
     "add_calendar_event",
+    "list_covers",  # the catalog and Unsplash photos; test_folio_mcp_covers.py
 }
 
 
@@ -133,6 +135,8 @@ async def test_restricted_pages_never_show_up(
         json={"body": "Solo para admins"},
     )
     hidden_thread = r.json()["id"]
+    grant = {"grantee_type": "user", "grantee": team.agent.handle, "role": "creator"}
+    await client.post(f"{API}/admin/grants", headers=team.instance.headers, json=grant)
     async with folio_mcp(client, team.agent) as folio:
         tree = payload(await folio.call_tool("get_space_tree", {"space": "docs"}))
         assert ids["secret"] not in str(tree)
@@ -143,6 +147,7 @@ async def test_restricted_pages_never_show_up(
         writes = {
             "update_draft": {"content_md": "x"},
             "submit_for_publication": {"change_note": "x"},
+            "set_cover": {"cover": "color-lime"},
             "add_comment": {"body": "x"},
             "append_to_live_doc": {"content_md": "x"},
             "add_database_rows": {"rows": [{"name": "x"}]},
@@ -166,6 +171,9 @@ async def test_restricted_pages_never_show_up(
         args = {"thread_id": hidden_thread}
         text = error_text(await folio.call_tool("resolve_comment", args))
         assert "not found" in text.lower()
+        term = {"term": "Secreto", "definition": "x", "source": ids["secret"]}
+        text = error_text(await folio.call_tool("suggest_glossary_terms", {"terms": [term]}))
+        assert "not found" in text.lower()
 
 
 async def test_errors_explain_what_works(client: AsyncClient, db: AsyncSession, team: Team) -> None:
@@ -174,7 +182,7 @@ async def test_errors_explain_what_works(client: AsyncClient, db: AsyncSession, 
         text = error_text(await folio.call_tool("query_docs", {"rql": "spaec = docs"}))
         assert "Did you mean 'space'" in text
         text = error_text(await folio.call_tool("search_docs", {"query": "x", "mode": "semantic"}))
-        assert "AI provider" in text
+        assert "Semantic search needs a search model" in text
         assert (
             "not found"
             in error_text(await folio.call_tool("get_space_tree", {"space": "nada"})).lower()
@@ -216,7 +224,6 @@ async def test_every_tool_explains_missing_access(
         "get_docs_for_ticket": {"key": "PA-1"},
         "get_build_spec_items": {"id": some_id},
         "create_tickets_from_build_spec": {"id": some_id, "project": "PA"},
-        "ask_docs": {"question": "¿Cómo conecto un agente?"},
         "get_page_analytics": {"id": some_id},
         "get_search_gaps": {},
         "list_calendar_events": {"space": "docs"},
@@ -227,6 +234,9 @@ async def test_every_tool_explains_missing_access(
             "start_at": "2026-12-01T10:00:00Z",
             "end_at": "2026-12-01T11:00:00Z",
         },
+        "suggest_glossary_terms": {"terms": [{"term": "x", "definition": "y"}]},
+        "list_covers": {},
+        "set_cover": {"id": some_id},
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:

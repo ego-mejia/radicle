@@ -43,11 +43,8 @@ describe('RadiChat', () => {
     );
     answer({
       answer: 'Go to **Projects**.',
-      mode: 'guide',
       sources: [],
-      notice: null,
       tour: [],
-      autoplay: false,
     });
     expect(await screen.findByText('Projects')).toBeInTheDocument();
     await waitFor(() => expect(onMood).toHaveBeenCalledWith('answered'));
@@ -59,46 +56,30 @@ describe('RadiChat', () => {
   it('sends with Enter and closes with Escape', async () => {
     askRadi.mockResolvedValue({
       answer: 'OK',
-      mode: 'guide',
       sources: [],
-      notice: 'AI is off',
       tour: [],
-      autoplay: false,
     });
     const onClose = vi.fn();
     renderWithProviders(<Chat onClose={onClose} />);
     const box = await screen.findByRole('textbox', { name: 'Your question' });
     fireEvent.change(box, { target: { value: 'board columns' } });
     fireEvent.keyDown(box, { key: 'Enter' });
-    expect(await screen.findByText('AI is off')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('OK')).toBeInTheDocument());
     fireEvent.keyDown(box, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('offers Show me for guide tours and starts model tours at once', async () => {
+  it('offers Show me when the answer has a tour', async () => {
     const tour = [{ target: 'projects.create', action: 'click', page: '/', text: 'Open it' }];
     askRadi.mockResolvedValueOnce({
       answer: 'Here',
-      mode: 'guide',
       sources: [],
-      notice: null,
       tour,
-      autoplay: false,
     });
     const onTour = vi.fn();
     renderWithProviders(<Chat onTour={onTour} />);
     fireEvent.click(await screen.findByRole('button', { name: 'How do I create a project?' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Show me' }));
     expect(onTour).toHaveBeenCalledWith(tour);
-    askRadi.mockResolvedValueOnce({
-      answer: 'Follow me',
-      mode: 'llm',
-      sources: [],
-      notice: null,
-      tour,
-      autoplay: true,
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'How do I add people to a project?' }));
-    await waitFor(() => expect(onTour).toHaveBeenCalledTimes(2));
   });
 });

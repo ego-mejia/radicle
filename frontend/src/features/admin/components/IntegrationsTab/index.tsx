@@ -1,5 +1,6 @@
 import { ChatCard } from './components/ChatCard';
 import { RulesCard } from './components/RulesCard';
+import { UnsplashCard } from './components/UnsplashCard';
 import { WebhooksCard } from './components/WebhooksCard';
 import * as S from './style';
 
@@ -10,6 +11,7 @@ export function IntegrationsTab() {
       <ChatCard />
       <WebhooksCard />
       <RulesCard />
+      <UnsplashCard />
     </S.Stack>
   );
 }

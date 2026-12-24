@@ -136,7 +136,6 @@ class SpaceChanges:
     icon: str | None = None
     clear_icon: bool = False
     verify_days: int | None = None
-    ai_enabled: bool | None = None
     show_readers: bool | None = None
 
 
@@ -167,8 +166,6 @@ async def update_space(
                 "of range.",
             )
         space.verify_days = ch.verify_days
-    if ch.ai_enabled is not None:
-        space.ai_enabled = ch.ai_enabled
     if ch.show_readers is not None:
         space.show_readers = ch.show_readers
     space.updated_at = utcnow()

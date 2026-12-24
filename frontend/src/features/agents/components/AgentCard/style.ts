@@ -45,8 +45,16 @@ export const Role = styled.small`
 `;
 
 export const Pending = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.space.sm};
   margin-left: auto;
   flex-shrink: 0;
+`;
+
+export const Builtin = styled.div`
+  display: flex;
+  margin-top: -${({ theme }) => theme.space.sm};
 `;
 
 export const Now = styled.p`

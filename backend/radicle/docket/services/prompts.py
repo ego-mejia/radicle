@@ -39,15 +39,16 @@ async def get_version(db: AsyncSession, agent: User, number: int) -> PromptVersi
     return version
 
 
-async def propose(
-    db: AsyncSession, agent: User, by: User, *, body: str, note: str = ""
-) -> PromptVersion:
-    """A new version waiting for a person's decision. An agent may propose only its own."""
+def may_propose(agent: User, by: User) -> None:
+    """Anyone signed in proposes a version; an agent, only for its own prompt."""
     if by.kind is UserKind.agent and by.id != agent.id:
         raise Forbidden(
             "An agent may propose only its own prompt. Ask Radi or a person for this one.",
             code="not_your_prompt",
         )
+
+
+def _body(body: str) -> str:
     body = body.strip()
     if not body or len(body) > MAX_BODY:
         raise ValidationFailed(
@@ -55,6 +56,15 @@ async def propose(
             code="invalid_prompt",
             errors=[{"field": "body", "message": f"1 to {MAX_BODY} characters"}],
         )
+    return body
+
+
+async def propose(
+    db: AsyncSession, agent: User, by: User, *, body: str, note: str = ""
+) -> PromptVersion:
+    """A new version waiting for a person's decision. An agent may propose only its own."""
+    may_propose(agent, by)
+    body = _body(body)
     last = await db.scalar(
         select(func.max(PromptVersion.number)).where(PromptVersion.agent_id == agent.id)
     )
@@ -69,6 +79,23 @@ async def propose(
     db.add(version)
     await db.flush()
     await db.refresh(version, ["proposed_by", "decided_by"])
+    return version
+
+
+async def revise(
+    db: AsyncSession, version: PromptVersion, by: User, *, body: str, note: str
+) -> PromptVersion:
+    """New text for a version that still waits (the .radicle import, ADR 0054)."""
+    if version.status is not PromptStatus.proposed:
+        raise Conflict(
+            f"v{version.number} is already {version.status.value}. Propose a new version instead.",
+            code="prompt_already_decided",
+        )
+    version.body = _body(body)
+    version.note = note.strip()[:200]
+    version.proposed_by_id = by.id
+    await db.flush()
+    await db.refresh(version, ["proposed_by"])
     return version
 
 

@@ -47,7 +47,7 @@ radicle/backend/radicle/
 | Tiempo real | Yjs + y-prosemirror en cliente; pycrdt + pycrdt-websocket en servidor | Desde fase 2 |
 | Markdown a documento | markdown-it-py con convertidor propio al esquema del editor | Para el MCP, imports y RAG |
 | Diff de versiones | Diff por bloques sobre el JSON y diff de texto con diff-match-patch | |
-| Embeddings | pgvector; proveedor configurable desde `platform` | Desde fase 1 |
+| Embeddings | pgvector; un modelo local que el admin elige (RAD-203, ADR 0057) | Desde fase 1 |
 | Diagramas | Mermaid renderizado en cliente | Fase 3 |
 | Fórmulas | KaTeX | Fase 3 |
 | Whiteboard | Excalidraw (MIT) | Fase 3 |
