@@ -1,9 +1,13 @@
 """A GitHub with one repository, for the skill packages (ADR 0066)."""
 
 import hashlib
+import io
+from typing import Any
+from urllib.parse import unquote
 
 import httpx
 import pytest
+from PIL import Image
 
 from radicle.docket.core import skill_packs
 from radicle.docket.services import pack_source
@@ -20,6 +24,12 @@ def sha(content: str | bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324
 
 
+def png() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGBA", (200, 200), "#c6f432").save(out, "PNG")
+    return out.getvalue()
+
+
 class FakeGitHub:
     """`commits` maps a commit to its files; the newest one is `head`."""
 
@@ -34,16 +44,34 @@ class FakeGitHub:
             }
         }
         self.head = FIRST
+        self.branches: dict[str, str] = {}
+        self.about: dict[str, Any] = {
+            "full_name": "monica/tools",
+            "description": "Tools for agents.",
+            "license": {"spdx_id": "MIT"},
+            "owner": {"id": 7},
+        }
+        self.picture: bytes | None = png()
         self.asked: list[str] = []
         self.down = False
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
-        url = str(request.url)
+        url = str(request.url).replace("/Monica/", "/monica/")  # GitHub takes either
         self.asked.append(url)
         if self.down:
             raise httpx.ConnectError("offline", request=request)
-        if url == f"{pack_source.API}/repos/monica/tools/commits/HEAD":
-            return httpx.Response(200, text=self.head)
+        if url == f"{pack_source.API}/repos/monica/tools":
+            return httpx.Response(200, json=self.about)
+        if url.startswith(pack_source.PICTURES):
+            return httpx.Response(200 if self.picture else 404, content=self.picture or b"")
+        if url.startswith(f"{pack_source.API}/repos/monica/tools/commits/"):
+            ref = unquote(url.split("/commits/")[1])
+            commit = {"HEAD": self.head, **self.branches, **{c: c for c in self.commits}}.get(ref)
+            return httpx.Response(200, text=commit) if commit else httpx.Response(422)
+        if url.startswith(f"{pack_source.API}/repos/monica/tools/git/matching-refs/"):
+            kind, _, first = unquote(url.split("/matching-refs/")[1]).partition("/")
+            names = [b for b in self.branches if kind == "heads" and b.startswith(first)]
+            return httpx.Response(200, json=[{"ref": f"refs/heads/{b}"} for b in names])
         if url.startswith(f"{pack_source.API}/repos/monica/tools/git/trees/"):
             files = self.commits[url.split("/trees/")[1].split("?")[0]]
             tree = [
