@@ -4119,6 +4119,36 @@
     "fit": "See everything"
   },
   "flows": {
+    "node": {
+      "start": "Start",
+      "end": "End",
+      "noName": "No name",
+      "nobody": "Choose who does it",
+      "add": "Add a step after {{name}}",
+      "addAt": "Add a step at {{name}}'s way out {{port}}",
+      "wire": "Drag to connect, or click to add a step",
+      "agent": "Agent",
+      "noAgents": "There are no agents yet. Write a role in the panel.",
+      "skills": "Skills",
+      "addSkill": "Skill",
+      "removeSkill": "Remove {{skill}}",
+      "noSkills": "No skills",
+      "instructions": "Instructions",
+      "instructionsHint": "What it does in this step and when it asks you"
+    },
+    "palette": {
+      "title": "Blocks",
+      "step": "Step",
+      "stepHelp": "An agent does something and delivers it",
+      "review": "Review",
+      "reviewHelp": "A step another agent reviews before moving on",
+      "approval": "Approval",
+      "approvalHelp": "A step you approve before moving on",
+      "condition": "Condition",
+      "conditionHelp": "Goes one way or another",
+      "repeat": "Repeat",
+      "repeatHelp": "Goes back to the step before until it is ready"
+    },
     "word": {
       "step": "Step",
       "review": "Review",

@@ -4119,6 +4119,36 @@
     "fit": "Ver todo"
   },
   "flows": {
+    "node": {
+      "start": "Inicio",
+      "end": "Fin",
+      "noName": "Sin nombre",
+      "nobody": "Elige quién lo hace",
+      "add": "Agregar un paso después de {{name}}",
+      "addAt": "Agregar un paso en la salida {{port}} de {{name}}",
+      "wire": "Arrastra para conectar, o da clic para agregar un paso",
+      "agent": "Agente",
+      "noAgents": "Todavía no hay agentes. Escribe un rol en el panel.",
+      "skills": "Skills",
+      "addSkill": "Skill",
+      "removeSkill": "Quitar {{skill}}",
+      "noSkills": "Sin skills",
+      "instructions": "Instrucciones",
+      "instructionsHint": "Qué hace en este paso y cuándo te pregunta"
+    },
+    "palette": {
+      "title": "Bloques",
+      "step": "Paso",
+      "stepHelp": "Un agente hace algo y lo entrega",
+      "review": "Revisión",
+      "reviewHelp": "Un paso que revisa otro agente antes de seguir",
+      "approval": "Aprobación",
+      "approvalHelp": "Un paso que apruebas tú antes de seguir",
+      "condition": "Condición",
+      "conditionHelp": "Sigue por un camino o por otro",
+      "repeat": "Repetir",
+      "repeatHelp": "Vuelve al paso anterior hasta que quede listo"
+    },
     "word": {
       "step": "Paso",
       "review": "Revisión",
