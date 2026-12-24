@@ -3283,6 +3283,9 @@
     "kit": {
       "title": "Block kit",
       "subtitle": "The blocks Docs pages and the views in the chat are made of. Agents fill them with data; the same components draw them here and there."
+    },
+    "app": {
+      "waiting": "Waiting for the block kit…"
     }
   },
   "notifications": {
