@@ -4698,7 +4698,32 @@
         "bugs_open_other": "bugs abiertos"
       },
       "before": "antes, {{count}}",
-      "milestone": "{{done}} de {{total}}, faltan {{left}}"
+      "milestone": "{{done}} de {{total}}, faltan {{left}}",
+      "written": "Reportes",
+      "none": "{{project}} todavía no tiene reportes.",
+      "waits": "Por aprobar",
+      "unwritten": "Cerrados sin documentar",
+      "allWritten": "Todo lo que se cerró hace poco ya tiene su página.",
+      "how": "Cómo escribe",
+      "example": "El mismo reporte",
+      "loose": {
+        "name": "Sin criterio",
+        "title": "Reporte semanal del proyecto Tienda",
+        "text": "En esta semana el equipo trabajó en distintas iniciativas importantes que permitieron avanzar en varios frentes. A continuación se presenta un resumen detallado de las actividades, los logros y algunos de los retos.",
+        "why": "Lo lees y sigues sin saber cómo va."
+      },
+      "direct": {
+        "name": "Con criterio",
+        "title": "Tienda va a tiempo: 9 de 14 cerrados, faltan 5 para el 4 de enero",
+        "text": "Solo frena la página de pagos: espera el diseño desde el lunes. Si se aprueba el viernes, se llega.",
+        "why": "Con el título basta. Abajo va una tabla que dice de dónde salen el 9, el 14 y el 5."
+      },
+      "rules": {
+        "answer": "Primero la respuesta, después el detalle.",
+        "source": "Radicle comprueba cada número y la página dice de dónde sale.",
+        "chart": "Una gráfica solo si ayuda más que una frase.",
+        "filler": "Sin relleno y sin repetir el ticket."
+      }
     },
     "rules": {
       "proposed": "Regla propuesta",
