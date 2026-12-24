@@ -45,6 +45,7 @@ from radicle.docket.db.models.inbox import (
     UsedChallenge,
 )
 from radicle.docket.db.models.metrics import DailyStatusCount, TicketStatusPeriod
+from radicle.docket.db.models.notebook import NotebookEntry
 from radicle.docket.db.models.projects import (
     Area,
     BlockedPolicy,
@@ -145,6 +146,7 @@ __all__ = [
     "Mention",
     "Milestone",
     "MilestoneStatus",
+    "NotebookEntry",
     "Origin",
     "Priority",
     "Project",
