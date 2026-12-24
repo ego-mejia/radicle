@@ -98,7 +98,7 @@ Click your name at the bottom left to open your profile: change your name, passw
 Radicle brings its own agents, like Lupa, who looks for patterns in bugs, Rayo, who corrects estimates, Atlas, who tidies your docs, Pluma, who learns to write from what you correct, and Pixel, who writes reports with numbers Radicle checked. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
 
 ## Skills {#skills}
-A skill says how something is done well, in a `SKILL.md` with its files. **Skills** lists yours, with their versions and the agents that use them. In **Packs** you install skills from public repositories, all of them or the ones you choose. Every new version waits for approval.
+A skill says how something is done well, in a `SKILL.md` with its files. **Skills** lists yours, with their versions and the agents that use them. In **Packs** you install skills from public repositories, all of them or the ones you choose. Every new version waits for approval. To choose what one agent loads, open it in **Agents**, go to its **Skills** tab and click the cards.
 
 ## Flows {#flows}
 A flow is the steps a ticket follows: who does each one, what they hand in and who approves it. In **Flows** describe it for your Claude, start from a template or draw it yourself. Then **Copy as prompt** and paste it in your chat: the blocks turn green as the work moves. The **Start** block says whether it starts by hand, on a schedule or with GitHub.
