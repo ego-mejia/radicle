@@ -77,6 +77,13 @@ export const Head = styled.header`
   }
 `;
 
+export const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: ${({ theme }) => theme.space.sm};
+`;
+
 export const Csv = styled.a`
   display: inline-flex;
   align-items: center;
