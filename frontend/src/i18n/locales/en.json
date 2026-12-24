@@ -4145,6 +4145,31 @@
       "instructions": "Instructions",
       "instructionsHint": "What it does in this step and when it asks you"
     },
+    "stage": {
+      "name": "Step name",
+      "role": "Role",
+      "roleHint": "The project's agent with this role takes it.",
+      "gate": "How it moves on",
+      "deliverable": "What it delivers",
+      "deliverableHint": "A PR with tests",
+      "limits": "Limits",
+      "minutes": "Minutes",
+      "tokens": "Tokens",
+      "limitsHint": "Empty means no limit. Your Claude reads them; Radicle does not stop its work.",
+      "start": "Start here",
+      "duplicate": "Duplicate"
+    },
+    "ways": {
+      "title": "Where it goes next",
+      "name": "Name of the way out",
+      "remove": "Remove the way out {{port}}",
+      "to": "Next step",
+      "toFrom": "Next step through {{port}}",
+      "ends": "The flow ends here",
+      "nowhere": "Choose a step",
+      "new": "A new step",
+      "add": "Another way out"
+    },
     "edge": {
       "label": "From {{from}} to {{to}}",
       "when": "When it takes this path",
