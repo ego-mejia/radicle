@@ -1398,6 +1398,7 @@
     "tabs": "Planning views",
     "tab": {
       "roadmap": "Roadmap",
+      "table": "Projects table",
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
@@ -1421,7 +1422,62 @@
     "noMilestones": "No milestones in these projects",
     "noMilestonesText": "Create one in a project's Milestones tab.",
     "noSprints": "No active or upcoming sprints",
-    "noSprintsText": "Sprints live on a project's scrum board."
+    "noSprintsText": "Sprints live on a project's scrum board.",
+    "table": {
+      "column": {
+        "lead": "Lead",
+        "start": "Start",
+        "end": "End",
+        "progress": "Progress",
+        "state": "State",
+        "next": "Next milestone"
+      },
+      "state": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "no_forecast": "No forecast",
+        "done": "Done",
+        "no_milestones": "No milestones"
+      },
+      "edit": {
+        "lead": "Lead of {{project}}",
+        "start": "Start of {{project}}",
+        "end": "End of {{project}}"
+      },
+      "noLead": "No lead",
+      "noNext": "None open",
+      "calculated": "Calculated from its milestones",
+      "options": "Columns and states",
+      "columns": "Columns",
+      "onlyStates": "Only projects that are",
+      "saved": "Saved view",
+      "by": "made by {{name}}",
+      "byYou": "made by you",
+      "sharedWith": "shared with {{names}}",
+      "onlyLook": "you can look at it",
+      "unsaved": "Save it with a name to type dates and leads, and to share it.",
+      "views": "Saved views",
+      "withoutView": "Table without a view",
+      "more": "More about this view",
+      "rename": "Rename the view",
+      "copy": "Save as another view",
+      "delete": "Delete the view",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteText": "Whoever it is shared with stops seeing it, and its public link stops opening. The projects and their milestones stay as they are.",
+      "deleted": "View deleted.",
+      "viewNotFound": "This view doesn't exist or isn't shared with you.",
+      "empty": "No projects here",
+      "emptyStates": "None of these projects is in the states you chose.",
+      "emptyProjects": "You can't see any project of this view.",
+      "help": "Dates in gray come from the open milestones. Each person sees only the rows of their projects."
+    },
+    "save": {
+      "title": "Save view",
+      "andShare": "Save and share",
+      "name": "Name",
+      "placeholder": "The team's Q1 plan",
+      "hint": "It keeps the chosen projects ({{projects}}), the filters, the columns and the dates."
+    }
   },
   "reports": {
     "title": "Reports",

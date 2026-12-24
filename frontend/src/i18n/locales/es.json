@@ -1398,6 +1398,7 @@
     "tabs": "Vistas de planeación",
     "tab": {
       "roadmap": "Roadmap",
+      "table": "Tabla de proyectos",
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
@@ -1421,7 +1422,62 @@
     "noMilestones": "No hay milestones en estos proyectos",
     "noMilestonesText": "Crea uno en la pestaña Milestones de un proyecto.",
     "noSprints": "No hay sprints activos ni próximos",
-    "noSprintsText": "Los sprints viven en el board Scrum de un proyecto."
+    "noSprintsText": "Los sprints viven en el board Scrum de un proyecto.",
+    "table": {
+      "column": {
+        "lead": "Responsable",
+        "start": "Inicio",
+        "end": "Fin",
+        "progress": "Avance",
+        "state": "Estado",
+        "next": "Siguiente milestone"
+      },
+      "state": {
+        "on_track": "En tiempo",
+        "at_risk": "En riesgo",
+        "no_forecast": "Sin pronóstico",
+        "done": "Terminado",
+        "no_milestones": "Sin milestones"
+      },
+      "edit": {
+        "lead": "Responsable de {{project}}",
+        "start": "Inicio de {{project}}",
+        "end": "Fin de {{project}}"
+      },
+      "noLead": "Sin responsable",
+      "noNext": "Ninguno abierto",
+      "calculated": "Calculada con sus milestones",
+      "options": "Columnas y estados",
+      "columns": "Columnas",
+      "onlyStates": "Solo proyectos en estado",
+      "saved": "Vista guardada",
+      "by": "la armó {{name}}",
+      "byYou": "la armaste tú",
+      "sharedWith": "compartida con {{names}}",
+      "onlyLook": "la puedes ver",
+      "unsaved": "Guárdala con un nombre para escribir fechas y responsables, y para compartirla.",
+      "views": "Vistas guardadas",
+      "withoutView": "Tabla sin vista",
+      "more": "Más de esta vista",
+      "rename": "Cambiar el nombre",
+      "copy": "Guardar como otra vista",
+      "delete": "Borrar la vista",
+      "deleteTitle": "¿Borrar {{name}}?",
+      "deleteText": "Las personas con quienes la compartiste dejan de verla y su link público deja de abrir. Los proyectos y sus milestones se quedan igual.",
+      "deleted": "Vista borrada.",
+      "viewNotFound": "Esta vista no existe o no la compartieron contigo.",
+      "empty": "No hay proyectos aquí",
+      "emptyStates": "Ninguno de estos proyectos está en los estados que elegiste.",
+      "emptyProjects": "No puedes ver ningún proyecto de esta vista.",
+      "help": "Las fechas en gris salen de los milestones abiertos. Cada persona ve solo las filas de sus proyectos."
+    },
+    "save": {
+      "title": "Guardar vista",
+      "andShare": "Guardar y compartir",
+      "name": "Nombre",
+      "placeholder": "Plan Q1 del equipo",
+      "hint": "Guarda los proyectos elegidos ({{projects}}), los filtros, las columnas y las fechas."
+    }
   },
   "reports": {
     "title": "Reportes",
