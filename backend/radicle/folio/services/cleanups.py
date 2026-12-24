@@ -12,11 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.cleanups import CleanupStatus, FolioCleanup
 from radicle.folio.db.models import FolioNode, FolioSpace, NodeKind, NodeStatus
-from radicle.folio.services import access, nodes, notices, spaces
+from radicle.folio.services import access, cleanup_apply, nodes, notices, spaces
 from radicle.folio.services.cleanup_scan import PageFacts
 from radicle.folio.services.parse_markdown import from_markdown
 from radicle.platform.db.models import User, UserKind, utcnow
-from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
+from radicle.platform.errors import Conflict, Forbidden, NotFound, ProblemError, ValidationFailed
 
 ACTIONS = ("trash", "archive", "merge", "move", "rename")
 LEAVE = frozenset({"trash", "archive", "merge"})  # the page is no longer where it was
@@ -281,6 +281,34 @@ async def said_no(db: AsyncSession, space: FolioSpace) -> dict[uuid.UUID, list[s
     return out
 
 
+async def apply(
+    db: AsyncSession, user: User, plan: FolioCleanup, picked: Sequence[int]
+) -> FolioCleanup:
+    """Make the changes the person left marked. One that can't be made any more says why and
+    doesn't stop the others."""
+    await _decide(db, user, plan, CleanupStatus.pending)
+    wanted = set(picked)
+    if not wanted or not wanted <= set(range(len(plan.changes))):
+        raise ValidationFailed(
+            f"Pick from 0 to {len(plan.changes) - 1}, or discard the plan.",
+            errors=[{"field": "changes", "message": "invalid"}],
+        )
+    author = await db.get_one(User, plan.proposed_by)
+    changes = [dict(c) for c in plan.changes]
+    for i in range(len(changes)):
+        if i not in wanted:
+            changes[i]["state"] = "skipped"
+    for i in await cleanup_apply.in_order(db, changes, wanted):
+        change = changes[i]
+        try:
+            async with db.begin_nested():
+                change["before"] = await cleanup_apply.make(db, user, author, change)
+            change["state"] = "applied"
+        except ProblemError as exc:
+            change["state"], change["error"] = "failed", exc.detail
+    return await _close(db, user, plan, CleanupStatus.applied, changes)
+
+
 async def discard(
     db: AsyncSession, user: User, plan: FolioCleanup, *, comment: str | None = None
 ) -> FolioCleanup:
@@ -288,6 +316,23 @@ async def discard(
     plan.comment = (comment or "").strip()[:1000] or None
     changes = [c | {"state": "skipped"} for c in plan.changes]
     return await _close(db, user, plan, CleanupStatus.discarded, changes)
+
+
+async def undo(db: AsyncSession, user: User, plan: FolioCleanup) -> FolioCleanup:
+    """Put back everything the plan changed, the last first. What someone changed again since
+    stays as they left it, and says so."""
+    await _decide(db, user, plan, CleanupStatus.applied)
+    changes = [dict(c) for c in plan.changes]
+    done = [i for i, c in enumerate(changes) if c["state"] == "applied"]
+    for i in reversed(await cleanup_apply.in_order(db, changes, set(done))):
+        change = changes[i]
+        try:
+            async with db.begin_nested():
+                await cleanup_apply.put_back(db, user, change)
+            change["state"] = "undone"
+        except ProblemError as exc:
+            change["error"] = exc.detail
+    return await _close(db, user, plan, CleanupStatus.undone, changes)
 
 
 async def _close(
