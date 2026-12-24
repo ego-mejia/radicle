@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Componentes UI (RAD-202)
+
+Del 24 de diciembre de 2026, con la maqueta S.
+
+- **Componentes UI**, en el grupo Agentes, enseña los 15 bloques del kit con los datos de un proyecto tuyo, de día y de noche. Lo que el proyecto aún no tiene sale con el ejemplo del kit y lo dice.
+- **Cada bloque** trae la tool del MCP que lo arma y un prompt para copiar que nombra la tool y el bloque. Sin eso, un agente leía los tickets y contestaba con texto en vez de dibujar.
+- **Conecta tu chat**: los pasos y lo que se pega en Orca, Claude Desktop y Claude Code, con la dirección de esta instancia y sin tu token.
+- **Por MCP**: `list_view_blocks` con `project` trae los bloques con esos datos y sus prompts.
+- `/folio/kit` ahora lleva a esta página.
+- **Probado** con un agente (Haiku) conectado a una copia local: diez prompts copiados usaron la tool y el bloque que dice la página.
+- **Falta** verlo dibujado en Orca con la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest tests/integration/test_view_gallery.py tests/mcp/test_view_blocks_tools.py`
+- En la app: Componentes UI, elegir un proyecto, copiar un prompt y pegarlo en el chat.
+
 ## Vistas a la medida (RAD-178)
 
 Del 24 de diciembre de 2026, con la ADR 0075 y la maqueta R8.
