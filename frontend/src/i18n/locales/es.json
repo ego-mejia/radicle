@@ -3218,6 +3218,9 @@
       "no": "Ahora no",
       "sent": "Confirmado.",
       "dropped": "No se cambió nada."
+    },
+    "tabs": {
+      "label": "Pestañas"
     }
   },
   "notifications": {
