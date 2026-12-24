@@ -12,6 +12,7 @@ import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentCard } from '../../components/AgentCard';
 import { AgentFigure } from '../../components/AgentFigure';
 import { ImportButton } from '../../components/ImportButton';
+import { departmentOf } from '../../lib/role';
 import { byDepartment, openTicketsQuery, workloads } from '../../lib/work';
 import * as S from './style';
 
@@ -86,7 +87,7 @@ export function AgentsView() {
               </MemberLink>
             ))}
           </S.Lineup>
-          {byDepartment(list).map((dept) => (
+          {byDepartment(list, (a) => departmentOf(t, a)).map((dept) => (
             <S.Department key={dept.name || '-'} aria-label={dept.name || t('agents.noDepartment')}>
               <h2>
                 {dept.name || t('agents.noDepartment')}

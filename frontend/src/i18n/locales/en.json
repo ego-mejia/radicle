@@ -4160,6 +4160,18 @@
       "whatHint": "For example: check the blocked tickets",
       "add": "Add"
     },
+    "builtins": {
+      "rayo": {
+        "role": {
+          "shipped": "Estimation",
+          "name": "Estimation"
+        },
+        "department": {
+          "shipped": "Planning",
+          "name": "Planning"
+        }
+      }
+    },
     "sprout": {
       "label": "Sprout",
       "saved": "{{name}}'s sprout: {{sprout}}",

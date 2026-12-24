@@ -17,6 +17,7 @@ import { ShareButton } from '../../components/ShareButton';
 import { SproutPicker } from '../../components/SproutPicker';
 import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
+import { departmentOf, roleOf } from '../../lib/role';
 import { AGENT_TABS, type AgentTab } from '../../lib/tabs';
 import * as S from './style';
 
@@ -42,8 +43,8 @@ export function AgentView() {
   const tickets = open?.items ?? [];
   const now = tickets.find((ticket) => ticket.status.category === 'in_progress');
   const sub = [
-    agent.role,
-    agent.department,
+    roleOf(t, agent),
+    departmentOf(t, agent),
     agent.prompt_in_use ? t('agents.promptVersion', { n: agent.prompt_in_use }) : null,
     `@${agent.handle}`,
   ].filter(Boolean);
