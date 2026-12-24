@@ -2,6 +2,7 @@ import { Copy, Link2Off } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../../../components/ui/Button';
 import { Input } from '../../../../../../components/ui/Input';
+import { Switch } from '../../../../../../components/ui/Switch';
 import { useToast } from '../../../../../../hooks/useToast';
 import type { PlanView } from '../../../../../../services/api/planningViews';
 import { Row, Text } from '../../style';
@@ -18,19 +19,10 @@ export function PublicLink({ link, busy, onChange }: Props) {
   const toast = useToast();
   return (
     <section>
-      <S.Switch>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={Boolean(link)}
-          disabled={busy}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        <span>
-          <b>{t('planning.share.link')}</b>
-          <Text as="span">{t('planning.share.linkHelp')}</Text>
-        </span>
-      </S.Switch>
+      <Switch checked={Boolean(link)} disabled={busy} onChange={onChange}>
+        <b>{t('planning.share.link')}</b>
+        <Text as="span">{t('planning.share.linkHelp')}</Text>
+      </Switch>
       {link && (
         <S.Open>
           <Row>
