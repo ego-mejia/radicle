@@ -7,10 +7,12 @@ import { icon } from '../ui/icons';
 import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '../ui/page';
 import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
+import { approvalsSection } from './approvals';
 import { connectView, DEFAULT_ADDRESS, offlineView } from './connect';
 import { keep, restore, SECTIONS, type Section } from './state';
 import { ticketView } from './ticket';
 import { ticketList, ticketTools } from './tickets';
+import { wavesSection } from './waves';
 
 const STALE_MS = 60_000;
 const TYPING_MS = 250;
@@ -31,6 +33,8 @@ function header(): Html {
   const project = all.find((p) => p.key === state.project);
   const name = project?.name ?? state.project ?? t('header.all');
   const label = t('header.pick', { name });
+  const approvals = queries.read('approvals.list');
+  const waiting = approvals?.ok ? approvals.data.length : 0;
   return html`<div class="head">
       <button
         class="pick"
@@ -78,7 +82,7 @@ function header(): Html {
               aria-selected="${String(state.section === id)}"
               tabindex="${state.section === id ? 0 : -1}"
             >
-              ${t(`section.${id}`)}
+              ${t(`section.${id}`)}${id === 'approvals' && waiting > 0 && html`<span class="badge" aria-label="${t('approvals.waiting', { count: waiting })}">${waiting}</span>`}
             </button>`,
         )}
       </div>`
@@ -86,7 +90,13 @@ function header(): Html {
 }
 
 function sectionBody(): Html {
-  const { project, filter, text } = state;
+  const { section, project, filter, text } = state;
+  if (section === 'waves') {
+    return wavesSection(state, queries.read('milestones.list', { project }), (m) =>
+      queries.read('milestone.waves', { project: m.project, name: m.name }),
+    );
+  }
+  if (section === 'approvals') return approvalsSection(state, queries.read('approvals.list'));
   return ticketList(state, queries.read('tickets.list', { project, filter, text: text.trim() }));
 }
 
@@ -104,7 +114,7 @@ function render(): void {
     return;
   }
   draw(head, header());
-  draw(tools, state.ticket ? html`` : ticketTools(state));
+  draw(tools, state.ticket || state.section !== 'tickets' ? html`` : ticketTools(state));
   draw(
     body,
     state.ticket ? ticketView(queries.read('ticket.get', { key: state.ticket })) : sectionBody(),
@@ -118,7 +128,7 @@ function show(changes: Partial<typeof state>): void {
 }
 
 function goTo(section: Section): void {
-  show({ section, ticket: null });
+  show({ section, ticket: null, deciding: null });
   body.scrollTop = 0;
 }
 
@@ -224,6 +234,27 @@ listen({
     body.scrollTop = listScroll;
     find(`[data-focus="ticket-${CSS.escape(key ?? '')}"]`)?.focus({ preventScroll: true });
   },
+  wave({ name = '' }, button) {
+    show({ closed: { ...state.closed, [name]: button.getAttribute('aria-expanded') === 'true' } });
+  },
+  decide({ id = '', approve }) {
+    show({ deciding: { id, approve: approve === '1' } });
+    find(find('#note') ? '#note' : '#confirm')?.focus();
+  },
+  cancel: () => show({ deciding: null }),
+  async confirm({ id }, button) {
+    const approvals = queries.read('approvals.list');
+    const target = approvals?.ok ? approvals.data.find((a) => a.id === id)?.decide : null;
+    if (!target || !state.deciding) return;
+    const { approve } = state.deciding;
+    const note = find<HTMLTextAreaElement>('#note')?.value.trim() ?? '';
+    (button as HTMLButtonElement).disabled = true;
+    const answer = await ask('approvals.decide', { target, approve, note });
+    if (answer.ok) toast(t(approve ? 'approvals.approved' : 'approvals.rejected'));
+    else toast(problemOf(answer.problem).help);
+    show({ deciding: null });
+    queries.refresh();
+  },
   work: ({ key = '' }) => copy(t('ticket.prompt', { key })),
 });
 
@@ -234,9 +265,9 @@ document.addEventListener('input', ({ target }) => {
   typing = setTimeout(() => show({ text: target.value }), TYPING_MS);
 });
 document.addEventListener('change', ({ target }) => {
-  if (target instanceof HTMLSelectElement && target.id === 'filter') {
-    show({ filter: target.value as TicketFilter });
-  }
+  if (!(target instanceof HTMLSelectElement)) return;
+  if (target.id === 'filter') show({ filter: target.value as TicketFilter });
+  if (target.id === 'milestone') show({ milestone: target.value });
 });
 document.addEventListener('submit', (event) => {
   event.preventDefault();
