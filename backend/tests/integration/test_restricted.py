@@ -258,6 +258,10 @@ EXEMPT = {
     # Saved tables of projects: rows, never tickets. See test_planning_views.py.
     "/api/v1/planning/views/{view_id}",
     "/api/v1/planning/pub/{token}",
+    # Views worked out for whoever opens them, and what their blocks take: test_custom_views.py.
+    "/api/v1/views",
+    "/api/v1/views/{view_id}",
+    "/api/v1/view-specs",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",
