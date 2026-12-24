@@ -1763,6 +1763,39 @@
     "target": "Objetivo",
     "forecast": "Pronóstico",
     "state": "Estado",
+    "estimates": {
+      "measured": "Tickets medidos",
+      "perHour": "Lo que toma una hora estimada",
+      "slowest": "{{name}}, lo más lento",
+      "fastest": "{{name}}, lo más rápido",
+      "withoutTime_one": "{{count}} ticket se cerró sin un tiempo que medir: pasó a terminado sin quedarse en curso.",
+      "withoutTime_other": "{{count}} tickets se cerraron sin un tiempo que medir: pasaron a terminado sin quedarse en curso.",
+      "by": {
+        "area": "Por área",
+        "type": "Por tipo",
+        "tag": "Por tag",
+        "milestone": "Por milestone"
+      },
+      "expected": "Lo normal para su estimado",
+      "real": "Lo que tardó",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "of": "normal: {{time}}",
+      "how": "Un ticket típico de cada grupo. 1.4x: tardó 1.4 veces lo que su estimado toma normalmente en este proyecto. El tiempo es el que registraron las personas o, si no hay, el que pasó en curso.",
+      "few": "Barras claras: menos de {{count}} tickets, muy pocos para concluir algo.",
+      "worst": "Los que más se pasaron",
+      "took": "{{hours}} h de estimado, tardó {{time}}",
+      "minutes": "Lo que toma un estimado con agentes",
+      "estimate": "Estimado",
+      "likely": "Lo probable",
+      "most": "Hasta",
+      "source": {
+        "project": "Sale de {{count}} tickets cerrados de este proyecto.",
+        "instance": "Este proyecto tiene pocos tickets medidos, o varían demasiado: sale de {{count}} de todos tus proyectos.",
+        "starting": "Hay pocos tickets medidos, o varían demasiado: es el punto de partida de Radicle, de {{count}} tickets."
+      },
+      "none": "Ningún ticket cerrado tiene estimado y tiempo todavía. Pon un estimado y pasa el ticket a En curso cuando empiece el trabajo."
+    },
     "states": {
       "on_track": "En tiempo",
       "at_risk": "En riesgo",
