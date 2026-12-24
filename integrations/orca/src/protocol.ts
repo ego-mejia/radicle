@@ -80,6 +80,33 @@ export type WaveTicket = TicketRef & {
 export type Wave = { number: number; current: boolean; load: Load; tickets: WaveTicket[] };
 export type Waves = { project: string; milestone: string; total: Load; waves: Wave[] };
 
+/** A piece of work: a branch, or a pull request that is already in the base. */
+export type Part = { state: 'merged' | 'ready' | 'working'; name: string };
+
+export type BranchRow = {
+  /** The ticket its messages or its branch name; null when they name none. */
+  key: string | null;
+  title: string;
+  branch: string;
+  parts: Part[];
+  added: number;
+  removed: number;
+};
+
+/** The branches on top of one; a null base is the trunk. */
+export type BranchGroup = { base: string | null; rows: BranchRow[] };
+
+export type Branches = {
+  kind: 'branches';
+  repository: string;
+  trunk: string;
+  prs: number;
+  groups: BranchGroup[];
+};
+
+/** What git says of the folder on screen in Orca, or why it says nothing. */
+export type Repository = Branches | { kind: 'nowhere' | 'remote' | 'none' };
+
 /** What a yes or a no goes to. Prompts and skills take it from whoever administers Radicle. */
 export type DecisionTarget =
   | { kind: 'prompt'; handle: string; number: number }
