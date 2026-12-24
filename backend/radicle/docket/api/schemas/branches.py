@@ -41,6 +41,11 @@ class BranchCommitOut(Output):
     at: UtcDatetime
 
 
+class PullDraftOut(Output):
+    title: str
+    body: str
+
+
 class BranchPartOut(Output):
     branch: str
     title: str = Field(description="What it delivers, in the words of who works on it")
@@ -62,11 +67,18 @@ class BranchPartOut(Output):
     commits: list[BranchCommitOut] = Field(description="The last ones, newest first")
     by: UserRef | None = Field(description="Who told how it goes")
     pull: BranchPullOut | None
+    pull_draft: PullDraftOut | None = Field(
+        description="What its pull request would say; null when it can't have one yet"
+    )
 
     @classmethod
     def build(cls, p: Part, full_name: str | None) -> "BranchPartOut":
         row, on_github = p.row, bool(p.row and p.row.on_github)
         by = row.reported_by if row and not p.hidden else None
+        text = None
+        if row and on_github and p.pull is None and row.ahead:
+            key, ticket = (p.known.key, p.known.ticket) if p.known else (None, None)
+            text = branches.draft(key, ticket, row)
         return cls(
             branch=p.name,
             title=p.title,
@@ -90,6 +102,7 @@ class BranchPartOut(Output):
             if by
             else None,
             pull=BranchPullOut.build(p.pull) if p.pull else None,
+            pull_draft=PullDraftOut(title=text.title, body=text.body) if text else None,
         )
 
 
@@ -198,6 +211,15 @@ class BranchLinkIn(BranchRef):
 
     ticket: str | None = Field(default=None, description="Key of the ticket it is for; null: none")
     stage: BranchStage | None = Field(default=None, description="null: Radicle works it out")
+
+
+class BranchPullIn(BranchRef):
+    title: str | None = Field(default=None, description="Default: its ticket's title and key")
+    body: str | None = Field(
+        default=None, max_length=65_000, description="Markdown. Default: its commits"
+    )
+    base: str | None = Field(default=None, description="Default: the branch it comes from")
+    draft: bool = False
 
 
 class BranchReportIn(Input):

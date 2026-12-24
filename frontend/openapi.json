@@ -2220,6 +2220,733 @@
         "title": "Body_upload_space_asset_api_v1_folio_spaces__key__assets_post",
         "type": "object"
       },
+      "BranchCommitOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "sha": {
+            "title": "Sha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha",
+          "message",
+          "author",
+          "at"
+        ],
+        "title": "BranchCommitOut",
+        "type": "object"
+      },
+      "BranchGroupOut": {
+        "properties": {
+          "ahead": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ahead"
+          },
+          "base": {
+            "description": "The branch the rows go into",
+            "title": "Base",
+            "type": "string"
+          },
+          "behind": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Behind"
+          },
+          "done": {
+            "description": "Tickets that are in, of `total`",
+            "title": "Done",
+            "type": "integer"
+          },
+          "merged": {
+            "description": "All of it is in the main branch already",
+            "title": "Merged",
+            "type": "boolean"
+          },
+          "milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestone"
+          },
+          "more": {
+            "description": "Rows left out",
+            "title": "More",
+            "type": "integer"
+          },
+          "pull": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BranchPullOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one that takes it to the main branch"
+          },
+          "rows": {
+            "description": "One per ticket, what moves first",
+            "items": {
+              "$ref": "#/components/schemas/BranchRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total": {
+            "description": "Its rows, and the tickets of its wave without a branch",
+            "title": "Total",
+            "type": "integer"
+          },
+          "trunk": {
+            "description": "It is the main branch of the repo",
+            "title": "Trunk",
+            "type": "boolean"
+          },
+          "waiting": {
+            "description": "Tickets of its wave without a branch yet",
+            "items": {
+              "$ref": "#/components/schemas/GitHubTicketOut"
+            },
+            "title": "Waiting",
+            "type": "array"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wave"
+          }
+        },
+        "required": [
+          "base",
+          "trunk",
+          "merged",
+          "milestone",
+          "wave",
+          "pull",
+          "ahead",
+          "behind",
+          "done",
+          "total",
+          "rows",
+          "more",
+          "waiting"
+        ],
+        "title": "BranchGroupOut",
+        "type": "object"
+      },
+      "BranchLinkIn": {
+        "additionalProperties": false,
+        "description": "Fields left out stay as they are.",
+        "properties": {
+          "branch": {
+            "maxLength": 250,
+            "title": "Branch",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its name in the Context; needed when there are several",
+            "title": "Repo"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BranchStage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: Radicle works it out"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Key of the ticket it is for; null: none",
+            "title": "Ticket"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "title": "BranchLinkIn",
+        "type": "object"
+      },
+      "BranchPartOut": {
+        "properties": {
+          "active": {
+            "description": "It moved in the last two hours",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "added": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added"
+          },
+          "ahead": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Commits its base doesn't have",
+            "title": "Ahead"
+          },
+          "base": {
+            "description": "The branch it comes from",
+            "title": "Base",
+            "type": "string"
+          },
+          "behind": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Commits of its base it doesn't have",
+            "title": "Behind"
+          },
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who told how it goes"
+          },
+          "changed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed At"
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its tests: passing, running or failing",
+            "title": "Checks"
+          },
+          "commits": {
+            "description": "The last ones, newest first",
+            "items": {
+              "$ref": "#/components/schemas/BranchCommitOut"
+            },
+            "title": "Commits",
+            "type": "array"
+          },
+          "conflicts": {
+            "title": "Conflicts",
+            "type": "boolean"
+          },
+          "on_github": {
+            "title": "On Github",
+            "type": "boolean"
+          },
+          "pull": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BranchPullOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pull_draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PullDraftOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its pull request would say; null when it can't have one yet"
+          },
+          "removed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removed"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "approved, changes or waiting",
+            "title": "Review"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BranchStage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null once it is merged"
+          },
+          "stage_chosen": {
+            "description": "Someone chose it; if not, Radicle works it out",
+            "title": "Stage Chosen",
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BranchState"
+          },
+          "title": {
+            "description": "What it delivers, in the words of who works on it",
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "branch",
+          "title",
+          "base",
+          "state",
+          "stage",
+          "stage_chosen",
+          "active",
+          "on_github",
+          "url",
+          "ahead",
+          "behind",
+          "added",
+          "removed",
+          "checks",
+          "review",
+          "conflicts",
+          "changed_at",
+          "commits",
+          "by",
+          "pull",
+          "pull_draft"
+        ],
+        "title": "BranchPartOut",
+        "type": "object"
+      },
+      "BranchPullIn": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the branch it comes from",
+            "title": "Base"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 65000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Markdown. Default: its commits",
+            "title": "Body"
+          },
+          "branch": {
+            "maxLength": 250,
+            "title": "Branch",
+            "type": "string"
+          },
+          "draft": {
+            "default": false,
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its name in the Context; needed when there are several",
+            "title": "Repo"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: its ticket's title and key",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "title": "BranchPullIn",
+        "type": "object"
+      },
+      "BranchPullOut": {
+        "properties": {
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GitHubState"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "url",
+          "state",
+          "draft"
+        ],
+        "title": "BranchPullOut",
+        "type": "object"
+      },
+      "BranchRef": {
+        "additionalProperties": false,
+        "properties": {
+          "branch": {
+            "maxLength": 250,
+            "title": "Branch",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its name in the Context; needed when there are several",
+            "title": "Repo"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "title": "BranchRef",
+        "type": "object"
+      },
+      "BranchReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "added": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lines",
+            "title": "Added"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "maxLength": 250,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The branch it comes from; default: the main one",
+            "title": "Base"
+          },
+          "branch": {
+            "maxLength": 250,
+            "title": "Branch",
+            "type": "string"
+          },
+          "removed": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lines",
+            "title": "Removed"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BranchState",
+            "default": "working",
+            "description": "working: someone is on it; ready: done and tested; merged: in its base"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it delivers, in a few words",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "title": "BranchReportIn",
+        "type": "object"
+      },
+      "BranchReportsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "branches": {
+            "items": {
+              "$ref": "#/components/schemas/BranchReportIn"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Branches",
+            "type": "array"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its name in the Context; needed when there are several",
+            "title": "Repo"
+          }
+        },
+        "required": [
+          "branches"
+        ],
+        "title": "BranchReportsIn",
+        "type": "object"
+      },
+      "BranchRowOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "mine": {
+            "description": "Assigned to you, or you told how it goes",
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/BranchPartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BranchStage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one of its branch that is furthest behind"
+          },
+          "state": {
+            "$ref": "#/components/schemas/BranchState"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitHubTicketOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null for a branch that is for none"
+          }
+        },
+        "required": [
+          "ticket",
+          "state",
+          "stage",
+          "active",
+          "mine",
+          "added",
+          "removed",
+          "parts"
+        ],
+        "title": "BranchRowOut",
+        "type": "object"
+      },
+      "BranchStage": {
+        "description": "How far a branch is, in order.",
+        "enum": [
+          "plan",
+          "dev",
+          "review",
+          "tests",
+          "ready"
+        ],
+        "title": "BranchStage",
+        "type": "string"
+      },
+      "BranchState": {
+        "enum": [
+          "working",
+          "ready",
+          "merged"
+        ],
+        "title": "BranchState",
+        "type": "string"
+      },
       "BuildSpecItemOut": {
         "properties": {
           "anchor": {
@@ -20980,6 +21707,32 @@
         "title": "ProjectBlocksOut",
         "type": "object"
       },
+      "ProjectBranchesOut": {
+        "properties": {
+          "blocks": {
+            "description": "The same as blocks of the UI kit",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "repos": {
+            "items": {
+              "$ref": "#/components/schemas/RepoBranchesOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "repos",
+          "blocks"
+        ],
+        "title": "ProjectBranchesOut",
+        "type": "object"
+      },
       "ProjectColor": {
         "description": "The palette of the projects, in the order new ones take it: each one far from the\nnext. The app has a tone of each for its light screens and another for the dark ones.",
         "enum": [
@@ -22400,6 +23153,24 @@
         "title": "PublishIn",
         "type": "object"
       },
+      "PullDraftOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "PullDraftOut",
+        "type": "object"
+      },
       "QuickFilterIn": {
         "additionalProperties": false,
         "properties": {
@@ -22592,6 +23363,109 @@
         ],
         "title": "RemainingMode",
         "type": "string"
+      },
+      "RepoBranchesOut": {
+        "properties": {
+          "connected": {
+            "description": "False: only what agents told shows",
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "owner/repo when it is on GitHub",
+            "title": "Full Name"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/BranchGroupOut"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "login": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose token connects it, on GitHub",
+            "title": "Login"
+          },
+          "older": {
+            "description": "Branches nobody touched in 30 days, left out",
+            "title": "Older",
+            "type": "integer"
+          },
+          "private": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether it is private on GitHub, if connected",
+            "title": "Private"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "repo": {
+            "description": "Its name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          },
+          "trunk": {
+            "description": "Its main branch",
+            "title": "Trunk",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "full_name",
+          "trunk",
+          "connected",
+          "private",
+          "login",
+          "synced_at",
+          "problem",
+          "groups",
+          "older"
+        ],
+        "title": "RepoBranchesOut",
+        "type": "object"
       },
       "RepoCreate": {
         "additionalProperties": false,
@@ -52090,6 +52964,296 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/branches": {
+      "delete": {
+        "description": "Drops what was said of a branch: its ticket, its stage and how it goes. Nothing changes\non GitHub, and one that is there still shows.",
+        "operationId": "forget_branch_api_v1_projects__key__branches_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branch",
+            "required": true,
+            "schema": {
+              "maxLength": 250,
+              "title": "Branch",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Repo"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forget Branch",
+        "tags": [
+          "branches"
+        ]
+      },
+      "get": {
+        "description": "Which branches there are, which one each comes from and how far it is. What moves goes\nfirst; old branches are only counted.",
+        "operationId": "list_branches_api_v1_projects__key__branches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Repo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBranchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Branches",
+        "tags": [
+          "branches"
+        ]
+      },
+      "patch": {
+        "description": "Says which ticket a branch is for, and its stage when Radicle gets it wrong.",
+        "operationId": "link_branch_api_v1_projects__key__branches_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBranchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Branch",
+        "tags": [
+          "branches"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/branches/pull": {
+      "post": {
+        "description": "Opens the pull request of a branch on GitHub and links it to its ticket. On a public\nrepo anyone reads it.",
+        "operationId": "open_branch_pull_api_v1_projects__key__branches_pull_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchPullIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBranchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Branch Pull",
+        "tags": [
+          "branches"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/branches/update": {
+      "post": {
+        "description": "Brings the new commits of its base into a branch, on GitHub, with a merge.",
+        "operationId": "update_branch_api_v1_projects__key__branches_update_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBranchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Branch",
+        "tags": [
+          "branches"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/calibrated-estimate": {
       "get": {
         "description": "The same for a ticket that does not exist yet.",
@@ -58316,6 +59480,59 @@
         "summary": "Upload Attachment",
         "tags": [
           "attachments"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/branches": {
+      "put": {
+        "description": "How the work of a ticket goes, one branch per deliverable, from before the first push.\nWhat you leave out stays as it was.",
+        "operationId": "report_branches_api_v1_tickets__key__branches_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BranchReportsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBranchesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Branches",
+        "tags": [
+          "branches"
         ]
       }
     },

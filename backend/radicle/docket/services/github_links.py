@@ -39,13 +39,18 @@ def _key(project: Project, ticket: Ticket) -> str:
     return f"{project.key}-{ticket.number}"
 
 
+def way_back(key: str) -> str:
+    """A link when others can open it, only the key when this Radicle answers just on one
+    computer."""
+    if github.is_local():
+        return f"Radicle: {key}"
+    return f"Radicle: [{key}]({get_settings().base_url.rstrip('/')}/t/{key})"
+
+
 def _draft(project: Project, ticket: Ticket) -> str:
-    """The ticket's description and the way back to it: a link when others can open it, only
-    the key when this Radicle answers just on one computer."""
-    key = _key(project, ticket)
-    url = f"{get_settings().base_url.rstrip('/')}/t/{key}"
-    back = f"Radicle: {key}" if github.is_local() else f"Radicle: [{key}]({url})"
-    return "\n\n".join(x for x in (ticket.description_md.strip()[:BODY_MAX], back) if x)
+    """The ticket's description and the way back to it."""
+    parts = (ticket.description_md.strip()[:BODY_MAX], way_back(_key(project, ticket)))
+    return "\n\n".join(x for x in parts if x)
 
 
 async def of_ticket(db: AsyncSession, user: User, project: Project, ticket: Ticket) -> TicketGitHub:

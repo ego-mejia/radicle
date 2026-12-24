@@ -1,5 +1,6 @@
 """What people and agents do with the branches of a project (RAD-171, ADR 0084): say which
-ticket one is for and tell how the work goes before pushing it."""
+ticket one is for, tell how the work goes before pushing it, and, on GitHub, bring a branch up
+to date with its base or open its pull request."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -21,9 +22,13 @@ from radicle.docket.db.models import (
     Ticket,
     User,
 )
+from radicle.docket.services import github, github_api, github_links, github_sync
+from radicle.docket.services.access import ProjectAccess
+from radicle.docket.services.github_api import GitHubProblem
 from radicle.docket.services.project_context import BRANCH_RE, get_repo, list_repos
+from radicle.platform import crypto
 from radicle.platform.db.models.base import utcnow
-from radicle.platform.errors import NotFound, ValidationFailed
+from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 
 REPORT_MAX = 30
 
@@ -143,6 +148,9 @@ async def forget(db: AsyncSession, row: RepoBranch) -> None:
     await db.flush()
 
 
+# --- on GitHub -----------------------------------------------------------------------------
+
+
 async def open_pull(db: AsyncSession, row: RepoBranch) -> GitHubItem | None:
     query = (
         select(GitHubItem)
@@ -155,3 +163,97 @@ async def open_pull(db: AsyncSession, row: RepoBranch) -> GitHubItem | None:
         )
     )
     return await db.scalar(query.limit(1))
+
+
+def _only_reads(connection: GitHubConnection, exc: GitHubProblem) -> GitHubProblem:
+    if exc.code != "github_access":
+        return exc
+    return GitHubProblem(
+        f"The token of {connection.full_name} only reads. To do this from Radicle, a project "
+        "admin changes it in the GitHub tab for one with Contents and Pull requests in read and "
+        "write.",
+        code="github_read_only",
+    )
+
+
+def _pushed(row: RepoBranch) -> None:
+    if not row.on_github:
+        raise Conflict(f"{row.name} is not on GitHub yet. Push it first.", code="branch_not_pushed")
+
+
+async def update(db: AsyncSession, project: Project, row: RepoBranch) -> None:
+    """Brings the new commits of its base with a merge, and reads the repo again."""
+    connection = await github.connection_of(db, project, str(row.repo_id))
+    _pushed(row)
+    token = crypto.decrypt(connection.token_encrypted)
+    async with github_api.github(token, connection.full_name) as gh:
+        try:
+            await gh.merge(into=row.name, branch=row.base or row.repo.default_branch)
+        except GitHubProblem as exc:
+            raise _only_reads(connection, exc) from None
+    await github_sync.sync(db, connection)
+
+
+@dataclass(frozen=True)
+class PullDraft:
+    title: str
+    body: str
+
+
+def draft(key: str | None, ticket: Ticket | None, row: RepoBranch) -> PullDraft:
+    """What a pull request would say: its ticket, its commits and the way back. A ticket that
+    only a few can see is not for GitHub."""
+    commits = [c["message"] for c in reversed(row.commits)]
+    if ticket is not None and key is not None and ticket.security_level_id is None:
+        suffix = f" ({key})"
+        title = ticket.title[: github_links.TITLE_MAX - len(suffix)] + suffix
+        back = [github_links.way_back(key)]
+    else:
+        title, back = commits[0] if len(commits) == 1 else row.name, []
+    more = (row.ahead or 0) - len(commits)
+    lines = ([f"- … (+{more})"] if more > 0 else []) + [f"- {c}" for c in commits]
+    return PullDraft(title, "\n\n".join(x for x in ("\n".join(lines), *back) if x))
+
+
+async def create_pull(
+    db: AsyncSession,
+    access: ProjectAccess,
+    row: RepoBranch,
+    ticket: Ticket | None,
+    *,
+    title: str | None = None,
+    body: str | None = None,
+    base: str | None = None,
+    as_draft: bool = False,
+) -> GitHubItem:
+    """Opens the pull request of a branch, as the owner of the token, and links it."""
+    project = access.project
+    connection = await github.connection_of(db, project, str(row.repo_id))
+    _pushed(row)
+    if (here := await open_pull(db, row)) is not None:
+        raise Conflict(f"{row.name} already has a pull request: #{here.number}.", code="pull_open")
+    key = f"{project.key}-{ticket.number}" if ticket else None
+    text = draft(key, ticket, row)
+    title = " ".join((text.title if title is None else title).split())
+    if not title or len(title) > github_links.TITLE_MAX:
+        raise ValidationFailed(
+            f"The pull request needs a title of up to {github_links.TITLE_MAX} characters.",
+            errors=[{"field": "title", "message": "invalid"}],
+        )
+    await db.refresh(connection, with_for_update={"of": GitHubConnection})
+    token = crypto.decrypt(connection.token_encrypted)
+    async with github_api.github(token, connection.full_name) as gh:
+        try:
+            raw = await gh.create_pull(
+                title=title,
+                body=text.body if body is None else body.strip(),
+                head=row.name,
+                base=_name(base, "base") if base else (row.base or row.repo.default_branch),
+                draft=as_draft,
+            )
+        except GitHubProblem as exc:
+            raise _only_reads(connection, exc) from None
+    item = await github_sync.save(db, connection, raw | {"pull_request": {}}, raw)
+    if ticket is not None:
+        await _link_item(db, access.user, ticket, item)
+    return item

@@ -11,6 +11,7 @@ from tests.fake_github_api import FakeGitHubAPI
 from tests.integration.test_branches import B, rows, tree
 from tests.integration.test_github import P, connect, items, read_again
 from tests.integration.test_github import gh as gh  # the fixture
+from tests.integration.test_restricted import restrict
 
 T = "/api/v1/tickets/PA-1/branches"
 
@@ -143,3 +144,96 @@ async def test_says_which_ticket_and_stage_a_branch_is_for(
     body = {**query, "ticket": "PB-1"}
     r = await client.patch(B, headers=board.instance.headers, json=body)
     assert r.status_code == 422, r.text
+
+
+async def test_brings_a_branch_up_to_date_with_its_base(
+    client: AsyncClient, board: Team, gh: FakeGitHubAPI
+) -> None:
+    await new_ticket(client, board.member, title="Pay by card")
+    gh.commit("feat/pa-1-card", "feat: pay")
+    gh.commit("main", "docs: how to pay")
+    await connect(client, board)
+    url, body = f"{B}/update", {"branch": "feat/pa-1-card"}
+    assert (await client.post(url, headers=board.viewer.headers, json=body)).status_code == 403
+    r = await client.post(url, headers=board.member.headers, json=body)
+    assert r.status_code == 200, r.text
+    part = r.json()["repos"][0]["groups"][0]["rows"][0]["parts"][0]
+    assert part["behind"] == 0 and part["commits"][0]["message"].startswith("Merge main into")
+    audit = await client.get("/api/v1/audit", headers=board.instance.headers)
+    assert "project.branch_update" in audit.text
+
+    gh.read_only = True
+    r = await client.post(url, headers=board.member.headers, json=body)
+    assert r.status_code == 409 and code(r) == "github_read_only"
+    assert "Contents and Pull requests in read and write" in r.json()["detail"]
+    gh.read_only, gh.fails = False, httpx.Response(409)
+    r = await client.post(url, headers=board.member.headers, json=body)
+    assert code(r) == "github_conflict"
+    gh.fails = None
+    await tell(client, board, {"branch": "feat/here"})
+    r = await client.post(url, headers=board.member.headers, json={"branch": "feat/here"})
+    assert code(r) == "branch_not_pushed"
+
+
+async def test_opens_the_pull_request_of_a_branch(
+    client: AsyncClient, db: AsyncSession, board: Team, gh: FakeGitHubAPI
+) -> None:
+    await new_ticket(client, board.member, title="Pay by card")
+    gh.commit("feat/api", "feat: the API (PA-1)")
+    gh.commit("feat/api", "test: the API")
+    gh.commit("feat/loose", "chore: a loose end")
+    await connect(client, board)
+    found = rows((await tree(client, board))[0])
+    draft = found["PA-1"]["parts"][0]["pull_draft"]
+    assert draft == {
+        "title": "Pay by card (PA-1)",
+        "body": "- feat: the API (PA-1)\n- test: the API\n\nRadicle: PA-1",
+    }
+    assert found["feat/loose"]["parts"][0]["pull_draft"]["title"] == "chore: a loose end"
+
+    url, body = f"{B}/pull", {"branch": "feat/api"}
+    assert (await client.post(url, headers=board.viewer.headers, json=body)).status_code == 403
+    r = await client.post(url, headers=board.member.headers, json=body)
+    assert r.status_code == 201, r.text
+    part = rows(r.json()["repos"][0]["groups"][0])["PA-1"]["parts"][0]
+    assert part["pull"]["title"] == "Pay by card (PA-1)" and part["pull_draft"] is None
+    assert part["pull"]["state"] == "open" and part["state"] == "ready"
+    (sent,) = gh.pulls.values()
+    assert sent["head"]["ref"] == "feat/api" and sent["base"]["ref"] == "main"
+    assert gh.issues[1]["body"].endswith("Radicle: PA-1")
+    (item,) = await items(client, board, kind="pr")
+    assert [t["key"] for t in item["tickets"]] == ["PA-1"]
+    r = await client.post(url, headers=board.member.headers, json=body)
+    assert r.status_code == 409 and code(r) == "pull_open"
+    # The next reading doesn't take it for news of someone else.
+    await read_again(db)
+    assert len(await items(client, board, kind="pr")) == 1
+
+    mine = {"branch": "feat/loose", "title": "A loose end", "body": "", "draft": True}
+    r = await client.post(url, headers=board.member.headers, json={**mine, "title": " "})
+    assert r.status_code == 422
+    r = await client.post(url, headers=board.member.headers, json=mine)
+    part = rows(r.json()["repos"][0]["groups"][0])["feat/loose"]["parts"][0]
+    assert part["pull"]["draft"] and part["stage"] == "dev"
+
+
+async def test_a_restricted_ticket_does_not_go_to_github(
+    client: AsyncClient, board: Team, gh: FakeGitHubAPI
+) -> None:
+    level = {"name": "Legal", "include_participants": False}
+    await client.post(f"{P}/security-levels", headers=board.admin.headers, json=level)
+    await new_ticket(client, board.admin, title="The secret deal")
+    assert (await restrict(client, board, "PA-1", "Legal")).status_code == 200
+    gh.commit("feat/pa-1-deal", "feat: a form")
+    await connect(client, board)
+    (row,) = (await tree(client, board, "admin"))[0]["rows"]
+    assert row["ticket"]["key"] == "PA-1"
+    assert row["parts"][0]["pull_draft"] == {"title": "feat: a form", "body": "- feat: a form"}
+
+
+async def test_github_says_why_not(client: AsyncClient, board: Team, gh: FakeGitHubAPI) -> None:
+    gh.commit("feat/card", "feat: pay")
+    await connect(client, board)
+    gh.pull("The card", "feat/card")  # Radicle doesn't know yet
+    r = await client.post(f"{B}/pull", headers=board.member.headers, json={"branch": "feat/card"})
+    assert code(r) == "github_refused" and "already exists for monica:feat/card" in r.text
