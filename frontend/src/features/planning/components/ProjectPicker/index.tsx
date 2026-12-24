@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import type { Project } from '../../../../services/api/types';
-import { toggleKey } from '../../lib/projects';
+import { type Tones, toggleKey } from '../../lib/projects';
 import * as S from './style';
 
 type Props = {
   projects: Project[];
   /** Chosen keys; empty means Todos. */
   selected: string[];
-  tones: Map<string, string>;
+  tones: Tones;
   /** The new URL value; undefined is Todos. */
   onChange: (p: string | undefined) => void;
 };

@@ -141,7 +141,7 @@ Pick a **template**. It brings the workflows (statuses and transitions for Task,
 
 Then, in the project's **Settings**, add **Areas** (Backend, Mobile, Legal...) and **Milestones** (V1, V2...). Every task and bug belongs to an area; milestones are optional. Give each area a color and an icon (click the square next to its name): they show on board cards, swimlanes and the timeline.
 
-To rename a project or change its description, hover its card in **Projects** and click the pencil. The key never changes. Projects are never deleted: a project admin can **Archive** one in **Settings → General**, which keeps it read-only with all its history.
+To rename a project, change its description or pick its color, hover its card in **Projects** and click the pencil. The color marks its key in the sidebar and its bars in Planning. The key never changes. Projects are never deleted: a project admin can **Archive** one in **Settings → General**, which keeps it read-only with all its history.
 
 ### 2. Add people
 

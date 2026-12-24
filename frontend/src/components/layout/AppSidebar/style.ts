@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import type { ProjectColorName } from '../../../styles/theme';
 
 /** The app's left sidebar: same width and padding everywhere, in ink (see index.tsx). */
 export const SIDEBAR_WIDTH = '232px';
@@ -111,11 +112,11 @@ export const NavLink = styled.a`
   }
 `;
 
-export const ProjectKey = styled.code`
+export const ProjectKey = styled.code<{ $color: ProjectColorName }>`
   flex: none;
   min-width: 34px;
   font-size: ${({ theme }) => theme.fontSize.xs};
-  color: ${({ theme }) => theme.color.accentText};
+  color: ${({ theme, $color }) => theme.project[$color]};
 `;
 
 export const Spacer = styled.div`

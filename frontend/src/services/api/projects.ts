@@ -1,5 +1,5 @@
 import { api, unwrap } from './client';
-import type { ProjectRole, RepoCreate, RepoPatch } from './types';
+import type { ProjectPatch, ProjectRole, RepoCreate, RepoPatch } from './types';
 
 export const projectKeys = {
   all: ['projects'] as const,
@@ -31,7 +31,7 @@ export async function createProject(body: {
   return unwrap(await api.POST('/api/v1/projects', { body }));
 }
 
-export async function patchProject(key: string, body: { name?: string; description_md?: string }) {
+export async function patchProject(key: string, body: ProjectPatch) {
   return unwrap(await api.PATCH('/api/v1/projects/{key}', { ...path(key), body }));
 }
 

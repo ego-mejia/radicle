@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import type { PlanningMilestone } from '../../../../services/api/types';
-import { projectTones } from '../../lib/projects';
+import { TONES } from '../../test/fixtures';
 import { Roadmap } from '.';
 
 const V020: PlanningMilestone = {
@@ -23,9 +23,7 @@ const PAGOS = { ...V020, project_key: 'VG', name: 'Pagos', target_date: null, en
 
 describe('Roadmap', () => {
   it('draws one bar per milestone, with its project, dates and progress', async () => {
-    renderWithProviders(
-      <Roadmap milestones={[V020, PAGOS]} tones={projectTones(['RAD', 'VG'])} today="2026-12-23" />,
-    );
+    renderWithProviders(<Roadmap milestones={[V020, PAGOS]} tones={TONES} today="2026-12-23" />);
     const bar = await screen.findByRole('link', { name: /RAD · v0\.2\.0: .* 25% done/ });
     expect(bar).toHaveAttribute('href', '/p/RAD/milestones');
     expect(bar.getAttribute('style')).toMatch(/left: [\d.]+%; width: [\d.]+%/);

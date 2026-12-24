@@ -4,9 +4,10 @@ import { Badge } from '../../../../components/ui/Badge';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { formatDate } from '../../../../lib/format';
 import type { PlanningMilestone } from '../../../../services/api/types';
+import type { Tones } from '../../lib/projects';
 import * as S from './style';
 
-type Props = { milestones: PlanningMilestone[]; tones: Map<string, string> };
+type Props = { milestones: PlanningMilestone[]; tones: Tones };
 
 /** Milestones of the chosen projects, each with its project, target, progress and forecast. */
 export function MilestonesTab({ milestones, tones }: Props) {

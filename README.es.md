@@ -125,7 +125,7 @@ Elige un **template**: trae los workflows (estados y transiciones de Task, Bug y
 
 Luego, en **Settings** del proyecto, agrega **Areas** (Backend, Mobile, Legal...) y **Milestones** (V1, V2...). Toda task y todo bug pertenecen a un área; los milestones son opcionales. Dale a cada área un color y un icono (clic en el cuadro junto a su nombre): se ven en las tarjetas del board, los carriles y el timeline.
 
-Para cambiar el nombre o la descripción de un proyecto, pasa el cursor sobre su tarjeta en **Projects** y da clic en el lápiz. La key nunca cambia. Los proyectos no se borran: un admin del proyecto puede darle **Archive** en **Settings → General**, y queda de solo lectura con todo su historial.
+Para cambiar el nombre, la descripción o el color de un proyecto, pasa el cursor sobre su tarjeta en **Projects** y da clic en el lápiz. El color marca su key en el menú y sus barras en Planeación. La key nunca cambia. Los proyectos no se borran: un admin del proyecto puede darle **Archive** en **Settings → General**, y queda de solo lectura con todo su historial.
 
 ### 2. Agrega gente
 

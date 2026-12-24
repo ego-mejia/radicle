@@ -156,7 +156,7 @@ export function AppNav({ open, onClose }: Props) {
               search={{}}
               activeOptions={{ includeSearch: false }}
             >
-              <S.ProjectKey>{project.key}</S.ProjectKey>
+              <S.ProjectKey $color={project.color}>{project.key}</S.ProjectKey>
               <span>{project.name}</span>
             </NavLink>
           ))}

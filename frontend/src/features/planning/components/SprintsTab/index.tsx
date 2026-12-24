@@ -4,9 +4,10 @@ import { Badge } from '../../../../components/ui/Badge';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { formatDate } from '../../../../lib/format';
 import type { PlanningSprint } from '../../../../services/api/types';
+import type { Tones } from '../../lib/projects';
 import * as S from './style';
 
-type Props = { sprints: PlanningSprint[]; tones: Map<string, string> };
+type Props = { sprints: PlanningSprint[]; tones: Tones };
 
 /** Active and upcoming sprints of the chosen projects, each with its project and board. */
 export function SprintsTab({ sprints, tones }: Props) {

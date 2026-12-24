@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import type { ProjectColorName } from '../../../styles/theme';
 
 export type Tone = 'neutral' | 'accent' | 'danger' | 'warning';
 
@@ -30,10 +31,10 @@ export const Pill = styled.span<{ $tone: Tone; $mono: boolean }>`
   }
 `;
 
-export const Key = styled.span`
+export const Key = styled.span<{ $project?: ProjectColorName }>`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: ${({ theme }) => theme.fontSize.sm};
   font-weight: 500;
-  color: ${({ theme }) => theme.color.accentText};
+  color: ${({ theme, $project }) => ($project ? theme.project[$project] : theme.color.accentText)};
   white-space: nowrap;
 `;

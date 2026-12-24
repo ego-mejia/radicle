@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { AREA_COLORS } from '../../../styles/theme';
 import { planningTab, projectTones, selectedKeys, toggleKey } from './projects';
 
 const ALL = ['EGOMN', 'RAD', 'VG'];
@@ -23,8 +22,12 @@ describe('planning projects', () => {
     expect(toggleKey(['RAD'], null, ALL)).toBeUndefined();
   });
 
-  it('gives each project a color by its place', () => {
-    expect(projectTones(ALL).get('RAD')).toBe(Object.values(AREA_COLORS)[1]);
+  it('gives each project its own color', () => {
+    const projects = [
+      { key: 'RAD', color: 'teal' as const },
+      { key: 'VG', color: 'red' as const },
+    ];
+    expect(projectTones(projects).get('VG')).toBe('red');
   });
 
   it('reads the tab from the URL, or starts on the first one', () => {

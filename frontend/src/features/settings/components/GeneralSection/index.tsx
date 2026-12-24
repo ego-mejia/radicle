@@ -7,6 +7,7 @@ import { Select } from '../../../../components/ui/Input';
 import { patchProject, setArchived } from '../../../../services/api/projects';
 import { putProjectSettings } from '../../../../services/api/templates';
 import type { BlockedPolicy, ProjectDetail } from '../../../../services/api/types';
+import { ProjectColorPicker } from '../../../projects/components/ProjectColorPicker';
 import { SaveAsTemplate } from '../SaveAsTemplate';
 import { useSettingsMutation } from '../../hooks/useSettingsMutation';
 import { SettingsCard, SettingsParts as S } from '../../../../components/ui/SettingsCard';
@@ -15,8 +16,9 @@ export function GeneralSection({ project, isAdmin }: { project: ProjectDetail; i
   const { t } = useTranslation();
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description_md);
+  const [color, setColor] = useState(project.color);
   const save = useSettingsMutation(project.key, () =>
-    patchProject(project.key, { name, description_md: description }),
+    patchProject(project.key, { name, description_md: description, color }),
   );
   const archive = useSettingsMutation(project.key, (archived: boolean) =>
     setArchived(project.key, archived),
@@ -35,6 +37,12 @@ export function GeneralSection({ project, isAdmin }: { project: ProjectDetail; i
       <Field label={t('projects.key')} hint={t('settings.keyFixed')}>
         <Input value={project.key} disabled />
       </Field>
+      <ProjectColorPicker
+        projectKey={project.key}
+        value={color}
+        onChange={setColor}
+        disabled={!editable}
+      />
       <Field label={t('projects.description')}>
         <Textarea
           value={description}
