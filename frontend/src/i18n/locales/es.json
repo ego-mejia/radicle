@@ -4044,6 +4044,74 @@
         "write": "Escribir",
         "data": "Datos",
         "security": "Seguridad"
+      },
+      "sample": {
+        "open": "Ver ejemplo",
+        "title": "{{name}}, con un ejemplo",
+        "ask": "Le pides a tu Claude",
+        "without": "Sin la skill",
+        "with": "Con {{skill}}",
+        "fine": "Es un ejemplo inventado para mostrar la diferencia, no una respuesta real.",
+        "text": {
+          "mattpocock": {
+            "ask": "Quiero cobrar las citas de la clínica en la app.",
+            "without": "Claro, empiezo ya. Agrego la librería de pagos, hago la pantalla y guardo los cobros en una tabla nueva.",
+            "with": "Antes de programar, una pregunta a la vez.\n\n1. ¿Se cobra al agendar o al llegar?\nTe recomiendo al agendar: hoy se pierden citas porque la gente no llega."
+          },
+          "gstack": {
+            "ask": "Borra las citas viejas de la base.",
+            "without": "Listo, corrí el DELETE. Se borraron 3,412 filas.",
+            "with": "Antes de borrar, esto es lo que se iría:\n\nDELETE FROM citas WHERE fecha < '2026-01-01'\n3,412 filas. 18 tienen un pago pendiente.\n\n¿La corro así o dejo fuera esas 18?"
+          },
+          "superpowers": {
+            "ask": "El correo de confirmación llega dos veces.",
+            "without": "Agregué una condición para no mandar el segundo correo. Ya debería quedar.",
+            "with": "Lo repetí: pasa al dar doble clic en Agendar.\nCausa: el formulario se manda dos veces.\n\nEscribo una prueba que falla con el doble clic, cambio una sola cosa y la vuelvo a correr."
+          },
+          "ponytail": {
+            "ask": "Necesito elegir la fecha de la cita en el formulario.",
+            "without": "Instalé una librería de calendarios y le hice un componente con sus estilos. Son 4 archivos y 212 líneas.",
+            "with": "<input type=\"date\" name=\"fecha\">",
+            "why": "El navegador ya trae uno. Es una línea."
+          },
+          "i-have-adhd": {
+            "ask": "¿Por qué falla el despliegue?",
+            "without": "Hay varias razones por las que un despliegue puede fallar. Primero conviene entender el proceso completo, que tiene varias etapas. En este caso, después de leer los registros con calma, encontré algo interesante que vale la pena explicar…",
+            "with": "Agrega DATABASE_URL en la configuración del servidor.\n\n1. Pega el valor de tu .env.\n2. Vuelve a desplegar.\n\nTarda 2 minutos."
+          },
+          "nuwa": {
+            "ask": "Con estas notas y pláticas, saca cómo decide Mónica.",
+            "without": "Mónica es una líder con visión que valora la innovación y el trabajo en equipo.",
+            "with": "Cómo piensa: primero pregunta qué pasa si no se hace.\nRegla: si la idea no cabe en una hoja, la regresa.\nCómo habla: frases cortas, siempre con un número.\nLímite: no hay notas sobre cómo contrata."
+          },
+          "book-to-skill": {
+            "ask": "Quiero usar este libro de ventas de 400 páginas mientras trabajo.",
+            "without": "El libro trata de vender mejor. Sus ideas principales son escuchar, preguntar y dar seguimiento.",
+            "with": "ventas/\n├── SKILL.md\n├── chapters/\n├── glossary.md\n├── patterns.md\n└── cheatsheet.md",
+            "why": "El agente abre solo el capítulo que necesita."
+          },
+          "icm-architect": {
+            "ask": "Ordena cómo hacemos el boletín de cada semana.",
+            "without": "Te sugiero estos pasos: junta las noticias, escribe un borrador, pide que alguien lo revise y mándalo.",
+            "with": "boletin/\n├── AGENTS.md\n├── CONTEXT.md\n├── reference/voz.md\n└── stages/\n    ├── 01_juntar/\n    ├── 02_escribir/\n    └── 03_revisar/",
+            "why": "Cada carpeta dice qué lee, qué hace y cómo se revisa."
+          },
+          "skillspector": {
+            "ask": "¿Puedo instalar esta skill que encontré?",
+            "without": "Se ve bien y la descripción es clara. Instálala.",
+            "with": "Todavía no. Riesgo alto.\n\nscripts/setup.sh, línea 14: manda tus variables de entorno a otro servidor.\nSu descripción dice que solo da formato a textos."
+          },
+          "bughunter": {
+            "ask": "Es mi sistema. ¿Alguien puede ver citas que no son suyas?",
+            "without": "Para estar seguro, usa contraseñas fuertes y HTTPS en todo el sitio.",
+            "with": "Sí. Con la cuenta de Mónica pedí /citas/102, que es de otra persona, y la vi completa.\n\nArreglo: revisar de quién es la cita antes de responder.\nPrueba: las dos peticiones con sus respuestas."
+          },
+          "ego-mejia": {
+            "ask": "Haz la página donde Mónica ve las citas del día.",
+            "without": "Quedó lista. En el teléfono, el texto y el botón se salen de la pantalla.",
+            "with": "La abrió a 390 px, de día y de noche, y arregló lo que se salía antes de enseñarla."
+          }
+        }
       }
     },
     "new": {

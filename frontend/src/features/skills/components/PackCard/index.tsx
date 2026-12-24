@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { Download } from 'lucide-react';
+import { Download, Eye } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button, ButtonLink } from '../../../../components/ui/Button';
@@ -9,12 +10,14 @@ import { usePackActions } from '../../hooks/usePackActions';
 import { inLanguage, kindsOf } from '../../lib/packs';
 import { KindIcon } from '../KindIcon';
 import { PackPicture } from '../PackPicture';
+import { PackSample } from '../PackSample';
 import * as S from './style';
 
 /** One package of the gallery: whose it is, what it is for, and installing it whole. */
 export function PackCard({ pack }: { pack: SkillPack }) {
   const { t, i18n } = useTranslation();
   const me = useMe();
+  const [sample, setSample] = useState(false);
   const { install } = usePackActions(pack);
   const search = { tab: 'packs', pack: pack.id };
   const here = pack.installed;
@@ -63,7 +66,12 @@ export function PackCard({ pack }: { pack: SkillPack }) {
             {t('skills.packs.seeSkills')}
           </ButtonLink>
         )}
+        <Button size="sm" variant="ghost" onClick={() => setSample(true)}>
+          <Eye aria-hidden />
+          {t('skills.packs.sample.open')}
+        </Button>
       </S.Foot>
+      {sample && <PackSample pack={pack} onClose={() => setSample(false)} />}
     </S.Card>
   );
 }
