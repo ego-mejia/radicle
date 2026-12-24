@@ -4461,6 +4461,7 @@
       "prompt": "Prompt",
       "skill": "Skill",
       "docs": "Página de Docs",
+      "estimate": "Estimado",
       "flow": "Etapa de flujo"
     },
     "noNote": "Sin nota",
@@ -4492,6 +4493,17 @@
       "send": "Mandar respuesta",
       "answered": "Respondida. El agente sigue.",
       "open": "Abrir {{ticket}}"
+    },
+    "estimate": {
+      "title": "{{ticket}} a {{hours}} h",
+      "approve": "Cambiar a {{hours}} h",
+      "keep": "Dejar {{hours}} h",
+      "changed": "{{ticket}} queda en {{hours}} h.",
+      "byHand": "Estimado a mano",
+      "likely": "Con agentes, lo probable",
+      "most": "Con agentes, en el peor caso",
+      "upTo": "hasta {{time}}",
+      "report": "Ver el reporte"
     },
     "keys": "J y K mueven entre elementos · A aprueba · C rechaza"
   },
