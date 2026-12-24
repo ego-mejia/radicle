@@ -10,6 +10,7 @@ import { useMe } from '../../../../hooks/useMe';
 import type { Agent } from '../../../../services/api/agents';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
 import { KindFilter } from '../../../skills/components/KindFilter';
+import { ASKS, SimilarSkills } from '../../../skills/components/SimilarSkills';
 import { useAssignSkill } from '../../../skills/hooks/useAssignSkill';
 import type { Kind } from '../../../skills/lib/packs';
 import { ViaMcp } from '../ViaMcp';
@@ -64,7 +65,12 @@ export function SkillsTab({ agent }: { agent: Agent }) {
         <KindFilter skills={skills} value={kind} onChange={setKind} />
       </S.Bar>
       {shown.length === 0 ? (
-        <EmptyState plant="pot" title={t(skills.length ? 'skills.noneFiltered' : 'skills.none')} />
+        find.length < ASKS && (
+          <EmptyState
+            plant="pot"
+            title={t(skills.length ? 'skills.noneFiltered' : 'skills.none')}
+          />
+        )
       ) : (
         <S.Grid>
           {shown.map((skill) => (
@@ -79,6 +85,7 @@ export function SkillsTab({ agent }: { agent: Agent }) {
           ))}
         </S.Grid>
       )}
+      <SimilarSkills text={text} hide={shown.map((s) => s.slug)} agent={agent} />
       <Link to="/skills" search={{ tab: 'packs' }}>
         {t('agents.skills.more')}
       </Link>

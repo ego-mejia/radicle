@@ -35,7 +35,7 @@ export const Bar = styled.div`
   gap: ${({ theme }) => theme.space.md};
 
   > input {
-    width: min(240px, 100%);
+    width: min(320px, 100%);
   }
 `;
 
