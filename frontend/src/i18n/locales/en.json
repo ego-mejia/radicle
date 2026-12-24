@@ -4178,7 +4178,31 @@
     "work": {
       "noProjects": "Join a project to see what it does here."
     },
+    "rules": {
+      "proposed": "Proposed rule",
+      "inForce": "Rule",
+      "review": "Review it in To approve",
+      "open": "See the page",
+      "copy": "Copy for CLAUDE.md",
+      "copyHint": "The approved rules of this project, one per line.",
+      "copiedRules": "Rules copied. Paste them in the project's CLAUDE.md.",
+      "none": "{{project}} has no rules yet",
+      "noneText": "Lupa reads bugs and fixes, puts together the ones with the same cause and proposes a rule for each. Your Claude does the work, connected with Lupa's token.",
+      "ask": "Read the bugs and fixes of {{project}} and propose a rule for each cause that repeats.",
+      "copyAsk": "Copy what to ask",
+      "copiedAsk": "Copied. Paste it in your Claude."
+    },
     "builtins": {
+      "lupa": {
+        "role": {
+          "shipped": "Patterns",
+          "name": "Patterns"
+        },
+        "department": {
+          "shipped": "Quality",
+          "name": "Quality"
+        }
+      },
       "rayo": {
         "role": {
           "shipped": "Estimation",
