@@ -1,5 +1,5 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { PROJECT } from '../../../../test/fixtures';
 import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import { TagCatalogSection } from '../../../settings/components/TagCatalogSection';
@@ -13,28 +13,67 @@ const ROWS = [
 ];
 
 describe('TagCatalogEditor', () => {
-  it('shows what each tag means, its rules and where it comes from', async () => {
-    renderWithProviders(<TagCatalogEditor rows={ROWS} template="Software" showTickets />);
+  it('shows what each tag means; only the project’s own tags are edited here', async () => {
+    renderWithProviders(
+      <TagCatalogEditor
+        rows={ROWS}
+        own={[SIMPLE]}
+        onChange={vi.fn()}
+        editable
+        template="Software"
+
+        showTickets
+      />,
+    );
     expect(await screen.findByText('Inherited from the template Software')).toBeInTheDocument();
     const quick = screen.getByText('#quick-fix').closest('tr')!;
-    expect(within(quick).getByText('Small fix')).toBeInTheDocument();
     expect(within(quick).getByText('Template')).toBeInTheDocument();
-    expect(within(quick).queryByText('Radicle checks it')).toBeNull();
+    expect(within(quick).queryByRole('button', { name: 'Edit quick-fix' })).toBeNull();
     const simple = screen.getByText('#simple').closest('tr')!;
     expect(within(simple).getByText('Radicle checks it')).toBeInTheDocument();
     expect(within(simple).getByText('31')).toBeInTheDocument();
+    expect(within(simple).getByRole('button', { name: 'Edit simple' })).toBeInTheDocument();
   });
 
-  it('says when there are no tags yet', async () => {
-    renderWithProviders(<TagCatalogEditor rows={[]} />);
-    expect(await screen.findByText(/No tags yet/)).toBeInTheDocument();
+  it('adds, edits and removes a tag', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(
+      <TagCatalogEditor rows={[SIMPLE]} own={[SIMPLE]} onChange={onChange} editable />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Tag' }));
+    const form = screen.getByRole('form', { name: 'New tag' });
+    fireEvent.change(within(form).getByLabelText('Tag'), { target: { value: 'Simple' } });
+    expect(screen.getByText('That tag is already in the catalog.')).toBeInTheDocument();
+    fireEvent.change(within(form).getByLabelText('Tag'), { target: { value: '#Infra' } });
+    fireEvent.change(within(form).getByLabelText('Rules: it goes when'), {
+      target: { value: 'text ~ docker\n\n migrations ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onChange).toHaveBeenLastCalledWith([
+      SIMPLE,
+      { tag: 'infra', description: '', rules: ['text ~ docker', 'migrations'] },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit simple' }));
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Up to 3 h' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onChange).toHaveBeenLastCalledWith([{ ...SIMPLE, description: 'Up to 3 h' }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove simple' }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
   });
 
-  it('loads the project’s catalog in settings', async () => {
+  it('saves the project’s catalog on every change', async () => {
     const catalog = { project: 'PA', template: null, entries: ROWS.slice(1), own: [SIMPLE] };
-    mockFetch({ 'GET /api/v1/projects/PA/tag-catalog': { status: 200, body: catalog } });
+    const calls = mockFetch({
+      'GET /api/v1/projects/PA/tag-catalog': { status: 200, body: catalog },
+      'PUT /api/v1/projects/PA/tag-catalog': {
+        status: 200,
+        body: { ...catalog, entries: [], own: [] },
+      },
+    });
     renderWithProviders(<TagCatalogSection project={PROJECT} isAdmin />);
-    expect(await screen.findByText('#simple')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tag catalog' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove simple' }));
+    await waitFor(() => expect(screen.getByText(/No tags yet/)).toBeInTheDocument());
+    expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ entries: [], mode: 'replace' });
   });
 });
