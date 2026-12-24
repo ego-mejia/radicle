@@ -1353,6 +1353,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flows/{slug}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Flow
+         * @description The same steps as another flow: in a project, or as a template everyone can use (only
+         *     instance admins make those).
+         */
+        post: operations["copy_flow_api_v1_flows__slug__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows/{slug}/versions": {
         parameters: {
             query?: never;
@@ -10235,6 +10256,22 @@ export interface components {
             ticket: string;
             /** Title */
             title: string;
+        };
+        /** FlowCopy */
+        FlowCopy: {
+            /** Name */
+            name: string;
+            /**
+             * Publish
+             * @description Ready for tickets at once. Only a person may, not an agent
+             * @default false
+             */
+            publish?: boolean;
+            /**
+             * To
+             * @description Project key; leave out to save it as a template for everyone
+             */
+            to?: string | null;
         };
         /** FlowCreate */
         FlowCreate: {
@@ -21323,6 +21360,44 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_flow_api_v1_flows__slug__copy_post: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowCopy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
