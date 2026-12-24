@@ -1,5 +1,17 @@
+import type { Agent } from '../../../services/api/agents';
+
 export const AGENT_TABS = ['prompt', 'permissions', 'tasks', 'tickets'] as const;
-export type AgentTab = (typeof AGENT_TABS)[number];
+/** What an agent that comes with Radicle does, with your data; only some have it. */
+export type AgentTab = (typeof AGENT_TABS)[number] | 'work';
+
+const WITH_WORK: readonly string[] = ['rayo'];
+
+/** The tabs of an agent's page; the first one opens by default. An agent that comes with
+ * Radicle keeps its handle, so the handle says which one it is. */
+export const tabsOf = (agent: Pick<Agent, 'builtin' | 'handle'>): AgentTab[] =>
+  agent.builtin && WITH_WORK.includes(agent.handle) ? ['work', ...AGENT_TABS] : [...AGENT_TABS];
 
 export const agentTab = (value: unknown): AgentTab | undefined =>
-  AGENT_TABS.includes(value as AgentTab) ? (value as AgentTab) : undefined;
+  value === 'work' || AGENT_TABS.includes(value as (typeof AGENT_TABS)[number])
+    ? (value as AgentTab)
+    : undefined;
