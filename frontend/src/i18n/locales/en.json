@@ -4210,6 +4210,39 @@
       "current": "Now",
       "done": "{{done}} of {{total}} done"
     },
+    "branches": {
+      "straight": "Straight from {{branch}}",
+      "label": "Branches",
+      "rowsOf": "What goes into {{branch}}",
+      "done": "{{done}} of {{total}} in",
+      "merged": "Merged",
+      "parts": "Its branches",
+      "from": "From {{base}}",
+      "ahead_one": "{{count}} commit ahead",
+      "ahead_other": "{{count}} commits ahead",
+      "behind_one": "{{count}} behind",
+      "behind_other": "{{count}} behind",
+      "upToDate": "Up to date",
+      "lines": "{{added}} lines added, {{removed}} removed",
+      "waiting": "Without a branch yet",
+      "states": {
+        "merged": "Merged",
+        "ready": "Ready on its branch",
+        "working": "In progress"
+      },
+      "stages": {
+        "plan": "Planning",
+        "dev": "Development",
+        "review": "Review",
+        "tests": "Testing",
+        "ready": "Ready to merge"
+      },
+      "checks": {
+        "passing": "Tests pass",
+        "running": "Tests running",
+        "failing": "Tests fail"
+      }
+    },
     "visuals": {
       "alike": "{{score}} alike",
       "similarity": "How close it is in meaning to what you asked, up to 1",

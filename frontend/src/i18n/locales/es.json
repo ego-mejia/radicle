@@ -4210,6 +4210,39 @@
       "current": "Ahora",
       "done": "{{done}} de {{total}} listos"
     },
+    "branches": {
+      "straight": "Directo de {{branch}}",
+      "label": "Ramas",
+      "rowsOf": "Lo que entra a {{branch}}",
+      "done": "{{done}} de {{total}} integrados",
+      "merged": "Integrado",
+      "parts": "Sus ramas",
+      "from": "Sale de {{base}}",
+      "ahead_one": "{{count}} commit adelante",
+      "ahead_other": "{{count}} commits adelante",
+      "behind_one": "{{count}} atrás",
+      "behind_other": "{{count}} atrás",
+      "upToDate": "Al día",
+      "lines": "{{added}} líneas agregadas, {{removed}} quitadas",
+      "waiting": "Sin rama todavía",
+      "states": {
+        "merged": "Integrado",
+        "ready": "Listo en su rama",
+        "working": "En curso"
+      },
+      "stages": {
+        "plan": "Planeación",
+        "dev": "Desarrollo",
+        "review": "Revisión",
+        "tests": "Pruebas",
+        "ready": "Lista para unir"
+      },
+      "checks": {
+        "passing": "Pasan las pruebas",
+        "running": "Pruebas corriendo",
+        "failing": "Fallan las pruebas"
+      }
+    },
     "visuals": {
       "alike": "parecido {{score}}",
       "similarity": "Qué tan cerca está en significado de lo que pediste, hasta 1",

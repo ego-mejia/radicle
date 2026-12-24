@@ -77,6 +77,45 @@ export type Wave = {
   tickets: WaveTicket[];
 };
 export type WavesBlock = Titled & { type: 'waves'; waves: Wave[] };
+export type BranchState = 'merged' | 'ready' | 'working';
+/** How far a branch is, in order (RAD-171). */
+export type BranchStage = 'plan' | 'dev' | 'review' | 'tests' | 'ready';
+/** One deliverable of a ticket: its branch, or its pull request. */
+export type BranchPart = {
+  branch: string;
+  base: string;
+  title: string;
+  state: BranchState;
+  stage?: BranchStage | null;
+  /** Someone is on it now. */
+  active?: boolean;
+  pull?: number | null;
+  ahead?: number | null;
+  behind?: number | null;
+  checks?: 'passing' | 'running' | 'failing' | null;
+  url?: string | null;
+};
+export type BranchRow = {
+  key?: string | null;
+  title: string;
+  state: BranchState;
+  stage?: BranchStage | null;
+  added?: number;
+  removed?: number;
+  parts: BranchPart[];
+};
+/** What the rows go into: the main branch, or one that gathers work, like a wave's. */
+export type BranchBase = {
+  branch: string;
+  detail?: string | null;
+  merged?: boolean;
+  done?: number | null;
+  total?: number | null;
+  rows: BranchRow[];
+  /** Tickets of the wave without a branch yet. */
+  waiting?: string[];
+};
+export type BranchesBlock = Titled & { type: 'branches'; trunk: string; bases: BranchBase[] };
 export type VisualKind = 'diagram' | 'image' | 'chart' | 'interactive';
 /** A diagram, image, chart or SVG of Docs, as search_visuals finds it (RAD-204). */
 export type VisualCard = {
