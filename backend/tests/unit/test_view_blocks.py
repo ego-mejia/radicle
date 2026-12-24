@@ -10,10 +10,10 @@ from radicle.platform.services import view_blocks
 BARS = {"type": "bars", "x": ["Mon", "Tue"], "series": [{"name": "Mónica", "values": [2, 3]}]}
 
 
-def test_the_kit_has_fourteen_blocks_in_five_groups() -> None:
+def test_the_kit_has_fifteen_blocks_in_five_groups() -> None:
     assert view_blocks.IDS == (
         "tiles", "bars", "line", "barlist", "table", "list", "timeline",
-        "stepper", "tree", "diff", "pipeline", "note", "confirm", "tabs",
+        "stepper", "tree", "diff", "pipeline", "waves", "note", "confirm", "tabs",
     )  # fmt: skip
     assert {s.group for s in view_blocks.SPECS} == set(view_blocks.GROUPS)
     for spec in view_blocks.SPECS:
@@ -43,6 +43,11 @@ def test_a_valid_block_comes_back_with_its_defaults() -> None:
             "not columns: what",
         ),
         ({"type": "list", "tickets": [{"key": "rad-1", "title": "x"}]}, "tickets.0.key", "pattern"),
+        (
+            {"type": "waves", "waves": [{"label": "1", "tickets": []}]},
+            "waves.0.tickets",
+            "at least",
+        ),
         ({"type": "note", "text": "x", "html": "<b>x</b>"}, "html", "not permitted"),
         ({"type": "chart"}, "(block)", "does not match any of the expected tags"),
     ],

@@ -71,13 +71,16 @@ class Line(_Chart):
 class BarItem(_Data):
     label: Text
     value: Number
+    most: Annotated[
+        Number | None, Field(description="The most it could reach: a thin line up to there")
+    ] = None
     note: str | None = None
 
 
 class Barlist(_Data):
     type: Literal["barlist"]
     title: Title = None
-    items: Annotated[list[BarItem], Field(min_length=1, max_length=20)]
+    items: Annotated[list[BarItem], Field(min_length=1, max_length=60)]
     unit: str | None = None
 
 
@@ -202,6 +205,30 @@ class Note(_Data):
     text: Annotated[str, Field(min_length=1, max_length=600)]
 
 
+class WaveCard(_Data):
+    key: Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]*-\d+$")]
+    title: Text
+    state: Literal["todo", "in_progress", "done"] = "todo"
+    size: Annotated[
+        Number | None, Field(ge=0, description="Drawn as a bar against the largest")
+    ] = None
+    size_label: Annotated[str | None, Field(max_length=40, description="e.g. 8 h")] = None
+    warning: Annotated[str | None, Field(description="Why it does not fit in this wave")] = None
+
+
+class WaveColumn(_Data):
+    label: Annotated[str, Field(min_length=1, max_length=60)]
+    detail: Annotated[str | None, Field(max_length=120, description="How long it takes")] = None
+    current: Annotated[bool, Field(description="The wave being worked on")] = False
+    tickets: Annotated[list[WaveCard], Field(min_length=1, max_length=60)]
+
+
+class Waves(_Data):
+    type: Literal["waves"]
+    title: Title = None
+    waves: Annotated[list[WaveColumn], Field(min_length=1, max_length=20)]
+
+
 class Confirm(_Data):
     type: Literal["confirm"]
     ask: Annotated[str, Field(min_length=1, max_length=400)]
@@ -223,6 +250,7 @@ Leaf = Annotated[
     | Tree
     | Diff
     | Pipeline
+    | Waves
     | Note
     | Confirm,
     Field(discriminator="type"),
@@ -291,6 +319,12 @@ SPECS: tuple[Spec, ...] = (
         group="flows",
         model=Pipeline,
         description="What goes in, the steps, what comes out",
+    ),
+    Spec(
+        id="waves",
+        group="flows",
+        model=Waves,
+        description="Tickets in waves: what goes at the same time and what waits",
     ),
     Spec(id="note", group="actions", model=Note, description="A short note: info, ok or warning"),
     Spec(id="confirm", group="actions", model=Confirm, description="Ask before an MCP tool runs"),

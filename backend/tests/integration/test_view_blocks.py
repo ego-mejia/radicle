@@ -22,7 +22,7 @@ async def test_lists_the_kit_with_schemas_and_examples(client: AsyncClient, team
 
 async def test_filters_by_group_block_and_language(client: AsyncClient, team: Team) -> None:
     flows = (await client.get(API, headers=team.admin.headers, params={"group": "flows"})).json()
-    assert [b["id"] for b in flows["items"]] == ["stepper", "tree", "diff", "pipeline"]
+    assert [b["id"] for b in flows["items"]] == ["stepper", "tree", "diff", "pipeline", "waves"]
     one = await client.get(API, headers=team.admin.headers, params={"block": "note", "lang": "es"})
     assert [b["id"] for b in one.json()["items"]] == ["note"]
     english = (await client.get(API, headers=team.admin.headers, params={"block": "note"})).json()

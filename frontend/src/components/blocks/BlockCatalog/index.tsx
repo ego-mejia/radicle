@@ -12,6 +12,7 @@ import {
   PanelTop,
   StickyNote,
   Table2,
+  Waves,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ const ICONS: Record<BlockType, LucideIcon> = {
   tree: Network,
   diff: FileDiff,
   pipeline: Workflow,
+  waves: Waves,
   note: StickyNote,
   confirm: CircleHelp,
   tabs: PanelTop,

@@ -152,6 +152,45 @@ def examples(lang: Literal["en", "es"]) -> dict[str, dict[str, Any]]:
             ],
             "output": t("A ticket ready to work", "Un ticket listo para trabajar"),
         },
+        "waves": {
+            "type": "waves",
+            "waves": [
+                {
+                    "label": t("Wave 1", "Ola 1"),
+                    "detail": t("20 min (up to 45)", "20 min (hasta 45)"),
+                    "tickets": [
+                        {
+                            "key": "WEB-1",
+                            "title": t("Export the data", "Exportar los datos"),
+                            "state": "done",
+                            "size": 8,
+                            "size_label": "8 h",
+                        },
+                        {
+                            "key": "WEB-2",
+                            "title": t("New theme", "Tema nuevo"),
+                            "state": "done",
+                            "size": 3,
+                            "size_label": "3 h",
+                        },
+                    ],
+                },
+                {
+                    "label": t("Wave 2", "Ola 2"),
+                    "detail": t("35 min (up to 80)", "35 min (hasta 80)"),
+                    "current": True,
+                    "tickets": [
+                        {
+                            "key": "WEB-3",
+                            "title": t("Import the data", "Importar los datos"),
+                            "state": "in_progress",
+                            "size": 12,
+                            "size_label": "12 h",
+                        }
+                    ],
+                },
+            ],
+        },
         "note": {
             "type": "note",
             "tone": "warn",
