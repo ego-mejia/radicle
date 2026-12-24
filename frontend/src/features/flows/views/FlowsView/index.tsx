@@ -56,7 +56,7 @@ export function FlowsView() {
   const own = flows.data.filter((f) => f.project);
   const shared = flows.data.filter((f) => !f.project);
   const start = (
-    <Button variant="primary" onClick={() => setCreating(true)}>
+    <Button variant="primary" onClick={() => setCreating(true)} data-tour="flows.new">
       <Plus aria-hidden />
       {t('flows.new.button')}
     </Button>

@@ -68,6 +68,7 @@ export function NotebookView() {
       <S.Bar>
         <Tabs<NotebookTab>
           label={t('notebook.title')}
+          tour="notebook.tab"
           value={tab}
           onChange={(id) =>
             void navigate({ to: '/notebook', search: { tab: id === 'closed' ? id : undefined } })

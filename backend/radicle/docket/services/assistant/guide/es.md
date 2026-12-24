@@ -28,7 +28,7 @@ Abre un ticket para cambiar su estado con el botón de estado, asignarlo, poner 
 ## Estados y workflows
 Cada tipo de ticket tiene su workflow. Las tasks van To Do → In Progress → In Review → Done; los bugs, Reported → In Progress → QA Verified → Done. Desde In Review (o QA Verified) puedes regresar al inicio. Algunos movimientos piden resolution, comentario o checklist completo. Los admins editan los workflows en **Settings → Workflows**.
 
-## Board
+## Board {#board}
 **Board** muestra los tickets como tarjetas en columnas: To Do, In Progress, In Review y Done. Arrastra una tarjeta a otra columna para cambiar su estado, o arriba y abajo para ordenarla; queda donde la sueltas. Si el movimiento necesita más datos, un diálogo te los pide. Los quick filters (My tickets, Only bugs, #backlog, Blocked) y la barra de filtros acotan el board.
 
 ## Carriles {#swimlanes}
@@ -85,5 +85,38 @@ Cada agente se puede limitar a algunas tools de MCP. Usa **MCP permissions** en 
 ## Perfil, idioma y tema
 Da clic en tu nombre abajo a la izquierda para abrir tu perfil: cambia tu nombre, password, idioma (inglés o español) y tus tokens personales de API. El botón de la luna arriba cambia entre modo claro y oscuro.
 
+## Libreta {#notebook}
+**Libreta**, en el menú de la izquierda, es tu propia página de pendientes: nadie más la ve. Escribe una línea y presiona Enter; reconoce fechas (como mañana), tickets (como PA-4), links y #etiquetas. Lo que palomeas pasa a **Cerrado** y lo puedes regresar. Tu Claude también guarda lo que le digas que está pendiente, y a "¿dónde me quedé?" contesta con el resumen del día.
+
+## Planeación {#planning}
+**Planeación** junta los milestones de todos tus proyectos. Elige arriba uno, varios o todos. **Roadmap** enseña las fechas, la tabla compara avance y estado, y **Canvas** enseña qué bloquea a qué en un milestone, con los pasos para resolver cada ticket. Guarda lo que ves como vista y compártela con personas, grupos o un link de solo lectura.
+
+## Por aprobar {#approvals}
+A **Por aprobar** llega todo lo que proponen tus agentes: prompts, skills, páginas de Docs, estimados y pasos de un flujo. Lee qué cambia, línea por línea, y apruébalo o pide otra cosa. Nada cambia hasta que una persona dice que sí. Con `j` y `k` te mueves y con `a` apruebas.
+
+## Los agentes que vienen con Radicle {#builtin-agents}
+Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, y Rayo, que corrige los estimados. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
+
+## Skills {#skills}
+Una skill dice cómo se hace bien algo, en un `SKILL.md` con sus archivos. **Skills** enseña las tuyas, con sus versiones y los agentes que las usan. En **Paquetes** instalas skills de repositorios públicos, todas o las que elijas. Cada versión nueva espera aprobación.
+
+## Flujos {#flows}
+Un flujo son los pasos que sigue un ticket: quién hace cada uno, qué entrega y quién lo aprueba. En **Flujos** descríbelo para tu Claude, empieza con una plantilla o dibújalo tú. Después, **Copiar como prompt** y pégalo en tu chat: los bloques se pintan de verde conforme avanza. El bloque **Inicio** dice si arranca a mano, por horario o con GitHub.
+
+## Componentes UI {#ui-kit}
+**Componentes UI** enseña lo que tu agente puede dibujar en el chat, con los datos de tu proyecto: cifras, gráficas, tablas, olas y más. Copia el prompt de un bloque y pégalo en Orca o en Claude.
+
+## Vistas a tu medida {#views}
+Las **Vistas** son reportes hechos de bloques, siempre con los datos de hoy. Dile a tu Claude qué quieres ver, o arma una con **Nueva vista**. La puedes compartir, poner en una página de Docs o llevar a otro Radicle.
+
+## Docs {#docs}
+**Docs** guarda las guías, especificaciones y decisiones de cada proyecto, en espacios. Entra a un espacio para leer, o da clic en **Escribir**. En el editor, `/` agrega diagramas, tablas, gráficas y más. La búsqueda encuentra páginas por lo que significan y visuales por lo que muestran.
+
+## GitHub {#github}
+Agrega el repositorio en la pestaña **Contexto** del proyecto y conéctalo en **GitHub** con un token que solo pueda leer y escribir issues. Sus issues y PRs salen junto a los tickets, y se ligan solos cuando el título o la rama nombran un ticket.
+
+## Conectar tu Claude {#connect}
+Tu chat usa Radicle por MCP, con tus permisos. Crea un token personal en **Radi y MCP**, abajo en el menú de la izquierda; se enseña una sola vez. Después sigue los pasos para Orca, Claude Desktop o Claude Code en **Componentes UI**. Desde ahí pídele cosas como "¿qué está pendiente?".
+
 ## Radi, el asistente {#radi}
-Radi es la bolita verde abajo a la derecha. Dale clic para preguntar cómo usar Radicle. Radi responde con esta guía y, cuando hay un recorrido, **Muéstrame** te lleva por la pantalla. Para preguntar sobre tus propios docs y tickets, conecta Claude u otro cliente MCP: los lee con tus permisos.
+Radi es la bolita verde abajo a la derecha. Dale clic para preguntar cómo usar Radicle. Radi responde con esta guía y, cuando hay un recorrido, **Muéstrame** te lleva por la pantalla. **Ayuda**, abajo en el menú de la izquierda, tiene una tarjeta por función con su recorrido. Para preguntar sobre tus propios docs y tickets, conecta Claude u otro cliente MCP: los lee con tus permisos.

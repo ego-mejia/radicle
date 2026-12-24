@@ -10,7 +10,7 @@
       "target": "projects.create",
       "action": "click",
       "en": "Click Create project.",
-      "es": "Da clic en Create project."
+      "es": "Da clic en Crear proyecto."
     },
     {
       "target": "project-form.name",
@@ -28,7 +28,7 @@
       "target": "project-form.template",
       "action": "point",
       "en": "The template brings workflows and fields.",
-      "es": "El template trae workflows y campos."
+      "es": "El template trae flujos de estados y campos."
     },
     {
       "target": "project-form.mode",
@@ -72,7 +72,7 @@
       "target": "members.add",
       "action": "point",
       "en": "Then click Add.",
-      "es": "Luego da clic en Add."
+      "es": "Luego da clic en Agregar."
     }
   ],
   "create-ticket": [
@@ -80,7 +80,7 @@
       "target": "topbar.create-ticket",
       "action": "click",
       "en": "Create ticket works from any page (or press c).",
-      "es": "Create ticket funciona en cualquier página (o presiona c)."
+      "es": "Crear ticket está en todas las páginas. También con la tecla c."
     },
     {
       "target": "ticket-form.type",
@@ -132,19 +132,19 @@
       "target": "list.filter",
       "action": "click",
       "en": "Filter opens the filter panel.",
-      "es": "Filter abre el panel de filtros."
+      "es": "Filtrar abre el panel de filtros."
     },
     {
       "target": "list.group-by",
       "action": "point",
       "en": "Group by folds rows by type, area...",
-      "es": "Group by agrupa filas por tipo, área..."
+      "es": "Agrupa las filas por tipo, área y más."
     },
     {
       "target": "list.saved-filters",
       "action": "point",
       "en": "Keep queries you reuse here.",
-      "es": "Guarda aquí las queries que reusas."
+      "es": "Guarda aquí las búsquedas que repites."
     }
   ],
   "agents": [
@@ -191,6 +191,266 @@
       "action": "point",
       "en": "Click me whenever you want to know how to do something in Radicle.",
       "es": "Dame clic cuando quieras saber cómo hacer algo en Radicle."
+    }
+  ],
+  "board": [
+    {
+      "target": "project.tab.board",
+      "action": "click",
+      "en": "Each column is a status. Drag a card to move the ticket.",
+      "es": "Cada columna es un estado. Arrastra una tarjeta para mover el ticket."
+    },
+    {
+      "target": "board.quick-filters",
+      "action": "point",
+      "en": "See only yours, or what matters today.",
+      "es": "Quédate solo con los tuyos, o con lo que importa hoy."
+    },
+    {
+      "target": "board.swimlanes",
+      "action": "point",
+      "en": "Split the board in rows: by area, person or priority.",
+      "es": "Divide el board en filas: por área, persona o prioridad."
+    },
+    {
+      "target": "project.tab.list",
+      "action": "point",
+      "en": "In **List** you search the same tickets with filters.",
+      "es": "En **Lista** buscas los mismos tickets con filtros."
+    }
+  ],
+  "planning": [
+    {
+      "target": "nav.planning",
+      "action": "click",
+      "en": "The milestones of all your projects, together.",
+      "es": "Los milestones de todos tus proyectos, juntos."
+    },
+    {
+      "target": "planning.projects",
+      "action": "point",
+      "en": "Choose one, some or all. Your choice stays in the link.",
+      "es": "Elige uno, varios o todos. Lo que elijas se queda en el link."
+    },
+    {
+      "target": "planning.tab.canvas",
+      "action": "click",
+      "en": "**Canvas** shows what blocks what and where to start.",
+      "es": "**Canvas** enseña qué bloquea a qué y por dónde empezar."
+    },
+    {
+      "target": "planning.tab.table",
+      "action": "click",
+      "en": "The table compares projects: progress, dates and state.",
+      "es": "La tabla compara proyectos: avance, fechas y estado."
+    },
+    {
+      "target": "planning.share",
+      "action": "point",
+      "en": "Save it as a view and share it, also with a read-only link.",
+      "es": "Guárdala como vista y compártela, también con un link de solo lectura."
+    }
+  ],
+  "notebook": [
+    {
+      "target": "nav.notebook",
+      "action": "click",
+      "en": "Your notebook. Only you see it.",
+      "es": "Tu libreta. Solo tú la ves."
+    },
+    {
+      "target": "notebook.add",
+      "action": "point",
+      "en": "Write what you have pending. It picks up dates, like tomorrow, and tickets, like PA-4.",
+      "es": "Escribe lo que tienes pendiente. Reconoce fechas, como mañana, y tickets, como PA-4."
+    },
+    {
+      "target": "notebook.tab.closed",
+      "action": "point",
+      "en": "What you finish goes here, and you can bring it back.",
+      "es": "Lo que terminas pasa aquí, y lo puedes regresar."
+    }
+  ],
+  "docs": [
+    {
+      "target": "nav.docs",
+      "action": "click",
+      "en": "Guides, specs and decisions, next to the tickets.",
+      "es": "Guías, especificaciones y decisiones, junto a los tickets."
+    },
+    {
+      "target": "docs.spaces",
+      "action": "point",
+      "en": "Each space holds the docs of a project or a team. Go into one to read or write.",
+      "es": "Cada espacio guarda los docs de un proyecto o un equipo. Entra a uno para leer o escribir."
+    },
+    {
+      "target": "docs.recent",
+      "action": "point",
+      "en": "And here is what changed last.",
+      "es": "Y aquí está lo último que cambió."
+    }
+  ],
+  "connect": [
+    {
+      "target": "nav.radi-mcp",
+      "action": "click",
+      "en": "Your chat connects to Radicle with a token of yours.",
+      "es": "Tu chat se conecta a Radicle con un token tuyo."
+    },
+    {
+      "target": "tokens.new",
+      "action": "point",
+      "en": "Name it and create it. It is shown once, so copy it.",
+      "es": "Ponle un nombre y créalo. Se enseña una sola vez: cópialo."
+    },
+    {
+      "target": "ui-kit.connect",
+      "action": "point",
+      "en": "Paste this in Orca, Claude Desktop or Claude Code, with your token.",
+      "es": "Pega esto en Orca, Claude Desktop o Claude Code, con tu token."
+    }
+  ],
+  "approvals": [
+    {
+      "target": "nav.approvals",
+      "action": "click",
+      "en": "Everything your agents propose arrives here.",
+      "es": "Aquí llega todo lo que proponen tus agentes."
+    },
+    {
+      "target": "approvals.inbox",
+      "action": "point",
+      "en": "Read what changes and approve it, or ask for something else. Nothing changes without you.",
+      "es": "Lee qué cambia y apruébalo, o pide otra cosa. Nada cambia sin ti."
+    }
+  ],
+  "builtin-agents": [
+    {
+      "target": "nav.agents",
+      "action": "click",
+      "en": "Each agent has its instructions, its skills and its permissions.",
+      "es": "Cada agente tiene sus instrucciones, sus skills y sus permisos."
+    },
+    {
+      "target": "agents.team",
+      "action": "point",
+      "en": "Some come with Radicle, turned off. Open one to turn it on. Your Claude does the work, following it.",
+      "es": "Algunos vienen con Radicle, apagados. Abre uno para encenderlo. El trabajo lo hace tu Claude, siguiéndolo."
+    }
+  ],
+  "skills": [
+    {
+      "target": "nav.skills",
+      "action": "click",
+      "en": "Skills say how something is done well: a review, a report, a test.",
+      "es": "Las skills dicen cómo se hace bien algo: una revisión, un reporte, una prueba."
+    },
+    {
+      "target": "skills.packs",
+      "action": "click",
+      "en": "Install a whole pack, or only the skills you want.",
+      "es": "Instala un paquete completo o solo las skills que quieras."
+    },
+    {
+      "target": "skills.mine",
+      "action": "click",
+      "en": "The ones you have, and which agents use them.",
+      "es": "Las que ya tienes, y qué agentes las usan."
+    }
+  ],
+  "flows": [
+    {
+      "target": "nav.flows",
+      "action": "click",
+      "en": "The steps a ticket follows: who does each one and who approves it.",
+      "es": "Los pasos que sigue un ticket: quién hace cada uno y quién lo aprueba."
+    },
+    {
+      "target": "flows.ask",
+      "action": "point",
+      "en": "Say what you want and copy it for your Claude: it draws the flow.",
+      "es": "Di qué quieres y cópialo para tu Claude: él arma el flujo."
+    },
+    {
+      "target": "flows.new",
+      "action": "point",
+      "en": "Or start from a template and move the blocks yourself.",
+      "es": "O empieza con una plantilla y mueve los bloques tú."
+    }
+  ],
+  "ui-kit": [
+    {
+      "target": "nav.ui-kit",
+      "action": "click",
+      "en": "What your agent can draw in the chat.",
+      "es": "Lo que tu agente puede dibujar en el chat."
+    },
+    {
+      "target": "ui-kit.blocks",
+      "action": "point",
+      "en": "Each block has the data of your project and a prompt to copy.",
+      "es": "Cada bloque trae los datos de tu proyecto y un prompt para copiar."
+    }
+  ],
+  "views": [
+    {
+      "target": "nav.views",
+      "action": "click",
+      "en": "Reports made for you, always with today's data.",
+      "es": "Reportes a tu medida, siempre con los datos de hoy."
+    },
+    {
+      "target": "views.ask",
+      "action": "point",
+      "en": "Say what you want to see and copy it for your Claude.",
+      "es": "Di qué quieres ver y cópialo para tu Claude."
+    },
+    {
+      "target": "views.new",
+      "action": "point",
+      "en": "Or put it together here, block by block.",
+      "es": "O ármala aquí, bloque por bloque."
+    }
+  ],
+  "github": [
+    {
+      "target": "project.tab.context",
+      "action": "click",
+      "en": "In **Context** you say which repo the project uses.",
+      "es": "En **Contexto** dices qué repo usa el proyecto."
+    },
+    {
+      "target": "project.tab.github",
+      "action": "click",
+      "en": "Here you connect it. Its issues and PRs show up next to the tickets.",
+      "es": "Aquí lo conectas. Sus issues y PRs salen junto a los tickets."
+    }
+  ],
+  "accounts": [
+    {
+      "target": "admin.tab.users",
+      "action": "click",
+      "en": "The people and agents that can come in.",
+      "es": "Las personas y los agentes que pueden entrar."
+    },
+    {
+      "target": "users.new",
+      "action": "click",
+      "en": "Click New account.",
+      "es": "Da clic en Nueva cuenta."
+    },
+    {
+      "target": "user-form.name",
+      "action": "point",
+      "en": "Their name and username.",
+      "es": "Su nombre y su usuario."
+    },
+    {
+      "target": "user-form.submit",
+      "action": "point",
+      "en": "You get a link to send: with it they choose their password.",
+      "es": "Te da un link para mandarle: con él crea su contraseña."
     }
   ]
 }
