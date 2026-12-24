@@ -60,7 +60,6 @@ from radicle.folio.mcp import server as folio_mcp
 from radicle.folio.services import automation_actions, collab, plugin_blocks, public_events
 from radicle.folio.services import chat_commands as folio_commands
 from radicle.platform import authz, mcp_tools
-from radicle.platform.api import ai as ai_api
 from radicle.platform.api import automation as automation_api
 from radicle.platform.api import embeddings as embeddings_api
 from radicle.platform.api import hooks as hooks_api
@@ -157,7 +156,6 @@ def create_app() -> FastAPI:
         sso,
         assistant,
         audit,
-        ai_api,
         embeddings_api,
         notifications_api,
         webhooks_api,
