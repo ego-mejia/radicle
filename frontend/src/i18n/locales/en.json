@@ -1201,6 +1201,7 @@
     "all": "All",
     "tabs": "Planning views",
     "tab": {
+      "roadmap": "Roadmap",
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
@@ -1215,6 +1216,8 @@
     "doneOf": "{{done}} of {{total}}",
     "span": "{{start}} to {{end}}",
     "noDate": "No date",
+    "barTip": "{{project}} · {{name}}: {{start}} to {{end}}, {{percent}}% done",
+    "roadmapHelp": "The lime line is today. A dashed bar has no target date yet. Click a bar to open the project's milestones.",
     "state": {
       "active": "Active",
       "future": "Next"

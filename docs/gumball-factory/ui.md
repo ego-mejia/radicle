@@ -61,6 +61,10 @@ MCP: `show_view` y `show_chart` para las vistas; las acciones usan las tools de 
 
 Roadmap, Milestones y Sprint como pestañas de una sola página. La página de un milestone muestra su avance, sus tickets y su pronóstico (`get_milestone_progress`).
 
+Muestra todos los proyectos que ves (RAD-187). Arriba, Todos o uno o varios proyectos; lo elegido y la pestaña quedan en el link (`/planning?p=RAD,VG&tab=sprints`). Cada fila lleva la clave y el color de su proyecto. Quien no ve un proyecto no ve sus filas, ni pidiéndolo por su clave.
+
+MCP: `get_planning`, `get_milestone_progress`.
+
 ## Tickets
 
 Tablero, Flujo, Mapa y Línea, más Personalizar vista para guardar una vista propia.

@@ -6,11 +6,13 @@ import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
+import { isoPlus } from '../../../../lib/sprints';
 import { fetchPlanning, planningKeys } from '../../../../services/api/planning';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { MilestonesTab } from '../../components/MilestonesTab';
 import { ProjectPicker } from '../../components/ProjectPicker';
+import { Roadmap } from '../../components/Roadmap';
 import { SprintsTab } from '../../components/SprintsTab';
 import {
   PLANNING_TABS,
@@ -21,8 +23,8 @@ import {
 } from '../../lib/projects';
 import * as S from './style';
 
-/** /planning (RAD-187): milestones and sprints of every project you can see, or of the ones
- * you pick. Projects and tab live in the URL (`?p=RAD,VG&tab=sprints`), so a link opens the
+/** /planning (RAD-187): roadmap, milestones and sprints of every project you can see, or of
+ * the ones you pick. Projects and tab live in the URL (`?p=RAD,VG&tab=sprints`), so a link opens the
  * same view. */
 export function PlanningView() {
   const { t } = useTranslation();
@@ -82,8 +84,10 @@ export function PlanningView() {
         />
       ) : tab === 'sprints' ? (
         <SprintsTab sprints={plan.data.sprints} tones={tones} />
-      ) : (
+      ) : tab === 'milestones' ? (
         <MilestonesTab milestones={plan.data.milestones} tones={tones} />
+      ) : (
+        <Roadmap milestones={plan.data.milestones} tones={tones} today={isoPlus(0)} />
       )}
     </S.Page>
   );
