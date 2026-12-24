@@ -15,6 +15,10 @@ TOOLS = {
     "my_tickets",
     "get_ticket",
     "get_ticket_schema",
+    "get_project_context",
+    "add_repo",
+    "update_repo",
+    "remove_repo",
     "create_ticket",
     "update_ticket",
     "get_transitions",
@@ -68,6 +72,7 @@ TOOLS = {
     "run_prompt_eval",
     "update_agent_profile",
     "list_agent_tasks",
+    "export_agent",
     "list_skills",
     "get_skill",
     "create_skill",
@@ -76,6 +81,13 @@ TOOLS = {
     "run_skill_test",
     "approve_skill_version",
     "assign_skill",
+    "list_flows",
+    "get_flow",
+    "create_flow",
+    "update_flow",
+    "publish_flow_version",
+    "flow_workflow",
+    "list_view_blocks",
 }
 
 

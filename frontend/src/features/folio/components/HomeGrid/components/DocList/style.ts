@@ -41,7 +41,7 @@ export const Number = styled.span`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: 20px;
   font-weight: 500;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Text = styled.span`

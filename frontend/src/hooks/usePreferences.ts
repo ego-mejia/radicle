@@ -16,11 +16,14 @@ export function usePreferences() {
   const save = useMutation({
     mutationFn: (changes: Partial<Preferences>) => patchPreferences(changes),
     // The cache changes right away: a screen that mounts before the answer applies the new
-    // values, not the old ones.
-    onMutate: (changes) =>
+    // values, not the old ones. A load still on its way is cancelled first, or its older
+    // values would land after the change and undo it.
+    onMutate: async (changes) => {
+      await queryClient.cancelQueries({ queryKey: workKeys.preferences });
       queryClient.setQueryData<Preferences>(workKeys.preferences, (old) =>
         old ? { ...old, ...changes } : old,
-      ),
+      );
+    },
     onSuccess: (prefs) => queryClient.setQueryData(workKeys.preferences, prefs),
     onError: () => void queryClient.invalidateQueries({ queryKey: workKeys.preferences }),
   });

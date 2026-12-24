@@ -192,3 +192,16 @@ def register(server: MCPServer) -> None:
             {"id": t["id"], "trigger": t["trigger"], "action": t["action"], "enabled": t["enabled"]}
             for t in tasks
         ]
+
+    @server.tool()
+    async def export_agent(ctx: Context, agent: Agent) -> dict[str, Any]:
+        """An agent as an ICM folder: AGENTS.md, CONTEXT.md, its approved prompt and every
+        version, its approved skills, permissions, tasks, eval set and agent.json. Write the
+        files under `root/` and work as the agent from there; Radicle never runs it."""
+        async with api(ctx) as client:
+            folder = await client.call("GET", f"/agents/{agent}/folder")
+        return {
+            "root": folder["root"],
+            "files": folder["files"],
+            "next": f"Write each file under {folder['root']}/ and read AGENTS.md first.",
+        }

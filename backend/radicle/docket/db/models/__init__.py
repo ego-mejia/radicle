@@ -30,6 +30,7 @@ from radicle.docket.db.models.discussion import (
 )
 from radicle.docket.db.models.fields import CustomFieldDefinition, CustomFieldType
 from radicle.docket.db.models.filters import FilterVisibility, SavedFilter, UserPreferences
+from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
 from radicle.docket.db.models.inbox import (
     Captcha,
     InboxSettings,
@@ -44,6 +45,7 @@ from radicle.docket.db.models.projects import (
     MilestoneStatus,
     Project,
     ProjectMember,
+    ProjectRepo,
     ProjectRole,
     Resolution,
     RuleKind,
@@ -117,6 +119,9 @@ __all__ = [
     "DashboardWidget",
     "EventType",
     "FilterVisibility",
+    "Flow",
+    "FlowVersion",
+    "FlowVersionStatus",
     "Group",
     "GroupMember",
     "InboxSettings",
@@ -133,6 +138,7 @@ __all__ = [
     "Project",
     "ProjectGroupRole",
     "ProjectMember",
+    "ProjectRepo",
     "ProjectRole",
     "ProjectRolePermission",
     "PromptEvalCase",

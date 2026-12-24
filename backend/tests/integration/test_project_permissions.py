@@ -15,11 +15,14 @@ ACTIONS = [
     ("GET", f"{P}/members", None, "viewer"),
     ("GET", f"{P}/areas", None, "viewer"),
     ("GET", f"{P}/milestones", None, "viewer"),
+    ("GET", f"{P}/context", None, "viewer"),
+    ("GET", f"{P}/repos", None, "viewer"),
     ("PATCH", P, {"name": "Renamed"}, "admin"),
     ("POST", f"{P}/archive", None, "admin"),
     ("PUT", f"{P}/members/olga", {"role": "viewer"}, "admin"),
     ("POST", f"{P}/areas", {"name": "Legal"}, "admin"),
     ("POST", f"{P}/milestones", {"name": "V1"}, "admin"),
+    ("POST", f"{P}/repos", {"name": "app", "url": "https://github.com/example/app"}, "admin"),
 ]
 RANK = {"viewer": 0, "member": 1, "admin": 2}
 ROLE_RANK = {"instance": 2, "admin": 2, "member": 1, "agent": 1, "viewer": 0}

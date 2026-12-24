@@ -51,6 +51,7 @@
     "backlog": "Backlog",
     "timeline": "Timeline",
     "reports": "Reports",
+    "context": "Context",
     "dashboards": "Dashboards",
     "summary": "Summary",
     "inbox": "Inbox",
@@ -62,7 +63,6 @@
     "firstProject": "Create your first project",
     "agents": "Agents",
     "approvals": "To approve",
-    "radi": "Radi",
     "planning": "Planning",
     "agentsGroup": "Agents",
     "radiMcp": "Radi and MCP",
@@ -599,7 +599,9 @@
         "planning": "Planning",
         "inbox": "Inbox",
         "agents": "Agents and prompts",
-        "skills": "Skills"
+        "skills": "Skills",
+        "flows": "Flows",
+        "views": "Views in the chat"
       }
     },
     "kinds": {
@@ -666,6 +668,29 @@
       "agent": "Agent",
       "empty": "Nobody left to add with that search."
     }
+  },
+  "context": {
+    "title": "{{key}} context",
+    "help": "What agents read when they work on this project. Radicle keeps where each repo lives, never credentials.",
+    "empty": "No repos linked yet. Link the one where this project's code lives.",
+    "add": "+ Link a repo",
+    "addTitle": "Link a repo",
+    "link": "Link",
+    "edit": "Edit {{name}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Unlink this repo?",
+    "removeMessage": "{{name}} leaves the {{key}} context and agents stop reading it. The repo itself is not touched.",
+    "url": "Repo URL",
+    "urlHint": "https://github.com/owner/app or git@github.com:owner/app.git, without a token",
+    "name": "Name",
+    "branch": "Base branch",
+    "localPath": "Local path",
+    "localPathHint": "Optional. Where it lives on your machine.",
+    "note": "What lives here",
+    "reads": "Files to read first",
+    "readsHint": "One per line, inside the repo, like CLAUDE.md or docs/architecture.md.",
+    "noPath": "Not set",
+    "noReads": "None yet"
   },
   "profile": {
     "details": "Details",
@@ -1076,6 +1101,7 @@
     "light": "Switch to light theme",
     "dark": "Switch to dark theme",
     "settings": "Settings of {{key}}",
+    "radi": "Talk to Radi",
     "groups": {
       "recent": "Recent",
       "tickets": "Tickets",
@@ -1719,6 +1745,49 @@
       "none": "Nobody has a role: Docs is hidden for everyone but instance admins.",
       "forbidden": "Only Docs admins can manage global roles."
     },
+    "searchModels": {
+      "tab": "Search models",
+      "title": "Model to search by meaning",
+      "help": "Embedding models from Hugging Face. They download and run on this machine: your docs stay here and Radicle calls no LLM. Once downloaded they work without internet.",
+      "forbidden": "Only instance admins manage the search models.",
+      "columns": {
+        "model": "Model",
+        "size": "Size",
+        "languages": "Languages",
+        "license": "License"
+      },
+      "languages_one": "{{count}} language",
+      "languages_other": "{{count}} languages",
+      "notes": {
+        "multilingual-e5-small": "Fast, good in Spanish",
+        "multilingual-e5-base": "More accurate, heavier",
+        "paraphrase-multilingual-minilm": "The lightest, best with short texts"
+      },
+      "download": "Download",
+      "queued": "Queued, it starts in a moment",
+      "downloading": "Downloading… {{percent}}%",
+      "try": "Try",
+      "use": "Use this one",
+      "inUse": "In use",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMessage": "Its files are removed from this machine. You can download it again later.",
+      "deleteActive": "It is the model in use: search by meaning turns off until you pick another one.",
+      "downloadStarted": "Downloading {{name}}. Every file is checked before it is used.",
+      "used": "Search now uses {{name}}. The docs are re-embedded in the background.",
+      "deleted": "{{name}} deleted.",
+      "trialTitle": "Try {{name}}",
+      "trialLabel": "What to search for",
+      "trialExample": "the Docker guidelines",
+      "trialSubmit": "Search",
+      "trialNone": "There are no published docs to compare with yet.",
+      "trialTime": "Ranked by title and description in {{ms}} ms.",
+      "similarity": "Similarity, from -1 to 1",
+      "reembedding": "Recalculating vectors",
+      "upToDate": "Vectors up to date",
+      "progress": "{{done}} of {{total}} sections",
+      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model."
+    },
     "homeEditor": {
       "title": "Home",
       "palette": "Add a block",
@@ -1894,16 +1963,7 @@
       "diagram": "Diagram",
       "diagramError": "This diagram doesn't compile:",
       "formulaError": "This formula doesn't compile",
-      "chart": "Chart",
       "chartEmpty": "This chart has no data yet: put a table with numbers right before it.",
-      "showTable": "Show table",
-      "showChart": "Show chart",
-      "timeline": "Timeline",
-      "milestone": {
-        "done": "Done",
-        "in_progress": "In progress",
-        "planned": "Planned"
-      },
       "pageList": "Pages labeled {{label}}",
       "pageListEmpty": "No published pages you can see have this label yet.",
       "pageListFailed": "The list couldn't load.",
@@ -2132,6 +2192,7 @@
       "placeholder": "Words or a question, e.g. how do I connect an agent",
       "submit": "Search",
       "hint": "Search finds the section that answers you, in English and Spanish.",
+      "semanticHint": "Compares what you write with each doc's title, description and text, not only the words. Your Claude searches the same way with the search_docs tool.",
       "none": "Nothing matches “{{q}}”.",
       "results": "Results",
       "mode": "How to search",
@@ -2144,12 +2205,17 @@
         "text": "words",
         "semantic": "meaning"
       },
+      "similarity": "similarity {{score}}",
+      "similarityHelp": "How close it is in meaning, from -1 to 1",
       "filters": "Filters",
       "any": "Any",
       "space": "Space",
       "kind": "Type",
       "docType": "Document type",
       "language": "Language",
+      "project": "Project",
+      "from": "Published from",
+      "to": "Published until",
       "label": "Label",
       "rql": "Query with RQL",
       "rqlLabel": "RQL query",
@@ -3173,6 +3239,126 @@
       "open": "Open",
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
+    }
+  },
+  "blocks": {
+    "label": "Block",
+    "tiles": {
+      "label": "Figures"
+    },
+    "chart": {
+      "label": "Chart",
+      "empty": "There is nothing to draw yet.",
+      "showTable": "Show table",
+      "showChart": "Show chart"
+    },
+    "barlist": {
+      "label": "Ranking"
+    },
+    "timeline": {
+      "label": "Timeline",
+      "done": "Done",
+      "in_progress": "In progress",
+      "planned": "Planned"
+    },
+    "table": {
+      "sortBy": "Sort by {{column}}"
+    },
+    "list": {
+      "label": "Tickets",
+      "empty": "No tickets."
+    },
+    "stepper": {
+      "label": "Steps",
+      "done": "Done",
+      "current": "In progress",
+      "next": "Next",
+      "blocked": "Blocked"
+    },
+    "tree": {
+      "label": "Tree"
+    },
+    "diff": {
+      "label": "Changes"
+    },
+    "pipeline": {
+      "label": "Pipeline",
+      "input": "Input",
+      "output": "Output"
+    },
+    "confirm": {
+      "yes": "Yes",
+      "no": "Not now",
+      "sent": "Confirmed.",
+      "dropped": "Nothing was changed."
+    },
+    "tabs": {
+      "label": "Tabs"
+    },
+    "groups": {
+      "all": "All",
+      "numbers": "Numbers",
+      "charts": "Charts",
+      "lists": "Lists",
+      "flows": "Flows",
+      "actions": "Actions"
+    },
+    "names": {
+      "tiles": "Figures",
+      "bars": "Bars",
+      "line": "Line",
+      "barlist": "Ranking",
+      "table": "Table",
+      "list": "Ticket list",
+      "timeline": "Timeline",
+      "stepper": "Steps",
+      "tree": "Tree",
+      "diff": "Changes",
+      "pipeline": "Pipeline",
+      "note": "Note",
+      "confirm": "Confirm",
+      "tabs": "Tabs"
+    },
+    "about": {
+      "tiles": "Up to four key figures, each with its change and a hint.",
+      "bars": "Bars by label, side by side or stacked, with an optional goal line.",
+      "line": "A trend over time, with an optional goal line.",
+      "barlist": "A ranking, longest bar first.",
+      "table": "Rows and columns the reader can sort.",
+      "list": "Tickets with key, status, owner and due date.",
+      "timeline": "Milestones in order, each with its date and status.",
+      "stepper": "Where a process is: done, current, next or blocked.",
+      "tree": "A hierarchy, like an epic and its tickets.",
+      "diff": "Two versions of a text, line by line.",
+      "pipeline": "What goes in, the steps it goes through and what comes out.",
+      "note": "A short remark: information, good news or a warning.",
+      "confirm": "Asks before an action; nothing happens until you say yes.",
+      "tabs": "Other blocks behind tabs, one tab at a time."
+    },
+    "catalog": {
+      "label": "Blocks",
+      "groups": "Groups",
+      "pick": "Pick a block to see its fields and its example.",
+      "rule": "Rule:",
+      "ruleText": "agents send only data that passes these schemas, never HTML or code.",
+      "close": "Close",
+      "fields": "Fields",
+      "field": "Field",
+      "type": "Type",
+      "required": "Required",
+      "yes": "Yes",
+      "example": "Example",
+      "data": "Example data",
+      "usedIn": "Used in",
+      "docs": "Docs pages",
+      "chat": "Views in the chat"
+    },
+    "kit": {
+      "title": "Block kit",
+      "subtitle": "The blocks Docs pages and the views in the chat are made of. Agents fill them with data; the same components draw them here and there."
+    },
+    "app": {
+      "waiting": "Waiting for the block kit…"
     }
   },
   "notifications": {

@@ -13,6 +13,7 @@ from radicle.docket.api.schemas.projects import (
     ProjectDetail,
     ProjectOut,
     ProjectTemplateOut,
+    RepoOut,
     RuleOut,
     StatusOut,
     TransitionOut,
@@ -25,10 +26,11 @@ from radicle.docket.db.models import (
     Milestone,
     Project,
     ProjectMember,
+    ProjectRepo,
     ProjectRole,
     Template,
 )
-from radicle.docket.services import custom_fields, planning, projects, stats
+from radicle.docket.services import custom_fields, planning, project_context, projects, stats
 from radicle.docket.services.workflows import Workflow, load_workflows
 
 
@@ -52,6 +54,18 @@ def area_out(area: Area) -> AreaOut:
         icon=area.icon,
         position=area.position,
         archived=area.archived_at is not None,
+    )
+
+
+def repo_out(repo: ProjectRepo) -> RepoOut:
+    return RepoOut(
+        name=repo.name,
+        url=repo.url,
+        default_branch=repo.default_branch,
+        local_path=repo.local_path,
+        note=repo.note,
+        reads=list(repo.reads or []),
+        position=repo.position,
     )
 
 
@@ -153,6 +167,7 @@ async def project_detail(db: AsyncSession, project: Project, role: ProjectRole) 
     return ProjectDetail(
         **base.model_dump(),
         areas=[area_out(a) for a in await planning.list_areas(db, project)],
+        repos=[repo_out(r) for r in await project_context.list_repos(db, project)],
         milestones=await milestones_out(db, await planning.list_milestones(db, project)),
         workflows=[workflow_out(w) for w in workflows.values()],
         members=[member_out(m) for m in await projects.member_rows(db, project)],

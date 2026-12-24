@@ -88,6 +88,11 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skills/diagrams/versions/2/reject", headers=i)
     await client.put(f"{API}/skills/diagrams/agents/bot", headers=i)
     await client.delete(f"{API}/skills/diagrams/agents/bot", headers=i)
+    flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
+    body = {"slug": "ship", "name": "Ship", "definition": flow}
+    await client.post(f"{API}/flows", headers=i, json=body)
+    await client.post(f"{API}/flows/ship/versions", headers=i, json={"definition": flow})
+    await client.post(f"{API}/flows/ship/versions/1/publish", headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)
@@ -232,6 +237,10 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.delete(f"{API}/tickets/PA-1", headers=a)
     await client.post(f"{API}/tickets/PA-1/restore", headers=a)
     await client.post(f"{API}/projects/PZ/areas", headers=i, json={"name": "Backend"})
+    repo = {"name": "app", "url": "https://github.com/example/app"}
+    await client.post(f"{API}/projects/PZ/repos", headers=i, json=repo)
+    await client.patch(f"{API}/projects/PZ/repos/app", headers=i, json={"note": "Web app"})
+    await client.delete(f"{API}/projects/PZ/repos/app", headers=i)
     r = await client.post(f"{API}/tickets/PA-1/move", headers=i, json={"target_project": "PZ"})
     assert r.status_code == 200, r.text
 

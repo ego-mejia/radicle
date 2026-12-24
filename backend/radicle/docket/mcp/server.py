@@ -16,6 +16,8 @@ INSTRUCTIONS = """Radicle is a ticket tracker. You work tickets like a teammate.
 Typical flow: whoami, then my_tickets or search_tickets, get_ticket for details, then
 transition_ticket, set_checklist_item, update_ticket and add_comment as you work.
 Tickets are referred to by key (PA-4), people by handle, areas and milestones by name.
+Before working on a project's code, call get_project_context: it lists the repos linked to
+the project and the files to read first.
 Read radicle://guide/rql for the query language. Errors explain what is valid instead."""
 
 
