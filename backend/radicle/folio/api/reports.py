@@ -4,17 +4,68 @@ import uuid
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import Field
 
 from radicle.docket.public import ReportSource
 from radicle.folio.api.publishing import SubmissionOut, submission_out
+from radicle.folio.api.spaces import NodeRef, _ref
 from radicle.folio.api.ui_elements import reads_docs
-from radicle.folio.services import nodes, quality, reports
+from radicle.folio.services import nodes, quality, report_list, reports
 from radicle.platform.api.deps import CurrentPrincipal, Db
-from radicle.platform.api.schemas import Input
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 router = APIRouter(tags=["folio"], dependencies=[Depends(reads_docs)])
+
+
+class WrittenReportOut(Output):
+    node: NodeRef
+    space: str
+    title: str
+    about: str = Field(description="The project and its days, or the ticket")
+    project: str | None
+    ticket: str | None = Field(description="The closed ticket it is about, if it is about one")
+    submission_id: uuid.UUID | None = Field(description="Set while it waits in To approve")
+    updated_at: UtcDatetime
+
+    @classmethod
+    def build(cls, e: report_list.Entry) -> "WrittenReportOut":
+        return cls(
+            node=_ref(e.node),
+            space=e.space,
+            title=e.title,
+            about=str(e.metadata.get("description") or ""),
+            project=e.project,
+            ticket=e.ticket,
+            submission_id=e.submission_id,
+            updated_at=e.node.updated_at,
+        )
+
+
+class UnwrittenTicketOut(Output):
+    key: str
+    title: str
+
+
+class ReportEstimateOut(Output):
+    """What writing one takes with your Claude, likely and at most."""
+
+    minutes: int
+    minutes_max: int
+    tokens: int
+    tokens_max: int
+
+
+class WrittenReportsOut(Output):
+    items: list[WrittenReportOut] = Field(description="Published, newest first")
+    waiting: list[WrittenReportOut] = Field(
+        description="Sent to To approve, for who decides or sent them"
+    )
+    unwritten: list[UnwrittenTicketOut] = Field(
+        description="With project: tickets closed lately that no report tells about"
+    )
+    project_estimate: ReportEstimateOut
+    ticket_estimate: ReportEstimateOut
 
 
 class ReportSourceIn(Input):
@@ -56,6 +107,25 @@ class ReportIn(Input):
 class ReportCreate(ReportIn):
     space: str | None = Field(
         default=None, description="Space key; the one with the project's pages if left out"
+    )
+
+
+@router.get("/reports", response_model=WrittenReportsOut)
+async def list_reports(
+    principal: CurrentPrincipal,
+    db: Db,
+    project: str | None = Query(default=None, description="Project key; every one if not"),
+    ticket: str | None = Query(default=None, description="Only the ones about this ticket"),
+) -> WrittenReportsOut:
+    """The reports you can read and the ones that wait for you."""
+    found = await report_list.listing(db, principal.user, project, ticket)
+    of_project, of_ticket = report_list.ESTIMATES["project"], report_list.ESTIMATES["ticket"]
+    return WrittenReportsOut(
+        items=[WrittenReportOut.build(e) for e in found.published],
+        waiting=[WrittenReportOut.build(e) for e in found.waiting],
+        unwritten=[UnwrittenTicketOut(key=t.key, title=t.title) for t in found.unwritten],
+        project_estimate=ReportEstimateOut.model_validate(of_project, from_attributes=True),
+        ticket_estimate=ReportEstimateOut.model_validate(of_ticket, from_attributes=True),
     )
 
 

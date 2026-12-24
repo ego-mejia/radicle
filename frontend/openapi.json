@@ -21983,6 +21983,275 @@
         "title": "RepoPatch",
         "type": "object"
       },
+      "ReportCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "description": "What the reader wants to know, first",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "detail_md": {
+            "default": "",
+            "description": "The rest, in Markdown",
+            "maxLength": 20000,
+            "title": "Detail Md",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last one; today if left out",
+            "title": "End"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How a project is going",
+            "title": "Project"
+          },
+          "sources": {
+            "description": "One per number the text says",
+            "items": {
+              "$ref": "#/components/schemas/ReportSourceIn"
+            },
+            "maxItems": 60,
+            "title": "Sources",
+            "type": "array"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Space key; the one with the project's pages if left out",
+            "title": "Space"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day of a project's report",
+            "title": "Start"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or a closed ticket",
+            "title": "Ticket"
+          },
+          "title": {
+            "description": "The result, not the topic",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "answer"
+        ],
+        "title": "ReportCreate",
+        "type": "object"
+      },
+      "ReportEstimateOut": {
+        "description": "What writing one takes with your Claude, likely and at most.",
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_max": {
+            "title": "Minutes Max",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "ReportEstimateOut",
+        "type": "object"
+      },
+      "ReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "description": "What the reader wants to know, first",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "detail_md": {
+            "default": "",
+            "description": "The rest, in Markdown",
+            "maxLength": 20000,
+            "title": "Detail Md",
+            "type": "string"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last one; today if left out",
+            "title": "End"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How a project is going",
+            "title": "Project"
+          },
+          "sources": {
+            "description": "One per number the text says",
+            "items": {
+              "$ref": "#/components/schemas/ReportSourceIn"
+            },
+            "maxItems": 60,
+            "title": "Sources",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day of a project's report",
+            "title": "Start"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or a closed ticket",
+            "title": "Ticket"
+          },
+          "title": {
+            "description": "The result, not the topic",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "answer"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
       "ReportItem": {
         "properties": {
           "committed_hours": {
@@ -22014,6 +22283,92 @@
           "remaining_hours"
         ],
         "title": "ReportItem",
+        "type": "object"
+      },
+      "ReportNumberOut": {
+        "properties": {
+          "id": {
+            "description": "Its name as the source of a report's number",
+            "title": "Id",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL of the tickets it counts or measures",
+            "title": "Query"
+          },
+          "unit": {
+            "description": "tickets, times, days, hours, minutes or percent",
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "what": {
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "value",
+          "unit",
+          "what",
+          "query"
+        ],
+        "title": "ReportNumberOut",
+        "type": "object"
+      },
+      "ReportNumbersOut": {
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportNumberOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day; null for a ticket",
+            "title": "Start"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "items"
+        ],
+        "title": "ReportNumbersOut",
         "type": "object"
       },
       "ReportOut": {
@@ -22056,6 +22411,69 @@
           "summary"
         ],
         "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportSourceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An id of report-numbers, same project and days",
+            "title": "Id"
+          },
+          "number": {
+            "description": "As the text says it, e.g. 14 or 2.5",
+            "maxLength": 40,
+            "title": "Number",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or RQL that gives that many tickets",
+            "title": "Query"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or the key of a ticket that says it",
+            "title": "Ticket"
+          },
+          "what": {
+            "description": "What it counts, for who reads",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "what"
+        ],
+        "title": "ReportSourceIn",
         "type": "object"
       },
       "ResizeIn": {
@@ -30338,6 +30756,24 @@
         "title": "UnsplashSettingsOut",
         "type": "object"
       },
+      "UnwrittenTicketOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "UnwrittenTicketOut",
+        "type": "object"
+      },
       "UserCreate": {
         "additionalProperties": false,
         "properties": {
@@ -32361,6 +32797,121 @@
           }
         },
         "title": "WorklogPatch",
+        "type": "object"
+      },
+      "WrittenReportOut": {
+        "properties": {
+          "about": {
+            "description": "The project and its days, or the ticket",
+            "title": "About",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while it waits in To approve",
+            "title": "Submission Id"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The closed ticket it is about, if it is about one",
+            "title": "Ticket"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "space",
+          "title",
+          "about",
+          "project",
+          "ticket",
+          "submission_id",
+          "updated_at"
+        ],
+        "title": "WrittenReportOut",
+        "type": "object"
+      },
+      "WrittenReportsOut": {
+        "properties": {
+          "items": {
+            "description": "Published, newest first",
+            "items": {
+              "$ref": "#/components/schemas/WrittenReportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "project_estimate": {
+            "$ref": "#/components/schemas/ReportEstimateOut"
+          },
+          "ticket_estimate": {
+            "$ref": "#/components/schemas/ReportEstimateOut"
+          },
+          "unwritten": {
+            "description": "With project: tickets closed lately that no report tells about",
+            "items": {
+              "$ref": "#/components/schemas/UnwrittenTicketOut"
+            },
+            "title": "Unwritten",
+            "type": "array"
+          },
+          "waiting": {
+            "description": "Sent to To approve, for who decides or sent them",
+            "items": {
+              "$ref": "#/components/schemas/WrittenReportOut"
+            },
+            "title": "Waiting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "waiting",
+          "unwritten",
+          "project_estimate",
+          "ticket_estimate"
+        ],
+        "title": "WrittenReportsOut",
         "type": "object"
       }
     }
@@ -42000,6 +42551,61 @@
         ]
       }
     },
+    "/api/v1/folio/nodes/{node_id}/report": {
+      "put": {
+        "description": "Writes the whole report again over the one it has, and sends it to To approve.",
+        "operationId": "replace_report_api_v1_folio_nodes__node_id__report_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Report",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/nodes/{node_id}/restore": {
       "post": {
         "description": "Take the page out of the trash, with everything under it, and index it again.",
@@ -43666,6 +44272,118 @@
           }
         },
         "summary": "React",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/reports": {
+      "get": {
+        "description": "The reports you can read and the ones that wait for you.",
+        "operationId": "list_reports_api_v1_folio_reports_get",
+        "parameters": [
+          {
+            "description": "Project key; every one if not",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; every one if not",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Only the ones about this ticket",
+            "in": "query",
+            "name": "ticket",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the ones about this ticket",
+              "title": "Ticket"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrittenReportsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Reports",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      },
+      "post": {
+        "description": "Writes the page and sends it to To approve, also when a person writes it. 422\n`report_numbers` says which numbers are wrong or have no source, and nothing is saved.",
+        "operationId": "create_report_api_v1_folio_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Report",
         "tags": [
           "folio",
           "folio"
@@ -51419,6 +52137,87 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/report-numbers": {
+      "get": {
+        "description": "What happened in some days and how the project is now. Tickets with a security level\nnever count: a report ends in a page more people read.",
+        "operationId": "project_report_numbers_api_v1_projects__key__report_numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "7 days if left out",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "7 days if left out",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Today if left out",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Today if left out",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Project Report Numbers",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/repos": {
       "get": {
         "operationId": "list_repos_api_v1_projects__key__repos_get",
@@ -57169,6 +57968,49 @@
         "summary": "Rank Ticket",
         "tags": [
           "filters, ranking and preferences"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/report-numbers": {
+      "get": {
+        "description": "What there is to count in a ticket. A ticket with a security level answers 422.",
+        "operationId": "ticket_report_numbers_api_v1_tickets__key__report_numbers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportNumbersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ticket Report Numbers",
+        "tags": [
+          "reports"
         ]
       }
     },
