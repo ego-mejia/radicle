@@ -4027,6 +4027,8 @@
     "packs": {
       "installed": "{{name}} está instalado. Elige qué agentes cargan cada skill.",
       "isInstalled": "Instalado",
+      "uninstalled_one": "{{name}} se quitó, con {{count}} skill.",
+      "uninstalled_other": "{{name}} se quitó, con sus {{count}} skills.",
       "install": "Instalar",
       "downloading": "Descargando de GitHub…",
       "seeSkills": "Ver skills",
@@ -4044,6 +4046,7 @@
       "whoLoads": "En color, los agentes que cargan cada skill.",
       "whoLoadsIt": "Agentes que cargan {{name}}",
       "allow": "Permitir {{name}}",
+      "uninstall": "Desinstalar",
       "uninstallTitle": "¿Desinstalar {{name}}?",
       "uninstallMessage_one": "Se borra {{count}} skill con sus versiones, y los agentes dejan de cargarla. Puedes volver a instalar el paquete después.",
       "uninstallMessage_other": "Se borran {{count}} skills con sus versiones, y los agentes dejan de cargarlas. Puedes volver a instalar el paquete después.",
@@ -4053,6 +4056,22 @@
         "all": "Todas",
         "install_one": "Instalar {{count}} skill",
         "install_other": "Instalar {{count}} skills"
+      },
+      "update": {
+        "title": "Actualizar el paquete",
+        "look": "Buscar cambios",
+        "looking": "Buscando en GitHub…",
+        "none": "Ya tienes lo último.",
+        "waiting_one": "{{count}} por aprobar",
+        "waiting_other": "{{count}} por aprobar",
+        "new": "Nueva",
+        "changed": "Cambió",
+        "gone": "Ya no está en el repositorio",
+        "send": "Mandar a Por aprobar",
+        "sent_one": "{{count}} skill pasó a Por aprobar.",
+        "sent_other": "{{count}} skills pasaron a Por aprobar.",
+        "compare": "Ver los cambios en GitHub",
+        "how": "Tus agentes siguen con la versión aprobada hasta que decidas."
       },
       "kind": {
         "filter": "Filtrar por tipo",

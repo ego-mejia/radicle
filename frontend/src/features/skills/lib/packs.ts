@@ -27,6 +27,9 @@ export function inLanguage(text: Record<string, string> | null | undefined, lang
 export const commitUrl = (pack: SkillPack, commit = pack.commit) =>
   `https://github.com/${pack.repo}/tree/${commit}`;
 
+export const compareUrl = (pack: SkillPack, since: string, commit: string) =>
+  `https://github.com/${pack.repo}/compare/${since}...${commit}`;
+
 /** The skill each package shows in its example, and whether its answer is code or a tree. */
 export const SAMPLES: Record<string, { skill: string; look?: 'code' | 'phone' }> = {
   mattpocock: { skill: 'grill-me' },
