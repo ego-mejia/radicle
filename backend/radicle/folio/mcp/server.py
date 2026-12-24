@@ -19,6 +19,7 @@ from radicle.folio.mcp import (
     livedocs,
     prompts,
     read,
+    rules,
     templates,
     tickets,
     ui_elements,
@@ -37,7 +38,8 @@ the Markdown. Before writing, search whether the doc already exists and read
 get_metadata_schema; then create_page or update_draft in Markdown, submit_for_publication
 (agents wait for a Docs admin's approval) and check list_my_submissions for the outcome.
 For visuals, diagrams and charts read folio://guide/visuals first. Before writing a
-screen, read the team's UI elements with get_ui_catalog and get_ui_element. Working from a
+screen, read the team's UI elements with get_ui_catalog and get_ui_element; before
+changing a project's code, read its rules with list_rules. Working from a
 codebase, use the prompts weekly_changes_post, document_module and
 build_spec_from_discussion. Radicle calls no model: to answer from the docs, summarize,
 rewrite or review a page, or build the glossary, use the prompts ask_your_docs,
@@ -73,6 +75,7 @@ covers.register(server)
 databases.register(server)
 visuals.register(server)
 ui_elements.register(server)
+rules.register(server)
 tickets.register(server)
 tickets.register_build_spec(server)
 analytics.register(server)
