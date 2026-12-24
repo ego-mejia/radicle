@@ -55,9 +55,12 @@ export function BarReport({ report, x, series, unit, horizontal = false, height 
         )}
         <Tooltip
           contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+          itemStyle={{ color: theme.color.text }}
           cursor={{ fill: theme.color.surface2 }}
         />
-        {series.length > 1 && <Legend />}
+        {series.length > 1 && (
+          <Legend formatter={(name) => <span style={{ color: theme.color.text }}>{name}</span>} />
+        )}
         {series.map((s) =>
           s.line ? (
             <Line
