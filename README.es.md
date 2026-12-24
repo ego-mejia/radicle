@@ -91,6 +91,8 @@ open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 
 Mientras abre, Radi brinca en la pantalla. No hay que iniciar sesión: la primera vez crea la base y tu cuenta con tu usuario de macOS, y la app abre en **Por aprobar**. La contraseña es opcional. Ponla en tu perfil solo si quieres entrar desde un navegador con tu usuario o tu email; la app de Mac nunca pide la actual, así que olvidarla no te deja fuera. Cerrar la ventana deja a Radicle en el Dock, y al dar clic en el ícono vuelve al instante; ⌘Q la cierra y apaga la base. Mientras la app está abierta vive en <http://127.0.0.1:47800>, así que tu Claude llega a su MCP en `http://127.0.0.1:47800/mcp`. Exportar a PDF por ahora solo funciona con Docker. Ver las ADR [0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) y [0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
+Otras personas también pueden usar el Radicle de tu Mac. Crea su cuenta en **Admin → Personas → Nueva cuenta**, enciende **Dejar entrar desde la red local** y mándales el link. Lo abren en cualquier navegador de la misma red mientras tu Mac está prendida y Radicle abierto. La red está apagada hasta que la enciendes. La conexión no va cifrada, así que úsala solo en una red de confianza. Ver la ADR [0071](docs/decisions/0071-cuentas-desde-la-app-de-mac-y-red-local.md).
+
 ## 🟢 Conoce a Radi
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** ¡Ese soy yo! Dame clic en la esquina inferior derecha de cualquier página y pregúntame cómo hacer algo. Mis ojos siguen tu cursor y crezco un poquito cuando pasas encima.
@@ -128,7 +130,7 @@ Para cambiar el nombre o la descripción de un proyecto, pasa el cursor sobre su
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Los proyectos son mejores acompañados. Así se suman personas, grupos y agentes.
 
-Un admin de instancia crea a las personas en **Admin → Users**, o llegan solas por [SSO](#11-single-sign-on-sso). Para darles acceso a un proyecto, abre **Settings → Members**, busca a la persona, agente o grupo en el menú, elige un rol y da clic en **Add**. Cambia el rol desde el menú de cada fila:
+Un admin de instancia crea la cuenta de cada persona en **Admin → Personas → Nueva cuenta** y le manda el link que sale ahí. La persona lo abre, crea su contraseña y ya está dentro. El link sirve una vez y dura 7 días; **Nuevo link** hace otro, también para quien olvidó su contraseña. También pueden llegar solas por [SSO](#11-single-sign-on-sso). Para darles acceso a un proyecto, abre **Settings → Members**, busca a la persona, agente o grupo en el menú, elige un rol y da clic en **Add**. Cambia el rol desde el menú de cada fila:
 
 | Rol | Puede |
 | --- | --- |
@@ -318,14 +320,14 @@ El log es **de solo inserción**: la base de datos rechaza cambios y borrados. L
 
 Los agentes son usuarios de tipo *agent*, con su propio handle, tokens, historial y permisos.
 
-1. Ve a **Admin → Users → New user**, elige **Agent (LLM or worker)** y copia el token (`rdc_...`). Se muestra una sola vez, junto con los snippets de MCP listos para pegar. (**Admin → Agents → New agent** hace lo mismo.)
+1. Ve a **Admin → Personas → Nueva cuenta**, elige **Agent (LLM or worker)** y copia el token (`rdc_...`). Se muestra una sola vez, junto con los snippets de MCP listos para pegar. (**Admin → Agents → New agent** hace lo mismo.)
 2. Elige qué puede hacer por MCP: deja **All tools**, elige **Read only** o marca las tools exactas; por ejemplo, un bot de triage que solo lee y califica el Buzón.
 3. Agrégalo a un proyecto en **Settings → Members**, normalmente como **Member**.
 4. Conecta tu cliente MCP.
 
 <p align="center"><img src="docs/images/agent-mcp-permissions.png" alt="Permisos de MCP de un agente" width="820"></p>
 
-Puedes cambiar las tools de un agente cuando quieras con **MCP permissions** en Users o Agents. Las que están apagadas desaparecen de su lista de tools y se rechazan si las llama. Se suman a los permisos del proyecto y a los niveles de seguridad, nunca los reemplazan. Cada cambio queda en el audit log.
+Puedes cambiar las tools de un agente cuando quieras con **MCP permissions** en Personas o Agentes. Las que están apagadas desaparecen de su lista de tools y se rechazan si las llama. Se suman a los permisos del proyecto y a los niveles de seguridad, nunca los reemplazan. Cada cambio queda en el audit log.
 
 **Claude Code**
 
@@ -356,7 +358,7 @@ Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.
 
 **Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
 
-Hay 119 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 120 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 
