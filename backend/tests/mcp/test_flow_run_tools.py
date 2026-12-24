@@ -27,6 +27,8 @@ async def test_an_agent_works_its_stage_and_hands_it_on(
         )
         assert run["brief"]["name"] == "Build" and run["next"].startswith("Call start_step")
         assert run["brief"]["instructions"] == "Small steps"
+        text = await mcp.get_prompt("run_flow", {"ticket": key, "flow": FLOW, "lang": "es"})
+        assert "Ya está corriendo" in text.messages[0].content.text
         run = payload(await mcp.call_tool("start_step", {"key": key}))
         assert run["steps"][0]["status"] == "running"
         run = payload(await mcp.call_tool("ask_human", {"key": key, "question": "Postgres?"}))
