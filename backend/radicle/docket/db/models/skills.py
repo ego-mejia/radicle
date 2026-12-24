@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
     true,
 )
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB, UUID
@@ -121,6 +122,14 @@ class SkillVersion(Base):
     tests_total: Mapped[int | None] = mapped_column(Integer)
     test_log: Mapped[str | None] = mapped_column(Text)
     tested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # What people rewrote that its rules come from, and what was read and left no rule: ids of
+    # `services/corrections.py`.
+    corrections: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
+    left_out: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
 
     created_by: Mapped[User | None] = relationship(foreign_keys=[created_by_id], lazy="joined")
     decided_by: Mapped[User | None] = relationship(foreign_keys=[decided_by_id], lazy="joined")
