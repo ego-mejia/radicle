@@ -8,11 +8,13 @@ from radicle.docket.mcp.tools import (
     context,
     core,
     files,
+    flows,
     inbox,
     planning,
     skills,
     sprints,
     time,
+    views,
     work,
 )
 from radicle.docket.mcp.tools.common import project_schema
@@ -33,5 +35,7 @@ def register(server: MCPServer) -> None:
         inbox,
         agents,
         skills,
+        flows,
+        views,
     ):
         module.register(server)

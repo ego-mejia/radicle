@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Detail = styled.section`
   display: flex;
@@ -15,7 +16,7 @@ export const Detail = styled.section`
 
   > a {
     align-self: flex-start;
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
     font-size: ${({ theme }) => theme.fontSize.sm};
   }
 `;

@@ -26,7 +26,7 @@ export const Box = styled.nav`
 `;
 
 export const Label = styled.span`
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
   font-size: ${({ theme }) => theme.fontSize.sm};
   font-weight: 600;
 `;

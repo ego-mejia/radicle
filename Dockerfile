@@ -31,7 +31,7 @@ RUN if [ "$PDF" = "true" ]; then \
     fi
 ENV RADICLE_CHROMIUM_PATH=/usr/bin/chromium
 RUN groupadd --system radicle && useradd --system --gid radicle --home /app radicle \
-    && mkdir -p /data/attachments && chown -R radicle:radicle /data
+    && mkdir -p /data/attachments /data/models && chown -R radicle:radicle /data
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     RADICLE_STATIC_DIR=/app/static

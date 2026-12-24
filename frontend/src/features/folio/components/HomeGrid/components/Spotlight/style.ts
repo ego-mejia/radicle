@@ -27,7 +27,7 @@ export const Label = styled.span<{ $tone: Tone }>`
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: ${({ $tone, theme }) => ($tone === 'accent' ? 'inherit' : theme.color.accent)};
+  color: ${({ $tone, theme }) => ($tone === 'accent' ? 'inherit' : theme.color.accentText)};
 `;
 
 export const Title = styled.h2`

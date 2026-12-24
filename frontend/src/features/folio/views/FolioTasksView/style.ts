@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Groups = styled.div`
   display: flex;
@@ -68,7 +69,7 @@ export const Text = styled.span`
 
 export const Page = styled.a`
   font-size: ${({ theme }) => theme.fontSize.md};
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
 `;
 
 export const Due = styled.span<{ $late: boolean }>`
