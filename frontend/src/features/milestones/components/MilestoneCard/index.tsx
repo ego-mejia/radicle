@@ -33,7 +33,11 @@ export function MilestoneCard({ project, milestone, actions }: Props) {
   return (
     <S.Card $closed={closed}>
       <S.Top>
-        <h2>{milestone.name}</h2>
+        <h2>
+          <Link to="/p/$key/milestones/$name" params={{ key: project, name: milestone.name }}>
+            {milestone.name}
+          </Link>
+        </h2>
         {closed && <Badge>{t('milestones.closed')}</Badge>}
         <S.Spacer />
         {milestone.target_date && (
@@ -82,6 +86,9 @@ export function MilestoneCard({ project, milestone, actions }: Props) {
               : t('milestones.forecast.none')}
           </S.Forecast>
         )}
+        <Link to="/p/$key/milestones/$name" params={{ key: project, name: milestone.name }}>
+          {t('milestones.waves.see')}
+        </Link>
         <Link
           to="/p/$key/list"
           params={{ key: project }}
