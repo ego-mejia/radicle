@@ -4788,6 +4788,10 @@
         "sat": "Every Saturday",
         "sun": "Every Sunday"
       },
+      "repo": "Repo",
+      "happens": "On",
+      "branch": "Branch",
+      "branchHint": "Empty is any branch.",
       "event": {
         "push": "Push",
         "pr_opened": "PR opened",
@@ -4796,7 +4800,10 @@
       },
       "pushTo": "Push to {{branch}}",
       "pick": "Pick one",
+      "noRepos": "{{project}} has no repos connected to GitHub.",
+      "connect": "Connect one",
       "area": "Each time it creates a ticket there.",
+      "areaGithub": "If the PR or the issue already has a ticket, it runs on that one. If not, it creates one there.",
       "saved": "Done: the flow now starts by itself.",
       "savedManual": "The flow starts by hand.",
       "next": "Next: {{when}}",
