@@ -3,6 +3,7 @@ import { parseAddress } from '../address';
 import { boardActions } from '../board/actions';
 import type { CardState } from '../board/card';
 import type { Source } from '../board/model';
+import { readySources } from '../board/ready';
 import { createBoard } from '../board/store';
 import type { Problem, TicketFilter } from '../protocol';
 import { html, type Html } from '../ui/html';
@@ -198,7 +199,14 @@ void window.orca.storage.set('locale', window.orca.locale);
 reorder(body, cards, board.update);
 
 listen({
-  ...boardActions({ board, cards, render, open: (source) => void openWide(source), list: true }),
+  ...boardActions({
+    board,
+    cards,
+    render,
+    open: (source) => void openWide(source),
+    list: true,
+    ready: () => readySources(state.project, state.milestone),
+  }),
   wall: () => openWide(null),
   create: () => openWide(opening?.source ?? null, true),
   dismiss() {
