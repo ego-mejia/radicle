@@ -33,6 +33,7 @@ export function FlowView() {
         slug={slug}
         ticket={ticket}
         run={search.run}
+        map={search.map}
       />
     );
   return <Editor slug={slug} project={search.project} tab={search.tab ?? 'edit'} />;

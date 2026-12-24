@@ -18,11 +18,14 @@ export type Starter = (typeof STARTERS)[number];
 const STEPS: Record<Starter, [string, Block][]> = {
   blank: [['first', 'step']],
   solve: [
-    ['plan', 'step'],
-    ['approvePlan', 'approval'],
-    ['build', 'step'],
-    ['test', 'repeat'],
-    ['deliver', 'approval'],
+    ['explain', 'step'],
+    ['ideas', 'step'],
+    ['evaluate', 'step'],
+    ['data', 'step'],
+    ['report', 'step'],
+    ['choose', 'approval'],
+    ['execute', 'step'],
+    ['prove', 'approval'],
   ],
   bug: [
     ['reproduce', 'step'],
@@ -36,6 +39,10 @@ const STEPS: Record<Starter, [string, Block][]> = {
     ['decide', 'approval'],
   ],
 };
+
+/** Steps per row in a flow with many of them, and how far apart the rows are. */
+const ROW = 4;
+const ROW_H = 190;
 
 export type StarterStep = { name: string; block: Block; instructions?: string };
 
@@ -62,15 +69,14 @@ export function fromSteps(steps: StarterStep[], w: Words, someone: Partial<Stage
   );
   let d: Definition = { ...begin.definition, start: begin.key };
   let last = begin.key;
-  for (const step of rest) {
-    const x = stageOf(d, last)!.position.x + NODE_W + GAP_X;
+  const long = steps.length > ROW + 1;
+  for (const [i, step] of rest.entries()) {
+    // A long one goes on in the next row, so all of it is in sight.
+    const at = long
+      ? { x: ((i + 1) % ROW) * (NODE_W + GAP_X), y: Math.floor((i + 1) / ROW) * ROW_H }
+      : { x: (i + 1) * (NODE_W + GAP_X), y: 0 };
     const fields = { ...someone, ...fieldsOf(step.block, w) };
-    const next = put(
-      d,
-      step.name,
-      { ...fields, instructions: step.instructions ?? '' },
-      { x, y: 0 },
-    );
+    const next = put(d, step.name, { ...fields, instructions: step.instructions ?? '' }, at);
     d = connect(
       next.definition,
       last,
