@@ -3968,15 +3968,39 @@
       "subtitle": "The blocks Docs pages and the views in the chat are made of. Agents fill them with data; the same components draw them here and there."
     },
     "builder": {
+      "range": "Range",
       "ranges": {
         "week": "Week",
         "month": "Month"
       },
+      "show": "See its blocks",
+      "change": "Change its blocks",
+      "how": "How it was put together",
+      "blocks": "Blocks",
+      "add": "Add a block",
+      "options": "What {{name}} shows",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "remove": "Take out {{name}}",
+      "rule": "Blocks ask Radicle for their figures each time the view opens. Anything else, ask your Claude for it.",
+      "howHint": "It says what to show, never the numbers. Your Claude can put it together again from this.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "newNote": "Write your note here.",
       "titleHint": "Leave it empty for a fitting one",
       "queryHint": "RQL: only these tickets, e.g. type = bug",
       "only": {
         "week": "Only in week",
         "month": "Only in month"
+      },
+      "about": {
+        "tiles": "Up to 4 figures against the period before",
+        "bars": "Day by day or week by week",
+        "line": "A trend over the last weeks",
+        "barlist": "Who or what has more",
+        "table": "Several figures per person, area or project",
+        "list": "The tickets of a search",
+        "note": "A short text you write"
       },
       "fields": {
         "metrics": "Figures",

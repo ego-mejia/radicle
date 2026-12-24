@@ -3968,15 +3968,39 @@
       "subtitle": "Los bloques con los que se arman las páginas de Docs y las vistas en el chat. Los agentes los llenan con datos y los mismos componentes los dibujan aquí y allá."
     },
     "builder": {
+      "range": "Periodo",
       "ranges": {
         "week": "Semana",
         "month": "Mes"
       },
+      "show": "Ver bloques",
+      "change": "Cambiar bloques",
+      "how": "Cómo se armó",
+      "blocks": "Bloques",
+      "add": "Agregar un bloque",
+      "options": "Qué muestra {{name}}",
+      "up": "Subir {{name}}",
+      "down": "Bajar {{name}}",
+      "remove": "Quitar {{name}}",
+      "rule": "Los bloques le piden sus cifras a Radicle cada vez que abres la vista. Lo demás pídeselo a tu Claude.",
+      "howHint": "Dice qué mostrar, nunca los números. Con esto tu Claude la puede volver a armar.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "newNote": "Escribe aquí tu nota.",
       "titleHint": "Vacío para usar uno que le quede",
       "queryHint": "RQL: solo estos tickets, por ejemplo type = bug",
       "only": {
         "week": "Solo en semana",
         "month": "Solo en mes"
+      },
+      "about": {
+        "tiles": "Hasta 4 cifras contra el periodo anterior",
+        "bars": "Día por día o semana por semana",
+        "line": "Una tendencia de las últimas semanas",
+        "barlist": "Quién o qué lleva más",
+        "table": "Varias cifras por persona, área o proyecto",
+        "list": "Los tickets de una búsqueda",
+        "note": "Un texto corto que escribes tú"
       },
       "fields": {
         "metrics": "Cifras",
