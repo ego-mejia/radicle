@@ -19,6 +19,7 @@ import { BoardView } from './features/board/views/BoardView';
 import { BacklogView } from './features/sprints/views/BacklogView';
 import { TimelineView } from './features/timeline/views/TimelineView';
 import { ReportsView } from './features/reports/views/ReportsView';
+import { HelpView } from './features/help/views/HelpView';
 import { InboxView } from './features/inbox/views/InboxView';
 import { CustomViewsView } from './features/customViews/views/CustomViewsView';
 import { CustomViewView } from './features/customViews/views/CustomViewView';
@@ -164,6 +165,12 @@ const uiKitRoute = createRoute({
   component: UiKitView,
   // p: the project whose data the blocks show (RAD-202).
   validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
+});
+
+const helpRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/help',
+  component: HelpView,
 });
 
 const customViewsRoute = createRoute({
@@ -415,6 +422,7 @@ const routeTree = rootRoute.addChildren([
     inboxRoute,
     dashboardsRoute,
     dashboardRoute,
+    helpRoute,
     customViewsRoute,
     newViewRoute,
     customViewRoute,

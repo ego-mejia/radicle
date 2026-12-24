@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarRange,
   CircleCheckBig,
+  CircleHelp,
   Component,
   FlaskConical,
   Inbox,
@@ -39,7 +40,7 @@ const OrgLink = createLink(L.Org);
 type Props = { open: boolean; onClose: () => void };
 
 /** The one sidebar of the app (ui.md, Navegación, option A): To approve, Planning, Tickets and
- * Docs; the Agents group; projects; saved views; Radi and MCP and the person at the bottom. Inside
+ * Docs; the Agents group; projects; saved views; Help, Radi and MCP and the person at the bottom. Inside
  * Docs it also lists Docs' own places. Radi lives in its own button, not here (RAD-185). */
 export function AppNav({ open, onClose }: Props) {
   const { t } = useTranslation();
@@ -179,6 +180,10 @@ export function AppNav({ open, onClose }: Props) {
 
         <S.Spacer />
         <S.Section aria-label={t('nav.settings')}>
+          <NavLink to="/help" data-tour="nav.help">
+            <CircleHelp />
+            <span>{t('help.title')}</span>
+          </NavLink>
           <NavLink to="/me" data-tour="nav.radi-mcp">
             <Plug />
             <span>{t('nav.radiMcp')}</span>
