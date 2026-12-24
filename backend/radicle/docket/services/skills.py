@@ -277,8 +277,9 @@ async def allow(db: AsyncSession, view: SkillView, *, on: bool) -> None:
     await db.flush()
 
 
-async def assign(db: AsyncSession, view: SkillView, agent: User, *, on: bool) -> None:
-    """Give the skill to an agent, or take it away. Only agents load skills."""
+async def assign(db: AsyncSession, view: SkillView, agent: User, *, on: bool) -> bool:
+    """Give the skill to an agent, or take it away, and say whether anything changed. Only
+    agents load skills."""
     if agent.kind is not UserKind.agent:
         raise _invalid(f"@{agent.handle} is not an agent; only agents load skills.", "agent")
     row = await db.get(SkillAssignment, (view.skill.id, agent.id))
@@ -287,3 +288,4 @@ async def assign(db: AsyncSession, view: SkillView, agent: User, *, on: bool) ->
     elif not on and row is not None:
         await db.delete(row)
     await db.flush()
+    return on != (row is not None)

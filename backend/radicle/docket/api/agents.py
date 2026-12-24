@@ -10,6 +10,7 @@ from uuid import UUID
 from fastapi import APIRouter, Response
 
 from radicle.docket.api.schemas.agents import (
+    AgentChangeOut,
     AgentFolderOut,
     AgentOut,
     AgentProfilePatch,
@@ -20,7 +21,7 @@ from radicle.docket.api.schemas.agents import (
     PromptVersionCreate,
     PromptVersionOut,
 )
-from radicle.docket.services import agent_folder, agents, prompts
+from radicle.docket.services import agent_folder, agent_history, agents, prompts
 from radicle.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
 from radicle.platform.services import audit
 
@@ -63,6 +64,14 @@ async def patch_agent(
         after=out.model_dump(include={"department", "role", "color", "sprout"}),
     )
     return out
+
+
+@router.get("/agents/{handle}/history", response_model=list[AgentChangeOut])
+async def get_agent_history(handle: str, _: CurrentPrincipal, db: Db) -> list[AgentChangeOut]:
+    """What changed in the agent and who did it, newest first: its skills, prompt, permissions,
+    look and tasks."""
+    agent = await agents.get_agent(db, handle)
+    return [AgentChangeOut.model_validate(c) for c in await agent_history.of(db, agent.user)]
 
 
 @router.get("/agents/{handle}/tasks", response_model=list[AgentTaskOut])

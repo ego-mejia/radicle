@@ -89,6 +89,7 @@ async def import_bundle(
         target_type=plan.kind,
         target_id=plan.items[0].ref,
         file=file.filename,
+        agent=agent.lstrip("@").lower() if agent else None,
         items=[f"{i.kind}:{i.ref}:{i.action}:{i.version}" for i in plan.items],
     )
     return BundlePlanOut.build(plan)
