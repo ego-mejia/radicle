@@ -26,7 +26,7 @@ from radicle.docket.services import flows, planning, search, view_render, view_s
 from radicle.docket.services.access import project_access
 from radicle.docket.services.flow_graph import parse
 from radicle.docket.services.view_render import Block, Opened
-from radicle.platform.services import view_blocks
+from radicle.platform.services import view_blocks, view_samples
 from radicle.platform.services.markdown import parse_checklist
 
 COMPOSE = "compose_view"
@@ -378,14 +378,20 @@ async def gallery(
         g.confirm(),
     ]
     drawn = figures | {b["type"]: view_blocks.validate(b) for b in written if b is not None}
+    asked = view_samples.Asked(o.user, access.project.key, access.project.name, o.lang)
     specs = {s.id: s for s in view_blocks.SPECS}
-    return [
-        Sample(
-            spec=specs[b["id"]],
-            data=drawn.get(b["id"], b["example"]),
-            live=b["id"] in drawn,
-            tool=TOOLS.get(b["id"], COMPOSE),
-            prompt=g.prompt(b["id"]),
+    out = []
+    for b in kit:
+        # A block another app fills, like Docs' visuals, says its own tool and prompt.
+        other = await view_samples.fill(db, b["id"], asked)
+        data = other.data if other else drawn.get(b["id"])
+        out.append(
+            Sample(
+                spec=specs[b["id"]],
+                data=data or b["example"],
+                live=data is not None,
+                tool=other.tool if other else TOOLS.get(b["id"], COMPOSE),
+                prompt=other.prompt if other else g.prompt(b["id"]),
+            )
         )
-        for b in kit
-    ]
+    return out
