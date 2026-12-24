@@ -7,6 +7,7 @@ import type { Agent } from '../../../../services/api/agents';
 import type { Skill } from '../../../../services/api/skills';
 import { AgentFigure } from '../../../agents/components/AgentFigure';
 import { skillState, STATE_TONE } from '../../lib/status';
+import { KindIcon } from '../KindIcon';
 import * as S from './style';
 
 const CardLink = createLink(S.Card);
@@ -22,9 +23,7 @@ export function SkillCard({ skill, agents }: { skill: Skill; agents: Agent[] }) 
   return (
     <CardLink to="/skills/$slug" params={{ slug: skill.slug }} $state={state}>
       <S.Head>
-        <S.Icon aria-hidden>
-          <Puzzle />
-        </S.Icon>
+        <S.Icon>{skill.kind ? <KindIcon kind={skill.kind} /> : <Puzzle aria-hidden />}</S.Icon>
         <div>
           <b>{skill.name}</b>
           <code>
@@ -44,6 +43,7 @@ export function SkillCard({ skill, agents }: { skill: Skill; agents: Agent[] }) 
             : t('skills.card.untested')}
         </Badge>
         {skill.project && <Badge mono>{skill.project}</Badge>}
+        {skill.pack && <Badge>{skill.pack}</Badge>}
       </S.Row>
       <S.Row>
         <S.Figures aria-label={t('skills.agents')}>

@@ -3,7 +3,7 @@ import type { Skill } from '../../../services/api/skills';
 import { skillState, slugify } from './status';
 
 const skill = (extra: Partial<Skill>) =>
-  ({ approved_version: null, latest: null, ...extra }) as Skill;
+  ({ allowed: true, approved_version: null, latest: null, ...extra }) as Skill;
 
 describe('skillState', () => {
   it('is review when the newest version waits for approval', () => {
@@ -12,6 +12,12 @@ describe('skillState', () => {
         skill({ approved_version: 1, latest: { status: 'in_review' } as Skill['latest'] }),
       ),
     ).toBe('review');
+  });
+
+  it('is off when no agent may load it, unless something waits for approval', () => {
+    expect(skillState(skill({ approved_version: 2, allowed: false }))).toBe('off');
+    const latest = { status: 'in_review' } as Skill['latest'];
+    expect(skillState(skill({ allowed: false, latest }))).toBe('review');
   });
 
   it('is ok with an approved version and draft without one', () => {
