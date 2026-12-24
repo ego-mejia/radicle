@@ -9,7 +9,7 @@ async def test_health_and_version(client: AsyncClient) -> None:
         assert r.status_code == 200
         assert r.json() == {"status": "ok", "database": "ok"}
     r = await client.get("/api/v1/version")
-    assert r.json() == {"version": "0.1.0", "api_version": "v1"}
+    assert r.json() == {"version": "0.2.0", "api_version": "v1"}
 
 
 async def test_openapi_is_published(client: AsyncClient) -> None:
