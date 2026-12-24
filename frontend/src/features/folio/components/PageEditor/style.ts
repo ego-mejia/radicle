@@ -56,13 +56,6 @@ export const Scroll = styled.main`
 export const Cover = styled.div`
   position: relative;
   height: 240px;
-  background: ${({ theme }) => theme.color.surface2};
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
 `;
 
 export const CoverTools = styled.div`

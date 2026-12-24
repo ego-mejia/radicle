@@ -45,6 +45,7 @@ export const Card = styled.section<{ $wide?: boolean; $tone?: 'lime' }>`
 // The card holds the cover (with its credit links) and the link to the page.
 export const Start = styled.article`
   ${box};
+  position: relative;
   gap: 0;
   padding: 0;
   overflow: hidden;

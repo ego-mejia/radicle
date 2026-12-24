@@ -9,7 +9,6 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
 import {
-  assetUrl,
   fetchDraft,
   fetchNode,
   folioKeys,
@@ -20,15 +19,17 @@ import {
   type FolioDraft,
   type FolioNode,
 } from '../../../../services/api/folio';
+import type { FolioCoverIn } from '../../../../services/api/folioCovers';
 import { folioExtensions } from '../../editor/extensions';
 import { toFolioDoc } from '../../editor/schema';
 import { BLOCKS } from '../../editor/blocks';
 import { SlashCommand } from '../../editor/slash';
 import { FolioUploads } from '../../editor/uploads';
-import { pickFiles } from '../../hooks/pickFiles';
 import { EditorProse } from '../EditorProse';
 import { SelectionComment } from '../SelectionComment';
 import { headingsOf, type DocNode } from '../DocContent/anchors';
+import { CoverArt } from '../CoverArt';
+import { CoverPicker } from '../CoverPicker';
 import { BlockButton } from './components/BlockButton';
 import { PageHeader } from './components/PageHeader';
 import { mediaBlocks } from './media';
@@ -96,7 +97,8 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
   const queryClient = useQueryClient();
   const [title, setTitle] = useState(node.title);
   const [icon, setIcon] = useState(node.icon);
-  const [cover, setCover] = useState(node.cover_asset_id);
+  const [cover, setCover] = useState(node.cover);
+  const [choosingCover, setChoosingCover] = useState(false);
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const failed = (error: unknown) => toast(errorMessage(error), 'error');
@@ -152,23 +154,10 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
     [node.id],
   );
 
-  const changeCover = async (assetId: string | null) => {
-    try {
-      const saved = await patchNode(node.id, { cover_asset_id: assetId });
-      queryClient.setQueryData(folioKeys.node(node.id), saved);
-      setCover(assetId);
-    } catch (error) {
-      failed(error);
-    }
-  };
-  const pickCover = async () => {
-    const [file] = await pickFiles('image/*', false);
-    if (!file) return;
-    try {
-      await changeCover((await upload(file)).id);
-    } catch (error) {
-      failed(error);
-    }
+  const changeCover = async (choice: FolioCoverIn | null) => {
+    const saved = await patchNode(node.id, { cover: choice });
+    queryClient.setQueryData(folioKeys.node(node.id), saved);
+    setCover(saved.cover);
   };
 
   const states = [room ? roomState(room.collab) : body.state, header.state];
@@ -213,13 +202,13 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
       <S.Scroll>
         {cover && (
           <S.Cover>
-            <img src={assetUrl(cover)} alt="" />
+            <CoverArt cover={cover} />
             <S.CoverTools>
-              <Button size="sm" onClick={() => void pickCover()}>
-                {t('folio.editor.changeCover')}
+              <Button size="sm" onClick={() => setChoosingCover(true)}>
+                {t('folio.covers.change')}
               </Button>
-              <Button size="sm" onClick={() => void changeCover(null)}>
-                {t('folio.editor.removeCover')}
+              <Button size="sm" onClick={() => void changeCover(null).catch(failed)}>
+                {t('folio.covers.remove')}
               </Button>
             </S.CoverTools>
           </S.Cover>
@@ -235,8 +224,8 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
           <PageHeader
             tools={
               !cover && (
-                <Button size="sm" variant="ghost" onClick={() => void pickCover()}>
-                  {t('folio.editor.addCover')}
+                <Button size="sm" variant="ghost" onClick={() => setChoosingCover(true)}>
+                  {t('folio.covers.add')}
                 </Button>
               )
             }
@@ -274,6 +263,14 @@ function Loaded({ node, draft, onPublish, extensions, room }: LoadedProps) {
           />
         </S.Page>
       </S.Scroll>
+      {choosingCover && (
+        <CoverPicker
+          onOpenChange={setChoosingCover}
+          current={cover}
+          onChoose={changeCover}
+          upload={upload}
+        />
+      )}
     </S.Screen>
   );
 }

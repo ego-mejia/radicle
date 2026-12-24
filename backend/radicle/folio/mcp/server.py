@@ -11,6 +11,7 @@ from radicle.folio.mcp import (
     analytics,
     calendars,
     comments,
+    covers,
     databases,
     docs_prompts,
     exports,
@@ -66,6 +67,7 @@ templates.register(server)
 comments.register(server)
 work.register(server)
 livedocs.register(server)
+covers.register(server)
 databases.register(server)
 visuals.register(server)
 tickets.register(server)
