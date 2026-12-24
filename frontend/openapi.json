@@ -6867,6 +6867,67 @@
         "title": "FavoritesOut",
         "type": "object"
       },
+      "FeatureOut": {
+        "properties": {
+          "how": {
+            "description": "How it is used",
+            "title": "How",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "seen": {
+            "description": "You finished its tour",
+            "title": "Seen",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tour": {
+            "description": "Radi's walkthrough on the real screen",
+            "items": {
+              "$ref": "#/components/schemas/TourStepOut"
+            },
+            "title": "Tour",
+            "type": "array"
+          },
+          "what": {
+            "description": "What it is",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "what",
+          "how",
+          "seen",
+          "tour"
+        ],
+        "title": "FeatureOut",
+        "type": "object"
+      },
+      "FeaturesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FeaturesOut",
+        "type": "object"
+      },
       "FeedItemOut": {
         "properties": {
           "author": {
@@ -32964,6 +33025,90 @@
           }
         },
         "summary": "Assistant Chat",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/features": {
+      "get": {
+        "description": "What Radicle does, for the Help page: a card per feature with its tour, and which ones\nyou have seen. What needs an instance admin only shows for them.",
+        "operationId": "list_features_api_v1_assistant_features_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Features",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/features/{key}/seen": {
+      "put": {
+        "description": "You finished the tour of a feature.",
+        "operationId": "mark_feature_seen_api_v1_assistant_features__key__seen_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Feature Seen",
         "tags": [
           "assistant"
         ]

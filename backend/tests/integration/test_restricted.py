@@ -278,6 +278,8 @@ EXEMPT = {
     "/api/v1/invites/{token}",
     "/api/v1/me",
     "/api/v1/me/preferences",
+    # The Help page: what Radicle does, the same for everyone.
+    "/api/v1/assistant/features",
     # Only your own notifications; each app's resolver already left out what you can't see.
     "/api/v1/me/notifications",
     "/api/v1/me/notifications/stream",
