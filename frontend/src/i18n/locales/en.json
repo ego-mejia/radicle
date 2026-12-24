@@ -598,7 +598,8 @@
         "planning": "Planning",
         "inbox": "Inbox",
         "agents": "Agents and prompts",
-        "skills": "Skills"
+        "skills": "Skills",
+        "flows": "Flows"
       }
     },
     "kinds": {
