@@ -4900,6 +4900,10 @@
       "progress": "{{done}} of {{count}} steps in green",
       "none": "{{ticket}} does not follow this flow yet",
       "noneHelp": "Copy the prompt and paste it in your Claude. The canvas shows up here as soon as it starts.",
+      "start": "Start",
+      "notYet_one": "{{count}} step, not started",
+      "notYet_other": "{{count}} steps, not started",
+      "map": "Map of {{name}}",
       "notFound": "There is no ticket {{ticket}} here.",
       "edit": "See the flow",
       "ticket": "Open the ticket",
@@ -4954,7 +4958,7 @@
       },
       "solve": {
         "name": "Solve a ticket",
-        "about": "Plan, build, test and deliver, with two approvals of yours."
+        "about": "Eight steps: understand, propose, evaluate, you decide, do it and test it."
       },
       "bug": {
         "name": "Fix a bug",
@@ -4969,25 +4973,41 @@
           "name": "First step",
           "do": ""
         },
-        "plan": {
-          "name": "Plan",
-          "do": "Read the ticket and write a short plan: what changes, where and how it is tested."
+        "explain": {
+          "name": "Explain what happens",
+          "do": "Read the ticket and the code. Explain with a drawing or a short page what happens and who it affects."
         },
-        "approvePlan": {
-          "name": "Approve the plan",
-          "do": "Sum up the plan in a comment on the ticket so a person can approve it."
+        "ideas": {
+          "name": "Brainstorm",
+          "do": "Propose two to four different solutions, each in two or three lines."
         },
-        "build": {
-          "name": "Build",
-          "do": "Make the change on its own branch, with tests."
+        "evaluate": {
+          "name": "Evaluate them",
+          "do": "Compare the ideas by risk, cost and time. Say which one you prefer and why."
+        },
+        "data": {
+          "name": "Get the data",
+          "do": "Gather what is missing to decide: logs, metrics, code or small tests."
+        },
+        "report": {
+          "name": "Write the report",
+          "do": "Write a direct report on the ticket: what happens, the options, the data and what you recommend."
+        },
+        "choose": {
+          "name": "You decide",
+          "do": "Leave a comment with the decision to make and its options. A person chooses and approves it."
+        },
+        "execute": {
+          "name": "Do it",
+          "do": "Do what was decided on its own branch, with tests, and open the PR."
+        },
+        "prove": {
+          "name": "Tests and metrics",
+          "do": "Run the tests and check that what the ticket asks for was met. Deliver the results for a person to approve."
         },
         "test": {
           "name": "Test",
           "do": "Run the tests and check the change in the app. If something fails, go back to the step before with what you found."
-        },
-        "deliver": {
-          "name": "Deliver",
-          "do": "Open the PR and comment on the ticket what changed and how to try it."
         },
         "reproduce": {
           "name": "Reproduce",

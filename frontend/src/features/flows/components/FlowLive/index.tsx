@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Copy, Pencil, Ticket } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { ChevronLeft, Copy, Pencil, Ticket } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button, ButtonLink } from '../../../../components/ui/Button';
-import { EmptyState } from '../../../../components/ui/EmptyState';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
@@ -24,6 +24,7 @@ import { placed } from '../../lib/layout';
 import { progressOf } from '../../lib/progress';
 import { FlowBoard, type Selection } from '../FlowBoard';
 import { FlowPrompt } from '../FlowPrompt';
+import { FlowPreview } from './components/FlowPreview';
 import { RunSteps } from './components/RunSteps';
 import * as S from './style';
 
@@ -36,11 +37,13 @@ type Props = {
   ticket: string;
   /** One of its runs; without it, the last one. */
   run?: string;
+  /** The milestone whose canvas it was opened from, to go back there. */
+  map?: string;
 };
 
 /** A ticket going through a flow (RAD-201): each step turns green as your Claude finishes it
  * over MCP, and what waits for you is decided right here. */
-export function FlowLive({ slug, ticket, run: chosen }: Props) {
+export function FlowLive({ slug, ticket, run: chosen, map }: Props) {
   const { t } = useTranslation();
   const [selection, setSelection] = useState<Selection>(null);
   const [copying, setCopying] = useState(false);
@@ -91,19 +94,26 @@ export function FlowLive({ slug, ticket, run: chosen }: Props) {
       onClose={() => setCopying(false)}
     />
   );
-  const copy = (
-    <Button variant="primary" onClick={() => setCopying(true)}>
-      <Copy aria-hidden />
-      {t('flows.prompt.button')}
-    </Button>
+  const back = map && (
+    <S.Back>
+      <Link to="/planning" search={{ tab: 'canvas', m: `${project}/${map}` }}>
+        <ChevronLeft aria-hidden />
+        {t('flows.live.map', { name: map })}
+      </Link>
+    </S.Back>
   );
   if (!run || !definition || !progress)
     return (
       <>
-        <EmptyState
-          title={t('flows.live.none', { ticket })}
-          text={t('flows.live.noneHelp')}
-          action={copy}
+        <FlowPreview
+          slug={slug}
+          project={project}
+          ticket={ticket}
+          agents={agents.data ?? []}
+          skills={skills.data ?? []}
+          back={back}
+          map={map}
+          onCopy={() => setCopying(true)}
         />
         {prompt}
       </>
@@ -118,6 +128,7 @@ export function FlowLive({ slug, ticket, run: chosen }: Props) {
   const done = Object.values(progress.looks).filter((look) => look === 'done').length;
   return (
     <S.Page>
+      {back}
       <PageTitle
         title={`${run.flow_name} · ${ticket}`}
         subtitle={
@@ -142,7 +153,12 @@ export function FlowLive({ slug, ticket, run: chosen }: Props) {
               <Ticket aria-hidden />
               {t('flows.live.ticket')}
             </ButtonLink>
-            {live && copy}
+            {live && (
+              <Button variant="primary" onClick={() => setCopying(true)}>
+                <Copy aria-hidden />
+                {t('flows.prompt.button')}
+              </Button>
+            )}
           </S.Actions>
         }
       />

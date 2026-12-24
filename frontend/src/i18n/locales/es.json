@@ -4900,6 +4900,10 @@
       "progress": "{{done}} de {{count}} pasos en verde",
       "none": "{{ticket}} todavía no sigue este flujo",
       "noneHelp": "Copia el prompt y pégalo en tu Claude. El lienzo aparece aquí en cuanto empiece.",
+      "start": "Empezar",
+      "notYet_one": "{{count}} paso, sin empezar",
+      "notYet_other": "{{count}} pasos, sin empezar",
+      "map": "Mapa de {{name}}",
       "notFound": "No hay un ticket {{ticket}} aquí.",
       "edit": "Ver el flujo",
       "ticket": "Abrir el ticket",
@@ -4954,7 +4958,7 @@
       },
       "solve": {
         "name": "Resolver un ticket",
-        "about": "Planear, construir, probar y entregar, con dos aprobaciones tuyas."
+        "about": "Ocho pasos: entender, proponer, evaluar, decidir tú, hacerlo y probarlo."
       },
       "bug": {
         "name": "Arreglar un bug",
@@ -4969,25 +4973,41 @@
           "name": "Primer paso",
           "do": ""
         },
-        "plan": {
-          "name": "Planear",
-          "do": "Lee el ticket y escribe un plan corto: qué cambia, dónde y cómo se prueba."
+        "explain": {
+          "name": "Explicar lo que pasa",
+          "do": "Lee el ticket y el código. Explica con un dibujo o una página corta qué pasa y a quién le afecta."
         },
-        "approvePlan": {
-          "name": "Aprobar el plan",
-          "do": "Resume el plan en un comentario del ticket para que una persona lo apruebe."
+        "ideas": {
+          "name": "Lluvia de ideas",
+          "do": "Propón de dos a cuatro soluciones distintas, cada una en dos o tres líneas."
         },
-        "build": {
-          "name": "Construir",
-          "do": "Haz el cambio en su propia rama, con pruebas."
+        "evaluate": {
+          "name": "Evaluarlas",
+          "do": "Compara las ideas por riesgo, costo y tiempo. Di cuál prefieres y por qué."
+        },
+        "data": {
+          "name": "Conseguir datos",
+          "do": "Junta los datos que faltan para decidir: registros, métricas, código o pruebas pequeñas."
+        },
+        "report": {
+          "name": "Generar el reporte",
+          "do": "Escribe en el ticket un reporte directo: qué pasa, las opciones, los datos y tu recomendación."
+        },
+        "choose": {
+          "name": "Tú decides",
+          "do": "Deja en un comentario la decisión que hace falta y sus opciones. Una persona elige y lo aprueba."
+        },
+        "execute": {
+          "name": "Ejecutar",
+          "do": "Haz lo que se decidió en su propia rama, con pruebas, y abre el PR."
+        },
+        "prove": {
+          "name": "Pruebas y métricas",
+          "do": "Corre las pruebas y revisa que se logró lo que pide el ticket. Entrega los resultados para que una persona los apruebe."
         },
         "test": {
           "name": "Probar",
           "do": "Corre las pruebas y revisa el cambio en la app. Si algo falla, regresa al paso anterior con lo que encontraste."
-        },
-        "deliver": {
-          "name": "Entregar",
-          "do": "Abre el PR y comenta en el ticket qué cambió y cómo probarlo."
         },
         "reproduce": {
           "name": "Reproducir",

@@ -5,6 +5,8 @@ export type FlowSearch = {
   /** Which of its runs; the last one without it. */
   run?: string;
   tab?: 'runs';
+  /** The milestone whose canvas it was opened from (RAD-199). */
+  map?: string;
 };
 
 const str = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
@@ -16,5 +18,6 @@ export function flowSearch(search: Record<string, unknown>): FlowSearch {
     ticket: str(search.ticket),
     run: str(search.run),
     tab: search.tab === 'runs' ? 'runs' : undefined,
+    map: str(search.map),
   };
 }
