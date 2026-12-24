@@ -6,6 +6,7 @@ from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     Computed,
     Date,
     DateTime,
@@ -16,6 +17,7 @@ from sqlalchemy import (
     SmallInteger,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, CITEXT, JSONB, TSVECTOR, UUID
@@ -30,6 +32,7 @@ from radicle.docket.db.models.projects import (
 )
 from radicle.platform.db.models.base import Base, _enum, utcnow
 from radicle.platform.db.models.users import User
+from radicle.platform.request_context import by_token
 
 
 class RemainingMode(enum.StrEnum):
@@ -254,6 +257,10 @@ class TicketEvent(Base):
     new_value: Mapped[Any] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+    # Through an API token: an agent, or a person's own Claude (RAD-196).
+    by_token: Mapped[bool] = mapped_column(
+        Boolean, default=lambda: by_token.get(), server_default=false()
     )
 
     actor: Mapped[User] = relationship(lazy="joined")
