@@ -1,5 +1,12 @@
 import type { TagEntry } from '../services/api/types';
 
+/** What a tag means, for its tooltip: the description, then the rules. */
+export function tagTitle(entry: TagEntry): string {
+  return [entry.description, ...(entry.rules ?? []).map((r) => `• ${r}`)]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export type CatalogError = { code: 'json' | 'list' | 'entry'; index?: number };
 
 /** The JSON people import and export: [{"tag", "description", "rules"}]. */

@@ -734,6 +734,15 @@
       "json": "Eso no es un JSON válido.",
       "list": "El catálogo es una lista: [{\"tag\": \"...\", \"description\": \"...\", \"rules\": [\"...\"]}].",
       "entry": "La entrada {{n}} necesita un tag, y sus reglas deben ser una lista de textos."
+    },
+    "picker": {
+      "suggested": "sugeridos por las reglas",
+      "because": "Se cumple: {{rules}}",
+      "catalog_one": "Ver el catálogo ({{count}} tag)",
+      "catalog_other": "Ver el catálogo ({{count}} tags)",
+      "add": "Agregar {{tag}}",
+      "holds": "se cumple",
+      "fails": "no se cumple"
     }
   },
   "profile": {
