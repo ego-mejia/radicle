@@ -27,6 +27,7 @@ export const Rows = styled.div`
 
 export const Row = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: ${({ theme }) => theme.space.sm};
   min-height: 42px;
@@ -42,10 +43,12 @@ export const Row = styled.div`
   }
 `;
 
+/* Below 240px the buttons go to the next line, so on a phone they never cover the name. */
 export const Grow = styled.div`
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 

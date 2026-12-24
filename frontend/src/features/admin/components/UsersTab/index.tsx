@@ -15,14 +15,19 @@ import {
   createAgent,
   createUser,
   fetchUsers,
+  inviteUser,
   patchUser,
+  type Invite,
 } from '../../../../services/api/admin';
 import type { User } from '../../../../services/api/types';
 import { mcpSummary } from '../../../../lib/mcp';
+import { InviteReveal } from '../InviteReveal';
 import { LocalNetworkCard } from '../LocalNetworkCard';
 import { McpPermissionsModal } from '../McpPermissionsModal';
 import { NewUserModal, type NewPerson } from '../NewUserModal';
 import { TokenReveal } from '../TokenReveal';
+
+type Person = Pick<User, 'handle' | 'display_name'>;
 
 export function UsersTab() {
   const { t } = useTranslation();
@@ -33,6 +38,7 @@ export function UsersTab() {
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
   const [reveal, setReveal] = useState<{ token: string; mcpUrl: string } | null>(null);
+  const [invited, setInvited] = useState<{ person: Person; invite: Invite } | null>(null);
   const { data: users, isPending } = useQuery({ queryKey: adminKeys.users, queryFn: fetchUsers });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: adminKeys.users });
   const patch = useMutation({
@@ -41,6 +47,15 @@ export function UsersTab() {
       body: { is_active?: boolean; is_instance_admin?: boolean };
     }) => patchUser(v.handle, v.body),
     onSuccess: refresh,
+    onError: (error) => toast(errorMessage(error), 'error'),
+  });
+
+  const newLink = useMutation({
+    mutationFn: async (person: Person) => ({ person, invite: await inviteUser(person.handle) }),
+    onSuccess: (made) => {
+      setInvited(made);
+      refresh();
+    },
     onError: (error) => toast(errorMessage(error), 'error'),
   });
 
@@ -55,8 +70,9 @@ export function UsersTab() {
       });
       setReveal({ token: created.token.token, mcpUrl: created.mcp_url });
     } else {
-      const { handle, display_name, email, password } = person;
-      await createUser({ handle, display_name, email, password });
+      const { handle, display_name, email } = person;
+      const created = await createUser({ handle, display_name, email });
+      if (created.invite) setInvited({ person: created, invite: created.invite });
     }
     refresh();
     toast(t('admin.userCreated', { handle: person.handle }));
@@ -89,6 +105,9 @@ export function UsersTab() {
                 )}
                 {user.kind === 'agent' && <small>{mcpSummary(t, user)}</small>}
                 {user.is_instance_admin && <Badge tone="accent">{t('admin.instanceAdmin')}</Badge>}
+                {user.invite_expires_at && user.is_active && (
+                  <Badge tone="warning">{t('admin.invite.waiting')}</Badge>
+                )}
                 {!user.is_active && <Badge tone="danger">{t('admin.inactive')}</Badge>}
               </S.Grow>
               {user.kind === 'agent' && (
@@ -98,6 +117,16 @@ export function UsersTab() {
               )}
               {user.handle !== me.handle && (
                 <>
+                  {user.kind === 'human' && user.is_active && user.auth_source === 'local' && (
+                    <Button
+                      size="sm"
+                      disabled={newLink.isPending}
+                      title={t('admin.invite.newHint')}
+                      onClick={() => newLink.mutate(user)}
+                    >
+                      {t('admin.invite.new')}
+                    </Button>
+                  )}
                   {user.kind === 'human' && (
                     <Button
                       size="sm"
@@ -135,6 +164,7 @@ export function UsersTab() {
           <NewUserModal kind="human" choose onClose={() => setCreating(false)} onCreate={create} />
         )}
         {editing && <McpPermissionsModal agent={editing} onClose={() => setEditing(null)} />}
+        {invited && <InviteReveal {...invited} onClose={() => setInvited(null)} />}
       </SettingsCard>
       <LocalNetworkCard />
     </>
