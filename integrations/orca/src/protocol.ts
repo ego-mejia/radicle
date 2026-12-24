@@ -76,6 +76,26 @@ export type WaveTicket = TicketRef & {
 export type Wave = { number: number; current: boolean; load: Load; tickets: WaveTicket[] };
 export type Waves = { project: string; milestone: string; total: Load; waves: Wave[] };
 
+/** What a yes or a no goes to. Prompts and skills take it from whoever administers Radicle. */
+export type DecisionTarget =
+  | { kind: 'prompt'; handle: string; number: number }
+  | { kind: 'skill'; slug: string; number: number }
+  | { kind: 'flow'; ticket: string };
+
+export type Approval = {
+  kind: 'prompt' | 'skill' | 'flow' | 'docs';
+  id: string;
+  title: string;
+  who: string | null;
+  at: string;
+  note: string;
+  /** null when it has to be opened in Radicle: a question to answer, a page to read. */
+  decide: DecisionTarget | null;
+};
+
+/** `note` travels only with a flow's stage; the other two have no place for it. */
+export type Decision = { target: DecisionTarget; approve: boolean; note: string };
+
 declare module 'orca' {
   interface PluginRequests {
     /** Who the saved token belongs to. */
@@ -90,5 +110,7 @@ declare module 'orca' {
     /** Open milestones of one project, or of all of them. */
     'milestones.list': { input: { project: string | null }; output: Answer<Milestone[]> };
     'milestone.waves': { input: { project: string; name: string }; output: Answer<Waves> };
+    'approvals.list': { output: Answer<Approval[]> };
+    'approvals.decide': { input: Decision; output: Answer<true> };
   }
 }
