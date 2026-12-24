@@ -77,6 +77,15 @@ class InviteAccept(Input):
     password: str = Field(repr=False)
 
 
+class LocalNetworkIn(Input):
+    enabled: bool
+
+
+class LocalNetworkOut(Output):
+    enabled: bool = Field(description="Others on this Mac's network can open Radicle")
+    url: str | None = Field(description="Where they open it; null when the Mac is on no network")
+
+
 class MeProject(Output):
     key: str
     name: str

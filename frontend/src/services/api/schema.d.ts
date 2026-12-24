@@ -1181,6 +1181,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/desktop/network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Network
+         * @description Whether others on this Mac's network can open Radicle, and where.
+         */
+        get: operations["get_network_api_v1_desktop_network_get"];
+        /**
+         * Put Network
+         * @description Opens or closes it. Only a person in the app, on the Mac itself: not a token, and not
+         *     someone who came in over the network.
+         */
+        put: operations["put_network_api_v1_desktop_network_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/estimate-proposals": {
         parameters: {
             query?: never;
@@ -12142,6 +12167,24 @@ export interface components {
              */
             without_minutes: number;
         };
+        /** LocalNetworkIn */
+        LocalNetworkIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** LocalNetworkOut */
+        LocalNetworkOut: {
+            /**
+             * Enabled
+             * @description Others on this Mac's network can open Radicle
+             */
+            enabled: boolean;
+            /**
+             * Url
+             * @description Where they open it; null when the Mac is on no network
+             */
+            url: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -20846,6 +20889,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_network_api_v1_desktop_network_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalNetworkOut"];
+                };
+            };
+        };
+    };
+    put_network_api_v1_desktop_network_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalNetworkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalNetworkOut"];
+                };
             };
             /** @description Validation Error */
             422: {
