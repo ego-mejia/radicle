@@ -175,6 +175,23 @@ async def checked(db: AsyncSession, raw: dict[str, Any]) -> dict[str, Any]:
     return d.dump()
 
 
+async def changed(
+    db: AsyncSession, definition: dict[str, Any], changes: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """The definition with another agent, skills or instructions in some of its stages."""
+    d = flow_graph.parse(definition)
+    known = [s.key for s in d.stages]
+    for key in changes:
+        if key not in known:
+            raise _invalid(
+                f"The flow has no stage '{key}'. Its stages: {', '.join(known)}.", "changes"
+            )
+    raw = d.dump()
+    for stage in raw["stages"]:
+        stage.update(changes.get(stage["key"], {}))
+    return await checked(db, raw)
+
+
 async def create_flow(
     db: AsyncSession,
     by: User,
