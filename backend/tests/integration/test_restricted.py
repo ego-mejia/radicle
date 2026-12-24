@@ -694,6 +694,7 @@ READ_TOOLS = {
     "list_corrections": {"used": True},
     "list_skill_packs": {},
     "list_github_items": {"project": "PA"},
+    "list_branches": {"project": "PA"},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
