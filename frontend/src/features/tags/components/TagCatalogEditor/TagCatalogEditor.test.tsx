@@ -21,7 +21,7 @@ describe('TagCatalogEditor', () => {
         onChange={vi.fn()}
         editable
         template="Software"
-
+        fileName="pa"
         showTickets
       />,
     );
@@ -38,7 +38,7 @@ describe('TagCatalogEditor', () => {
   it('adds, edits and removes a tag', async () => {
     const onChange = vi.fn();
     renderWithProviders(
-      <TagCatalogEditor rows={[SIMPLE]} own={[SIMPLE]} onChange={onChange} editable />,
+      <TagCatalogEditor rows={[SIMPLE]} own={[SIMPLE]} onChange={onChange} editable fileName="x" />,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Tag' }));
     const form = screen.getByRole('form', { name: 'New tag' });
@@ -60,6 +60,27 @@ describe('TagCatalogEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith([{ ...SIMPLE, description: 'Up to 3 h' }]);
     fireEvent.click(screen.getByRole('button', { name: 'Remove simple' }));
     expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it('imports a JSON into the catalog and exports it', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(
+      <TagCatalogEditor rows={[QUICK]} own={[QUICK]} onChange={onChange} editable fileName="x" />,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Import JSON' }));
+    const json = screen.getByLabelText('Catalog JSON');
+    fireEvent.change(json, { target: { value: '{"tag": "x"}' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(await screen.findByText(/The catalog is a list/)).toBeInTheDocument();
+    const text = JSON.stringify([{ ...QUICK, description: 'Tiny' }, SIMPLE]);
+    fireEvent.change(json, { target: { value: text } });
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(onChange).toHaveBeenCalledWith([{ ...QUICK, description: 'Tiny' }, SIMPLE]);
+    expect(await screen.findByText('2 tags imported.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Export JSON' }));
+    const code = await screen.findByText(/"tag": "quick-fix"/);
+    expect(JSON.parse(code.textContent!)).toEqual([QUICK]);
   });
 
   it('saves the project’s catalog on every change', async () => {

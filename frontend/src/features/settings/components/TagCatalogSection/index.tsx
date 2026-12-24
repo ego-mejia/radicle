@@ -40,6 +40,7 @@ export function TagCatalogSection({ project, isAdmin }: Props) {
           onChange={(own) => save.mutate(own)}
           editable={isAdmin && !project.archived && !save.isPending}
           template={data.template}
+          fileName={project.key.toLowerCase()}
           showTickets
         />
       ) : (

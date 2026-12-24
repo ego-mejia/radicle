@@ -222,6 +222,7 @@ function Editor({ template }: { template: TemplateDetail }) {
               own={config.tag_catalog ?? []}
               onChange={(tag_catalog) => setConfig({ ...config, tag_catalog })}
               editable={!readOnly}
+              fileName={template.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
             />
           </S.Panel>
         )}
