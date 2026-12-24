@@ -17,10 +17,16 @@ def _summary(p: dict[str, Any]) -> dict[str, Any]:
         "id": p["id"],
         "repo": p["repo"],
         "license": p["license"],
+        "reviewer": p["reviewer"],
         "about": p["about"]["en"],
         "skills": len(p["skills"]),
         "installed": {"commit": here["commit"][:7], "waiting": here["waiting"]} if here else None,
+        **({"link": _link(p["link"])} if p["link"] else {}),
     }
+
+
+def _link(link: dict[str, Any]) -> dict[str, Any]:
+    return {k: link[k] for k in ("url", "state", "done", "total", "error", "doubts")}
 
 
 def register(server: MCPServer) -> None:
@@ -39,6 +45,7 @@ def register(server: MCPServer) -> None:
         names = [
             {
                 "skill": s["slug"],
+                "description": s["description"],
                 "kind": s["kind"],
                 "risk": s["risk"],
                 "found": s["found"],
@@ -53,16 +60,39 @@ def register(server: MCPServer) -> None:
         return [{**_summary(p), "commit": p["commit"], "needs": p["needs"], "skills": names}]
 
     @server.tool()
+    async def add_skill_pack(
+        ctx: Context,
+        url: Annotated[
+            str,
+            Field(
+                description="GitHub link to a public repository or a folder of it", max_length=500
+            ),
+        ],
+    ) -> dict[str, Any]:
+        """Read the skills of a public repository on GitHub from its link: what each one does, the
+        license and a security review if SkillSpector is on Radicle's computer. Installs nothing.
+        It takes some seconds per skill: call list_skill_packs with its id until link.state is
+        ready, and tell the person what link.doubts says before installing. Instance admins only."""
+        async with api(ctx) as client:
+            return _summary(await client.call("POST", "/skill-packs", json={"url": url}))
+
+    @server.tool()
     async def install_skill_pack(
         ctx: Context,
         pack: PackId,
         skills: Annotated[list[str] | None, Field(description="Only these skills")] = None,
+        accept: Annotated[
+            bool,
+            Field(description="Only after a person saw its link.doubts and said yes"),
+        ] = False,
     ) -> dict[str, Any]:
         """Download a package from GitHub at its reviewed commit, or the skills of it that were
         left out. Instance admins only. Installed by an agent, its skills wait in To approve. Then
         give them to agents with assign_skill."""
         async with api(ctx) as client:
-            p = await client.call("POST", f"/skill-packs/{pack}/install", json={"skills": skills})
+            p = await client.call(
+                "POST", f"/skill-packs/{pack}/install", json={"skills": skills, "accept": accept}
+            )
         return {
             **_summary(p),
             "skills": [s["slug"] for s in p["here"] if s["allowed"]],
@@ -90,8 +120,13 @@ def register(server: MCPServer) -> None:
     @server.tool()
     async def uninstall_skill_pack(ctx: Context, pack: PackId) -> dict[str, Any]:
         """Remove a package with its skills, their versions and who loads them. It can't be
-        undone, so ask the person first. Instance admins only."""
+        undone, so ask the person first. One added with a link stays on the list: call it again
+        to take it off. Instance admins only."""
         async with api(ctx) as client:
+            p = await client.call("GET", f"/skill-packs/{pack}")
+            if p["link"] and not p["installed"]:
+                await client.call("DELETE", f"/skill-packs/{pack}/link")
+                return {"removed": [], "off_the_list": True}
             gone = await client.call("DELETE", f"/skill-packs/{pack}")
         return {"removed": gone["skills"]}
 
