@@ -45,13 +45,23 @@ export async function callTool<T>(name: string, args: Record<string, unknown>): 
   return reply.structuredContent as T;
 }
 
+/** Say something in the chat as the person: the agent reads it like any message of theirs. */
+export const say = (text: string) =>
+  request('ui/message', { role: 'user', content: [{ type: 'text', text }] });
+
+/** Open a page outside the chat: this view sits in a frame that can't. */
+export const openLink = (url: string) => request('ui/open-link', { url });
+
+/** What this chat lets a view do. */
+export type Allowed = { tools: boolean; message: boolean; links: boolean };
+
 /** What the host has told this view so far: its context, the tool's arguments and result, and
- * whether the view may call tools. */
+ * what the view may do. */
 export function useHost() {
   const [context, setContext] = useState<HostContext>({});
   const [args, setArgs] = useState<Record<string, unknown>>({});
   const [result, setResult] = useState<ToolResult | null>(null);
-  const [canCall, setCanCall] = useState(false);
+  const [can, setCan] = useState<Allowed>({ tools: false, message: false, links: false });
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<Message>) => {
@@ -79,7 +89,12 @@ export function useHost() {
       .then((reply) => {
         const host = reply as { hostContext?: HostContext; hostCapabilities?: object };
         setContext(host.hostContext ?? {});
-        setCanCall('serverTools' in (host.hostCapabilities ?? {}));
+        const has = host.hostCapabilities ?? {};
+        setCan({
+          tools: 'serverTools' in has,
+          message: 'message' in has,
+          links: 'openLinks' in has,
+        });
         post({ method: 'ui/notifications/initialized', params: {} });
       })
       .catch(() => undefined);
@@ -97,5 +112,5 @@ export function useHost() {
     };
   }, []);
 
-  return { context, args, result, canCall };
+  return { context, args, result, can };
 }
