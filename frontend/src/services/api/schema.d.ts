@@ -1181,6 +1181,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/estimate-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Estimate Proposals
+         * @description Proposed estimates that wait for you, newest first.
+         */
+        get: operations["list_estimate_proposals_api_v1_estimate_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/filters": {
         parameters: {
             query?: never;
@@ -6502,6 +6522,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/estimate-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Estimate
+         * @description Propose another estimate. The ticket keeps its own until a person approves it.
+         */
+        post: operations["propose_estimate_api_v1_tickets__key__estimate_proposal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/estimate-proposal/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Estimate
+         * @description Approve or reject the estimate that waits on a ticket.
+         */
+        post: operations["decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/flow-run/answer": {
         parameters: {
             query?: never;
@@ -9506,6 +9566,50 @@ export interface components {
             name?: string | null;
             /** Position */
             position?: number | null;
+        };
+        /** EstimateDecide */
+        EstimateDecide: {
+            /** Approve */
+            approve: boolean;
+        };
+        /** EstimateProposalOut */
+        EstimateProposalOut: {
+            /** Agent Minutes */
+            agent_minutes: number;
+            /** Agent Minutes Max */
+            agent_minutes_max: number;
+            /** Created At */
+            created_at: string;
+            /** From Hours */
+            from_hours: number | null;
+            /** Proposed By */
+            proposed_by: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "approved" | "rejected";
+            /** Ticket */
+            ticket: string;
+            /** Title */
+            title: string;
+            /** To Hours */
+            to_hours: number;
+        };
+        /** EstimatePropose */
+        EstimatePropose: {
+            /**
+             * Estimate Hours
+             * @description The new estimate, in hours of hand work
+             */
+            estimate_hours: number | string;
+            /**
+             * Reason
+             * @description Why, with the closed tickets that show it
+             */
+            reason: string;
         };
         /** EvalCaseCreate */
         EvalCaseCreate: {
@@ -20329,6 +20433,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_estimate_proposals_api_v1_estimate_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"][];
                 };
             };
         };
@@ -31427,6 +31551,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_estimate_api_v1_tickets__key__estimate_proposal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimatePropose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateDecide"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"];
                 };
             };
             /** @description Validation Error */
