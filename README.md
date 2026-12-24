@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-168%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-169%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -107,6 +107,8 @@ open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 
 Radi hops on the start screen while it opens. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
+Others can use the Radicle on your Mac too. Create their account in **Admin → People → New account**, turn on **Let people in from the local network** and send them the link. They open it from any browser on the same network while your Mac is on and Radicle is open. The network is off until you turn it on. The connection is not encrypted, so use it only on a network you trust. See [ADR 0071](docs/decisions/0071-cuentas-desde-la-app-de-mac-y-red-local.md).
+
 ## 🟢 Meet Radi
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** That's me! Click me in the bottom-right corner of any page and ask how to do something. My eyes follow your pointer, and I get a little bigger when you hover me.
@@ -144,7 +146,7 @@ To rename a project or change its description, hover its card in **Projects** an
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Projects are better with company. Here is how to bring people, groups and agents in.
 
-People are created by an instance admin in **Admin → Users**, or arrive through [SSO](#11-single-sign-on-sso). To give them access to a project, open **Settings → Members**, search for a person, agent or group in the dropdown, pick a role and click **Add**. Change a role from the dropdown on each row:
+An instance admin creates each person's account in **Admin → People → New account** and sends them the link it gives. The person opens it, makes a password and is in. The link works once and lasts 7 days; **New link** makes another, also for someone who forgot their password. People can also arrive through [SSO](#11-single-sign-on-sso). To give them access to a project, open **Settings → Members**, search for a person, agent or group in the dropdown, pick a role and click **Add**. Change a role from the dropdown on each row:
 
 | Role | Can |
 | --- | --- |
@@ -334,14 +336,14 @@ The log is **append-only**: the database itself rejects updates and deletes. Ent
 
 Agents are users of kind *agent*, with their own handle, tokens, history and permissions.
 
-1. Go to **Admin → Users → New user**, choose **Agent (LLM or worker)** and copy the token (`rdc_...`). It is shown only once, together with ready-to-paste MCP snippets. (**Admin → Agents → New agent** does the same.)
+1. Go to **Admin → People → New account**, choose **Agent (LLM or worker)** and copy the token (`rdc_...`). It is shown only once, together with ready-to-paste MCP snippets. (**Admin → Agents → New agent** does the same.)
 2. Choose what it may do over MCP. Leave **All tools** on, pick **Read only**, or tick the exact tools: for example, a triage bot that can only read and score the Inbox.
 3. Add the agent to a project in **Settings → Members**, usually as **Member**.
 4. Connect your MCP client.
 
 <p align="center"><img src="docs/images/agent-mcp-permissions.png" alt="MCP permissions of an agent" width="820"></p>
 
-You can change an agent's tools any time with **MCP permissions** in Users or Agents. Tools that are off disappear from the agent's tool list and are refused if called. They add to the project permissions and security levels; they never replace them. Every change is recorded in the audit log.
+You can change an agent's tools any time with **MCP permissions** in People or Agents. Tools that are off disappear from the agent's tool list and are refused if called. They add to the project permissions and security levels; they never replace them. Every change is recorded in the audit log.
 
 **Claude Code**
 
@@ -373,14 +375,14 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 **Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
 
 <details>
-<summary><b>All 119 tools</b></summary>
+<summary><b>All 120 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
 | Context | `whoami`, `list_projects`, `get_project`, `get_ticket_schema`, `get_project_context` |
 | Find work | `search_tickets`, `my_tickets`, `next_ticket`, `list_fixes`, `list_filters`, `run_filter`, `save_filter` |
 | Tickets | `get_ticket`, `create_ticket`, `update_ticket`, `get_transitions`, `transition_ticket`, `change_ticket_type`, `set_checklist_item`, `clone_ticket`, `move_ticket`, `bulk_update`, `rank_ticket`, `get_history` |
-| Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator` |
+| Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator`, `invite_person` |
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
 | Planning | `create_area`, `update_area`, `get_tag_catalog`, `set_tag_catalog`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_milestone_waves`, `get_planning`, `list_planning_views`, `get_planning_table`, `save_planning_view`, `share_planning_view`, `get_report`, `get_calibrated_estimate`, `propose_estimate`, `decide_estimate` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
