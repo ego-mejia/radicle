@@ -17,8 +17,9 @@ import { ShareButton } from '../../components/ShareButton';
 import { SproutPicker } from '../../components/SproutPicker';
 import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
+import { WorkTab } from '../../components/WorkTab';
 import { departmentOf, roleOf } from '../../lib/role';
-import { AGENT_TABS, type AgentTab } from '../../lib/tabs';
+import { type AgentTab, tabsOf } from '../../lib/tabs';
 import * as S from './style';
 
 /** /agents/$handle: the agent's page, with its prompt, permissions, tasks and tickets. */
@@ -26,7 +27,7 @@ export function AgentView() {
   const { t } = useTranslation();
   const me = useMe();
   const { handle } = useParams({ from: '/app/agents/$handle' });
-  const { tab = AGENT_TABS[0] } = useSearch({ from: '/app/agents/$handle' });
+  const search = useSearch({ from: '/app/agents/$handle' });
   const navigate = useNavigate({ from: '/agents/$handle' });
   const { data: agent, error } = useQuery({
     queryKey: agentKeys.detail(handle),
@@ -41,6 +42,8 @@ export function AgentView() {
   if (isApiError(error, 404)) return <EmptyState plant="pot" title={t('agents.notFound')} />;
   if (!agent) return <PageSpinner />;
   const tickets = open?.items ?? [];
+  const tabs = tabsOf(agent);
+  const tab = search.tab && tabs.includes(search.tab) ? search.tab : tabs[0]!;
   const now = tickets.find((ticket) => ticket.status.category === 'in_progress');
   const sub = [
     roleOf(t, agent),
@@ -93,13 +96,14 @@ export function AgentView() {
         label={t('agents.tabs.label')}
         value={tab}
         onChange={(next) => void navigate({ search: { tab: next }, replace: true })}
-        tabs={AGENT_TABS.map((id) => ({
+        tabs={tabs.map((id) => ({
           id,
           label: t(`agents.tabs.${id}`),
           count: id === 'tickets' ? tickets.length : undefined,
         }))}
       />
       <div role="tabpanel" aria-label={t(`agents.tabs.${tab}`)}>
+        {tab === 'work' && <WorkTab />}
         {tab === 'prompt' && <PromptTab agent={agent} />}
         {tab === 'permissions' && <PermissionsTab agent={agent} />}
         {tab === 'tasks' && <TasksTab agent={agent} tickets={tickets} />}
