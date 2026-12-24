@@ -93,3 +93,22 @@ async def test_posts_pinned_without_following_redirects(seen: list[str]) -> None
         await safe_fetch.post("https://evil.example.com/hook", b"{}", {})
     with pytest.raises(Blocked, match="not a public address"):
         await safe_fetch.check("http://127.0.0.1/")
+
+
+async def test_headers_go_only_to_the_first_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    keys: dict[str, str | None] = {}
+
+    async def resolve(host: str) -> list[str]:
+        return ["93.184.216.40"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        keys[request.headers["host"]] = request.headers.get("authorization")
+        if request.headers["host"] == "api.example.com":
+            return httpx.Response(302, headers={"location": "https://cdn.example.com/x"})
+        return httpx.Response(200, json={"ok": True})
+
+    monkeypatch.setattr(safe_fetch, "resolve", resolve)
+    monkeypatch.setattr(safe_fetch, "transport", httpx.MockTransport(handler))
+    page = await fetch("https://api.example.com/v1", {"Authorization": "Client-ID k"})
+    assert page.status == 200 and page.url == "https://cdn.example.com/x"
+    assert keys == {"api.example.com": "Client-ID k", "cdn.example.com": None}
