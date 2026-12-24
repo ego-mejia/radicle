@@ -47,6 +47,7 @@ WRITE = (
     "unlink_ticket",
     "create_tickets_from_build_spec",
     "add_calendar_event",
+    "suggest_glossary_terms",
 )
 
 CATALOG: tuple[Tool, ...] = (

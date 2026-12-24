@@ -135,6 +135,33 @@ def review_before_publishing(page: str) -> str:
    `list_my_submissions` later."""
 
 
+def build_glossary(space: str) -> str:
+    where = f' AND space = "{space}"' if space else ""
+    of = f' of the space "{space}"' if space else ""
+    return f"""Build the Radicle Docs glossary from the Verified docs{of}.
+
+## Read the docs
+
+1. Call `query_docs` with `status = verified{where} ORDER BY updated DESC` and limit 20.
+2. Read each one with `get_page`.
+
+## Pick the terms
+
+1. Only the organization's own words: products, internal names, acronyms, its jargon.
+   Skip common words and general technology everyone knows.
+2. For each: the term as the docs write it, its other names (aliases), a definition of one
+   or two sentences in the language of the docs, taken from what they say, and the id of
+   the page it comes from as source.
+3. At most 15 terms, the most useful first.
+
+## Suggest them
+
+1. Call `suggest_glossary_terms` with the terms. Terms already in the glossary are skipped:
+   tell the user which ones.
+2. Tell the user the new terms wait for a Docs admin's approval in Docs, Admin, Glossary;
+   readers only see approved terms."""
+
+
 def register(server: MCPServer) -> None:
     @server.prompt(
         name="ask_your_docs",
@@ -175,3 +202,13 @@ def register(server: MCPServer) -> None:
     )
     def review_prompt(page: PageArg) -> str:
         return review_before_publishing(page)
+
+    @server.prompt(
+        name="build_glossary",
+        title="Build the glossary",
+        description="Terms and definitions from the Verified docs, suggested for approval",
+    )
+    def build_glossary_prompt(
+        space: Annotated[str, Field(description="Only this space; empty for all")] = "",
+    ) -> str:
+        return build_glossary(space)
