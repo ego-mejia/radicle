@@ -23,6 +23,7 @@ from radicle.folio.services import (
     rag,
     schema,
     ticket_links,
+    ui_element_doc,
     visuals,
 )
 from radicle.folio.services.metadata import validate_metadata
@@ -152,6 +153,7 @@ async def publish(
         )
     metadata = await validate_metadata(db, node, draft.metadata_)
     visuals.require_publishable(draft.content_json)
+    ui_element_doc.require_publishable(metadata, draft.content_json)
     current = await current_version(db, node)
     if current is not None and draft.base_version_id != current.id and not confirm:
         raise Conflict(
