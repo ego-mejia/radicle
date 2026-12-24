@@ -5,9 +5,9 @@ from pydantic import Field
 from radicle.docket.api.schemas.github import GitHubTicketOut
 from radicle.docket.api.schemas.tickets import StatusRef, UserRef
 from radicle.docket.db.models import BranchStage, BranchState, GitHubItem, GitHubState
-from radicle.docket.services import github_api, github_sync
+from radicle.docket.services import branches, github_api, github_sync
 from radicle.docket.services.branch_tree import Group, Known, Part, RepoTree, Row
-from radicle.platform.api.schemas import Output, UtcDatetime
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
 def _ticket(known: Known) -> GitHubTicketOut:
@@ -184,3 +184,40 @@ class RepoBranchesOut(Output):
 class ProjectBranchesOut(Output):
     repos: list[RepoBranchesOut]
     blocks: list[dict[str, Any]] = Field(description="The same as blocks of the UI kit")
+
+
+class BranchRef(Input):
+    repo: str | None = Field(
+        default=None, description="Its name in the Context; needed when there are several"
+    )
+    branch: str = Field(max_length=250)
+
+
+class BranchLinkIn(BranchRef):
+    """Fields left out stay as they are."""
+
+    ticket: str | None = Field(default=None, description="Key of the ticket it is for; null: none")
+    stage: BranchStage | None = Field(default=None, description="null: Radicle works it out")
+
+
+class BranchReportIn(Input):
+    branch: str = Field(max_length=250)
+    title: str | None = Field(
+        default=None, max_length=200, description="What it delivers, in a few words"
+    )
+    state: BranchState = Field(
+        default=BranchState.working,
+        description="working: someone is on it; ready: done and tested; merged: in its base",
+    )
+    base: str | None = Field(
+        default=None, max_length=250, description="The branch it comes from; default: the main one"
+    )
+    added: int | None = Field(default=None, ge=0, le=10_000_000, description="Lines")
+    removed: int | None = Field(default=None, ge=0, le=10_000_000, description="Lines")
+
+
+class BranchReportsIn(Input):
+    repo: str | None = Field(
+        default=None, description="Its name in the Context; needed when there are several"
+    )
+    branches: list[BranchReportIn] = Field(min_length=1, max_length=branches.REPORT_MAX)
