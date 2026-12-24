@@ -1,5 +1,6 @@
 """Reports with checked numbers over REST (RAD-192, ADR 0079)."""
 
+import uuid
 from datetime import date
 from typing import Literal
 
@@ -9,7 +10,7 @@ from pydantic import Field
 from radicle.docket.public import ReportSource
 from radicle.folio.api.publishing import SubmissionOut, submission_out
 from radicle.folio.api.ui_elements import reads_docs
-from radicle.folio.services import quality, reports
+from radicle.folio.services import nodes, quality, reports
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Input
 
@@ -64,4 +65,15 @@ async def create_report(body: ReportCreate, principal: CurrentPrincipal, db: Db)
     `report_numbers` says which numbers are wrong or have no source, and nothing is saved."""
     today = quality.today()
     sent = await reports.save(db, principal.user, body.data(), today=today, space=body.space)
+    return await submission_out(db, sent)
+
+
+@router.put("/nodes/{node_id}/report", response_model=SubmissionOut)
+async def replace_report(
+    node_id: uuid.UUID, body: ReportIn, principal: CurrentPrincipal, db: Db
+) -> SubmissionOut:
+    """Writes the whole report again over the one it has, and sends it to To approve."""
+    node = await nodes.get_node(db, principal.user, node_id)
+    today = quality.today()
+    sent = await reports.save(db, principal.user, body.data(), today=today, node=node)
     return await submission_out(db, sent)

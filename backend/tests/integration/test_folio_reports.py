@@ -61,9 +61,15 @@ async def test_the_report_of_a_closed_ticket(client: AsyncClient, board: Team, e
     i = board.instance.headers
     r = await client.post(eng, headers=i, json=TICKET)
     assert r.status_code == 201, r.text
+    node = r.json()["node_id"]
+    again = await client.post(eng, headers=i, json=TICKET)
+    assert again.status_code == 409 and node in again.json()["detail"], again.text
+    # Writing it again goes over the same page, and only the last one waits.
+    r = await client.put(f"{API}/nodes/{node}/report", headers=i, json=TICKET | {"title": "X"})
+    assert r.status_code == 200 and r.json()["node_id"] == node, r.text
     await approve(client, board, r.json()["id"])
     links = await client.get(f"{API}/links?ticket=PA-1", headers=board.viewer.headers)
-    assert [d["node"]["title"] for d in links.json()["items"]] == [TICKET["title"]], links.text
+    assert [d["node"]["title"] for d in links.json()["items"]] == ["X"], links.text
 
 
 async def test_a_wrong_number_never_gets_there(client: AsyncClient, board: Team, eng: str) -> None:
@@ -110,6 +116,10 @@ async def test_where_it_goes(client: AsyncClient, board: Team, eng: str) -> None
     await client.post(f"{API}/spaces", headers=i, json={"key": "ops", "name": "Ops"})
     r = await client.post(eng, headers=i, json=TICKET)
     assert r.status_code == 201, "with two spaces, the one that has the project's pages"
+    other = {"space": "ops", "kind": "page", "title": "Guía"}
+    guide = (await client.post(f"{API}/nodes", headers=i, json=other)).json()["id"]
+    r = await client.put(f"{API}/nodes/{guide}/report", headers=i, json=WEEK)
+    assert r.status_code == 422 and r.json()["type"].endswith("/not_a_report")
 
 
 async def test_who_can(client: AsyncClient, board: Team, eng: str) -> None:
@@ -119,6 +129,10 @@ async def test_who_can(client: AsyncClient, board: Team, eng: str) -> None:
     assert r.status_code == 403, r.text
     r = await client.post(eng, headers=board.viewer.headers, json=WEEK)
     assert r.status_code == 422 and "You can write in: none" in r.json()["detail"]
+    sent = await client.post(eng, headers=board.instance.headers, json=WEEK)
+    url = f"{API}/nodes/{sent.json()['node_id']}/report"
+    r = await client.put(url, headers=board.viewer.headers, json=WEEK)
+    assert r.status_code in (403, 404), r.text
     # Reads Docs and is not in the project: no way to write about it.
     r = await client.post(eng, headers=board.outsider.headers, json=WEEK)
     assert r.status_code == 422 and "you can't see it" in r.json()["detail"], r.text
