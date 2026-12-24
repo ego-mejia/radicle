@@ -15,7 +15,7 @@ class SkillMatch(Output):
     approved_version: int | None = Field(description="The version agents load")
     allowed: bool = Field(description="Off, no agent loads it")
     agents: list[str] = Field(description="Handles of the agents that load it")
-    risk: str | None = Field(description="What SkillSpector said: low, medium, high or critical")
+    risk: str | None = Field(description="What SkillSpector said: low to critical, or unknown")
     found: list[str] = Field(description="The kinds of finding, most severe first")
     why: str = Field(description="The part of the skill most like what was asked")
     words: list[str] = Field(description="The words of the question it says")

@@ -11,10 +11,9 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import Float, cast, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.core import skill_packs as catalog
 from radicle.docket.core.skill_packs import Pack, PackSkill
 from radicle.docket.db.models import SkillVector
-from radicle.docket.services import skill_index, skills
+from radicle.docket.services import skill_index, skill_packs, skills
 from radicle.docket.services.skills import SkillView
 from radicle.platform.services import embeddings
 from radicle.platform.services.embedder import EmbedderUnavailable
@@ -61,18 +60,19 @@ class Found:
 
 async def entries(db: AsyncSession) -> list[Entry]:
     views = await skills.list_skills(db)
+    packs = {v.pack.id: v.pack for v in await skill_packs.list_packs(db)}
     out = []
     for view in views:
         s, version = view.skill, view.approved or view.latest
         files = version.files if version else []
         text = next((str(f["content"]) for f in files if f["path"] == "SKILL.md"), "")
-        pack = catalog.find(s.pack_id) if s.pack_id else None
+        pack = packs.get(s.pack_id) if s.pack_id else None
         passages = skill_index.passages(s.name, s.description, s.when_to_use, text)
         # Installing one keeps its ref, so it is still found while its new text is read.
         ref = f"{s.pack_id}/{s.pack_slug}" if s.pack_id else s.slug
         out.append(Entry(ref, s.name, s.description, s.kind, passages, view, pack))
     here = {(v.skill.pack_id, v.skill.pack_slug) for v in views}
-    for pack in catalog.catalog().packs:
+    for pack in packs.values():
         for offer in pack.skills:
             if (pack.id, offer.slug) in here:
                 continue
