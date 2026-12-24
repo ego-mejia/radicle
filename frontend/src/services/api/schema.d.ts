@@ -3762,6 +3762,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/ui-elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ui Elements
+         * @description The published UI elements you can read, with their preview, code and when to use them.
+         */
+        get: operations["list_ui_elements_api_v1_folio_ui_elements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/ui-elements/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ui Element
+         * @description One element, by its name (`button`) or its page id.
+         */
+        get: operations["get_ui_element_api_v1_folio_ui_elements__ref__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/visuals/check": {
         parameters: {
             query?: never;
@@ -8407,6 +8447,13 @@ export interface components {
             status: "draft" | "published" | "in_review" | "verified" | "outdated";
             /** Title */
             title: string;
+        };
+        /** CategoryCount */
+        CategoryCount: {
+            /** Count */
+            count: number;
+            /** Value */
+            value: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other";
         };
         /** CategoryCounts */
         CategoryCounts: {
@@ -16691,6 +16738,25 @@ export interface components {
             area?: string | null;
             type: components["schemas"]["TicketType"];
         };
+        /** UiCatalogOut */
+        UiCatalogOut: {
+            /**
+             * Categories
+             * @description Before filtering by category
+             */
+            categories: components["schemas"]["CategoryCount"][];
+            /** Items */
+            items: components["schemas"]["UiElementOut"][];
+            /** Total */
+            total: number;
+        };
+        /** UiCodeOut */
+        UiCodeOut: {
+            /** Code */
+            code: string;
+            /** Language */
+            language: string;
+        };
         /** UiElementDraftOut */
         UiElementDraftOut: {
             /**
@@ -16742,6 +16808,51 @@ export interface components {
             /** Variants */
             variants?: string[] | null;
         };
+        /** UiElementOut */
+        UiElementOut: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid: string[];
+            /** Category */
+            category: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other";
+            /** Code */
+            code: components["schemas"]["UiCodeOut"][];
+            /** Description */
+            description: string;
+            /** Language */
+            language: string;
+            node: components["schemas"]["NodeRef"];
+            /**
+             * Notes
+             * @description The rest of the page (TipTap)
+             */
+            notes: {
+                [key: string]: unknown;
+            } | null;
+            preview: components["schemas"]["UiPreviewOut"] | null;
+            /** Space */
+            space: string;
+            /**
+             * States
+             * @description What the preview draws besides its normal state
+             */
+            states: string[];
+            /** Tokens */
+            tokens: components["schemas"]["UiTokenOut"][];
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use: string[];
+            /** Variants */
+            variants: string[];
+            /** Version */
+            version: number;
+        };
         /**
          * UiElementPatch
          * @description The sections to change; what is left out stays as it was written.
@@ -16786,6 +16897,30 @@ export interface components {
             use?: string[] | null;
             /** Variants */
             variants?: string[] | null;
+        };
+        /** UiPreviewOut */
+        UiPreviewOut: {
+            /**
+             * Code
+             * @description Shown in the Visual block's sandbox, in light and dark
+             */
+            code: string;
+            /** Description */
+            description: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "svg" | "html";
+        };
+        /** UiTokenOut */
+        UiTokenOut: {
+            /** Dark */
+            dark: string;
+            /** Light */
+            light: string;
+            /** Name */
+            name: string;
         };
         /** UnsplashPhotoOut */
         UnsplashPhotoOut: {
@@ -25129,6 +25264,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioTicketQueryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ui_elements_api_v1_folio_ui_elements_get: {
+        parameters: {
+            query?: {
+                /** @description Space key; all you can read if not */
+                space?: string | null;
+                category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other" | null;
+                /** @description In its name, uses or tokens */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ui_element_api_v1_folio_ui_elements__ref__get: {
+        parameters: {
+            query?: {
+                space?: string | null;
+            };
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementOut"];
                 };
             };
             /** @description Validation Error */
