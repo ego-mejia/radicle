@@ -4933,8 +4933,23 @@
       }
     },
     "link": {
+      "reading": "Leyendo el repositorio…",
+      "reviewing": "Revisando las skills: {{done}} de {{total}}",
+      "wait": "Tarda unos segundos por skill. Puedes seguir en otra cosa.",
+      "failed": "No se pudo leer",
+      "again": "Volver a leer",
+      "forgotten": "{{name}} ya no está en la lista.",
       "look": "Revisa antes lo que trae {{name}}.",
+      "leftOut_one": "{{skills}} se quedó fuera: es más grande de lo que Radicle guarda (50 archivos o 500 KB).",
+      "leftOut_other": "Se quedaron fuera por ser más grandes de lo que Radicle guarda (50 archivos o 500 KB): {{skills}}.",
+      "noLicense": "Sin licencia",
+      "noLicenseHelp": "GitHub no le encontró una licencia al repositorio. Mira en sus archivos qué permite su autor.",
       "unreviewed": "Sin revisar",
+      "someUnreviewed_one": "{{count}} skill no se pudo revisar completa.",
+      "someUnreviewed_other": "{{count}} skills no se pudieron revisar completas.",
+      "unreviewedHelp": "Nadie revisó si estas skills son seguras. Radicle usa SkillSpector, el revisor gratuito de NVIDIA, si está en la computadora donde corre. Instálalo en su terminal y vuelve a leer el link.",
+      "copy": "Copiar",
+      "copied": "Comando copiado",
       "ask": {
         "title_one": "¿Instalar {{count}} skill de todos modos?",
         "title_other": "¿Instalar {{count}} skills de todos modos?",
