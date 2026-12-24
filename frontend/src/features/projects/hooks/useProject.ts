@@ -2,7 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchProject, projectKeys } from '../../../services/api/projects';
 
 export function useProject(key: string) {
-  return useQuery({ queryKey: projectKeys.detail(key), queryFn: () => fetchProject(key) });
+  return useQuery({
+    queryKey: projectKeys.detail(key),
+    queryFn: () => fetchProject(key),
+    enabled: key !== '',
+  });
 }
 
 /** Members who can be assigned (member or admin), for pickers and @mentions. */

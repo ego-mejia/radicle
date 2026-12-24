@@ -173,3 +173,15 @@ def test_ticket_progress_round_trips_with_or_without_title() -> None:
         doc = from_markdown(md)
         assert doc["content"] == [{"type": "ticketProgress", "attrs": attrs}]
         assert convert.to_markdown(doc).strip() == md
+
+
+def test_milestone_waves_round_trip_and_need_a_milestone() -> None:
+    from radicle.folio.services import convert
+    from radicle.folio.services.parse_markdown import from_markdown
+
+    doc = from_markdown('::waves{project=rad milestone="Fase 2" view=load}')
+    attrs = {"project": "RAD", "milestone": "Fase 2", "view": "load"}
+    assert doc["content"] == [{"type": "milestoneWaves", "attrs": attrs}]
+    assert convert.to_markdown(doc).strip() == '::waves{project=RAD milestone="Fase 2" view=load}'
+    assert "RAD Fase 2" in convert.to_text(doc)
+    assert from_markdown("::waves{project=RAD}")["content"] == []

@@ -86,6 +86,12 @@ export const TicketTable = suiteAtom('ticketTable', {
 
 export const TicketProgress = suiteAtom('ticketProgress', { title: attr('title') });
 
+export const MilestoneWaves = suiteAtom('milestoneWaves', {
+  project: attr('project', 'text', ''),
+  milestone: attr('milestone', 'text', ''),
+  view: attr('view'),
+});
+
 export const InlineFormula = Node.create({
   name: 'inlineFormula',
   group: 'inline',
@@ -139,6 +145,7 @@ export const VISUAL_NODES = [
   PageList,
   TicketTable,
   TicketProgress,
+  MilestoneWaves,
   InlineFormula,
   Comparison,
   ComparisonSide,

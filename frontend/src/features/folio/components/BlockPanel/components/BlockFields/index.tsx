@@ -3,13 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select } from '../../../../../../components/ui/Input';
 import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
+import { WavesFields } from './components/WavesFields';
 import { chartToText, textToChart, textToTimeline, timelineToText } from './text';
 import * as S from './style';
 
 type Attrs = Record<string, unknown>;
 type Props = { type: string; attrs: Attrs; onChange: (next: Attrs) => void };
 
-/** The fields of a diagram, formula, chart, timeline, page list or ticket table in the side
+/** The fields of a diagram, formula, chart, timeline, page list or live block in the side
  * panel. */
 export function BlockFields({ type, attrs, onChange }: Props) {
   const { t } = useTranslation();
@@ -140,6 +141,8 @@ export function BlockFields({ type, attrs, onChange }: Props) {
           <Input value={str('title')} onChange={set('title')} />
         </Field>
       );
+    case 'milestoneWaves':
+      return <WavesFields attrs={attrs} onChange={onChange} />;
     case 'ticketTable':
       return (
         <>
