@@ -1,5 +1,5 @@
-"""The .radicle file over MCP (ADR 0054): share an agent, a skill, a prompt or a view with
-another Radicle, and import one. What comes in waits in To approve."""
+"""The .radicle file over MCP (ADR 0054): share an agent, a skill, a prompt, a view or a tour
+with another Radicle, and import one. What comes in waits in To approve."""
 
 import base64
 import binascii
@@ -16,7 +16,10 @@ from radicle.platform.mcp.api import api
 
 MEDIA = "application/vnd.radicle+zip"
 Ref = Annotated[
-    str, Field(description="The agent's handle (agent, prompt), the skill's slug or the view's id")
+    str,
+    Field(
+        description="The agent's handle (agent, prompt), the skill's slug, the view's or tour's id"
+    ),
 ]
 
 
@@ -24,21 +27,22 @@ def register(server: MCPServer) -> None:
     @server.tool()
     async def export_bundle(
         ctx: Context,
-        kind: Literal["agent", "skill", "prompt", "view"],
+        kind: Literal["agent", "skill", "prompt", "view", "tour"],
         ref: Ref,
         version: Annotated[
             int | None, Field(ge=1, description="Skill or prompt version; default the approved one")
         ] = None,
     ) -> dict[str, Any]:
         """Share an agent (its folder, with its prompt in use and its approved skills), a skill,
-        a prompt or a saved view (its blocks, never its numbers) as a .radicle file. It never
-        carries tokens, keys, emails or tickets. Save content_base64 as `filename`, or pass it
+        a prompt, a saved view (its blocks, never its numbers) or a tour as a .radicle file. It
+        never carries tokens, keys, emails or tickets. Save content_base64 as `filename`, or pass it
         to import_bundle on the other Radicle."""
         path = {
             "agent": f"/agents/{ref}/bundle",
             "prompt": f"/agents/{ref}/prompt/bundle",
             "skill": f"/skills/{ref}/bundle",
             "view": f"/views/{ref}/bundle",
+            "tour": f"/assistant/tours/{ref}/bundle",
         }[kind]
         params = {"version": version} if version and kind in ("skill", "prompt") else None
         async with api(ctx) as client:
@@ -64,8 +68,8 @@ def register(server: MCPServer) -> None:
         ] = None,
     ) -> dict[str, Any]:
         """Import a .radicle file from another Radicle. Every skill and prompt version waits in
-        To approve until a person approves it; a view is this person's at once. Importing the
-        same file twice changes nothing.
+        To approve until a person approves it; a view or a tour is this person's at once.
+        Importing the same file twice changes nothing.
         Importing an agent takes an instance admin."""
         try:
             content = base64.b64decode(content_base64, validate=True)
@@ -83,6 +87,8 @@ def register(server: MCPServer) -> None:
             if preview
             else "It is yours: open it with show_view."
             if plan["kind"] == "view"
+            else "It is yours: it plays from Help, and update_tour shares it."
+            if plan["kind"] == "tour"
             else "A person approves each version in To approve: see list_approvals."
         )
         return plan

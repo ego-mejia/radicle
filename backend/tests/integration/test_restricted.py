@@ -288,6 +288,7 @@ EXEMPT = {
     "/api/v1/assistant/tour-targets",
     "/api/v1/assistant/tours",
     "/api/v1/assistant/tours/{tour_id}",
+    "/api/v1/assistant/tours/{tour_id}/bundle",
     # Only your own notifications; each app's resolver already left out what you can't see.
     "/api/v1/me/notifications",
     "/api/v1/me/notifications/stream",

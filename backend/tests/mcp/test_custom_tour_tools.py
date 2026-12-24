@@ -1,6 +1,8 @@
 """Tours over MCP (RAD-211): someone asks their Claude how something is done, and it leaves a
 walkthrough in Help."""
 
+import base64
+
 from httpx import AsyncClient
 
 from tests.conftest import Team
@@ -32,8 +34,12 @@ async def test_from_the_chat_to_help(client: AsyncClient, team: Team, mcp_for: M
         lost = error_text(await mcp.call_tool("update_tour", {"tour": "Otro", "title": "Y"}))
         assert "There are: Aprobar." in lost
 
+        out = payload(await mcp.call_tool("export_bundle", {"kind": "tour", "ref": made["id"]}))
+        assert base64.b64decode(out["content_base64"])[:2] == b"PK"
         assert payload(await mcp.call_tool("delete_tour", {"tour": made["id"]}))["deleted"]
-        await mcp.call_tool("create_tour", {"title": "Aprobar", "steps": STEPS})
+        args = {"content_base64": out["content_base64"]}
+        back = payload(await mcp.call_tool("import_bundle", args))
+        assert back["kind"] == "tour" and "update_tour" in back["next"]
 
     async with mcp_for(team.agent) as mcp:
         args = {"title": "Aprobar", "steps": STEPS}
