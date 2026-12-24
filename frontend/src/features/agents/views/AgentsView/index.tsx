@@ -11,6 +11,7 @@ import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentCard } from '../../components/AgentCard';
 import { AgentFigure } from '../../components/AgentFigure';
+import { ImportButton } from '../../components/ImportButton';
 import { byDepartment, openTicketsQuery, workloads } from '../../lib/work';
 import * as S from './style';
 
@@ -52,7 +53,12 @@ export function AgentsView() {
         ]
           .filter(Boolean)
           .join(' · ')}
-        actions={newAgent || undefined}
+        actions={
+          <S.Actions>
+            <ImportButton />
+            {newAgent}
+          </S.Actions>
+        }
       />
       {list.length === 0 ? (
         <EmptyState plant="pot" title={t('agents.none')} />

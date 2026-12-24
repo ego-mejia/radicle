@@ -1,3 +1,4 @@
+import { BundleDrop } from '../../features/agents/components/BundleDrop';
 import { Assistant } from '../../features/assistant/components/Assistant';
 import { MilestoneCelebration } from '../../features/milestones/components/MilestoneCelebration';
 import { Outlet, useParams } from '@tanstack/react-router';
@@ -52,6 +53,7 @@ export function AppPage() {
           <CreateTicketModal defaults={createDefaults} onClose={() => setCreateDefaults(null)} />
         )}
         <GlobalShortcuts />
+        <BundleDrop />
         <Assistant />
         <MilestoneCelebration />
       </CreateTicketContext.Provider>
