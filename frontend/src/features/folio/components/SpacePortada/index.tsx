@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { type FolioDoc, queryDocs } from '../../../../services/api/folio';
+import { fetchSpace, folioKeys, type FolioDoc, queryDocs } from '../../../../services/api/folio';
 import {
   fetchSpaceOverview,
   spaceKeys,
   type SpaceSectionKey,
 } from '../../../../services/api/folioSpaces';
 import { SECTIONS, sectionQuery } from '../../sections';
-import { RootsArt } from '../RootsArt';
+import { CoverArt } from '../CoverArt';
 import * as S from './style';
 
 type Meta = { description?: string; owner?: string };
@@ -22,9 +22,11 @@ function useDocs(key: readonly unknown[], rql: string, limit: number, enabled = 
   });
 }
 
-/** A space's portada (RAD-57): where to start, then the latest of each section in bento. */
+/** A space's portada (RAD-57): where to start, under the space's cover if it has one
+ * (RAD-186), then the latest of each section in bento. */
 export function SpacePortada({ space }: { space: string }) {
   const { t, i18n } = useTranslation();
+  const home = useQuery({ queryKey: folioKeys.space(space), queryFn: () => fetchSpace(space) });
   const overview = useQuery({
     queryKey: spaceKeys.overview(space),
     queryFn: () => fetchSpaceOverview(space),
@@ -58,11 +60,13 @@ export function SpacePortada({ space }: { space: string }) {
   return (
     <S.Bento>
       {start && (
-        <S.Start to={pagePath(start)}>
-          <S.Cover>
-            <RootsArt />
-          </S.Cover>
-          <S.StartBody>
+        <S.Start>
+          {home.data?.cover && (
+            <S.Cover>
+              <CoverArt cover={home.data.cover} />
+            </S.Cover>
+          )}
+          <S.StartBody to={pagePath(start)}>
             <S.Tag>{t('folio.portada.startHere')}</S.Tag>
             <h2>{start.title}</h2>
             {meta(start).description && <p>{meta(start).description}</p>}

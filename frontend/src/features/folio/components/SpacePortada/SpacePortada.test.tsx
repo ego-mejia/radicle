@@ -31,6 +31,47 @@ const OVERVIEW = {
   everyone_role: 'reader',
 };
 
+const SPACE = {
+  id: 'sp1',
+  key: 'eng',
+  name: 'Ingeniería',
+  description: '',
+  kind: 'team',
+  icon: null,
+  cover_asset_id: null,
+  cover: null,
+  created_at: '2026-10-01T00:00:00Z',
+  permissions: ['view'],
+  verify_days: 90,
+  ai_enabled: true,
+  show_readers: false,
+};
+
+const PHOTO = {
+  kind: 'unsplash',
+  preset: null,
+  url: 'https://images.unsplash.com/photo-aa1?w=1920',
+  color: '#26402A',
+  description: 'Montañas',
+  credit: {
+    author: 'Mónica Ruiz',
+    author_url: 'https://unsplash.com/@monica?utm_source=radicle&utm_medium=referral',
+    photo_url: 'https://unsplash.com/photos/aa1?utm_source=radicle&utm_medium=referral',
+    source_url: 'https://unsplash.com/?utm_source=radicle&utm_medium=referral',
+  },
+};
+
+function mockSpace(cover: unknown) {
+  mockFetch({
+    'GET /api/v1/folio/spaces/eng': { status: 200, body: { ...SPACE, cover } },
+    'GET /api/v1/folio/spaces/eng/overview': { status: 200, body: OVERVIEW },
+    'GET /api/v1/folio/nodes': (req) => ({
+      status: 200,
+      body: { items: answer(new URL(req.url).searchParams.get('q') ?? '') },
+    }),
+  });
+}
+
 function answer(q: string) {
   if (q.includes('start-here')) return [doc('g0', 'Onboarding', 'Empieza aquí.')];
   if (q.includes('build-spec')) return [doc('s5', 'Etapa 5', 'Integraciones')];
@@ -41,14 +82,8 @@ function answer(q: string) {
 
 describe('SpacePortada', () => {
   it('starts with the pinned page and shows the latest of each visible section', async () => {
-    mockFetch({
-      'GET /api/v1/folio/spaces/eng/overview': { status: 200, body: OVERVIEW },
-      'GET /api/v1/folio/nodes': (req) => ({
-        status: 200,
-        body: { items: answer(new URL(req.url).searchParams.get('q') ?? '') },
-      }),
-    });
-    renderWithProviders(<SpacePortada space="eng" />);
+    mockSpace(null);
+    const { container } = renderWithProviders(<SpacePortada space="eng" />);
     expect(await screen.findByRole('link', { name: /Onboarding/ })).toHaveAttribute(
       'href',
       '/folio/p/g0-g0',
@@ -60,5 +95,21 @@ describe('SpacePortada', () => {
     );
     expect(screen.queryByText('pgvector')).not.toBeInTheDocument();
     expect(await screen.findAllByRole('link', { name: /Despliegue/ })).toHaveLength(2);
+    // Without a cover the card is clean: no drawing behind it (RAD-186).
+    expect(container.querySelector('article svg, article img')).toBeNull();
+  });
+
+  it("shows the space's cover over the card, with the photo's credit", async () => {
+    mockSpace(PHOTO);
+    const { container } = renderWithProviders(<SpacePortada space="eng" />);
+    expect(await screen.findByRole('link', { name: 'Mónica Ruiz' })).toHaveAttribute(
+      'href',
+      PHOTO.credit.author_url,
+    );
+    expect(container.querySelector('article img')).toHaveAttribute('src', PHOTO.url);
+    expect(screen.getByRole('link', { name: /Onboarding/ })).toHaveAttribute(
+      'href',
+      '/folio/p/g0-g0',
+    );
   });
 });
