@@ -1124,3 +1124,17 @@ Del 23 de diciembre de 2026, con la ADR 0064 y la maqueta S.
 
 - `uv run pytest -k planning` y `pnpm vitest run planning`.
 - En el chat: "muéstrame la tabla de mis proyectos".
+
+## Editor de flujos (RAD-115)
+
+Del 23 de diciembre de 2026, con la ADR 0065 y la maqueta S.
+
+- **Agentes › Flujos**: los flujos de cada proyecto y las plantillas. Uno nuevo empieza en blanco, con uno ya armado (resolver un ticket, arreglar un bug, revisar un PR) o con la copia de una plantilla.
+- **Lienzo**: nodos con entrada y salidas, conexiones que se arrastran, condición, repetición con límite, zoom, minimapa, deshacer y acomodar. El agente, los skills y las instrucciones van dentro del nodo; lo demás, en el panel.
+- **Borrador que se guarda solo** y dice qué falta. Publicar lo hace una persona que administra el proyecto; probarlo pide un ticket y lo abre.
+- **Escribirle al flujo** arma el prompt para tu Claude, y su cambio aparece en el lienzo en unos segundos.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_flows.py` y `pnpm vitest run flows canvas`.
+- En la app: Agentes › Flujos › Nuevo flujo › Resolver un ticket.
