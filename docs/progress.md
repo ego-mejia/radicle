@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Pluma aprende de lo que corriges (RAD-196)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0078.
+
+- **Agentes › Pluma** enseña las correcciones recientes, con las palabras de antes y las de después, y la versión de `clear-writing` que está en uso o la que espera.
+- **Mejorar la escritura** dice cuántas correcciones hay, los minutos y los tokens, y copia el prompt para tu Claude. Radicle no lo corre.
+- **Por aprobar** enseña de cuántas correcciones salió, los casos que pasaba y los que pasa, el cambio línea por línea y cada corrección con su liga.
+- **Radicle ya sabe si un cambio llegó con un token.** Lo que escribió tu Claude a tu nombre también se puede corregir.
+- **Probado** con Haiku y Sonnet y 4 correcciones reales en la app de prueba. Los dos sacaron una regla nueva (decir cada cosa una vez), agregaron ejemplos a dos que ya estaban y dejaron fuera la que solo cambiaba un nombre. La versión nueva pasó 14 de 14 casos; la que estaba en uso, 10 y 12.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "corrections or wording or clear_writing"` y `cd frontend && pnpm vitest run src/features/agents src/features/approvals`.
+- En la app: cambiar la descripción de un ticket que escribió un agente, abrir Agentes › Pluma › Mejorar la escritura, pegar el prompt en tu Claude y abrir Por aprobar.
+
 ## Atlas ordena tus docs (RAD-195)
 
 Del 24 de diciembre de 2026, con la maqueta S y la ADR 0077.
