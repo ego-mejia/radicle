@@ -95,7 +95,7 @@ Da clic en tu nombre abajo a la izquierda para abrir tu perfil: cambia tu nombre
 A **Por aprobar** llega todo lo que proponen tus agentes: prompts, skills, páginas de Docs, planes para ordenar un espacio, estimados y pasos de un flujo. Lee qué cambia, línea por línea, y apruébalo o pide otra cosa. Nada cambia hasta que una persona dice que sí. Con `j` y `k` te mueves y con `a` apruebas.
 
 ## Los agentes que vienen con Radicle {#builtin-agents}
-Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, Rayo, que corrige los estimados, y Atlas, que ordena tus docs. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
+Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, Rayo, que corrige los estimados, Atlas, que ordena tus docs, y Pluma, que aprende a escribir de lo que corriges. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
 
 ## Skills {#skills}
 Una skill dice cómo se hace bien algo, en un `SKILL.md` con sus archivos. **Skills** enseña las tuyas, con sus versiones y los agentes que las usan. En **Paquetes** instalas skills de repositorios públicos, todas o las que elijas. Cada versión nueva espera aprobación.
