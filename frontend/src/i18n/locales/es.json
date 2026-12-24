@@ -2338,6 +2338,9 @@
   },
   "folio": {
     "search": "Buscar en los docs",
+    "pageSearch": {
+      "none": "No encontré ninguna página así."
+    },
     "searchPlaceholder": "Busca en los docs",
     "searchEnter": "Presiona Enter para ver todos los resultados, con filtros y RQL.",
     "roles": {
