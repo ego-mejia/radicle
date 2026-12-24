@@ -55,6 +55,7 @@ ACTIONS = (
     "flow.create",
     "flow.draft",
     "flow.publish",
+    "flow.trigger",
     "project.create",
     "project.update",
     "project.archive",
