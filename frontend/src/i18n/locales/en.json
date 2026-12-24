@@ -2800,6 +2800,11 @@
       "hint": "Search finds the section that answers you, in English and Spanish.",
       "semanticHint": "Compares what you write with each doc's title, description and text, not only the words. Your Claude searches the same way with the search_docs tool.",
       "none": "Nothing matches “{{q}}”.",
+      "show": {
+        "what": "What to find",
+        "pages": "Documents",
+        "visuals": "Visuals"
+      },
       "results": "Results",
       "mode": "How to search",
       "modes": {
