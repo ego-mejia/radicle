@@ -1652,6 +1652,7 @@
       "created_resolved": "Creados vs resueltos",
       "distribution": "Distribución",
       "milestone_progress": "Progreso de milestone",
+      "estimates": "Estimado contra real",
       "time": "Tiempo"
     },
     "help": {
@@ -1664,6 +1665,7 @@
       "created_resolved": "Tickets creados y resueltos por periodo y la diferencia acumulada.",
       "distribution": "Cuántos tickets tienen cada valor de un campo.",
       "milestone_progress": "Porcentaje terminado y cuándo se termina el milestone al ritmo reciente.",
+      "estimates": "Cuánto tardaron los tickets cerrados contra lo que su estimado toma normalmente en este proyecto.",
       "time": "Estimado original contra tiempo invertido, y quién se pasó."
     },
     "cols": {
@@ -1696,6 +1698,13 @@
       "assignee": "Responsable",
       "original_estimate_hours": "Estimado original",
       "spent_hours": "Invertido",
+      "type": "Tipo",
+      "tag": "Tag",
+      "tickets": "Tickets",
+      "estimated_hours": "Estimado (h)",
+      "expected_minutes": "Lo normal para su estimado (min)",
+      "real_minutes": "Tardó (min)",
+      "times_normal": "Veces lo normal",
       "difference_hours": "Diferencia"
     },
     "csv": "Exportar CSV",
@@ -1729,6 +1738,8 @@
       "ticket": "Ticket",
       "milestone": "Milestone",
       "area": "Área",
+      "type": "Tipo",
+      "tag": "Tag",
       "assignee": "Persona"
     },
     "needScrum": "Este reporte necesita un board Scrum.",
