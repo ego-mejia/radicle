@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select, Textarea } from '../../../../../../components/ui/Input';
 import type { FolioSchema } from '../../../../../../services/api/folio';
-import { parseLabels, type Field as Name, type Metadata } from '../../validate';
+import { UI_CATEGORIES } from '../../../../../../services/api/folioUi';
+import { parseLabels, UI_ELEMENT, type Field as Name, type Metadata } from '../../validate';
 import { DocketFields } from '../DocketFields';
 import * as S from './style';
 
@@ -81,6 +82,18 @@ export function MetadataForm({
           </Select>
         </Field>
       </S.Row>
+      {value.doc_type === UI_ELEMENT && (
+        <Field label={t('folio.ui.category')} error={errors.ui_category}>
+          <Select value={value.ui_category} onChange={(e) => set('ui_category', e.target.value)}>
+            <option value="">{t('folio.ui.categories.other')}</option>
+            {UI_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {t(`folio.ui.categories.${c}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <S.Row>
         <Field
           label={t('folio.publish.labels')}
