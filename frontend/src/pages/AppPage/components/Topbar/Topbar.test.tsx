@@ -7,6 +7,8 @@ describe('Topbar', () => {
   it.each([
     ['/notebook', 'Notebook'],
     ['/planning', 'Planning'],
+    ['/admin', 'Admin'],
+    ['/dashboards', 'Dashboards'],
     ['/', 'Projects'],
   ])('names the section you are in: %s', async (path, name) => {
     mockFetch({ 'GET /api/v1/projects': { status: 200, body: { items: [] } } });

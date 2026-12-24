@@ -3609,7 +3609,7 @@
       "skipped": "Omitido"
     },
     "chat": "Slack y Teams",
-    "chatHelp": "Publica eventos en canales y responde /radicle search y /radicle ask con los permisos de quien pregunta. Pega la URL de comandos en Slack (slash command) o Teams (outgoing webhook); en Slack pega también la URL de eventos para las vistas previas de links.",
+    "chatHelp": "Publica eventos en canales y responde /radicle search con los permisos de quien pregunta. Pega la URL de comandos en Slack (slash command) o Teams (outgoing webhook); en Slack pega también la URL de eventos para las vistas previas de links.",
     "newChat": "Conectar Slack o Teams",
     "kind": "Tipo",
     "slack": "Slack",
