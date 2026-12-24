@@ -2782,6 +2782,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Rule
+         * @description Changes only the sections you send, in the rule's draft.
+         */
+        patch: operations["update_rule_api_v1_folio_nodes__node_id__rule_patch"];
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/share": {
         parameters: {
             query?: never;
@@ -3300,6 +3320,26 @@ export interface paths {
         patch: operations["patch_row_api_v1_folio_rows__row_id__patch"];
         trace?: never;
     };
+    "/api/v1/folio/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Rules
+         * @description The published rules you can read, and the ones that wait for you.
+         */
+        get: operations["list_rules_api_v1_folio_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/search": {
         parameters: {
             query?: never;
@@ -3528,6 +3568,26 @@ export interface paths {
         get: operations["list_posts_api_v1_folio_spaces__key__posts_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Rule
+         * @description A new rule as a draft page of the space, to finish in the editor or publish.
+         */
+        post: operations["create_rule_api_v1_folio_spaces__key__rules_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16091,6 +16151,157 @@ export interface components {
              */
             tags: components["schemas"]["TagCheckOut"][];
         };
+        /** TeamRuleCaseOut */
+        TeamRuleCaseOut: {
+            /** Key */
+            key: string;
+            /** Status */
+            status: string | null;
+            /**
+             * Title
+             * @description Null when you can't see the ticket
+             */
+            title: string | null;
+            /**
+             * What
+             * @description What broke in that ticket
+             */
+            what: string;
+        };
+        /** TeamRuleDraftOut */
+        TeamRuleDraftOut: {
+            /**
+             * Missing
+             * @description Metadata and sections it still needs to be published
+             */
+            missing: string[];
+            node: components["schemas"]["NodeRef"];
+        };
+        /** TeamRuleIn */
+        TeamRuleIn: {
+            /**
+             * Check
+             * @description How to check it
+             */
+            check?: string | null;
+            /**
+             * Description
+             * @description From the rule itself if left out
+             */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description Whose rule it is
+             */
+            project?: string | null;
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Tickets
+             * @description One per ticket: "PA-4: what broke there"
+             */
+            tickets?: string[] | null;
+            /**
+             * Title
+             * @description What kept breaking
+             */
+            title: string;
+            /** Why */
+            why?: string | null;
+        };
+        /** TeamRuleOut */
+        TeamRuleOut: {
+            /**
+             * Cases
+             * @description The tickets where it happened
+             */
+            cases: components["schemas"]["TeamRuleCaseOut"][];
+            /**
+             * Check
+             * @description How to check it
+             */
+            check: string;
+            node: components["schemas"]["NodeRef"];
+            /** Project */
+            project: string | null;
+            /** Rule */
+            rule: string;
+            /** Space */
+            space: string;
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Title
+             * @description What kept breaking
+             */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+            /** Why */
+            why: string;
+        };
+        /**
+         * TeamRulePatch
+         * @description The sections to change; what is left out stays as it was written.
+         */
+        TeamRulePatch: {
+            /**
+             * Check
+             * @description How to check it
+             */
+            check?: string | null;
+            /**
+             * Description
+             * @description From the rule itself if left out
+             */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description Whose rule it is
+             */
+            project?: string | null;
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Tickets
+             * @description One per ticket: "PA-4: what broke there"
+             */
+            tickets?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Why */
+            why?: string | null;
+        };
+        /** TeamRulesOut */
+        TeamRulesOut: {
+            /**
+             * Items
+             * @description Published: the ones that happened most go first
+             */
+            items: components["schemas"]["TeamRuleOut"][];
+            /**
+             * Waiting
+             * @description Sent to To approve, for who decides or sent them
+             */
+            waiting: components["schemas"]["TeamRuleOut"][];
+        };
         /** TemplateConfig */
         TemplateConfig: {
             /** Areas */
@@ -23641,6 +23852,41 @@ export interface operations {
             };
         };
     };
+    update_rule_api_v1_folio_nodes__node_id__rule_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamRulePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRuleDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     share_node_api_v1_folio_nodes__node_id__share_post: {
         parameters: {
             query?: never;
@@ -24602,6 +24848,40 @@ export interface operations {
             };
         };
     };
+    list_rules_api_v1_folio_rules_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; every one if not */
+                project?: string | null;
+                /** @description In its text or its tickets */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRulesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_api_v1_folio_search_get: {
         parameters: {
             query: {
@@ -25087,6 +25367,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_NodeRef_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_rule_api_v1_folio_spaces__key__rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamRuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRuleDraftOut"];
                 };
             };
             /** @description Validation Error */
