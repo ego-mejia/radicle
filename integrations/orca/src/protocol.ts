@@ -12,6 +12,43 @@ export type Answer<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
 export type Session = { url: string; handle: string; name: string; admin: boolean };
 
+export type Category = 'todo' | 'in_progress' | 'done';
+export type Priority = 'highest' | 'high' | 'medium' | 'low' | 'lowest';
+export type Status = { name: string; category: Category };
+
+export type Project = { key: string; name: string; open: number };
+
+export type Ticket = {
+  key: string;
+  title: string;
+  status: Status;
+  priority: Priority;
+  area: string | null;
+  blocked: boolean;
+};
+
+/** Tickets of one category: the first ones, and how many there are. */
+export type TicketGroup = { category: Category; total: number; items: Ticket[] };
+export type TicketFilter = 'all' | Category | 'blocked' | 'mine';
+export type TicketQuery = { project: string | null; filter: TicketFilter; text: string };
+
+export type TicketRef = { key: string; title: string; status: Status };
+
+export type TicketDetail = Ticket & {
+  project: string;
+  milestone: string | null;
+  wave: number | null;
+  assignee: string | null;
+  hours: number | null;
+  minutes: number | null;
+  minutesMax: number | null;
+  /** Plain text, cut to a few paragraphs. */
+  description: string;
+  checklist: { text: string; checked: boolean }[];
+  waitsFor: TicketRef[];
+  unblocks: TicketRef[];
+};
+
 declare module 'orca' {
   interface PluginRequests {
     /** Who the saved token belongs to. */
@@ -20,5 +57,8 @@ declare module 'orca' {
     'session.connect': { input: { url: string; token: string }; output: Answer<Session> };
     /** Forgets the address and the token. */
     'session.disconnect': { output: Answer<true> };
+    'projects.list': { output: Answer<Project[]> };
+    'tickets.list': { input: TicketQuery; output: Answer<TicketGroup[]> };
+    'ticket.get': { input: { key: string }; output: Answer<TicketDetail> };
   }
 }
