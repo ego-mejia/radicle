@@ -60,6 +60,9 @@ class MeProject(Output):
 
 
 class MeOut(UserOut):
+    timezone: str | None = Field(
+        default=None, description="IANA name; null means the instance's time zone"
+    )
     projects: list[MeProject] = Field(default_factory=list)
     has_password: bool = Field(
         default=True, description="False until the person sets one (ADR 0051)"
@@ -77,6 +80,11 @@ class LoginIn(Input):
 
 class MePatch(Input):
     display_name: str | None = None
+    timezone: str | None = Field(
+        default=None,
+        max_length=64,
+        description="IANA name, such as America/Mexico_City. The web app keeps it up to date",
+    )
     current_password: str | None = Field(default=None, repr=False)
     new_password: str | None = Field(default=None, repr=False)
 

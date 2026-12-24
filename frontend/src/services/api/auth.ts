@@ -30,6 +30,7 @@ export async function logout() {
 
 export async function updateMe(body: {
   display_name?: string;
+  timezone?: string;
   current_password?: string;
   new_password?: string;
 }) {

@@ -13,6 +13,7 @@ import { WriteButton } from '../../features/folio/components/WriteButton';
 import { NotificationBell } from '../../features/notifications/components/NotificationBell';
 import { useApplyPreferences } from '../../hooks/useApplyPreferences';
 import { useSuiteShortcuts } from '../../hooks/useSuiteShortcuts';
+import { useTimeZone } from '../../hooks/useTimeZone';
 import { fetchFolioMe, folioKeys } from '../../services/api/folio';
 import * as S from './style';
 
@@ -22,6 +23,7 @@ import * as S from './style';
 export function FolioPage() {
   const { t } = useTranslation();
   useApplyPreferences();
+  useTimeZone();
   const [navOpen, setNavOpen] = useState(false);
   const { data: folio } = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe });
   useSuiteShortcuts();
