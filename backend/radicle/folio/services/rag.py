@@ -1,5 +1,5 @@
 """The RAG index (Folio 1.6): the chunks of each node's published version, with flat
-metadata for filters and an embedding when a search model or an AI provider is set.
+metadata for filters and an embedding when a search model is set.
 
 `folio_reindex_node` is idempotent: it deletes the node's chunks and writes them again from
 what is published now, so the index always mirrors the last published, live version.
@@ -27,7 +27,7 @@ from radicle.folio.db.models import (
 from radicle.folio.db.whiteboards import FolioWhiteboard
 from radicle.folio.services import chunking, vectors
 from radicle.platform.db.models import User, utcnow
-from radicle.platform.services import ai, embeddings, queue
+from radicle.platform.services import embeddings, queue
 
 log = logging.getLogger("radicle.folio.rag")
 
@@ -75,8 +75,6 @@ async def _restricted(db: AsyncSession, chain: list[FolioNode]) -> bool:
 
 async def ensure_index(db: AsyncSession, dims: int) -> None:
     """One HNSW index per embedding dimension (ADR 0037)."""
-    if not 1 <= dims <= ai.MAX_DIMENSIONS:
-        return
     await db.execute(
         text(
             f"CREATE INDEX IF NOT EXISTS ix_folio_chunks_embedding_{dims} ON folio_chunks "
