@@ -164,6 +164,7 @@ async def test_whoami_projects_and_project(seeded: Team, mcp_for: McpFor) -> Non
     async with mcp_for(seeded.agent) as mcp:
         assert payload(await mcp.call_tool("list_projects"))[0]["key"] == "PA"
         project = payload(await mcp.call_tool("get_project", {"project": "PA"}))
+        assert project["color"] == "lime"
         assert project["areas"] == ["Legal", "Marketing", "Backend", "Frontend"]
         assert project["milestones"][0]["name"] == "V1"
         close = next(t for t in project["workflows"]["task"]["transitions"] if t["name"] == "Close")

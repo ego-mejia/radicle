@@ -56,3 +56,22 @@ def test_0083_deletes_what_the_ai_features_kept(postgres: PostgresContainer) -> 
     assert _run(url, "SELECT count(*) FROM instance_settings WHERE key = 'assistant'") == [0]
     [saved] = _run(url, "SELECT layout FROM folio_home_layouts")
     assert [b["type"] for b in saved["blocks"]] == ["text"]
+
+
+def test_0101_gives_each_project_its_color(postgres: PostgresContainer) -> None:
+    """RAD-207: the ones already there take the palette in turn, oldest first."""
+    url = _database(postgres, "migrations_colors")
+    run_alembic(url, "upgrade", "0100")
+    _run(
+        url,
+        "INSERT INTO users (id, handle, display_name, kind) "
+        "VALUES (gen_random_uuid(), 'monica', 'Mónica', 'human')",
+        "INSERT INTO projects (id, key, name, created_by, created_at) SELECT gen_random_uuid(), "
+        "'P' || n, 'P', (SELECT id FROM users LIMIT 1), now() + n * interval '1 day' "
+        "FROM generate_series(1, 10) n",
+    )
+    run_alembic(url, "upgrade", "0101")
+    colors = _run(url, "SELECT color FROM projects ORDER BY created_at")
+    assert colors[:3] == ["lime", "blue", "orange"] and colors[9] == "lime"
+    assert len(set(colors)) == 9
+    run_alembic(url, "downgrade", "0100")

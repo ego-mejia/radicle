@@ -15571,6 +15571,7 @@ export interface components {
         };
         /** PlanningProject */
         PlanningProject: {
+            color: components["schemas"]["ProjectColor"];
             /** Key */
             key: string;
             /** Name */
@@ -15834,6 +15835,13 @@ export interface components {
             project: string;
         };
         /**
+         * ProjectColor
+         * @description The palette of the projects, in the order new ones take it: each one far from the
+         *     next. The app has a tone of each for its light screens and another for the dark ones.
+         * @enum {string}
+         */
+        ProjectColor: "lime" | "blue" | "orange" | "violet" | "teal" | "magenta" | "amber" | "red" | "gray";
+        /**
          * ProjectContextOut
          * @description What an agent needs before working on the project's code.
          */
@@ -15854,6 +15862,8 @@ export interface components {
              * @description Areas to create with the project. One the template already has keeps its place and takes the color and icon you send.
              */
             areas?: components["schemas"]["AreaCreate"][];
+            /** @description By default, the one the fewest projects have */
+            color?: components["schemas"]["ProjectColor"] | null;
             /**
              * Description Md
              * @default
@@ -15884,6 +15894,8 @@ export interface components {
             /** Areas */
             areas: components["schemas"]["AreaOut"][];
             blocked_policy: components["schemas"]["BlockedPolicy"];
+            /** @description A name of the palette, not a hex */
+            color: components["schemas"]["ProjectColor"];
             /** Created At */
             created_at: string;
             /** Custom Fields */
@@ -15942,6 +15954,8 @@ export interface components {
         ProjectOut: {
             /** Archived */
             archived: boolean;
+            /** @description A name of the palette, not a hex */
+            color: components["schemas"]["ProjectColor"];
             /** Created At */
             created_at: string;
             /** Description Md */
@@ -15962,6 +15976,7 @@ export interface components {
         };
         /** ProjectPatch */
         ProjectPatch: {
+            color?: components["schemas"]["ProjectColor"] | null;
             /** Description Md */
             description_md?: string | null;
             /** Name */
@@ -16297,6 +16312,7 @@ export interface components {
             next_milestone: string | null;
             /** Percent */
             percent: number | null;
+            project_color: components["schemas"]["ProjectColor"];
             /** Project Key */
             project_key: string;
             /** Project Name */
