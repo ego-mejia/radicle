@@ -11,7 +11,6 @@ from radicle.folio.api import assets as assets_api
 from radicle.folio.api import build_spec as build_spec_api
 from radicle.folio.api import calendars as calendars_api
 from radicle.folio.api import catalogs as catalogs_api
-from radicle.folio.api import chat as chat_api
 from radicle.folio.api import collab as collab_api
 from radicle.folio.api import comments as comments_api
 from radicle.folio.api import databases as databases_api
@@ -182,7 +181,6 @@ router.include_router(build_spec_api.router)
 router.include_router(glossary_api.router)
 router.include_router(calendars_api.router)
 router.include_router(plugin_blocks_api.router)
-router.include_router(chat_api.router)
 router.include_router(public_links_api.router)
 router.include_router(exports_api.router)
 router.include_router(print_view_api.router)
