@@ -96,12 +96,6 @@ export const Bubble = styled.div<{ $mine: boolean }>`
   }
 `;
 
-export const Notice = styled.small`
-  display: block;
-  margin-top: 6px;
-  color: ${({ theme }) => theme.color.textMuted};
-`;
-
 export const Typing = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.color.textMuted};
