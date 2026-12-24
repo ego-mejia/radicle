@@ -1968,9 +1968,6 @@
       "labelNew": "Ask your Claude for a view",
       "hint": "Ask your Claude: add the hours of each project…",
       "hintNew": "What do you want to see? For example: what each agent closed this month",
-      "copy": "Copy prompt",
-      "copied": "Copied. Paste it in your Claude.",
-      "notCopied": "It couldn't be copied. Try again.",
       "create": "With Radicle's MCP, put together a view of this: {{text}}\n\nUse compose_view and show it to me. If I like it, ask me before you save it with save_view.",
       "change": "With Radicle's MCP, change my saved view \"{{title}}\" (id {{id}}): {{text}}\n\nOpen it with show_view to read its spec, put the change together with compose_view and show it to me. Ask me before you save it with update_view."
     }
@@ -4057,6 +4054,11 @@
   },
   "blocks": {
     "label": "Block",
+    "ask": {
+      "copy": "Copy prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "notCopied": "It couldn't be copied. Try again."
+    },
     "tiles": {
       "label": "Figures"
     },
@@ -5577,7 +5579,6 @@
       "copy": "Copy for your Claude",
       "copied": "Copied. Paste it in your Claude and the change shows up here.",
       "copiedNew": "Copied. Paste it in your Claude and the flow shows up here.",
-      "notCopied": "Could not copy. Check the clipboard permission.",
       "inProject": "of the project {{project}}",
       "asTemplate": "of everyone's templates",
       "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",
