@@ -2,12 +2,13 @@
 semantic search compares only that model's vectors and filters by project, and switching
 models re-embeds every doc in the worker. The model is a fake; nothing downloads."""
 
+import asyncio
 from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select, text, update
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import delete, select, text, update
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from radicle.folio.db.models import FolioChunk
 from radicle.folio.services import rag
@@ -70,6 +71,32 @@ async def test_publishing_embeds_with_the_local_model(
     assert await db.scalar(index, {"name": f"ix_folio_chunks_embedding_{DIMS}"}) == 1
     [both, *_] = await _search(client, team, q="factura vencida")
     assert both["title"] == "Facturas" and sorted(both["matched_by"]) == ["semantic", "text"]
+
+
+async def test_jobs_that_write_at_once_do_not_wait_for_each_other(
+    engine: AsyncEngine,
+) -> None:
+    patience = text("SET LOCAL lock_timeout = '2s'")
+    writes = delete(FolioChunk).where(FolioChunk.id < 0)  # what a job locks, and no rows
+    sessions = async_sessionmaker(engine)
+    try:
+        async with sessions() as one, sessions() as two:
+            await two.execute(patience)
+            await rag.ensure_index(one, 24)
+            await one.execute(writes)
+            other = asyncio.create_task(rag.ensure_index(two, 24))
+            await asyncio.sleep(0.2)
+            assert not other.done()  # it waits for the first one, which waits for nobody
+            await one.commit()
+            await one.execute(patience)
+            await other
+            await two.execute(writes)
+            # Once it exists, a job doesn't stop for the ones that are writing.
+            await rag.ensure_index(one, 24)
+            await one.execute(writes)
+    finally:
+        async with engine.begin() as conn:
+            await conn.execute(text("DROP INDEX IF EXISTS ix_folio_chunks_embedding_24"))
 
 
 async def test_semantic_search_filters_by_project_and_model(
