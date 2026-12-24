@@ -9,12 +9,14 @@ import * as S from './style';
 type Props = {
   project: ProjectDetail;
   tags: string[];
+  /** What each catalog tag means, shown in the tag filter. */
+  descriptions?: Record<string, string>;
   value: Filters;
   onChange: (next: Filters) => void;
 };
 
 /** Filters live in the URL so a filtered board can be shared. */
-export function BoardFilters({ project, tags, value, onChange }: Props) {
+export function BoardFilters({ project, tags, descriptions = {}, value, onChange }: Props) {
   const { t } = useTranslation();
   const set = (name: keyof Filters) => (e: React.ChangeEvent<HTMLSelectElement>) =>
     onChange({ ...value, [name]: e.target.value || undefined });
@@ -71,8 +73,8 @@ export function BoardFilters({ project, tags, value, onChange }: Props) {
       <Select value={value.tag ?? ''} onChange={set('tag')} aria-label={t('ticket.fields.tags')}>
         <option value="">{t('board.allTags')}</option>
         {tags.map((tag) => (
-          <option key={tag} value={tag}>
-            #{tag}
+          <option key={tag} value={tag} title={descriptions[tag]}>
+            {descriptions[tag] ? `#${tag} · ${descriptions[tag]}` : `#${tag}`}
           </option>
         ))}
       </Select>
