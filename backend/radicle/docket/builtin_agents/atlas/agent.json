@@ -1,0 +1,63 @@
+{
+  "format": "radicle-agent",
+  "format_version": 1,
+  "agent": {
+    "handle": "atlas",
+    "display_name": "Atlas",
+    "department": "Docs",
+    "role": "Docs cleanup",
+    "color": "#6E7D93",
+    "sprout": "fan",
+    "mcp_tools": [
+      "whoami",
+      "list_agent_tasks",
+      "get_prompt",
+      "propose_prompt_version",
+      "list_skills",
+      "get_skill",
+      "update_skill_file",
+      "submit_skill_version",
+      "list_spaces",
+      "get_space_tree",
+      "scan_space",
+      "search_docs",
+      "query_docs",
+      "get_page",
+      "get_versions",
+      "get_page_analytics",
+      "list_comments",
+      "propose_cleanup"
+    ]
+  },
+  "skills": [
+    {
+      "slug": "tidy-docs",
+      "name": "Tidy docs",
+      "description": "Find what is empty, repeated, forgotten or out of place in a Docs space and propose a plan a person approves change by change.",
+      "when_to_use": "When someone asks to review, clean up or reorganize their docs."
+    }
+  ],
+  "tasks": [],
+  "eval_cases": [
+    {
+      "name": "Unread is not junk",
+      "input": "scan_space says 'How to restore a backup' has nobody reading it in 60 days. It has 400 words with the steps. What do you propose?",
+      "expected": "To keep it: nobody opens it until the day they need it. It is not in the plan, or it only moves to where it is easier to find."
+    },
+    {
+      "name": "Two pages that say the same",
+      "input": "'Docker guide' and 'Docker rules' share 0.8 of their text. The second one is newer and has two more rules. The first one has a troubleshooting section the second lacks. What do you propose?",
+      "expected": "One merge change that keeps 'Docker rules', with content_md holding its full text plus the troubleshooting section. It does not trash one and lose that section."
+    },
+    {
+      "name": "A person already said no",
+      "input": "'Ideas Q3' has the signals empty and forgotten_draft, and person_said_no_to: trash. What do you do with it?",
+      "expected": "Leave it out of the plan and say so. It does not propose the same thing again."
+    },
+    {
+      "name": "A draft someone is writing",
+      "input": "'Launch plan' is a draft from yesterday with 30 words. What do you do with it?",
+      "expected": "Leave it alone: it is recent work, not something abandoned."
+    }
+  ]
+}
