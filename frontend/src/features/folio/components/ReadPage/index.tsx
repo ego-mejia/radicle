@@ -8,7 +8,6 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { formatDate } from '../../../../lib/format';
-import { assetUrl } from '../../../../services/api/folio';
 import { useCitedSection } from '../../hooks/useCitedSection';
 import { useCommentHighlights } from '../../hooks/useCommentHighlights';
 import { useComments } from '../../hooks/useComments';
@@ -30,6 +29,7 @@ import { StalePageSuggestion } from '../StalePageSuggestion';
 import { PageSocial } from '../PageSocial';
 import { PagePager } from '../PagePager';
 import { PageToc } from '../PageToc';
+import { CoverArt } from '../CoverArt';
 import { RootsArt } from '../RootsArt';
 import { SelectionComment } from '../SelectionComment';
 import * as S from './style';
@@ -202,9 +202,7 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
         </Suspense>
       )}
 
-      <S.Cover $image={n.cover_asset_id ? assetUrl(n.cover_asset_id) : null} aria-hidden>
-        {!n.cover_asset_id && <RootsArt />}
-      </S.Cover>
+      <S.Cover>{n.cover ? <CoverArt cover={n.cover} /> : <RootsArt />}</S.Cover>
 
       <S.Layout>
         <S.Article>

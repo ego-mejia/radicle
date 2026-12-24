@@ -1,4 +1,4 @@
-import styled, { css } from 'styled-components';
+import styled from 'styled-components';
 import { darkTheme } from '../../../../styles/theme';
 
 export const Page = styled.div`
@@ -86,7 +86,8 @@ export const Actions = styled.div`
 `;
 
 // The cover band is dark in both themes, like the magazine design.
-export const Cover = styled.div<{ $image: string | null }>`
+export const Cover = styled.div`
+  position: relative;
   height: 240px;
   background: ${darkTheme.color.bg};
   border-top: 3px solid ${({ theme }) => theme.color.accentFill};
@@ -97,13 +98,6 @@ export const Cover = styled.div<{ $image: string | null }>`
     width: 100%;
     height: 100%;
   }
-  ${({ $image }) =>
-    $image &&
-    css`
-      background-image: url(${$image});
-      background-size: cover;
-      background-position: center;
-    `}
 
   @media (max-width: 600px) {
     height: 140px;

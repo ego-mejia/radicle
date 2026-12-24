@@ -3085,6 +3085,9 @@
       "recent": "Recién actualizado",
       "empty": "Este space todavía no tiene páginas. Escribe la primera."
     },
+    "covers": {
+      "credit": "Foto de <author>{{author}}</author> en <site>Unsplash</site>"
+    },
     "decisionsTable": {
       "topic": "Tema",
       "project": "Proyecto",

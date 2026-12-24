@@ -1,7 +1,8 @@
 import { createLink } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../../../../../components/ui/Avatar';
-import { assetUrl, type FolioCard } from '../../../../../../services/api/folio';
+import type { FolioCard } from '../../../../../../services/api/folio';
+import { CoverArt } from '../../../CoverArt';
 import { cardMeta, kindLabel, pageParams } from '../../meta';
 import { RootsArt } from '../../../RootsArt';
 import { StatusBadge } from '../../../StatusBadge';
@@ -14,9 +15,7 @@ export function Featured({ doc }: { doc: FolioCard }) {
   const { t } = useTranslation();
   return (
     <CardLink to="/folio/p/$page" params={pageParams(doc)} aria-label={doc.title}>
-      <S.Cover>
-        {doc.cover_asset_id ? <img src={assetUrl(doc.cover_asset_id)} alt="" /> : <RootsArt />}
-      </S.Cover>
+      <S.Cover>{doc.cover ? <CoverArt cover={doc.cover} credit="text" /> : <RootsArt />}</S.Cover>
       <S.Body>
         <S.Tags>
           <S.Tag>{kindLabel(t, doc)}</S.Tag>
