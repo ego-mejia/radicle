@@ -4119,6 +4119,7 @@
     "fit": "Ver todo"
   },
   "flows": {
+    "board": "Lienzo del flujo",
     "gate": {
       "automatic": "Sigue solo",
       "automaticHelp": "Pasa al siguiente en cuanto se entrega.",
@@ -4143,6 +4144,18 @@
       "noSkills": "Sin skills",
       "instructions": "Instrucciones",
       "instructionsHint": "Qué hace en este paso y cuándo te pregunta"
+    },
+    "edge": {
+      "label": "De {{from}} a {{to}}",
+      "when": "Cuándo toma este camino",
+      "whenHint": "Tu agente lo elige con este texto al terminar el paso.",
+      "whenAlways": "Es el único camino, así que siempre lo toma.",
+      "default": "Si no aplica otro",
+      "max": "Cuántas veces puede volver",
+      "maxHint": "De 1 a 20. Al llegar al límite, el agente te pregunta.",
+      "loops_one": "Vuelve hasta {{count}} vez",
+      "loops_other": "Vuelve hasta {{count}} veces",
+      "remove": "Quitar la conexión"
     },
     "palette": {
       "title": "Bloques",
