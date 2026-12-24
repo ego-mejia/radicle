@@ -10,7 +10,7 @@ from radicle.docket.api.schemas.corrections import (
     CorrectionList,
     CorrectionOut,
 )
-from radicle.docket.services import corrections
+from radicle.docket.services import corrections, skills
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.db.models.base import utcnow
 
@@ -39,3 +39,13 @@ async def list_corrections(
             corrections.estimate(found), from_attributes=True
         ),
     )
+
+
+@router.get("/skills/{slug}/versions/{number}/corrections", response_model=list[CorrectionOut])
+async def list_version_corrections(
+    slug: str, number: int, principal: CurrentPrincipal, db: Db
+) -> list[CorrectionOut]:
+    """The corrections a version's rules come from, of the ones you can see."""
+    version = skills.get_version(await skills.get_skill(db, slug), number)
+    found = await corrections.listing(db, principal.user, ids=version.corrections)
+    return [CorrectionOut.model_validate(c, from_attributes=True) for c in found]

@@ -319,6 +319,8 @@ EXEMPT = {
     "/api/v1/skills",
     "/api/v1/skills/{slug}",
     "/api/v1/skills/{slug}/versions/{number}",
+    # What people corrected, of the tickets each one may see. See test_corrections.py.
+    "/api/v1/skills/{slug}/versions/{number}/corrections",
     # Packages of skills from public repositories, never ticket content.
     "/api/v1/skill-packs",
     "/api/v1/skill-packs/{pack_id}",
@@ -659,6 +661,7 @@ READ_TOOLS = {
     "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "list_corrections": {"used": True},
     "list_skill_packs": {},
     "list_github_items": {"project": "PA"},
     "list_flows": {"project": "PA"},
