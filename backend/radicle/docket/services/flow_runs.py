@@ -31,9 +31,9 @@ from radicle.docket.db.models import (
 )
 from radicle.docket.services import flow_graph, flows, history
 from radicle.docket.services.access import ProjectAccess
-from radicle.docket.services.flow_graph import Definition, Stage
+from radicle.docket.services.flow_graph import Definition, Edge, Gate, Stage
 from radicle.docket.services.tickets import bump, load_ticket
-from radicle.platform.errors import Conflict, NotFound
+from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
 
 
 @dataclass(frozen=True)
@@ -47,6 +47,16 @@ class RunView:
     def current(self) -> FlowStep | None:
         step = self.run.steps[-1] if self.run.steps else None
         return step if step is not None and step.status in OPEN_STEPS else None
+
+    def outcomes(self) -> list[str]:
+        """What finish_step accepts as outcome at the current stage."""
+        if self.run.stage is None:
+            return []
+        return [e.when or e.port for _, e in _ways(self.definition, self.run.stage)]
+
+
+def _ways(d: Definition, stage: str) -> list[tuple[int, Edge]]:
+    return [(i, e) for i, e in enumerate(d.edges) if e.from_ == stage]
 
 
 async def _view(db: AsyncSession, key: str, run: FlowRun) -> RunView:
@@ -72,6 +82,17 @@ def _key(access: ProjectAccess, ticket: Ticket) -> str:
 async def _running(db: AsyncSession, ticket: Ticket) -> FlowRun | None:
     active = FlowRun.status == FlowRunStatus.active
     return await db.scalar(select(FlowRun).where(FlowRun.ticket_id == ticket.id, active))
+
+
+async def _active(db: AsyncSession, user: User, key: str) -> tuple[ProjectAccess, Ticket, RunView]:
+    access, ticket = await load_ticket(db, user, key, need=ProjectRole.member, write=True)
+    run = await _running(db, ticket)
+    if run is None:
+        raise NotFound(
+            f"{_key(access, ticket)} has no flow running. Start one with start_flow.",
+            code="flow_run_not_found",
+        )
+    return access, ticket, await _view(db, _key(access, ticket), run)
 
 
 async def start_run(db: AsyncSession, user: User, key: str, flow: str) -> RunView:
@@ -170,3 +191,154 @@ async def _open(
     _assign(db, actor, ticket, agent)
     await db.flush()
     return step
+
+
+def _claim(db: AsyncSession, user: User, ticket: Ticket, view: RunView, step: FlowStep) -> None:
+    """An agent works on its own steps or unassigned ones; a person may take any."""
+    owner = step.assignee
+    if owner is not None and owner.id != user.id and user.kind is not UserKind.human:
+        name = view.definition.stage(step.stage).name
+        raise Forbidden(
+            f"Stage '{name}' is @{owner.handle}'s. Only its agent, or a person, works on it.",
+            code="flow_step_not_yours",
+        )
+    if step.assignee_id != user.id:
+        step.assignee_id, step.assignee, step.notice = user.id, user, ""
+        _assign(db, user, ticket, user)
+
+
+async def start_step(db: AsyncSession, user: User, key: str) -> RunView:
+    _, ticket, view = await _active(db, user, key)
+    step = _require(view, "start it", FlowStepStatus.ready)
+    _claim(db, user, ticket, view, step)
+    step.status = FlowStepStatus.running
+    step.started_at = utcnow()
+    await db.flush()
+    return view
+
+
+def _require(view: RunView, doing: str, *allowed: FlowStepStatus) -> FlowStep:
+    step = view.current
+    if step is None or step.status not in allowed:
+        now = step.status.value if step else "none"
+        wanted = " or ".join(a.value for a in allowed)
+        raise Conflict(
+            f"The current step of {view.key} is {now}; it must be {wanted} to {doing}.",
+            code="flow_step_state",
+        )
+    return step
+
+
+def _edge(view: RunView, step: FlowStep, outcome: str | None) -> int | None:
+    """The way out the agent chose: its `when` or port, or the only or default one."""
+    ways = _ways(view.definition, step.stage)
+    if not ways:
+        return None  # a final stage: delivering it ends the flow
+    labels = ", ".join(e.when or e.port for _, e in ways)
+    if outcome and outcome.strip():
+        said = outcome.strip().casefold()
+        hits = [i for i, e in ways if (e.when or "").casefold() == said] or [
+            i for i, e in ways if e.port.casefold() == said
+        ]
+        if len(hits) == 1:
+            return hits[0]
+        raise ValidationFailed(
+            f"'{outcome}' is not one way out of '{step.stage}'. Use one of: {labels}.",
+            code="flow_outcome_unknown",
+            errors=[{"field": "outcome", "message": f"one of: {labels}"}],
+        )
+    defaults = [i for i, e in ways if not e.when]
+    if len(ways) == 1 or len(defaults) == 1:
+        return ways[0][0] if len(ways) == 1 else defaults[0]
+    raise ValidationFailed(
+        f"Stage '{step.stage}' has several ways out; pass outcome, one of: {labels}.",
+        code="flow_outcome_required",
+        errors=[{"field": "outcome", "message": f"one of: {labels}"}],
+    )
+
+
+def _check_loops(view: RunView, index: int | None) -> None:
+    if index is None:
+        return
+    edge = view.definition.edges[index]
+    if edge.max_loops is None:
+        return
+    taken = sum(1 for s in view.run.steps if s.edge == index and s.status is FlowStepStatus.done)
+    if taken >= edge.max_loops:
+        raise Conflict(
+            f"The way '{edge.when or edge.port}' from '{edge.from_}' to '{edge.to}' was "
+            f"taken {taken} times, its max_loops. Finish with another outcome or ask a "
+            "person with ask_human.",
+            code="flow_loop_limit",
+        )
+
+
+async def finish_step(
+    db: AsyncSession, user: User, key: str, *, outcome: str | None = None, summary: str = ""
+) -> RunView:
+    """Deliver the current stage. Its gate decides whether the run advances now."""
+    access, ticket, view = await _active(db, user, key)
+    step = _require(view, "finish it", FlowStepStatus.ready, FlowStepStatus.running)
+    _claim(db, user, ticket, view, step)
+    index = _edge(view, step, outcome)
+    _check_loops(view, index)
+    now = utcnow()
+    step.started_at = step.started_at or now
+    step.finished_at = now
+    step.edge = index
+    step.outcome = outcome.strip() if outcome and outcome.strip() else None
+    step.summary = summary.strip()[:4000]
+    gate = view.definition.stage(step.stage).gate
+    if gate is Gate.automatic:
+        await _advance(db, user, access, ticket, view, step)
+    else:
+        step.status = FlowStepStatus.review if gate is Gate.agent else FlowStepStatus.approval
+        view.run.updated_at = now
+        await db.flush()
+    return view
+
+
+async def _advance(
+    db: AsyncSession,
+    actor: User,
+    access: ProjectAccess,
+    ticket: Ticket,
+    view: RunView,
+    step: FlowStep,
+) -> None:
+    """The step passed its gate: open the next stage, or end the run at a final stage."""
+    step.status = FlowStepStatus.done
+    if step.edge is None:
+        run = view.run
+        run.status, run.stage, run.finished_at = FlowRunStatus.done, None, utcnow()
+        await db.flush()
+        return
+    await _open(db, actor, access, ticket, view, view.definition.edges[step.edge].to)
+
+
+async def decide(
+    db: AsyncSession, user: User, key: str, *, approve: bool, note: str = ""
+) -> RunView:
+    """Pass a delivered stage through its gate, or send it back to be done again: another
+    agent reviews an agent gate, a person approves a human gate. Nobody decides on their
+    own step."""
+    access, ticket, view = await _active(db, user, key)
+    step = _require(view, "decide on it", FlowStepStatus.review, FlowStepStatus.approval)
+    if step.status is FlowStepStatus.approval and user.kind is not UserKind.human:
+        raise Forbidden(
+            "A person approves this stage in To approve. Agents review only stages whose "
+            "gate is agent.",
+            code="flow_gate_needs_person",
+        )
+    if step.assignee_id == user.id:
+        raise Forbidden(
+            "You delivered this stage, so someone else decides on it.", code="flow_gate_own_step"
+        )
+    step.decided_by_id, step.decided_by, step.decided_at = user.id, user, utcnow()
+    step.decision_note = note.strip()[:2000]
+    if approve:
+        await _advance(db, user, access, ticket, view, step)
+    else:
+        step.status = FlowStepStatus.returned
+        await _open(db, user, access, ticket, view, step.stage, assignee=step.assignee)
+    return view
