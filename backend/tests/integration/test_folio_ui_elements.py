@@ -6,7 +6,8 @@ import pytest
 from httpx import AsyncClient
 
 from tests.conftest import Team
-from tests.integration.folio_helpers import API, METADATA
+from tests.integration.folio_helpers import API, METADATA, agent_can_write
+from tests.mcp.conftest import error_text, folio_mcp, payload
 
 PREVIEW = '<style>[data-state="hover"] b{opacity:.5}</style><b style="color:var(--rdc-text)">x</b>'
 BUTTON = {
@@ -183,3 +184,37 @@ async def test_starts_with_radicles_own_elements(client: AsyncClient, team: Team
     assert e["states"] == ["hover", "focus", "disabled"] and len(e["variants"]) == 4
     r = await client.post(f"{eng}/starter", headers=i, json={"language": "es"})
     assert r.json() == []  # each one once
+
+
+async def test_an_agent_reads_the_catalog_and_proposes_an_element(
+    client: AsyncClient, team: Team, eng: str
+) -> None:
+    await add(client, team)
+    await agent_can_write(client, team, "eng")
+    async with folio_mcp(client, team.agent) as folio:
+        listed = payload(await folio.call_tool("get_ui_catalog", {"category": "actions"}))
+        assert [e["name"] for e in listed["elements"]] == ["Button"]
+        assert "note" in payload(await folio.call_tool("get_ui_catalog", {"q": "nothing"}))
+        button = payload(await folio.call_tool("get_ui_element", {"name": "button"}))
+        assert button["code"][0]["code"] == "<Button>Save</Button>" and "preview" not in button
+        shown = {"name": "button", "space": "eng", "preview": True}
+        assert payload(await folio.call_tool("get_ui_element", shown))["preview"] == PREVIEW
+        assert "get_ui_catalog" in error_text(
+            await folio.call_tool("get_ui_element", {"name": "x"})
+        )
+
+        new = {k: v for k, v in BUTTON.items() if k != "code"} | {"title": "Chip"}
+        saved = payload(await folio.call_tool("save_ui_element", {"space": "eng"} | new))
+        assert saved["missing"] == ["owner", "code"]  # a page belongs to a person
+        done = {"id": saved["id"], "code": "<Chip />", "owner": "fernando"}
+        assert payload(await folio.call_tool("save_ui_element", done))["missing"] == []
+        assert "one of them" in error_text(await folio.call_tool("save_ui_element", {}))
+        bad = {"id": saved["id"], "preview": "<img src='https://x.test/a.png'>"}
+        assert "won't load" in error_text(await folio.call_tool("save_ui_element", bad))
+        sent = payload(
+            await folio.call_tool(
+                "submit_for_publication", {"id": saved["id"], "change_note": "New"}
+            )
+        )
+        assert sent["status"] == "pending"
+    assert await names(client, team) == ["Button"]  # a person approves it first
