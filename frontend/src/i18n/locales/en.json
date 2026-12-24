@@ -4320,6 +4320,7 @@
         "page_published": "A page you follow is published",
         "page_mention": "You are mentioned in a page",
         "submission_pending": "An agent's page waits for approval",
+        "cleanup_pending": "A plan to tidy a space waits for approval",
         "task_assigned": "A task is assigned to you",
         "page_shared": "Someone shares a page with you",
         "page_outdated": "A page you own is outdated"
@@ -4337,6 +4338,7 @@
         "page_published": "{{actor}} published '{{page}}' (v{{version}})",
         "page_mention": "{{actor}} mentioned you in '{{page}}'",
         "submission_pending": "{{actor}} sent '{{page}}' for approval",
+        "cleanup_pending": "{{actor}} sent a plan to tidy {{space}}",
         "task_assigned": "{{actor}} assigned you a task in '{{page}}'",
         "page_outdated": "'{{page}}' is outdated"
       },
@@ -4927,6 +4929,7 @@
       "skill": "Skill",
       "docs": "Docs page",
       "estimate": "Estimate",
+      "cleanup": "Docs cleanup",
       "flow": "Flow stage"
     },
     "noNote": "No note",
@@ -4969,6 +4972,21 @@
       "most": "With agents, at worst",
       "upTo": "up to {{time}}",
       "report": "See the report"
+    },
+    "cleanup": {
+      "title_one": "{{count}} change to tidy {{space}}",
+      "title_other": "{{count}} changes to tidy {{space}}",
+      "hint_one": "It reviewed {{count}} page. Untick what you don't want.",
+      "hint_other": "It reviewed {{count}} pages. Untick what you don't want.",
+      "apply_one": "Apply {{count}} ticked",
+      "apply_other": "Apply {{count}} ticked",
+      "discard": "Discard the plan",
+      "undoable": "The trash never deletes for good. You can undo the whole plan from Atlas's page, or put back one page from Manage, in the space.",
+      "applied_one": "Done: {{count}} change. You can undo it on Atlas's page.",
+      "applied_other": "Done: {{count}} changes. You can undo them on Atlas's page.",
+      "some_one": "{{count}} change made and {{failed}} that couldn't be. Atlas's page says why.",
+      "some_other": "{{count}} changes made and {{failed}} that couldn't be. Atlas's page says why.",
+      "discarded": "Discarded. Nothing changed."
     },
     "keys": "J and K move between items · A approves · C rejects"
   },
