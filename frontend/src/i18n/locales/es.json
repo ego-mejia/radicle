@@ -4112,5 +4112,10 @@
       "expected": "Qué hace una buena respuesta",
       "add": "Agregar caso"
     }
+  },
+  "canvas": {
+    "in": "Acercar",
+    "out": "Alejar",
+    "fit": "Ver todo"
   }
 }
