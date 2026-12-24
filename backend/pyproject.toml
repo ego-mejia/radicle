@@ -73,6 +73,8 @@ ignore = ["B008", "N818", "S105"]
 "migrations/**" = ["E501"]
 
 [tool.mypy]
+# Scripts that travel with a skill are data: two skills may both have a check.py.
+exclude = ["builtin_agents/.*/skills/"]
 python_version = "3.12"
 plugins = ["pydantic.mypy"]
 ignore_missing_imports = true
