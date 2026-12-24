@@ -71,6 +71,7 @@ class FakeGitHub:
             "skills": [
                 {
                     "slug": "scan",
+                    "description": "Finds secrets in a repository.",
                     "dir": "skills/scan",
                     "kind": "security",
                     "risk": "high",
@@ -79,6 +80,7 @@ class FakeGitHub:
                 },
                 {
                     "slug": "tdd",
+                    "description": "Writes the failing test first.",
                     "dir": "skills/tdd",
                     "kind": "code",
                     "files": {
