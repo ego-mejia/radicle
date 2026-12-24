@@ -618,6 +618,7 @@ READ_TOOLS = {
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
     "list_skill_packs": {},
+    "list_github_items": {"project": "PA"},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
