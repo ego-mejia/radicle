@@ -4789,6 +4789,26 @@
       "done": "{{name}} is ready.",
       "doneTemplate": "Template saved: {{name}}."
     },
+    "live": {
+      "look": {
+        "ready": "Next",
+        "running": "Working",
+        "approval": "Waits in To approve",
+        "review": "Another agent reviews it",
+        "asking": "It asks a person",
+        "done": "Done"
+      },
+      "progress": "{{done}} of {{count}} steps in green",
+      "none": "{{ticket}} does not follow this flow yet",
+      "noneHelp": "Copy the prompt and paste it in your Claude. The canvas shows up here as soon as it starts.",
+      "notFound": "There is no ticket {{ticket}} here.",
+      "edit": "See the flow",
+      "ticket": "Open the ticket",
+      "side": "The run",
+      "steps": "What each step delivered",
+      "help": "Your Claude moves it over MCP. It refreshes by itself.",
+      "asked": "It asked: {{question}}"
+    },
     "ask": {
       "label": "Write to the flow",
       "labelNew": "Describe the flow you want",

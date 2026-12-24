@@ -1,4 +1,5 @@
 import type { Agent } from '../../../services/api/agents';
+import type { FlowStep } from '../../../services/api/flowRuns';
 import type { Flow, FlowDetail } from '../../../services/api/flows';
 import type { Definition } from '../lib/definition';
 import { fromSteps } from '../lib/starters';
@@ -69,4 +70,28 @@ export const detail = (definition: Definition, over: Partial<FlowDetail> = {}): 
   versions: [version(2, 'draft'), version(1, 'published')],
   definition,
   ...over,
+});
+
+export const runStep = (
+  number: number,
+  stage: string,
+  status: FlowStep['status'] = 'ready',
+  summary = '',
+): FlowStep => ({
+  number,
+  stage,
+  stage_name: stage[0]!.toUpperCase() + stage.slice(1),
+  gate: 'automatic',
+  status,
+  assignee: 'agent-backend',
+  notice: '',
+  outcome: null,
+  summary,
+  questions: [],
+  decided_by: null,
+  decision_note: '',
+  created_at: '2026-12-24T09:00:00Z',
+  started_at: null,
+  finished_at: null,
+  decided_at: null,
 });

@@ -10,12 +10,15 @@ type Props = {
   selected: number | null;
   /** The connection being drawn, up to the pointer or the node it would join. */
   drawing: { from: string; port: string; to: Point; over: string | null } | null;
+  /** The connections a run went through, as `from>to`. */
+  passed?: Set<string>;
   onSelect: (edge: number) => void;
   onRemove: (edge: number) => void;
 };
 
 /** The connections, under the nodes. Each has a label with its condition and its limit. */
-export function Wires({ definition, selected, drawing, onSelect, onRemove }: Props) {
+export function Wires(props: Props) {
+  const { definition, selected, drawing, passed, onSelect, onRemove } = props;
   const { t } = useTranslation();
   const lines = definition.edges.flatMap((edge, index) => {
     const from = stageOf(definition, edge.from);
@@ -38,7 +41,12 @@ export function Wires({ definition, selected, drawing, onSelect, onRemove }: Pro
           </S.Arrow>
         </defs>
         {lines.map(({ edge, index, path }) => (
-          <S.Line key={index} $selected={index === selected} $loop={Boolean(edge.max_loops)}>
+          <S.Line
+            key={index}
+            $selected={index === selected}
+            $loop={Boolean(edge.max_loops)}
+            $passed={passed?.has(`${edge.from}>${edge.to}`) ?? false}
+          >
             <path className="hit" d={path} onPointerDown={() => onSelect(index)} />
             <path className="line" d={path} />
           </S.Line>
