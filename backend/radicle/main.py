@@ -55,6 +55,7 @@ from radicle.folio.services import chat_commands as folio_commands
 from radicle.platform import authz, mcp_tools
 from radicle.platform.api import ai as ai_api
 from radicle.platform.api import automation as automation_api
+from radicle.platform.api import embeddings as embeddings_api
 from radicle.platform.api import hooks as hooks_api
 from radicle.platform.api import integrations as integrations_api
 from radicle.platform.api import notifications as notifications_api
@@ -141,6 +142,7 @@ def create_app() -> FastAPI:
         assistant,
         audit,
         ai_api,
+        embeddings_api,
         notifications_api,
         webhooks_api,
         plugins_api,
