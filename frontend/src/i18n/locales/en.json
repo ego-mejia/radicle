@@ -1763,6 +1763,39 @@
     "target": "Target",
     "forecast": "Forecast",
     "state": "State",
+    "estimates": {
+      "measured": "Tickets measured",
+      "perHour": "What an estimated hour takes",
+      "slowest": "{{name}}, the slowest",
+      "fastest": "{{name}}, the fastest",
+      "withoutTime_one": "{{count}} ticket closed without a time to measure: it went to done without staying in progress.",
+      "withoutTime_other": "{{count}} tickets closed without a time to measure: they went to done without staying in progress.",
+      "by": {
+        "area": "By area",
+        "type": "By type",
+        "tag": "By tag",
+        "milestone": "By milestone"
+      },
+      "expected": "Normal for its estimate",
+      "real": "What it took",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "of": "normal: {{time}}",
+      "how": "A typical ticket of each group. 1.4x: it took 1.4 times what its estimate normally takes in this project. The time is what people logged or, without worklogs, the time in progress.",
+      "few": "Pale bars: fewer than {{count}} tickets, too few to conclude anything.",
+      "worst": "The ones that ran over the most",
+      "took": "{{hours}} h estimated, took {{time}}",
+      "minutes": "What an estimate takes with agents",
+      "estimate": "Estimate",
+      "likely": "Likely",
+      "most": "Up to",
+      "source": {
+        "project": "From {{count}} closed tickets of this project.",
+        "instance": "This project has few measured tickets, or they vary too much: from {{count}} across your projects.",
+        "starting": "There are few measured tickets, or they vary too much: this is Radicle's starting point, from {{count}} tickets."
+      },
+      "none": "No closed ticket has an estimate and a time yet. Set an estimate and move the ticket to in progress when its work starts."
+    },
     "states": {
       "on_track": "On track",
       "at_risk": "At risk",
