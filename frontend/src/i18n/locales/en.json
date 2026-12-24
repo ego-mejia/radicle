@@ -4135,6 +4135,49 @@
       "waiting": "Waiting for the block kit…"
     }
   },
+  "uiKit": {
+    "title": "UI components",
+    "intro": "The blocks your agent draws with in the chat, here with the data of your projects. Copy a prompt and paste it in Orca or Claude.",
+    "dataOf": "Data from",
+    "show": "Show",
+    "example": "Example",
+    "exampleNote": "This project has nothing to draw it with yet: this is an example.",
+    "copyPrompt": "Copy prompt",
+    "promptCopied": "Prompt copied. Paste it in Orca or Claude.",
+    "notCopied": "Your browser didn't let it copy. Select the text and copy it.",
+    "inChat": "See it in the chat",
+    "how": "How to see it",
+    "tabs": {
+      "chat": "In the chat",
+      "data": "The data it takes"
+    },
+    "connect": {
+      "title": "Connect your chat",
+      "intro": "The MCP server of this Radicle already has the blocks. Add it once.",
+      "where": "Where you chat",
+      "hosts": {
+        "orca": "Orca",
+        "desktop": "Claude Desktop",
+        "code": "Claude Code"
+      },
+      "token": "YOUR_TOKEN",
+      "create": "Create a token in your profile, under Personal tokens. It is shown only once.",
+      "openTokens": "Create a token",
+      "open": {
+        "orca": "In Orca open Settings, Skills & MCP, MCP servers. Choose Add a server, Custom server, and paste this with your token:",
+        "desktop": "In Claude Desktop open Settings, Developer, Edit Config. Paste this with your token (it needs Node):",
+        "code": "In the terminal, with your token:"
+      },
+      "snippet": "What to paste",
+      "copy": "Copy",
+      "copied": "Copied. Change YOUR_TOKEN for yours.",
+      "done": {
+        "orca": "Open a new chat and paste a prompt: the block is drawn right there.",
+        "desktop": "Quit Claude Desktop, open it again and paste a prompt in a new chat.",
+        "code": "Paste a prompt. A terminal doesn't draw: it tells you the same with text. Inside Orca it does draw."
+      }
+    }
+  },
   "notifications": {
     "bell": "Notifications",
     "bellUnread_one": "Notifications, {{count}} unread",

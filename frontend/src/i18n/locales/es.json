@@ -4135,6 +4135,49 @@
       "waiting": "Esperando el kit de bloques…"
     }
   },
+  "uiKit": {
+    "title": "Componentes UI",
+    "intro": "Los bloques con los que tu agente dibuja en el chat, aquí con los datos de tus proyectos. Copia un prompt y pégalo en Orca o en Claude.",
+    "dataOf": "Datos de",
+    "show": "Ver",
+    "example": "Ejemplo",
+    "exampleNote": "Este proyecto aún no tiene con qué dibujarlo: esto es un ejemplo.",
+    "copyPrompt": "Copiar prompt",
+    "promptCopied": "Prompt copiado. Pégalo en Orca o en Claude.",
+    "notCopied": "Tu navegador no dejó copiar. Selecciona el texto y cópialo.",
+    "inChat": "Así se ve en el chat",
+    "how": "Cómo verlo",
+    "tabs": {
+      "chat": "En el chat",
+      "data": "Los datos que recibe"
+    },
+    "connect": {
+      "title": "Conecta tu chat",
+      "intro": "El servidor MCP de este Radicle ya trae los bloques. Se agrega una sola vez.",
+      "where": "Dónde platicas",
+      "hosts": {
+        "orca": "Orca",
+        "desktop": "Claude Desktop",
+        "code": "Claude Code"
+      },
+      "token": "TU_TOKEN",
+      "create": "Crea un token en tu perfil, en Tokens personales. Se muestra una sola vez.",
+      "openTokens": "Crear un token",
+      "open": {
+        "orca": "En Orca abre Settings, Skills & MCP, MCP servers. Elige Add a server, Custom server, y pega esto con tu token:",
+        "desktop": "En Claude Desktop abre Settings, Developer, Edit Config. Pega esto con tu token (necesita Node):",
+        "code": "En la terminal, con tu token:"
+      },
+      "snippet": "Lo que pegas",
+      "copy": "Copiar",
+      "copied": "Copiado. Cambia TU_TOKEN por el tuyo.",
+      "done": {
+        "orca": "Abre un chat nuevo y pega un prompt: el bloque se dibuja ahí mismo.",
+        "desktop": "Cierra Claude Desktop, ábrelo otra vez y pega un prompt en un chat nuevo.",
+        "code": "Pega un prompt. La terminal no dibuja: te lo cuenta con texto. Dentro de Orca sí se dibuja."
+      }
+    }
+  },
   "notifications": {
     "bell": "Avisos",
     "bellUnread_one": "Avisos, {{count}} sin leer",
