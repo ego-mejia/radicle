@@ -36,3 +36,6 @@ async def test_flow_tools(client: AsyncClient, team: Team, mcp_for: McpFor) -> N
         got = payload(await mcp.call_tool("get_flow", {**pa, "version": 1}))
         assert got["published_version"] == 1 and got["version"]["status"] == "published"
         assert "no v9" in error_text(await mcp.call_tool("get_flow", {**pa, "version": 9}))
+        wf = payload(await mcp.call_tool("flow_workflow", pa))
+        assert wf["version"] == 1 and wf["statuses"][1]["gate"] == "human"
+        assert "no v9" in error_text(await mcp.call_tool("flow_workflow", {**pa, "version": 9}))

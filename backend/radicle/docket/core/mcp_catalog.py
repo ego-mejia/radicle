@@ -91,6 +91,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "create_flow",
         "update_flow",
         "publish_flow_version",
+        "flow_workflow",
     ),
 }
 
@@ -130,6 +131,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "get_skill",
         "list_flows",
         "get_flow",
+        "flow_workflow",
     }
 )
 

@@ -2,7 +2,9 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from radicle.docket.db.models import FlowVersion, FlowVersionStatus
+from radicle.docket.db.models import FlowVersion, FlowVersionStatus, Resolution, StatusCategory
+from radicle.docket.services.flow_graph import Gate
+from radicle.docket.services.flow_workflow import FlowWorkflow
 from radicle.docket.services.flows import FlowView
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -103,3 +105,56 @@ class FlowCreate(Input):
 class FlowDraft(Input):
     definition: dict[str, Any] = Field(description=DEFINITION)
     note: str = Field(default="", max_length=200, description="What changes in this version")
+
+
+class FlowStatusOut(Output):
+    ref: str
+    name: str
+    category: StatusCategory
+    is_initial: bool
+    stage: str | None = Field(description="Key of the stage it stands for")
+    gate: Gate | None
+
+
+class FlowTransitionOut(Output):
+    ref: str
+    name: str
+    from_status: str | None = Field(description="Status ref; null means from any open status")
+    to_status: str
+    allowed_resolutions: list[Resolution] | None
+    max_loops: int | None = Field(description="How many times a ticket may take it")
+
+
+class FlowWorkflowOut(Output):
+    """The flow as the statuses and transitions a ticket moves through."""
+
+    flow: str
+    version: int
+    statuses: list[FlowStatusOut]
+    transitions: list[FlowTransitionOut]
+
+    @classmethod
+    def build(cls, slug: str, version: FlowVersion, fw: FlowWorkflow) -> "FlowWorkflowOut":
+        return cls(
+            flow=slug,
+            version=version.number,
+            statuses=[
+                FlowStatusOut(
+                    **s.model_dump(include={"ref", "name", "category", "is_initial"}),
+                    stage=fw.stages.get(s.ref),
+                    gate=fw.gates.get(s.ref),
+                )
+                for s in fw.workflow.statuses
+            ],
+            transitions=[
+                FlowTransitionOut(
+                    ref=t.ref,
+                    name=t.name,
+                    from_status=t.from_,
+                    to_status=t.to,
+                    allowed_resolutions=t.allowed_resolutions,
+                    max_loops=fw.loops.get(t.ref),
+                )
+                for t in fw.workflow.transitions
+            ],
+        )

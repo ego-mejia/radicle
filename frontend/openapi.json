@@ -7076,6 +7076,121 @@
         "title": "FlowOut",
         "type": "object"
       },
+      "FlowStatusOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/StatusCategory"
+          },
+          "gate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_initial": {
+            "title": "Is Initial",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Key of the stage it stands for",
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "category",
+          "is_initial",
+          "stage",
+          "gate"
+        ],
+        "title": "FlowStatusOut",
+        "type": "object"
+      },
+      "FlowTransitionOut": {
+        "properties": {
+          "allowed_resolutions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Resolution"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Resolutions"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Status ref; null means from any open status",
+            "title": "From Status"
+          },
+          "max_loops": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many times a ticket may take it",
+            "title": "Max Loops"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "to_status": {
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "from_status",
+          "to_status",
+          "allowed_resolutions",
+          "max_loops"
+        ],
+        "title": "FlowTransitionOut",
+        "type": "object"
+      },
       "FlowVersionDetail": {
         "properties": {
           "created_at": {
@@ -7215,6 +7330,41 @@
         ],
         "title": "FlowVersionStatus",
         "type": "string"
+      },
+      "FlowWorkflowOut": {
+        "description": "The flow as the statuses and transitions a ticket moves through.",
+        "properties": {
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStatusOut"
+            },
+            "title": "Statuses",
+            "type": "array"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/FlowTransitionOut"
+            },
+            "title": "Transitions",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flow",
+          "version",
+          "statuses",
+          "transitions"
+        ],
+        "title": "FlowWorkflowOut",
+        "type": "object"
       },
       "FolderFileOut": {
         "properties": {
@@ -8351,6 +8501,15 @@
         ],
         "title": "FormSchemaOut",
         "type": "object"
+      },
+      "Gate": {
+        "enum": [
+          "automatic",
+          "agent",
+          "human"
+        ],
+        "title": "Gate",
+        "type": "string"
       },
       "GlossarySource": {
         "properties": {
@@ -26897,6 +27056,86 @@
           }
         },
         "summary": "Publish Flow Version",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/workflow": {
+      "get": {
+        "description": "The flow as a ticket workflow: To Do, a status per stage, Done, and a transition per\nedge, with each stage's gate and each loop's limit.",
+        "operationId": "get_flow_workflow_api_v1_flows__slug__workflow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Defaults to the published one",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to the published one",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowWorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Workflow",
         "tags": [
           "flows"
         ]

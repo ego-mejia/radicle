@@ -31,6 +31,7 @@ from radicle.docket.db.models import (
 )
 from radicle.docket.services import flow_graph
 from radicle.docket.services.access import project_access
+from radicle.docket.services.flow_workflow import FlowWorkflow, to_workflow
 from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
 
 _SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -138,6 +139,16 @@ def get_version(view: FlowView, number: int) -> FlowVersion:
     if version is None:
         raise NotFound(f"Flow '{view.flow.slug}' has no v{number}.", code="flow_version_not_found")
     return version
+
+
+def workflow_of(view: FlowView, number: int | None = None) -> tuple[FlowVersion, FlowWorkflow]:
+    """A version as a ticket workflow: the one asked for, else the published one, else the
+    newest draft."""
+    version = get_version(view, number) if number else view.published or view.latest
+    if version is None:  # pragma: no cover - every flow is created with v1
+        raise NotFound(f"Flow '{view.flow.slug}' has no versions.", code="flow_version_not_found")
+    kind = TicketType(view.flow.ticket_type) if view.flow.ticket_type else TicketType.task
+    return version, to_workflow(flow_graph.parse(version.definition), kind)
 
 
 async def checked(db: AsyncSession, raw: dict[str, Any]) -> dict[str, Any]:
