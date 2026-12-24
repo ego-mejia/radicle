@@ -65,6 +65,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Fixed
 
+- Radicle ya no se queda cargando con seis pestañas abiertas o tras varias recargas seguidas: cada página guardaba una conexión de notificaciones y el navegador solo permite seis por sitio. Ahora la tiene solo la pestaña que ves, que se pone al día al volver a ella.
 - El día empieza a tu medianoche: la web guarda tu zona horaria (`timezone` en `GET` y `PATCH /me`) y la app de Mac usa la del sistema, así que la libreta, los reportes y las búsquedas por fecha ya no dan por atrasado lo que vence hoy cuando en UTC ya es mañana.
 - El .dmg de la app de Mac ya no lleva rutas de la máquina donde se compiló (y con ellas el usuario de macOS): Postgres se compila con un prefijo neutro, Rust remapea las rutas de sus dependencias, no se copian los `__pycache__` de las migraciones y el `_sysconfigdata` del Python de uv va con la ruta reemplazada. `build-mac.sh` falla si queda `$HOME` dentro de la app (RAD-180).
 - Las páginas dicen que Radicle no responde, con Reintentar, cuando el servidor o su base de datos no contestan, en vez de decir que el proyecto o el ticket no existe o de mostrar una pantalla de error en blanco (RAD-179).
