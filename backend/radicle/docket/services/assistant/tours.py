@@ -93,6 +93,7 @@ TARGETS: dict[str, Target] = {
     "skills.packs": _t("/skills?tab=packs", "Skills: Packs tab"),
     "flows.ask": _t("/flows", "Flows: box to describe one for your Claude"),
     "flows.new": _t("/flows", "Flows: New flow button"),
+    "help.ask": _t("/help", "Help: box to ask your Claude for a tour of something"),
     "views.ask": _t("/views", "Views: box to describe one for your Claude"),
     "views.new": _t("/views", "Views: New view button"),
     "ui-kit.blocks": _t("/components", "UI components: the blocks"),
