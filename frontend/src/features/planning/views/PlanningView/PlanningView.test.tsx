@@ -19,10 +19,21 @@ const sprint = (id: string, project_key: string, name: string) => ({
   estimate_hours: 8,
   remaining_hours: 4,
 });
+const milestone = (project_key: string, name: string) => ({
+  project_key,
+  name,
+  status: 'open',
+  target_date: '2026-12-31',
+  forecast_date: null,
+  state: 'no_forecast',
+  tickets: 2,
+  done: 1,
+  percent_by_count: 50,
+});
 const PLAN = {
   projects: [],
-  milestones: [],
-  sprints: [sprint('s1', 'RAD', 'Ola 2'), sprint('s2', 'VG', 'Pagos')],
+  milestones: [milestone('RAD', 'v0.2.0'), milestone('VG', 'Pagos')],
+  sprints: [sprint('s1', 'RAD', 'Ola 2'), sprint('s2', 'VG', 'Tienda')],
 };
 
 function setup(path: string) {
@@ -38,9 +49,9 @@ function setup(path: string) {
 }
 
 describe('PlanningView', () => {
-  it('shows the plan of every project by default', async () => {
+  it('shows the milestones of every project by default', async () => {
     const planning = setup('/planning');
-    expect(await screen.findByRole('link', { name: 'Ola 2' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'v0.2.0' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pagos' })).toBeInTheDocument();
     expect(screen.getByText(/All your projects/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
@@ -65,5 +76,15 @@ describe('PlanningView', () => {
     fireEvent.click(screen.getByRole('button', { name: /RAD Radicle/ }));
     expect(await screen.findByText(/^Radicle\./)).toBeInTheDocument();
     expect(planning()).toContain('/api/v1/planning?projects=RAD');
+  });
+
+  it('opens the tab in the URL and keeps the projects when it changes', async () => {
+    const planning = setup('/planning?p=VG&tab=sprints');
+    expect(await screen.findByRole('link', { name: 'Tienda' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Sprints' })).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Milestones' }));
+    expect(await screen.findByRole('link', { name: 'Pagos' })).toBeInTheDocument();
+    expect(screen.getByText(/^VitaeGap\./)).toBeInTheDocument();
+    expect(planning()).toEqual(['/api/v1/planning?projects=VG']);
   });
 });

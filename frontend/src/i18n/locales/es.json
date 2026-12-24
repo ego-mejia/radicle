@@ -1199,10 +1199,18 @@
     "allProjects": "Todos tus proyectos",
     "projects": "Proyectos",
     "all": "Todos",
+    "tabs": "Vistas de planeación",
+    "tab": {
+      "milestones": "Milestones",
+      "sprints": "Sprints"
+    },
     "project": "Proyecto",
+    "milestone": "Milestone",
     "sprint": "Sprint",
+    "target": "Objetivo",
     "dates": "Fechas",
     "progress": "Avance",
+    "forecast": "Pronóstico",
     "remaining": "Falta",
     "doneOf": "{{done}} de {{total}}",
     "span": "{{start}} a {{end}}",
@@ -1211,6 +1219,8 @@
       "active": "Activo",
       "future": "Siguiente"
     },
+    "noMilestones": "No hay milestones en estos proyectos",
+    "noMilestonesText": "Crea uno en la pestaña Milestones de un proyecto.",
     "noSprints": "No hay sprints activos ni próximos",
     "noSprintsText": "Los sprints viven en el board Scrum de un proyecto."
   },

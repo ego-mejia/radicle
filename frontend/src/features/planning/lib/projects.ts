@@ -1,5 +1,13 @@
 import { AREA_COLORS } from '../../../styles/theme';
 
+export type PlanningTab = 'milestones' | 'sprints';
+export const PLANNING_TABS: PlanningTab[] = ['milestones', 'sprints'];
+
+/** The tab in the URL, or the first one. */
+export function planningTab(value: string | undefined): PlanningTab {
+  return PLANNING_TABS.find((tab) => tab === value) ?? PLANNING_TABS[0]!;
+}
+
 /** The keys in the URL (`RAD,VG`) that are among `available`, in its order. [] means all. */
 export function selectedKeys(param: string | undefined, available: string[]): string[] {
   if (!param) return [];
