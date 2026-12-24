@@ -248,8 +248,8 @@ const milestoneRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/p/$key/milestones/$name',
   component: MilestoneView,
-  validateSearch: (search: Record<string, unknown>): { tab?: 'load' } =>
-    search.tab === 'load' ? { tab: 'load' } : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: 'load' | 'plan' } =>
+    search.tab === 'load' || search.tab === 'plan' ? { tab: search.tab } : {},
 });
 
 const contextRoute = createRoute({

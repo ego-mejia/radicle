@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PROJECT } from '../../../../test/fixtures';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
+import { NO_PLAN } from '../../components/MilestonePlan/fixtures';
 import { PLAN } from '../../fixtures';
 import { MilestoneView } from '.';
 
@@ -12,7 +13,7 @@ vi.mock('@tanstack/react-router', async (original) => ({
   useNavigate: () => navigate,
 }));
 const navigate = vi.fn();
-let search: { tab?: 'load' } = {};
+let search: { tab?: 'load' | 'plan' } = {};
 
 const project = { status: 200, body: { ...PROJECT, permissions: ['ticket.edit'] } };
 
@@ -42,6 +43,21 @@ describe('MilestoneView', () => {
     renderWithProviders(<MilestoneView />, makeClient());
     expect(await screen.findByRole('button', { name: 'See as a table' })).toBeInTheDocument();
     search = {};
+  });
+
+  it('starts on its plan while it has no tickets', async () => {
+    mockFetch({
+      'GET /api/v1/projects/PA': project,
+      'GET /api/v1/projects/PA/milestones/V1/waves': {
+        status: 200,
+        body: { ...PLAN, waves: [], blocks: PLAN.blocks.slice(0, 1) },
+      },
+      'GET /api/v1/folio/me': { status: 200, body: { role: 'reader' } },
+      'GET /api/v1/folio/plans/PA/V1': { status: 200, body: NO_PLAN },
+    });
+    renderWithProviders(<MilestoneView />, makeClient());
+    expect(await screen.findByText('V1 has no plan yet')).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((x) => x.textContent)).toEqual(['Plan']);
   });
 
   it('says when the milestone is not there', async () => {

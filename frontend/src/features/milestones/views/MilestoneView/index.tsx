@@ -8,23 +8,26 @@ import { ButtonLink } from '../../../../components/ui/Button';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
+import { useSuiteApps } from '../../../../hooks/useSuiteApps';
 import { formatDate } from '../../../../lib/format';
 import { can } from '../../../../lib/permissions';
 import { fetchMilestoneWaves, waveKeys, wavesView } from '../../../../services/api/milestoneWaves';
 import { ProjectHeader } from '../../../projects/components/ProjectHeader';
 import { useProject } from '../../../projects/hooks/useProject';
 import { LoadPanel } from '../../components/LoadPanel';
+import { MilestonePlan } from '../../components/MilestonePlan';
 import { WavesBoard } from '../../components/WavesBoard';
 import * as S from './style';
 
-/** One milestone: its figures, its tickets in waves and how long each one takes. */
+/** One milestone: its figures, its plan, its tickets in waves and how long each one takes. */
 export function MilestoneView() {
   const { t, i18n } = useTranslation();
   const { key, name } = useParams({ from: '/app/p/$key/milestones/$name' });
-  const { tab = 'waves' } = useSearch({ from: '/app/p/$key/milestones/$name' });
+  const { tab: open } = useSearch({ from: '/app/p/$key/milestones/$name' });
   const navigate = useNavigate();
   const projectKey = key.toUpperCase();
   const { data: project } = useProject(projectKey);
+  const apps = useSuiteApps();
   const plan = useQuery({
     queryKey: [...waveKeys.milestone(projectKey, name), i18n.language],
     queryFn: () => fetchMilestoneWaves(projectKey, name, i18n.language),
@@ -39,6 +42,9 @@ export function MilestoneView() {
       />
     );
   const { figures, waves, load } = wavesView(plan.data);
+  const hasDocs = apps.includes('folio');
+  // Its plan may come before its tickets.
+  const tab = open === 'plan' || !waves ? 'plan' : (open ?? 'waves');
   const milestone = project.milestones.find((m) => m.name === plan.data.milestone);
   return (
     <>
@@ -66,26 +72,37 @@ export function MilestoneView() {
       </S.Title>
       <BlockView block={figures} />
       <S.Body>
-        {waves && (
+        {(waves || hasDocs) && (
           <>
             <Tabs
               label={t('milestones.waves.tabs')}
               value={tab}
               tabs={[
-                { id: 'waves', label: t('milestones.waves.tab'), count: plan.data.waves.length },
-                { id: 'load', label: t('milestones.waves.load') },
+                ...(hasDocs ? [{ id: 'plan' as const, label: t('milestones.plan.tab') }] : []),
+                ...(waves
+                  ? [
+                      {
+                        id: 'waves' as const,
+                        label: t('milestones.waves.tab'),
+                        count: plan.data.waves.length,
+                      },
+                      { id: 'load' as const, label: t('milestones.waves.load') },
+                    ]
+                  : []),
               ]}
               onChange={(next) =>
                 void navigate({
                   to: '/p/$key/milestones/$name',
                   params: { key, name },
-                  search: next === 'load' ? { tab: next } : {},
+                  search: next === 'waves' ? {} : { tab: next },
                 })
               }
             />
-            {tab === 'load' ? (
-              <LoadPanel plan={plan.data} blocks={load} />
-            ) : (
+            {tab === 'plan' && hasDocs && (
+              <MilestonePlan project={projectKey} milestone={plan.data.milestone} />
+            )}
+            {tab === 'load' && <LoadPanel plan={plan.data} blocks={load} />}
+            {tab === 'waves' && waves && (
               <WavesBoard plan={plan.data} block={waves} canMove={can(project, 'ticket.edit')} />
             )}
           </>
