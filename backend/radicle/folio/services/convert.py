@@ -46,6 +46,15 @@ def _attrs(**values: object) -> str:
     return "{" + " ".join(parts) + "}" if parts else ""
 
 
+def _about(attrs: dict[str, Any]) -> dict[str, object]:
+    """What helps to find a visual: its description, tags and project (RAD-204)."""
+    return {
+        "description": attrs.get("description"),
+        "tags": ", ".join(attrs.get("tags") or []),
+        "project": attrs.get("project"),
+    }
+
+
 def _marked(text: str, marks: list[Node]) -> str:
     kinds = {m["type"]: m for m in marks}
     if "code" in kinds:
@@ -179,7 +188,9 @@ def block(node: Node, depth: int = 0) -> str:
     if kind == "image":
         src = attrs.get("src") or (f"asset:{attrs['assetId']}" if attrs.get("assetId") else "")
         caption = f' "{attrs["caption"]}"' if attrs.get("caption") else ""
-        extra = _attrs(size=attrs.get("size"), align=attrs.get("align"))
+        about = _about(attrs)
+        shown = {k: attrs.get(k) for k in ("size", "align", "kind")}
+        extra = _attrs(**shown, **about)
         return f"![{_escape(attrs.get('alt') or '')}]({src}{caption}){extra}"
     if kind == "file":
         return "::file" + _attrs(
@@ -194,22 +205,27 @@ def block(node: Node, depth: int = 0) -> str:
         )
     if kind == "visual":
         head = "visual" + _attrs(
-            format=attrs["format"], title=attrs.get("title"), description=attrs["description"]
+            format=attrs["format"],
+            title=attrs.get("title"),
+            kind=attrs.get("kind"),
+            **_about(attrs),
         )
         return _fenced(head, attrs["code"])
     if kind == "diagram":
-        return _fenced(attrs["language"] + _attrs(caption=attrs.get("caption")), attrs["source"])
+        head = attrs["language"] + _attrs(caption=attrs.get("caption"), **_about(attrs))
+        return _fenced(head, attrs["source"])
     if kind == "formula":
         return _fenced("math", attrs["latex"])
     if kind == "chart" and attrs.get("source") == "table":
-        return _fenced(
-            "chart" + _attrs(kind=attrs["kind"], title=attrs.get("title"), source="table"), ""
+        head = "chart" + _attrs(
+            kind=attrs["kind"], title=attrs.get("title"), source="table", **_about(attrs)
         )
+        return _fenced(head, "")
     if kind == "chart":
         rows = [[str(c) for c in row] for row in attrs["data"]]
         table = ["| " + " | ".join(rows[0]) + " |", "|" + "|".join(["---"] * len(rows[0])) + "|"]
         table += ["| " + " | ".join(r) + " |" for r in rows[1:]]
-        head = "chart" + _attrs(kind=attrs["kind"], title=attrs.get("title"))
+        head = "chart" + _attrs(kind=attrs["kind"], title=attrs.get("title"), **_about(attrs))
         return _fenced(head, "\n".join(table))
     if kind == "timeline":
         boxes = {"done": "[x] ", "in_progress": "[~] ", "planned": "[ ] "}
@@ -292,6 +308,10 @@ _LINES = (
 )
 
 
+def _tags(attrs: dict[str, Any]) -> str:
+    return " ".join(attrs.get("tags") or [])
+
+
 def _text_of(node: Node, out: list[str]) -> None:
     kind = node["type"]
     attrs = node.get("attrs") or {}
@@ -312,7 +332,8 @@ def _text_of(node: Node, out: list[str]) -> None:
     elif kind == "milestoneWaves":
         out.append(f"{attrs['project']} {attrs['milestone']}\n")
     elif kind == "image":
-        out.append(" ".join(v for v in (attrs.get("alt"), attrs.get("caption")) if v))
+        found = (attrs.get("alt"), attrs.get("caption"), _tags(attrs))
+        out.append(" ".join(v for v in found if v))
     elif kind in ("file", "video"):
         out.append(attrs.get("name") or attrs.get("caption") or "")
     elif kind == "embed":
@@ -322,14 +343,18 @@ def _text_of(node: Node, out: list[str]) -> None:
     elif kind == "comparisonSide" and attrs.get("title"):
         out.append(attrs["title"] + "\n")
     elif kind == "visual":
-        out.append(" ".join(v for v in (attrs.get("title"), attrs["description"]) if v) + "\n")
+        found = (attrs.get("title"), attrs["description"], _tags(attrs))
+        out.append(" ".join(v for v in found if v) + "\n")
     elif kind == "diagram":
-        out.append(" ".join(v for v in (attrs.get("caption"), attrs["source"]) if v) + "\n")
+        says = (attrs.get("caption"), attrs.get("description"), _tags(attrs), attrs["source"])
+        out.append(" ".join(v for v in says if v) + "\n")
     elif kind == "formula":
         out.append(attrs["latex"] + "\n")
     elif kind == "chart":
         rows = [" ".join(str(c) for c in row) for row in attrs.get("data") or []]
-        out.append("\n".join([attrs.get("title") or "", *rows]).strip() + "\n")
+        about = " ".join(v for v in (attrs.get("description"), _tags(attrs)) if v)
+        lines = [v for v in (attrs.get("title"), about) if v]
+        out.append("\n".join([*lines, *rows]) + "\n")
     elif kind == "timeline":
         keys = ("date", "title", "text")
         items = (" ".join(i[k] for k in keys if i.get(k)) for i in attrs["items"])
