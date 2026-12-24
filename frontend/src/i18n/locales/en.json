@@ -947,7 +947,18 @@
       "secret": "Secret"
     },
     "webhookOnce": "The secret shows only this once. If you lose it, create another one.",
-    "webhookDone": "I pasted them"
+    "webhookDone": "I pasted them",
+    "ticketNone": "No issues or PRs yet.",
+    "openIssue": "Open an issue on GitHub",
+    "linkExisting": "Link an existing one",
+    "linkToTicket": "Link an issue or PR to {{key}}",
+    "unlink": "Remove #{{number}} from the ticket",
+    "public": "{{repo}} is public: anyone on the internet will read this text.",
+    "issueTitle": "Title",
+    "issueBody": "Text",
+    "issueHint": "It is published in {{repo}} from {{login}}'s account.",
+    "publish": "Publish issue",
+    "openedToast": "Issue #{{number}} is open and linked."
   },
   "tagCatalog": {
     "title": "Tag catalog",

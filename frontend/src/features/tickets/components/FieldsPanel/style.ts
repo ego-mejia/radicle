@@ -8,7 +8,6 @@ export const Panel = styled.aside`
   background: ${({ theme }) => theme.color.surface};
   border: 1px solid ${({ theme }) => theme.color.border};
   border-radius: ${({ theme }) => theme.radius.lg};
-  align-self: start;
 `;
 
 export const ParentLink = styled.a`
