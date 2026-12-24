@@ -171,6 +171,10 @@ const helpRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/help',
   component: HelpView,
+  // tour: one someone made, to play on arrival (RAD-211).
+  validateSearch: (search: Record<string, unknown>): { tour?: string } => ({
+    tour: str(search.tour),
+  }),
 });
 
 const customViewsRoute = createRoute({
