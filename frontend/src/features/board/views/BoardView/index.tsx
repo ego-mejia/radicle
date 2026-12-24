@@ -34,6 +34,7 @@ import { TicketCard } from '../../components/TicketCard';
 import { FlashContext } from '../../hooks/flash';
 import { useBoardDrag } from '../../hooks/useBoardDrag';
 import { SprintBanner } from '../../../sprints/components/SprintBanner';
+import { TagTitlesContext } from '../../../../contexts/tagTitles';
 import * as S from './style';
 
 export function BoardView() {
@@ -125,6 +126,7 @@ export function BoardView() {
       <BoardFilters
         project={project}
         tags={fields?.values?.tags ?? []}
+        descriptions={fields?.values?.tag_descriptions}
         value={filters}
         onChange={setFilters}
       />
@@ -138,58 +140,62 @@ export function BoardView() {
           onDragCancel={dnd.cancel}
         >
           <FlashContext.Provider value={dnd.flash}>
-            {data.swimlane_by !== 'none' ? (
-              <BoardLanes
-                data={data}
-                columnState={dnd.columnState}
-                canDrag={canDrag}
-                onOpen={(ticketKey) => go({ t: ticketKey })}
-              />
-            ) : (
-              <S.Columns
-                style={{
-                  gridTemplateColumns: `repeat(${data.columns.length}, minmax(240px, 1fr))`,
-                }}
-              >
-                {data.columns.map((column) => {
-                  const category = columnCategory(data.board, data.board.columns[column.index]!);
-                  return (
-                    <BoardColumn
-                      key={column.index}
-                      dropId={`col:${column.index}`}
-                      index={column.index}
-                      name={column.name}
-                      category={category}
-                      tickets={column.tickets}
-                      count={column.count}
-                      wipLimit={column.wip_limit}
-                      overLimit={column.over_limit}
-                      state={dnd.columnState(column.index)}
-                      canDrag={canDrag}
-                      onOpen={(ticketKey) => go({ t: ticketKey })}
-                      fields={data.board.card_fields}
-                      footer={
-                        column.done_only && (
-                          <Link
-                            to="/p/$key/list"
-                            params={{ key: projectKey }}
-                            search={{
-                              q: `project = ${projectKey} AND category = done ORDER BY resolved DESC`,
-                            }}
-                          >
-                            {t('board.seeAllDone', { days: data.board.done_window_days })}
-                          </Link>
-                        )
-                      }
-                    />
-                  );
-                })}
-              </S.Columns>
-            )}
-            {/* No drop animation: it flew the card back to where the drag began. */}
-            <DragOverlay dropAnimation={null}>
-              {dnd.drag && <TicketCard ticket={dnd.drag} fields={data.board.card_fields} overlay />}
-            </DragOverlay>
+            <TagTitlesContext.Provider value={fields?.values?.tag_descriptions ?? {}}>
+              {data.swimlane_by !== 'none' ? (
+                <BoardLanes
+                  data={data}
+                  columnState={dnd.columnState}
+                  canDrag={canDrag}
+                  onOpen={(ticketKey) => go({ t: ticketKey })}
+                />
+              ) : (
+                <S.Columns
+                  style={{
+                    gridTemplateColumns: `repeat(${data.columns.length}, minmax(240px, 1fr))`,
+                  }}
+                >
+                  {data.columns.map((column) => {
+                    const category = columnCategory(data.board, data.board.columns[column.index]!);
+                    return (
+                      <BoardColumn
+                        key={column.index}
+                        dropId={`col:${column.index}`}
+                        index={column.index}
+                        name={column.name}
+                        category={category}
+                        tickets={column.tickets}
+                        count={column.count}
+                        wipLimit={column.wip_limit}
+                        overLimit={column.over_limit}
+                        state={dnd.columnState(column.index)}
+                        canDrag={canDrag}
+                        onOpen={(ticketKey) => go({ t: ticketKey })}
+                        fields={data.board.card_fields}
+                        footer={
+                          column.done_only && (
+                            <Link
+                              to="/p/$key/list"
+                              params={{ key: projectKey }}
+                              search={{
+                                q: `project = ${projectKey} AND category = done ORDER BY resolved DESC`,
+                              }}
+                            >
+                              {t('board.seeAllDone', { days: data.board.done_window_days })}
+                            </Link>
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </S.Columns>
+              )}
+              {/* No drop animation: it flew the card back to where the drag began. */}
+              <DragOverlay dropAnimation={null}>
+                {dnd.drag && (
+                  <TicketCard ticket={dnd.drag} fields={data.board.card_fields} overlay />
+                )}
+              </DragOverlay>
+            </TagTitlesContext.Provider>
           </FlashContext.Provider>
         </DndContext>
       )}

@@ -49,3 +49,34 @@ describe('suggest with custom fields', () => {
     ]);
   });
 });
+
+describe('suggest tags', () => {
+  const tagField = {
+    name: 'tag',
+    type: 'text',
+    operators: ['=', '!='],
+    supports_in: true,
+    supports_empty: false,
+    description: 'Also #tag',
+    values: [],
+  };
+  const tagged: SearchFields = {
+    ...META,
+    fields: [tagField],
+    values: {
+      ...META.values!,
+      tags: ['quick-fix', 'legacy'],
+      tag_descriptions: { 'quick-fix': 'Small fix' },
+    },
+  };
+
+  it('says what each catalog tag means, also after #', () => {
+    expect(suggest('tag = ', tagged).items.map((s) => [s.label, s.detail])).toEqual([
+      ['quick-fix', 'Small fix'],
+      ['legacy', undefined],
+    ]);
+    expect(suggest('area = Docs AND #qu', tagged).items).toEqual([
+      { label: '#quick-fix', insert: '#quick-fix ', detail: 'Small fix' },
+    ]);
+  });
+});
