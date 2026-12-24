@@ -1,6 +1,7 @@
 """Local embedding models for Docs search (RAD-203). The admin picks a model from the
 catalog; the worker downloads its files into the data dir and checks them, and from then on
-vectors are computed on this machine, offline. One model is active at a time."""
+vectors are computed on this machine, offline. Two more models run in the computer's own
+Ollama, once the admin turns it on (RAD-216). One model is active at a time."""
 
 import hashlib
 import logging
@@ -17,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from radicle.platform.config import get_settings
 from radicle.platform.db.models import EmbeddingModel, utcnow
 from radicle.platform.errors import Conflict, NotFound
-from radicle.platform.services import queue
+from radicle.platform.services import ollama, queue
 from radicle.platform.services.embedder import (
     CATALOG,
     DEFAULT_MODEL,
@@ -58,7 +59,11 @@ def spec_for(model_id: str) -> ModelSpec:
     return spec
 
 
-def embedder_for(spec: ModelSpec) -> Embedder:
+async def embedder_for(db: AsyncSession, spec: ModelSpec) -> Embedder | None:
+    """What runs the model, or None when it is one of Ollama's and Ollama is off."""
+    if spec.ollama:
+        config = await ollama.load(db)
+        return ollama.OllamaEmbedder(spec, config.url) if config.enabled else None
     if spec.id not in _loaded:
         _loaded[spec.id] = factory(spec, models_root() / spec.id)
     return _loaded[spec.id]
@@ -72,7 +77,7 @@ async def active(db: AsyncSession) -> Embedder | None:
         )
     )
     spec = CATALOG.get(model_id) if model_id else None
-    return embedder_for(spec) if spec else None
+    return await embedder_for(db, spec) if spec else None
 
 
 def _on_disk(spec: ModelSpec) -> int:
@@ -86,14 +91,19 @@ def _on_disk(spec: ModelSpec) -> int:
     return total
 
 
-async def status(db: AsyncSession) -> list[dict[str, Any]]:
+async def status(db: AsyncSession, library: ollama.Library | None = None) -> list[dict[str, Any]]:
     """Every model in the catalog with its state here. Download progress is read from the
-    files on disk, so the job never writes to the database while it downloads."""
+    files on disk, so the job never writes to the database while it downloads. `library` is
+    what Ollama has, when it is on."""
     rows = {r.model_id: r for r in await db.scalars(select(EmbeddingModel))}
     out = []
     for spec in CATALOG.values():
         row = rows.get(spec.id)
         state = row.state if row else "available"
+        if spec.ollama:
+            state = "available"
+            if library and not library.error:
+                state = "ready" if library.has(spec) else "missing"
         out.append(
             {
                 "id": spec.id,
@@ -104,6 +114,8 @@ async def status(db: AsyncSession) -> list[dict[str, Any]]:
                 "dims": spec.dims,
                 "size_bytes": spec.size,
                 "default": spec.id == DEFAULT_MODEL,
+                "runner": "ollama" if spec.ollama else "radicle",
+                "command": f"ollama pull {spec.ollama}" if spec.ollama else None,
                 "state": state,
                 "downloaded_bytes": spec.size if state == "ready" else _on_disk(spec),
                 "error": row.error if row else None,
@@ -129,6 +141,11 @@ def _busy(row: EmbeddingModel | None, spec: ModelSpec) -> bool:
 
 async def request_download(db: AsyncSession, model_id: str, user_id: uuid.UUID | None) -> None:
     spec = spec_for(model_id)
+    if spec.ollama:
+        raise Conflict(
+            f"Ollama keeps {spec.name}, not Radicle. Run `ollama pull {spec.ollama}` in a "
+            "terminal, then use it here."
+        )
     row = await db.get(EmbeddingModel, spec.id)
     if row and (row.state == "ready" or _busy(row, spec)):
         return
@@ -201,10 +218,42 @@ async def _switched(db: AsyncSession, model_id: str | None) -> None:
         await hook(db, model_id)
 
 
+async def _ollama_on(db: AsyncSession, spec: ModelSpec) -> ollama.Config:
+    config = await ollama.load(db)
+    if not config.enabled:
+        raise Conflict(
+            f"{spec.name} runs in Ollama, and Ollama is off here. An instance admin turns it on "
+            "in Admin, Search models."
+        )
+    return config
+
+
+async def use_ollama(db: AsyncSession, enabled: bool, url: str | None) -> None:
+    """Turn this computer's Ollama on or off as a place to run search models. Off, the model
+    it was running stops being used and search goes back to words."""
+    config = await ollama.save(db, enabled, url)
+    if config.enabled:
+        return
+    mine = [spec.id for spec in CATALOG.values() if spec.ollama]
+    rows = list(await db.scalars(select(EmbeddingModel).where(EmbeddingModel.model_id.in_(mine))))
+    was_active = any(row.active for row in rows)
+    for row in rows:
+        await db.delete(row)
+    await db.flush()
+    if was_active:
+        await _switched(db, None)
+
+
 async def activate(db: AsyncSession, model_id: str, user_id: uuid.UUID | None) -> None:
-    """Make a downloaded model the one Docs search uses; apps re-embed with it."""
+    """Make a downloaded model, or one Ollama has, the one Docs search uses; apps re-embed
+    with it."""
     spec = spec_for(model_id)
     row = await db.get(EmbeddingModel, spec.id)
+    if spec.ollama:
+        await ollama.require(spec, (await _ollama_on(db, spec)).url)
+        if row is None:
+            row = EmbeddingModel(model_id=spec.id, state="ready")
+            db.add(row)
     if row is None or row.state != "ready":
         raise Conflict(f"{spec.name} isn't downloaded yet. Download it first, then use it.")
     if row.active:
@@ -217,7 +266,8 @@ async def activate(db: AsyncSession, model_id: str, user_id: uuid.UUID | None) -
 
 
 async def remove(db: AsyncSession, model_id: str) -> None:
-    """Delete a model's files. Removing the active one turns local search off."""
+    """Delete a model's files, or stop using one of Ollama's, which keeps its own. Removing
+    the active one turns local search off."""
     spec = spec_for(model_id)
     row = await db.get(EmbeddingModel, spec.id)
     if _busy(row, spec):
@@ -233,13 +283,16 @@ async def remove(db: AsyncSession, model_id: str) -> None:
 
 
 async def downloaded(db: AsyncSession, model_id: str) -> Embedder:
-    """A downloaded model, active or not, to try it or to search with it while the next
-    one re-embeds."""
+    """A downloaded model or one of Ollama's, active or not, to try it or to search with it
+    while the next one re-embeds."""
     spec = spec_for(model_id)
+    if spec.ollama:
+        return ollama.OllamaEmbedder(spec, (await _ollama_on(db, spec)).url)
     row = await db.get(EmbeddingModel, spec.id)
-    if row is None or row.state != "ready":
+    found = await embedder_for(db, spec) if row and row.state == "ready" else None
+    if found is None:
         raise Conflict(f"{spec.name} isn't downloaded yet. Download it first, then test it.")
-    return embedder_for(spec)
+    return found
 
 
 async def similarity(db: AsyncSession, model_id: str, query: str, passage: str) -> float:

@@ -33,6 +33,7 @@ log = logging.getLogger("radicle.folio.rag")
 
 REINDEX_JOB = "folio_reindex_node"
 REEMBED_JOB = "folio_reembed"
+CATCH_UP_JOB = "folio_reembed_catch_up"
 BATCH = 64
 
 
@@ -237,8 +238,20 @@ async def reembed(db: AsyncSession, **_: Any) -> None:
 
 
 async def _model_switched(db: AsyncSession, model_id: str | None) -> None:
-    """Docs re-embed with the new search model, in the worker."""
-    await queue.enqueue(db, REEMBED_JOB, queueing_lock="folio-reembed")
+    """Docs re-embed with the new search model, in the worker, one run at a time."""
+    await queue.enqueue(db, REEMBED_JOB, queueing_lock="folio-reembed", lock="folio-reembed")
+
+
+@queue.handler(CATCH_UP_JOB)
+async def catch_up(db: AsyncSession, **_: Any) -> None:
+    """Docs published while the model couldn't answer (Ollama closed) get their vectors, and
+    a re-embedding that stopped halfway goes on."""
+    model = await vectors.current(db)
+    if model is None:
+        return
+    done, total = await _coverage(db, model)
+    if done < total:
+        await _model_switched(db, model)
 
 
 async def _coverage(db: AsyncSession, model_id: str) -> tuple[int, int]:

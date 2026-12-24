@@ -30,6 +30,7 @@ def test_periodic_jobs_are_scheduled() -> None:
         "audit_retention",
         "daily_snapshot",
         "folio_outdate",
+        "folio_reembed_catch_up",
         "folio_view_counts",
         "platform_automation_schedule",
         "platform_dispatch_events",
