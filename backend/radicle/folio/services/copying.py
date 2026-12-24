@@ -45,7 +45,7 @@ async def copy_node(
     copy = await nodes.create_node(
         db, user, space, kind=node.kind, title=node.title, parent_id=parent_id
     )
-    copy.icon, copy.cover_asset_id = node.icon, node.cover_asset_id
+    copy.icon, copy.cover_asset_id, copy.cover = node.icon, node.cover_asset_id, node.cover
     if node.kind != NodeKind.folder:
         content, metadata = await _content(db, node)
         db.add(FolioDraft(node_id=copy.id, content_json=content, metadata_=metadata))
