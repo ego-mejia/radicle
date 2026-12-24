@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Waypoints } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlockView } from '../../../../components/blocks/BlockView';
 import { Badge } from '../../../../components/ui/Badge';
+import { ButtonLink } from '../../../../components/ui/Button';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Tabs } from '../../../../components/ui/Tabs';
@@ -54,6 +55,14 @@ export function MilestoneView() {
         {milestone?.target_date && (
           <span>{t('milestones.target', { date: formatDate(milestone.target_date) })}</span>
         )}
+        <ButtonLink
+          size="sm"
+          to="/planning"
+          search={{ tab: 'canvas', m: `${projectKey}/${plan.data.milestone}` }}
+        >
+          <Waypoints aria-hidden />
+          {t('milestones.waves.canvas')}
+        </ButtonLink>
       </S.Title>
       <BlockView block={figures} />
       <S.Body>
