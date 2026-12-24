@@ -3943,6 +3943,10 @@
   },
   "skills": {
     "title": "Skills",
+    "tabs": {
+      "mine": "My skills",
+      "packs": "Packages"
+    },
     "notFound": "There is no skill with that name.",
     "lines_one": "{{count}} line",
     "lines_other": "{{count}} lines",
@@ -3975,7 +3979,7 @@
       "ask": "Run the tests of the skill {{slug}} v{{n}} with run_skill_test and send the result.",
       "copied": "Copied. Paste it in your Claude: it runs the cases and the result shows up here."
     },
-    "intro": "Packages an agent loads when it needs them",
+    "intro": "Instructions an agent loads when it needs them",
     "count_one": "{{count}} skill",
     "count_other": "{{count}} skills",
     "inUse_one": "{{count}} in use",
@@ -4021,6 +4025,18 @@
       }
     },
     "packs": {
+      "installed": "{{name}} is installed. Choose which agents load each skill.",
+      "isInstalled": "Installed",
+      "install": "Install",
+      "downloading": "Downloading from GitHub…",
+      "seeSkills": "See skills",
+      "off": "Arrives turned off",
+      "failed": "The packages could not be loaded.",
+      "note": "Each package comes from its GitHub repository, fixed at the version reviewed with {{reviewer}} on {{date}}. It is only downloaded when you install it.",
+      "whoLoadsIt": "Agents that load {{name}}",
+      "uninstallTitle": "Uninstall {{name}}?",
+      "uninstallMessage_one": "It deletes {{count}} skill with its versions, and agents stop loading it. You can install the package again later.",
+      "uninstallMessage_other": "It deletes {{count}} skills with their versions, and agents stop loading them. You can install the package again later.",
       "kind": {
         "code": "Coding",
         "plan": "Planning",

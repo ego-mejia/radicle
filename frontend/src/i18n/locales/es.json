@@ -3943,6 +3943,10 @@
   },
   "skills": {
     "title": "Skills",
+    "tabs": {
+      "mine": "Mis skills",
+      "packs": "Paquetes"
+    },
     "notFound": "No hay una skill con ese nombre.",
     "lines_one": "{{count}} línea",
     "lines_other": "{{count}} líneas",
@@ -3975,7 +3979,7 @@
       "ask": "Corre las pruebas de la skill {{slug}} v{{n}} con run_skill_test y manda el resultado.",
       "copied": "Copiado. Pégalo en tu Claude: corre los casos y el resultado aparece aquí."
     },
-    "intro": "Paquetes que un agente carga cuando los necesita",
+    "intro": "Instrucciones que un agente carga cuando las necesita",
     "count_one": "{{count}} skill",
     "count_other": "{{count}} skills",
     "inUse_one": "{{count}} en uso",
@@ -4021,6 +4025,18 @@
       }
     },
     "packs": {
+      "installed": "{{name}} está instalado. Elige qué agentes cargan cada skill.",
+      "isInstalled": "Instalado",
+      "install": "Instalar",
+      "downloading": "Descargando de GitHub…",
+      "seeSkills": "Ver skills",
+      "off": "Llega apagado",
+      "failed": "No se pudieron cargar los paquetes.",
+      "note": "Cada paquete viene de su repositorio en GitHub, fijo en la versión que se revisó con {{reviewer}} el {{date}}. Solo se descarga cuando lo instalas.",
+      "whoLoadsIt": "Agentes que cargan {{name}}",
+      "uninstallTitle": "¿Desinstalar {{name}}?",
+      "uninstallMessage_one": "Se borra {{count}} skill con sus versiones, y los agentes dejan de cargarla. Puedes volver a instalar el paquete después.",
+      "uninstallMessage_other": "Se borran {{count}} skills con sus versiones, y los agentes dejan de cargarlas. Puedes volver a instalar el paquete después.",
       "kind": {
         "code": "Programar",
         "plan": "Planear",
