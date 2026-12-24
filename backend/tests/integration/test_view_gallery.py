@@ -70,6 +70,7 @@ async def test_every_block_comes_with_the_projects_data(client: AsyncClient, wor
     assert data["waves"]["title"] == "PA · V1"
     assert data["confirm"]["action"] == "save_view"
     assert data["branches"]["bases"][0]["rows"][0]["key"] == "PA-6"
+    assert blocks["branches"]["tool"] == "list_branches"
 
     assert "V1" in blocks["waves"]["prompt"] and "PA-6" in blocks["stepper"]["prompt"]
     assert data["pipeline"]["title"] in blocks["pipeline"]["prompt"]

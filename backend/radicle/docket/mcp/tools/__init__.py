@@ -4,6 +4,7 @@ from mcp.server.mcpserver import MCPServer
 
 from radicle.docket.mcp.tools import (
     agents,
+    branches,
     bulk,
     bundles,
     context,
@@ -53,6 +54,7 @@ def register(server: MCPServer) -> None:
         flows,
         flow_runs,
         github,
+        branches,
         notebook,
         views,
         custom_tours,
