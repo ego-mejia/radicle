@@ -6392,6 +6392,11 @@ export interface components {
         /** AgentOut */
         AgentOut: {
             /**
+             * Builtin
+             * @description Comes with Radicle (ADR 0056): it only reads, comments and proposes
+             */
+            builtin: boolean;
+            /**
              * Color
              * @description Hex color of the agent's figure; null uses the default
              */
