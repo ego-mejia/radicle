@@ -3685,9 +3685,23 @@
     },
     "visuals": {
       "new": {
+        "file": "Choose a file",
+        "drop": "Drop an SVG, an image or an HTML file here, or paste its code.",
+        "code": "Or paste its code",
+        "unreadable": "Paste an SVG, HTML or a Mermaid diagram.",
+        "chart": "You will see the chart when it's saved.",
+        "title": "Title",
+        "missing_one": "{{count}} more character: say what it shows and what it is for.",
+        "missing_other": "{{count}} more characters: say what it shows and what it is for.",
+        "descriptionHint": "With this it can be found, like a document.",
+        "descriptionPlaceholder": "What it shows and what it is for",
         "noProject": "No project",
         "tags": "Tags",
-        "tagsPlaceholder": "docker, ports"
+        "tagsHint": "Separated by commas.",
+        "tagsPlaceholder": "docker, ports",
+        "rest": "The date and the author fill themselves in: today, {{name}}.",
+        "saved": "Saved. It can be found now, also from the chat.",
+        "sent": "Sent. It can be found once a Docs admin approves it."
       }
     },
     "sectionDocs": {
