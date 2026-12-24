@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Share2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui/Button';
@@ -16,6 +17,7 @@ import { MilestonesTab } from '../../components/MilestonesTab';
 import { ProjectPicker } from '../../components/ProjectPicker';
 import { Roadmap } from '../../components/Roadmap';
 import { SaveViewDialog } from '../../components/SaveViewDialog';
+import { ShareViewDialog } from '../../components/ShareViewDialog';
 import { SprintsTab } from '../../components/SprintsTab';
 import { TableTab } from '../../components/TableTab';
 import { useProjectsTable } from '../../hooks/useProjectsTable';
@@ -52,7 +54,7 @@ export function PlanningView() {
     enabled: available.length > 0 && tab !== 'table',
   });
   const table = useProjectsTable(selected, search.view, available.length > 0 && tab === 'table');
-  const [dialog, setDialog] = useState<'save' | 'rename' | null>(null);
+  const [dialog, setDialog] = useState<'save' | 'saveToShare' | 'rename' | 'share' | null>(null);
   const go = (next: Search) =>
     void navigate({ to: '/planning', search: { p: search.p, tab: search.tab, ...next } });
   const openView = (view: string | undefined) => go({ tab: 'table', view });
@@ -89,6 +91,17 @@ export function PlanningView() {
                 {t('planning.save.title')}
               </Button>
             )}
+            <Button
+              variant="primary"
+              onClick={() => {
+                // Sharing needs a name: without a view open, it is saved first.
+                if (!view) openView(undefined);
+                setDialog(view ? 'share' : 'saveToShare');
+              }}
+            >
+              <Share2 aria-hidden />
+              {t('planning.share.button')}
+            </Button>
           </S.Actions>
         }
       />
@@ -133,8 +146,12 @@ export function PlanningView() {
       ) : (
         <Roadmap milestones={plan.data.milestones} tones={tones} today={isoPlus(0)} />
       )}
-      {dialog && (
+      {dialog === 'share' && view && (
+        <ShareViewDialog view={view} onClose={() => setDialog(null)} />
+      )}
+      {dialog && dialog !== 'share' && (
         <SaveViewDialog
+          sharing={dialog === 'saveToShare'}
           view={dialog === 'rename' ? view : undefined}
           table={{
             projects: whole ? available : chosen,
@@ -143,7 +160,7 @@ export function PlanningView() {
             rows: typedRows(view),
           }}
           onSaved={(saved) => {
-            setDialog(null);
+            setDialog(dialog === 'saveToShare' ? 'share' : null);
             openView(saved.id);
           }}
           onClose={() => setDialog(null)}
