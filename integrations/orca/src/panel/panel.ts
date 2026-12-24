@@ -13,6 +13,7 @@ import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
 import { approvalsSection } from './approvals';
 import { addable, boardSection, openingBox, reorder, type Opening } from './board';
+import { branchesSection } from './branches';
 import { connectView, DEFAULT_ADDRESS, offlineView, opensInBrowser } from './connect';
 import { keep, restore, SECTIONS, type Section } from './state';
 import { ticketView } from './ticket';
@@ -109,6 +110,7 @@ function sectionBody(): Html {
       queries.read('milestone.waves', { project: m.project, name: m.name }),
     );
   }
+  if (section === 'branches') return branchesSection(queries.read('branches.list'));
   if (section === 'approvals') return approvalsSection(state, queries.read('approvals.list'));
   return ticketList(state, queries.read('tickets.list', { project, filter, text: text.trim() }));
 }
