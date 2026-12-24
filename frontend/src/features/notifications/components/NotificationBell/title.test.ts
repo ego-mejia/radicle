@@ -21,6 +21,9 @@ describe('notification titles', () => {
     expect(notificationTitle(reply, i18n.t)).toBe('@luis respondió en un hilo de «Guía»');
     const published = { ...base, type: 'page_published', params: { page: 'Deploy', version: '3' } };
     expect(notificationTitle(published, i18n.t)).toBe('Alguien publicó «Deploy» (v3)');
+    const flow = { app: 'docket', title: 'PA-7: Ship is yours', type: 'flow_step_ready' };
+    const ready = { ...flow, params: { page: 'PA-7 Pagos', stage: 'Ship', variant: 'ready' } };
+    expect(notificationTitle(ready, i18n.t)).toBe('PA-7 Pagos: Ship es tuya');
   });
 
   it('keeps the server title without params or a wording', () => {

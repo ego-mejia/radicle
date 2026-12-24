@@ -3491,6 +3491,18 @@
         "submission_pending": "{{actor}} sent '{{page}}' for approval",
         "task_assigned": "{{actor}} assigned you a task in '{{page}}'",
         "page_outdated": "'{{page}}' is outdated"
+      },
+      "docket": {
+        "flow_step_ready": {
+          "ready": "{{page}}: {{stage}} is yours",
+          "answered": "{{page}}: your question about {{stage}} was answered",
+          "unassigned": "{{page}}: no agent can take {{stage}}"
+        },
+        "flow_step_waiting": {
+          "review": "{{page}}: {{stage}} waits for your review",
+          "approval": "{{page}}: {{stage}} waits for your approval",
+          "asking": "{{page}}: an agent asks you about {{stage}}"
+        }
       }
     }
   },
@@ -3838,7 +3850,8 @@
     "kind": {
       "prompt": "Prompt",
       "skill": "Skill",
-      "docs": "Docs page"
+      "docs": "Docs page",
+      "flow": "Flow stage"
     },
     "noNote": "No note",
     "approve": "Approve",
@@ -3853,6 +3866,22 @@
     "done": {
       "approved": "Approved.",
       "rejected": "Rejected."
+    },
+    "flow": {
+      "title": "{{stage}} · {{ticket}}",
+      "waits": {
+        "review": "Flow stage to review",
+        "approval": "Flow stage to approve",
+        "asking": "Question from an agent"
+      },
+      "delivered": "What was delivered",
+      "question": "The question",
+      "outcome": "Way out it took: {{outcome}}",
+      "note": "Note for the agent (optional)",
+      "answer": "Your answer",
+      "send": "Send answer",
+      "answered": "Answered. The agent goes on.",
+      "open": "Open {{ticket}}"
     },
     "keys": "J and K move between items · A approves · C rejects"
   },
