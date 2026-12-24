@@ -217,7 +217,12 @@ function Editor({ template }: { template: TemplateDetail }) {
         )}
         {current === 'tags' && (
           <S.Panel>
-            <TagCatalogEditor rows={config.tag_catalog ?? []} />
+            <TagCatalogEditor
+              rows={config.tag_catalog ?? []}
+              own={config.tag_catalog ?? []}
+              onChange={(tag_catalog) => setConfig({ ...config, tag_catalog })}
+              editable={!readOnly}
+            />
           </S.Panel>
         )}
         {current === 'sync' && (

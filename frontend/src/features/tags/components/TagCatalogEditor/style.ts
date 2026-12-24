@@ -13,6 +13,10 @@ export const Bar = styled.div`
   gap: ${({ theme }) => theme.space.sm};
 `;
 
+export const Spacer = styled.span`
+  flex: 1;
+`;
+
 export const Help = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.color.textMuted};
