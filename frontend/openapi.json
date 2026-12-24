@@ -12493,6 +12493,18 @@
             "description": "The entry, already tidy",
             "title": "Text",
             "type": "string"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ticket key to link, e.g. PA-4",
+            "title": "Ticket"
           }
         },
         "required": [
@@ -12588,6 +12600,17 @@
             "title": "Text",
             "type": "string"
           },
+          "ticket": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteTicketOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null when none, or you can't see it"
+          },
           "updated_at": {
             "title": "Updated At",
             "type": "string"
@@ -12599,6 +12622,7 @@
           "due_date",
           "links",
           "tags",
+          "ticket",
           "branch",
           "source",
           "started_at",
@@ -12607,6 +12631,117 @@
           "updated_at"
         ],
         "title": "NoteOut",
+        "type": "object"
+      },
+      "NotePatch": {
+        "additionalProperties": false,
+        "description": "Only the fields you send change; null clears due_date, ticket or branch.",
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A new date postpones it",
+            "title": "Due Date"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ticket"
+          }
+        },
+        "title": "NotePatch",
+        "type": "object"
+      },
+      "NoteTicketOut": {
+        "properties": {
+          "category": {
+            "description": "todo, in_progress or done",
+            "title": "Category",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "category"
+        ],
+        "title": "NoteTicketOut",
         "type": "object"
       },
       "NotebookCounts": {
@@ -37755,6 +37890,40 @@
       }
     },
     "/api/v1/me/notebook/{entry_id}": {
+      "delete": {
+        "operationId": "delete_entry_api_v1_me_notebook__entry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Entry",
+        "tags": [
+          "notebook"
+        ]
+      },
       "get": {
         "operationId": "get_entry_api_v1_me_notebook__entry_id__get",
         "parameters": [
@@ -37792,6 +37961,146 @@
           }
         },
         "summary": "Get Entry",
+        "tags": [
+          "notebook"
+        ]
+      },
+      "patch": {
+        "description": "Edit an entry, or postpone it with a new due_date. Only the fields you send change.",
+        "operationId": "patch_entry_api_v1_me_notebook__entry_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/close": {
+      "post": {
+        "description": "Mark it validated: it moves to Closed with today's date.",
+        "operationId": "close_entry_api_v1_me_notebook__entry_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/reopen": {
+      "post": {
+        "description": "Back to Pending.",
+        "operationId": "reopen_entry_api_v1_me_notebook__entry_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reopen Entry",
         "tags": [
           "notebook"
         ]
