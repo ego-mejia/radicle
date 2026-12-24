@@ -7,7 +7,7 @@ Choosing one clears the other, and choosing nothing removes the cover."""
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,6 +30,16 @@ PRESETS: tuple[str, ...] = tuple(f"{kind}-{key}" for kind, keys in CATALOG.items
 Owner = FolioSpace | FolioNode
 
 
+class HasCover(Protocol):
+    """A space or a page, or what is read from one (a home card)."""
+
+    @property
+    def cover_asset_id(self) -> uuid.UUID | None: ...
+
+    @property
+    def cover(self) -> dict[str, Any] | None: ...
+
+
 @dataclass(frozen=True)
 class Choice:
     """At most one of them; none removes the cover."""
@@ -48,7 +58,7 @@ class Cover:
     photo: dict[str, Any] | None = None
 
 
-def view(owner: Owner) -> Cover | None:
+def view(owner: HasCover) -> Cover | None:
     if owner.cover_asset_id is not None:
         return Cover("image", asset_id=owner.cover_asset_id)
     saved = owner.cover or {}

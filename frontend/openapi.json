@@ -3197,6 +3197,16 @@
             ],
             "title": "Author Name"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -3305,6 +3315,7 @@
           "slug",
           "icon",
           "cover_asset_id",
+          "cover",
           "space",
           "space_name",
           "description",
@@ -3830,6 +3841,210 @@
           "count"
         ],
         "title": "Count",
+        "type": "object"
+      },
+      "CoverCreditOut": {
+        "description": "Unsplash's guidelines: name the photographer and Unsplash, each with its link.",
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_url": {
+            "description": "The photographer's profile on Unsplash",
+            "title": "Author Url",
+            "type": "string"
+          },
+          "photo_url": {
+            "description": "The photo's page on Unsplash",
+            "title": "Photo Url",
+            "type": "string"
+          },
+          "source_url": {
+            "description": "Unsplash itself",
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author",
+          "author_url",
+          "photo_url",
+          "source_url"
+        ],
+        "title": "CoverCreditOut",
+        "type": "object"
+      },
+      "CoverIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An image uploaded to this page, or to the space for its cover",
+            "title": "Asset Id"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A key from GET /folio/covers",
+            "title": "Preset"
+          },
+          "unsplash_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A photo id from GET /folio/covers/unsplash",
+            "title": "Unsplash Id"
+          }
+        },
+        "title": "CoverIn",
+        "type": "object"
+      },
+      "CoverOptionsOut": {
+        "properties": {
+          "presets": {
+            "description": "What `cover.preset` accepts",
+            "items": {
+              "$ref": "#/components/schemas/CoverPresetOut"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "unsplash": {
+            "description": "An instance admin turned Unsplash on",
+            "title": "Unsplash",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "presets",
+          "unsplash"
+        ],
+        "title": "CoverOptionsOut",
+        "type": "object"
+      },
+      "CoverOut": {
+        "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unsplash's average color, while the photo loads",
+            "title": "Color"
+          },
+          "credit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverCreditOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Show it with every Unsplash photo"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the Unsplash photo shows",
+            "title": "Description"
+          },
+          "kind": {
+            "enum": [
+              "preset",
+              "image",
+              "unsplash"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "preset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A catalog key, e.g. gradient-lime",
+            "title": "Preset"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The image to show: uploaded, or hotlinked from Unsplash (ADR 0060)",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "preset",
+          "url",
+          "color",
+          "description",
+          "credit"
+        ],
+        "title": "CoverOut",
+        "type": "object"
+      },
+      "CoverPresetOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "color",
+              "gradient",
+              "gallery"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind"
+        ],
+        "title": "CoverPresetOut",
         "type": "object"
       },
       "CustomFieldCreate": {
@@ -5913,6 +6128,16 @@
             ],
             "title": "Author Name"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -6030,6 +6255,7 @@
           "slug",
           "icon",
           "cover_asset_id",
+          "cover",
           "space",
           "space_name",
           "description",
@@ -11925,6 +12151,17 @@
             "description": "Published content (TipTap)",
             "title": "Content Json"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for none"
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -12067,6 +12304,7 @@
           "space",
           "parent_id",
           "cover_asset_id",
+          "cover",
           "published_at",
           "created_at",
           "updated_at",
@@ -12085,6 +12323,17 @@
       "NodePatch": {
         "additionalProperties": false,
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A preset or an image of this page; null removes it"
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -15337,6 +15586,16 @@
             "title": "Content Json",
             "type": "object"
           },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -15419,6 +15678,7 @@
           "icon",
           "parent_id",
           "cover_asset_id",
+          "cover",
           "published_at",
           "version",
           "metadata",
@@ -15430,6 +15690,16 @@
       },
       "PublicSpaceOut": {
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -15466,7 +15736,8 @@
           "name",
           "description",
           "icon",
-          "cover_asset_id"
+          "cover_asset_id",
+          "cover"
         ],
         "title": "PublicSpaceOut",
         "type": "object"
@@ -17723,6 +17994,17 @@
       },
       "SpaceOut": {
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown on the Start here card; null for none"
+          },
           "cover_asset_id": {
             "anyOf": [
               {
@@ -17803,6 +18085,7 @@
           "kind",
           "icon",
           "cover_asset_id",
+          "cover",
           "created_at",
           "permissions",
           "verify_days",
@@ -17903,6 +18186,17 @@
       "SpacePatch": {
         "additionalProperties": false,
         "properties": {
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CoverIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Space admins; null removes it"
+          },
           "description": {
             "anyOf": [
               {
@@ -22339,6 +22633,127 @@
         "title": "TypeChangeIn",
         "type": "object"
       },
+      "UnsplashPhotoOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_url": {
+            "title": "Author Url",
+            "type": "string"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send it as `cover.unsplash_id`",
+            "title": "Id",
+            "type": "string"
+          },
+          "thumb_url": {
+            "description": "Hotlinked from Unsplash, for the picker",
+            "title": "Thumb Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "thumb_url",
+          "color",
+          "author",
+          "author_url"
+        ],
+        "title": "UnsplashPhotoOut",
+        "type": "object"
+      },
+      "UnsplashResultsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UnsplashPhotoOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "UnsplashResultsOut",
+        "type": "object"
+      },
+      "UnsplashSettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "access_key": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Write only; an empty string turns it off",
+            "title": "Access Key"
+          },
+          "app_name": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Name"
+          }
+        },
+        "title": "UnsplashSettingsIn",
+        "type": "object"
+      },
+      "UnsplashSettingsOut": {
+        "properties": {
+          "app_name": {
+            "description": "The app's name on Unsplash, for the credit links",
+            "title": "App Name",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Docs can search Unsplash for covers",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "has_key": {
+            "description": "The key is stored encrypted and never shown",
+            "title": "Has Key",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "has_key",
+          "app_name"
+        ],
+        "title": "UnsplashSettingsOut",
+        "type": "object"
+      },
       "UserCreate": {
         "additionalProperties": false,
         "properties": {
@@ -24577,6 +24992,67 @@
         "summary": "Test Provider",
         "tags": [
           "sso"
+        ]
+      }
+    },
+    "/api/v1/admin/unsplash": {
+      "get": {
+        "operationId": "get_unsplash_api_v1_admin_unsplash_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Unsplash",
+        "tags": [
+          "integrations"
+        ]
+      },
+      "put": {
+        "description": "Save the access key of your app on unsplash.com/developers, or remove it.",
+        "operationId": "put_unsplash_api_v1_admin_unsplash_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsplashSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Unsplash",
+        "tags": [
+          "integrations"
         ]
       }
     },
@@ -29820,6 +30296,87 @@
           }
         },
         "summary": "Resolve Comment",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/covers": {
+      "get": {
+        "description": "The covers a space or a page can pick from the catalog.",
+        "operationId": "cover_options_api_v1_folio_covers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverOptionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Cover Options",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/covers/unsplash": {
+      "get": {
+        "description": "Landscape photos from Unsplash for a cover (Docs creators and admins). 409 while\nUnsplash is off.",
+        "operationId": "search_unsplash_api_v1_folio_covers_unsplash_get",
+        "parameters": [
+          {
+            "description": "What to look for, e.g. mountains",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "What to look for, e.g. mountains",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnsplashResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Unsplash",
         "tags": [
           "folio",
           "folio"

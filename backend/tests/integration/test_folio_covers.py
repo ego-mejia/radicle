@@ -178,3 +178,21 @@ async def test_a_private_space_image_stays_private(client: AsyncClient, team: Te
     image = await _upload(client, team, f"{API}/spaces/{mine['key']}/assets", "yo.png", png(12, 12))
     assert (await client.get(image["url"], headers=team.instance.headers)).status_code == 200
     assert (await client.get(image["url"], headers=team.member.headers)).status_code == 404
+
+
+async def test_home_cards_and_public_links_carry_the_cover(
+    client: AsyncClient, team: Team, page: dict
+) -> None:
+    i = team.instance.headers
+    await client.patch(
+        f"{API}/nodes/{page['id']}", headers=i, json={"cover": {"preset": "gallery-hills"}}
+    )
+    await client.patch(f"{API}/spaces/docs", headers=i, json={"cover": {"preset": "color-teal"}})
+    await publish(client, team, page["id"])
+    home = (await client.get(f"{API}/home", headers=team.member.headers)).json()
+    assert home["featured"]["cover"]["preset"] == "gallery-hills"
+    link = await client.post(f"{API}/public-links", headers=i, json={"node": page["id"]})
+    token = link.json()["url"].rsplit("/", 1)[1]
+    shown = (await client.get(f"{API}/pub/{token}")).json()
+    assert shown["page"]["cover"]["preset"] == "gallery-hills"
+    assert shown["space"]["cover"]["preset"] == "color-teal"
