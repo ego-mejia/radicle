@@ -789,7 +789,8 @@
         "flows": "Flows",
         "github": "GitHub",
         "notebook": "Notebook",
-        "views": "Views in the chat"
+        "views": "Views in the chat",
+        "help": "Tours in Help"
       }
     },
     "kinds": {
