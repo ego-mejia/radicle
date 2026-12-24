@@ -242,6 +242,7 @@ EXEMPT = {
     "/api/v1/me/notebook",
     "/api/v1/me/notebook/{entry_id}",
     "/api/v1/me/notebook/summary",
+    "/api/v1/me/notebook/{entry_id}/images/{image_id}",
     "/api/v1/users",
     "/api/v1/users/{handle}",
     "/api/v1/users/{handle}/tokens",
