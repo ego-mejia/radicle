@@ -642,6 +642,8 @@ READ_TOOLS = {
     "list_tour_targets": {},
     "search_visuals": {"q": "secreto"},
     "get_visual": {"id": "no.existe"},
+    # With a validated plan and its tickets: test_milestone_plans.py.
+    "get_milestone_plan": {"project": "PA", "milestone": "V1"},
     "get_page": {"id": "00000000-0000-0000-0000-000000000000"},
     "search_tickets": {"query": "project = PA"},
     "my_tickets": {},
