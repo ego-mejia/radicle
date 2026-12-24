@@ -170,6 +170,8 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/tickets/{key}/transitions": ["/tickets/PA-1/transitions"],
     "/api/v1/tickets/{key}/voters": ["/tickets/PA-1/voters"],
     "/api/v1/tickets/{key}/worklogs": ["/tickets/PA-1/worklogs"],
+    "/api/v1/tickets/{key}/flow-runs": ["/tickets/PA-1/flow-runs"],
+    "/api/v1/flow-approvals": ["/flow-approvals"],
     "/api/v1/attachments/{attachment_id}/content": [],  # 404 check below
     "/api/v1/boards/{board_id}": ["/boards/{main}"],
     "/api/v1/boards/{board_id}/backlog": ["/boards/{scrum}/backlog"],
@@ -419,6 +421,7 @@ async def test_nothing_leaks_through_get_routes(
         "/tickets/PA-2/history",
         "/tickets/PA-2/links",
         "/tickets/PA-2/attachments",
+        "/tickets/PA-2/flow-runs",
         f"/attachments/{world['attachment']}/content",
         "/folio/links?ticket=PA-2",
     ):
