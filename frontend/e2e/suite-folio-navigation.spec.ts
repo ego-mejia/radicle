@@ -1,30 +1,21 @@
-import type { Server } from 'node:http';
 import { expect, test, type Page } from '@playwright/test';
-// @ts-expect-error a plain .mjs helper, also runnable on its own with node
-import { startFakeAi } from './fixtures/fake-ai.mjs';
 
 /**
  * RAD-57, Folio's navigation: the suite switch stays put between Docket and Folio, the
  * fixed sidebar opens a space on its portada, and the sections (Specs, Architecture
  * decisions, Guides) filter and lead to pages whose path goes back. Manage opens the
  * space's admin mode, and Radi answers in Folio. Runs after suite.spec.ts on the same
- * instance (it signs in as its admin); the Radi test needs the fake model (see
- * suite-folio4-docket-ai.spec.ts).
+ * instance (it signs in as its admin).
  */
 test.describe.configure({ mode: 'serial' });
 
 const ADMIN = { email: 'fernando@example.com', password: 'e2e-password-1' };
-const FAKE_AI_PORT = 8791;
-const FAKE_AI =
-  process.env.RADICLE_E2E_FAKE_AI_URL ??
-  (process.env.CI ? '' : `http://host.docker.internal:${FAKE_AI_PORT}/v1`);
 const META = { owner: '@fernando', audiences: ['everyone'], language: 'es', labels: ['equipo'] };
 // A fresh space per run, so a rerun against the same instance starts clean.
 const RUN = Date.now().toString(36).slice(-5);
 const SPACE = { key: `nav${RUN}`, name: `Navegación ${RUN}` };
 
 let admin: Page;
-let fakeAi: Server | undefined;
 
 async function api<T = unknown>(method: string, url: string, body?: unknown, ok409 = false) {
   return admin.evaluate(
@@ -125,11 +116,6 @@ test.beforeAll(async ({ browser }) => {
   );
 });
 
-test.afterAll(async () => {
-  if (fakeAi) await api('PUT', '/admin/ai', { provider: 'none' });
-  fakeAi?.close();
-});
-
 test('the suite switch sits in the same place in Docket and Folio', async () => {
   const switcher = admin.getByRole('button', { name: /^Switch app/ });
   await admin.goto('/');
@@ -210,20 +196,12 @@ test('Manage opens the admin mode of the space', async () => {
   await expect(admin.getByRole('tab', { name: 'Permissions', selected: true })).toBeVisible();
 });
 
-test('Radi answers in Folio with the tools he used', async () => {
-  test.skip(!FAKE_AI, 'Set RADICLE_E2E_FAKE_AI_URL so Radicle can reach the fake model.');
-  fakeAi = await startFakeAi(FAKE_AI_PORT);
-  await api('PUT', '/admin/ai', {
-    provider: 'openai_compatible',
-    base_url: FAKE_AI,
-    chat_model: 'fake-docs-1',
-  });
+test('Radi answers in Folio from the usage guide', async () => {
   await admin.goto(`/folio/s/${SPACE.key}`);
   await admin.getByRole('button', { name: 'Ask Radi for help' }).click();
-  const chat = admin.getByRole('complementary', { name: 'Ask the docs' });
-  const ask = chat.getByLabel('Your question');
-  await ask.fill('¿Cómo levanto la tienda en local con docker?');
-  await ask.press('Enter');
-  await expect(chat.getByText('[1]').first()).toBeVisible({ timeout: 20_000 });
-  await expect(chat.getByLabel('What Radi did').first()).toContainText('search_docs');
+  const radi = admin.getByRole('dialog', { name: 'Radi, help with Radicle' });
+  await radi.getByLabel('Your question').fill('How do I create a project?');
+  await radi.getByLabel('Your question').press('Enter');
+  await expect(radi.getByText('Create a project').first()).toBeVisible();
+  await expect(radi.getByRole('button', { name: 'Show me' })).toBeVisible();
 });
