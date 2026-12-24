@@ -1044,3 +1044,12 @@ Del 21 de diciembre de 2026.
 
 - `uv run pytest tests/integration/test_flow_runs.py tests/integration/test_flow_run_events.py tests/integration/test_flow_runs_api.py tests/mcp/test_flow_run_tools.py tests/integration/test_restricted.py`.
 - En la app: publica un flujo en un proyecto, córrelo en un ticket con `start_flow` y entrega etapas con `finish_step`; la etapa con gate de persona aparece en Por aprobar y el panel Flujo del ticket muestra cada paso.
+
+## Radicle sin modelos de lenguaje (RAD-213)
+
+Del 23 de diciembre de 2026, con la ADR 0057.
+
+- **Se fue** todo lo que llamaba a un proveedor: Radi con LLM, el chat de Docs, la IA del editor, el proveedor de Admin con su llave y sus tablas (migración 0083).
+- **En su lugar,** cinco prompts del MCP de Docs para que tu Claude pregunte, resuma, reescriba, revise y arme el glosario (`docs/folio/preguntar.md`). `get_page` puede leer el borrador.
+- **Buscar por significado** usa solo el modelo local de RAD-203.
+- **Una prueba lo vigila:** `tests/unit/test_no_llm_clients.py` falla si alguien agrega un cliente o la dirección de un proveedor.
