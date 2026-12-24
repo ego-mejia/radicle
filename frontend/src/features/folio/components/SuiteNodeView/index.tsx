@@ -2,7 +2,7 @@ import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { incomplete } from '../../editor/schema';
+import { incomplete, undescribed } from '../../editor/schema';
 import { BlockPanel } from '../BlockPanel';
 import { BlockFields } from '../BlockPanel/components/BlockFields';
 import { type VisualAttrs, VisualFields } from '../BlockPanel/components/VisualFields';
@@ -82,6 +82,9 @@ export function SuiteNodeView({ node, selected, editor, getPos, updateAttributes
         ) : (
           <DocContent doc={{ type: 'doc', content: [json] }} />
         )}
+        {editor.isEditable && !missing && undescribed(json) ? (
+          <S.Nudge>{t('folio.editor.undescribed')}</S.Nudge>
+        ) : null}
       </S.Block>
       {panel}
     </NodeViewWrapper>
