@@ -641,6 +641,8 @@ READ_TOOLS = {
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
+    "list_flow_runs": {"project": "PA"},
+    "run_flow_now": {"flow": "nope", "project": "PA", "title": "Check it"},
     "list_view_blocks": {},
     "list_notes": {},
     "get_notebook_summary": {},
