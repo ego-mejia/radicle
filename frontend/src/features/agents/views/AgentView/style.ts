@@ -81,6 +81,10 @@ export const Builtin = styled.p`
   color: ${({ theme }) => theme.color.text} !important;
 `;
 
-export const Switch = styled.span`
+export const Actions = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.space.sm};
   padding-top: ${({ theme }) => theme.space.sm};
 `;

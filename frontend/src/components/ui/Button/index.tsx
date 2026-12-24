@@ -33,7 +33,8 @@ type AnchorProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   size?: Size;
 };
 
-const AnchorButton = forwardRef<HTMLAnchorElement, AnchorProps>(function AnchorButton(
+/** A plain link that looks like a button, e.g. a file to download. */
+export const AnchorButton = forwardRef<HTMLAnchorElement, AnchorProps>(function AnchorButton(
   { variant = 'secondary', size = 'md', ...rest },
   ref,
 ) {
