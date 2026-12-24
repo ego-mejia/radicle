@@ -13,7 +13,7 @@ El agente necesita rol `creator` en Folio y permiso `create` en el space donde v
 
 ## Prompts
 
-El servidor publica tres prompts del MCP. Cada uno es una receta que el agente sigue con las tools de Folio (y las de Docket en `/mcp` si las tiene).
+Para un agente que trabaja en un codebase, el servidor publica tres prompts del MCP (los cinco para preguntar, resumir, reescribir, revisar y armar el glosario están en [preguntar.md](preguntar.md)). Cada uno es una receta que el agente sigue con las tools de Folio (y las de Docket en `/mcp` si las tiene).
 
 | Prompt | Argumentos | Qué produce |
 | --- | --- | --- |

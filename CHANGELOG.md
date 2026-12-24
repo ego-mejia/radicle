@@ -25,6 +25,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - App de Mac (RAD-68, ADR 0048): `desktop/scripts/build-mac.sh` arma `Gumball Factory.app` y su `.dmg` con un shell de Tauri, el servidor congelado con PyInstaller y PostgreSQL 16 con pgvector incluido. Corre todo local, con los datos en `~/Library/Application Support/Gumball Factory/`, y la versión con Docker no cambia.
 - La UI de Gumball Factory queda decidida en la ADR 0047 y en `docs/gumball-factory/ui.md`.
 
+### Removed
+
+- Las funciones que llamaban a un modelo de lenguaje (RAD-213, ADR 0057): el proveedor de IA de Admin con su llave, Radi con LLM, el chat de Docs con sus preguntas sin respuesta, la IA del editor (resumir, reescribir y sugerir al publicar), la tool `ask_docs` y `/radicle ask`. Tu Claude hace lo mismo por MCP con cinco prompts nuevos en `/mcp/folio`: `ask_your_docs`, `summarize_page`, `rewrite_page`, `review_before_publishing` y `build_glossary`.
+- API: se van `/admin/ai`, `/admin/assistant`, `/folio/ai/*`, `/folio/chat/*` y `/folio/admin/chat/unanswered`, y los campos `mode`, `notice` y `autoplay` de Radi, `ai_enabled` de los spaces y `unanswered` de la analítica. Las variables `RADICLE_ASSISTANT_*` se ignoran.
+- La migración 0083 borra la llave guardada, las llamadas registradas y las conversaciones del chat. Volver atrás recrea las tablas vacías. Los vectores que hizo el proveedor se borran: elige un modelo local en Docs → Admin → Modelos para buscar para buscar por significado.
+
 ### Changed
 
 - Iniciar sesión acepta el usuario además del email.
