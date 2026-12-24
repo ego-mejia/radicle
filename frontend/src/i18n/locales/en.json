@@ -3999,7 +3999,13 @@
         "image": "Image",
         "chart": "Chart",
         "interactive": "Interactive"
-      }
+      },
+      "found": "I found these. Is it one of them?",
+      "told": "Your agent knows: you picked {{title}}.",
+      "toldNone": "Your agent knows: none of these.",
+      "say": "Tell your agent: {{message}}",
+      "mine": "It is this visual: “{{title}}” ({{id}}).",
+      "noneOf": "None of those visuals is the one I mean."
     },
     "names": {
       "tiles": "Figures",
