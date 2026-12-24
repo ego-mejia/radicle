@@ -96,6 +96,13 @@ export type Approval = {
 /** `note` travels only with a flow's stage; the other two have no place for it. */
 export type Decision = { target: DecisionTarget; approve: boolean; note: string };
 
+/** Orca opens the board's tab from a file of the workspace on screen. */
+export type Opened = {
+  state: 'opened' | 'asking' | 'nowhere' | 'remote';
+  /** Its name, to say where. */
+  workspace: string;
+};
+
 declare module 'orca' {
   interface PluginRequests {
     /** Who the saved token belongs to. */
@@ -112,5 +119,7 @@ declare module 'orca' {
     'milestone.waves': { input: { project: string; name: string }; output: Answer<Waves> };
     'approvals.list': { output: Answer<Approval[]> };
     'approvals.decide': { input: Decision; output: Answer<true> };
+    /** Opens the board's tab. Without a file to open it answers `asking`, unless it may create one. */
+    'board.open': { input: { create: boolean }; output: Answer<Opened> };
   }
 }

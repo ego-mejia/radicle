@@ -144,3 +144,33 @@ test('sends each decision where it goes', async () => {
     problem: { kind: 'refused', detail: 'Only instance admins can do this.' },
   });
 });
+
+test('the status bar counts what waits for a yes, in the language of the pages', async () => {
+  radicle = await fakeRadicle(ROUTES);
+  const connection = JSON.stringify({ url: radicle.url, token: 'rdc_good' });
+  const host = mockHost({
+    secrets: { connection },
+    storage: { locale: 'es' },
+    results: { 'statusBar.update': { ok: true } },
+  });
+  const worker = await mountWorker(main, { host });
+  const shown = async () => {
+    // It is written after the page has its answer.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return host.callsOf('statusBar.update').at(-1) as { visible: boolean; text: string };
+  };
+  assert.equal((await shown()).visible, false);
+  await worker.request('approvals.list');
+  assert.deepEqual(await shown(), {
+    id: 'approvals',
+    visible: true,
+    text: '5 por aprobar',
+    tooltip: 'Radicle: 5 por aprobar',
+  });
+  const said = String(await worker.command('approvals'));
+  assert.ok(said.startsWith('5 por aprobar: PA-3 · Revisión, Notas · v1'), said);
+
+  await worker.request('session.disconnect');
+  assert.equal((await shown()).visible, false);
+  assert.equal(await worker.command('approvals'), 'Nada espera tu aprobación');
+});
