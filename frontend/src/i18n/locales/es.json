@@ -3431,7 +3431,14 @@
       "use": "Cuándo usarlo",
       "avoid": "Cuándo no",
       "tokens": "Tokens",
-      "agents": "Para tus agentes"
+      "agents": "Para tus agentes",
+      "new": {
+        "title": "Nuevo elemento de UI",
+        "name": "Nombre",
+        "namePlaceholder": "Botón, Tarjeta, Campo de fecha…",
+        "descriptionHint": "Para qué sirve, en una o dos oraciones. La puedes escribir después.",
+        "next": "Se abre en el editor con sus secciones listas: vista previa, código, variantes, cuándo usarlo y tokens. Sale en el catálogo cuando lo publicas."
+      }
     },
     "sectionDocs": {
       "error": "No cargaron las páginas de esta sección",
