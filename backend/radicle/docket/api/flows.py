@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from radicle.docket.api.schemas.flows import (
+    FlowCopy,
     FlowCreate,
     FlowDetail,
     FlowDraft,
@@ -57,6 +58,28 @@ async def get_flow(
 ) -> FlowDetail:
     """The project's own flow, or else the global template with that slug."""
     return FlowDetail.build(await flows.get_flow(db, principal.user, slug, project))
+
+
+@router.post("/flows/{slug}/copy", response_model=FlowDetail, status_code=201)
+async def copy_flow(
+    slug: str, body: FlowCopy, principal: CurrentPrincipal, db: Db, project: ProjectKey = None
+) -> FlowDetail:
+    """The same steps as another flow: in a project, or as a template everyone can use (only
+    instance admins make those)."""
+    source = await flows.get_flow(db, principal.user, slug, project)
+    view = await flows.copy_flow(
+        db, principal.user, source, name=body.name, to=body.to, live=body.publish
+    )
+    audit.record(
+        db,
+        principal.user,
+        "flow.create",
+        target_type="flow",
+        target_id=view.flow.slug,
+        project_id=view.flow.project_id,
+        copy_of=slug,
+    )
+    return FlowDetail.build(view)
 
 
 @router.get("/flows/{slug}/versions/{number}", response_model=FlowVersionDetail)
