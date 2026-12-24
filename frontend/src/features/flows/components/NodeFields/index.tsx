@@ -1,4 +1,5 @@
 import { Plus, X } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Textarea } from '../../../../components/ui/Input';
 import type { Agent } from '../../../../services/api/agents';
@@ -18,6 +19,7 @@ type Props = {
 /** What a step says inside its node: who does it, with which skills and how. */
 export function NodeFields({ stage, agents, skills, readOnly, onPatch }: Props) {
   const { t } = useTranslation();
+  const instructions = useId();
   const working = agents.filter((a) => a.is_active || a.handle === stage.agent);
   const left = skills.filter((s) => !stage.skills.includes(s.slug));
   const pick = (a: Agent) =>
@@ -86,11 +88,11 @@ export function NodeFields({ stage, agents, skills, readOnly, onPatch }: Props) 
           <S.Empty>{t('flows.node.noSkills')}</S.Empty>
         )}
       </S.Skills>
-      <S.Label as="label" htmlFor={`do-${stage.key}`}>
+      <S.Label as="label" htmlFor={instructions}>
         {t('flows.node.instructions')}
       </S.Label>
       <Textarea
-        id={`do-${stage.key}`}
+        id={instructions}
         rows={4}
         maxLength={4000}
         value={stage.instructions}

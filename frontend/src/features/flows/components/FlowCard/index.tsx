@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Copy, Workflow } from 'lucide-react';
+import { Copy, Play, Workflow } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
@@ -8,13 +8,14 @@ import { relativeTime } from '../../../../lib/format';
 import type { Flow } from '../../../../services/api/flows';
 import { useCopyTargets } from '../../hooks/useCopyTargets';
 import { CopyFlow } from '../CopyFlow';
+import { UseFlow } from '../UseFlow';
 import * as S from './style';
 
 /** A flow in the list: the version tickets follow, a draft that waits to be published, and
- * a button to start another from it. */
+ * what you do most with it: use it with a ticket or start another from it. */
 export function FlowCard({ flow, project }: { flow: Flow; project?: string }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<'use' | 'copy' | null>(null);
   const targets = useCopyTargets();
   const draft = flow.latest?.status === 'draft' ? flow.latest.number : null;
   return (
@@ -42,21 +43,30 @@ export function FlowCard({ flow, project }: { flow: Flow; project?: string }) {
         {draft && <Badge>{t('flows.list.draft', { number: draft })}</Badge>}
         <small>{relativeTime(flow.updated_at)}</small>
       </S.Row>
-      {targets.length > 0 && (
+      {(flow.published_version != null || targets.length > 0) && (
         <S.Actions>
-          <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
-            <Copy aria-hidden />
-            {t('flows.copy.button')}
-          </Button>
+          {flow.published_version != null && (
+            <Button size="sm" onClick={() => setOpen('use')}>
+              <Play aria-hidden />
+              {t('flows.list.use')}
+            </Button>
+          )}
+          {targets.length > 0 && (
+            <Button size="sm" variant="ghost" onClick={() => setOpen('copy')}>
+              <Copy aria-hidden />
+              {t('flows.copy.button')}
+            </Button>
+          )}
         </S.Actions>
       )}
-      {open && (
+      {open === 'use' && <UseFlow flow={flow} project={project} onClose={() => setOpen(null)} />}
+      {open === 'copy' && (
         <CopyFlow
           flow={flow}
           project={project}
           targets={targets}
           template={false}
-          onClose={() => setOpen(false)}
+          onClose={() => setOpen(null)}
         />
       )}
     </S.Card>

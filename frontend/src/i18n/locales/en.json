@@ -4763,12 +4763,14 @@
       "agent": "Agent"
     },
     "try": {
-      "button": "Try it on a ticket",
-      "publishFirst": "Publish a version to try it.",
-      "title": "Try {{name}}",
+      "button": "Use with a ticket",
+      "publishFirst": "Publish a version to use it.",
+      "title": "Use {{name}}",
       "ticket": "Ticket",
       "start": "Start",
-      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
+      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP.",
+      "changes": "Only for this ticket",
+      "changed": "Changed"
     },
     "prompt": {
       "button": "Copy as prompt",
@@ -4829,6 +4831,7 @@
       "templatesHelp": "They work in any project. Copy one to change it.",
       "noTemplates": "There are no templates yet. The instance's admins create them.",
       "own": "Flows of {{project}}",
+      "use": "Use",
       "none": "{{project}} has no flows yet",
       "noneHelp": "Start with a ready-made one or from scratch.",
       "failed": "The flows could not be loaded.",
