@@ -4,9 +4,29 @@
   "id": "radicle",
   "name": "Radicle",
   "version": "0.2.0",
-  "description": "Your Radicle projects, tickets, waves and approvals beside your agents, plus a board for the views you keep.",
+  "description": "Your Radicle projects, tickets, waves, branches and approvals beside your agents, plus a board for the views you keep.",
   "license": "AGPL-3.0-only",
+  "repository": "https://github.com/ego-mejia/radicle",
+  "homepage": "https://github.com/ego-mejia/radicle/tree/main/integrations/orca",
   "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Radi, the seedling of Radicle, next to its panel in Orca with the waves of a milestone"
+  },
+  "screenshots": [
+    {
+      "path": "images/board.png",
+      "alt": "The board in a wide tab with waves, branches and load, and the Radicle panel beside it",
+      "caption": "A board for the views you keep",
+      "theme": "light"
+    },
+    {
+      "path": "images/sections.png",
+      "alt": "The panel showing the board, the branches of each ticket and the list of tickets",
+      "caption": "Waves, branches and tickets in the sidebar",
+      "theme": "dark"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.274"
   },
