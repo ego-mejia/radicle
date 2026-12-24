@@ -13656,6 +13656,61 @@
         "title": "OwnerIn",
         "type": "object"
       },
+      "PackChange": {
+        "properties": {
+          "action": {
+            "description": "new, changed or gone",
+            "title": "Action",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "action",
+          "files"
+        ],
+        "title": "PackChange",
+        "type": "object"
+      },
+      "PackChanges": {
+        "properties": {
+          "commit": {
+            "description": "Where the repository is now",
+            "title": "Commit",
+            "type": "string"
+          },
+          "since": {
+            "description": "The installed commit",
+            "title": "Since",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackChange"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "commit",
+          "since",
+          "skills"
+        ],
+        "title": "PackChanges",
+        "type": "object"
+      },
       "PackInstall": {
         "additionalProperties": false,
         "properties": {
@@ -13774,6 +13829,22 @@
           "found"
         ],
         "title": "PackSkillOut",
+        "type": "object"
+      },
+      "PackUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "description": "The commit whose changes you looked at",
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Commit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commit"
+        ],
+        "title": "PackUpdate",
         "type": "object"
       },
       "PageAnalyticsOut": {
@@ -44991,6 +45062,49 @@
         ]
       }
     },
+    "/api/v1/skill-packs/{pack_id}/changes": {
+      "get": {
+        "description": "Asks GitHub what the repository has now that the installed package doesn't.",
+        "operationId": "get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Pack Changes",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
     "/api/v1/skill-packs/{pack_id}/install": {
       "post": {
         "description": "Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are\napproved; what the review marks high arrives turned off.",
@@ -45039,6 +45153,59 @@
           }
         },
         "summary": "Install Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/update": {
+      "post": {
+        "description": "Sends the changes to To approve. Agents keep the approved versions until then.",
+        "operationId": "update_skill_pack_api_v1_skill_packs__pack_id__update_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Skill Pack",
         "tags": [
           "skills"
         ]

@@ -1,11 +1,13 @@
-"""Packages of skills (ADR 0066): everyone signed in sees them; an instance admin installs
-and removes them."""
+"""Packages of skills (ADR 0066): everyone signed in sees them; an instance admin installs,
+updates and removes them."""
 
 from fastapi import APIRouter
 
 from radicle.docket.api.schemas.skill_packs import (
+    PackChanges,
     PackInstall,
     PackRemoved,
+    PackUpdate,
     SkillPackDetail,
     SkillPackOut,
 )
@@ -44,6 +46,30 @@ async def install_skill_pack(
         skills=len(view.skills),
     )
     return SkillPackDetail.build(view)
+
+
+@router.get("/skill-packs/{pack_id}/changes", response_model=PackChanges)
+async def get_skill_pack_changes(pack_id: str, _: InstanceAdmin, db: Db) -> PackChanges:
+    """Asks GitHub what the repository has now that the installed package doesn't."""
+    return PackChanges.build(await skill_packs.changes(db, pack_id))
+
+
+@router.post("/skill-packs/{pack_id}/update", response_model=PackChanges)
+async def update_skill_pack(
+    pack_id: str, body: PackUpdate, admin: InstanceAdmin, db: Db
+) -> PackChanges:
+    """Sends the changes to To approve. Agents keep the approved versions until then."""
+    found = await skill_packs.update(db, admin, pack_id, body.commit)
+    audit.record(
+        db,
+        admin,
+        "skill_pack.update",
+        target_type="skill_pack",
+        target_id=pack_id,
+        commit=found.commit,
+        skills=len(found.skills),
+    )
+    return PackChanges.build(found)
 
 
 @router.delete("/skill-packs/{pack_id}", response_model=PackRemoved)
