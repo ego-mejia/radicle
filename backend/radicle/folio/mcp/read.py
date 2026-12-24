@@ -44,11 +44,15 @@ def register(server: MCPServer) -> None:
         doc_type: str | None = None,
         label: str | None = None,
         language: str | None = None,
-        limit: Annotated[int, Field(ge=1, le=50)] = 10,
+        project: Annotated[str | None, Field(description="A Docket project key, e.g. PA")] = None,
+        published_from: Annotated[str | None, Field(description="YYYY-MM-DD")] = None,
+        published_to: Annotated[str | None, Field(description="YYYY-MM-DD, inclusive")] = None,
+        limit: Annotated[int, Field(ge=1, le=50, description="How many (K) to return")] = 10,
     ) -> list[dict[str, Any]]:
-        """Search before writing: the docs you can see, best section first, with title,
-        description, section and link. Hybrid mixes meaning and words; without an AI
-        provider it searches the words."""
+        """Search before writing: the K docs you can see closest to the query, best section
+        first, with title, description, section, link and score. Hybrid mixes meaning and
+        words; meaning comes from the search model the admin downloaded, and without one
+        it searches the words."""
         params = {
             "q": query,
             "mode": mode,
@@ -56,11 +60,25 @@ def register(server: MCPServer) -> None:
             "doc_type": doc_type,
             "label": label,
             "language": language,
+            "project": project,
+            "from": published_from,
+            "to": published_to,
             "limit": limit,
         }
         async with api(ctx) as client:
             found = await client.call("GET", "/folio/search", params=params)
-        keep = ("node_id", "title", "description", "section", "url", "snippet", "space")
+        keep = (
+            "node_id",
+            "title",
+            "description",
+            "section",
+            "url",
+            "snippet",
+            "space",
+            "doc_type",
+            "score",
+            "matched_by",
+        )
         return [{k: h[k] for k in keep} for h in found["items"]]
 
     @server.tool()
