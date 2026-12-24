@@ -38,6 +38,13 @@ from radicle.docket.db.models.flow_runs import (
     FlowStepStatus,
 )
 from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
+from radicle.docket.db.models.github import (
+    GitHubConnection,
+    GitHubItem,
+    GitHubKind,
+    GitHubLink,
+    GitHubState,
+)
 from radicle.docket.db.models.inbox import (
     Captcha,
     InboxSettings,
@@ -137,6 +144,11 @@ __all__ = [
     "FlowStepStatus",
     "FlowVersion",
     "FlowVersionStatus",
+    "GitHubConnection",
+    "GitHubItem",
+    "GitHubKind",
+    "GitHubLink",
+    "GitHubState",
     "Group",
     "GroupMember",
     "InboxSettings",
