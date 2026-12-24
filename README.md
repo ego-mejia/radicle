@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-191%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-196%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -117,6 +117,7 @@ Radi answers questions about using Radicle and shows you where things are.
 
 - Radi answers from the built-in usage guide (English and Spanish) and offers a ready-made tour for the main topics: click **Show me** and a white cursor with a green glow moves to each button, opens pages and dialogs, highlights each field and explains it. It never clicks **Create**, **Save** or **Add** for you; it only points at them.
 - **Help**, at the bottom of the left menu, shows what Radicle does: a card per feature that says what it is and how it is used. **Ask Radi for help** starts its tour, and the ones you finish stay marked.
+- **Tours of your own.** Say in **Help** what you want to learn or teach and paste the prompt in your Claude: it writes the steps over MCP and Radi plays them on the real screen. A tour is yours until you let everyone see it, and it travels to another Radicle as a `.radicle` file.
 - Radi calls no language model, and neither does the rest of Radicle: there is no key to paste. To ask about your own tickets and docs, connect Claude or any MCP client (see [Folio's MCP](#15-folio-your-teams-docs)); it reads them with your permissions.
 - After each answer Radi shows the suggested questions again, so you can keep asking.
 
@@ -393,7 +394,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 **Views made for you.** Ask your Claude for what you want to see, like "my progress this week: what we closed, who did it and what is late", and it puts the view together with Radicle's own blocks: figures, bars, a line, a ranking, a table, tickets, waves or a note. Switch between week and month in the chat, add or take out blocks, and save it. It stays in **Views**, always with the day's data, and "show me my progress" brings it back. Share it with people or a whole project (each one sees it with the tickets they can see), paste it in a Docs page, or take it to another Radicle as a `.radicle` file without your data ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
 
 <details>
-<summary><b>All 136 tools</b></summary>
+<summary><b>All 141 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
@@ -410,6 +411,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 | GitHub | `list_github_items`, `link_github_item`, `unlink_github_item`, `open_github_issue` |
 | Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
 | Views | `list_view_blocks`, `compose_view`, `save_view`, `update_view`, `show_view`, `list_views`, `share_view` |
+| Tours in Help | `list_tour_targets`, `create_tour`, `list_tours`, `update_tour`, `delete_tour` |
 
 Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents follow the same permission matrix and security levels as people, and can be limited to some of these tools. `GET /api/v1/mcp/tools` lists them with their group and whether they only read.
 
