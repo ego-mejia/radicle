@@ -94,6 +94,19 @@ def test_server_env_points_everything_at_this_mac(tmp_path: Path) -> None:
     assert env["RADICLE_SECRET_KEY"] == "k"
 
 
+def test_days_start_at_this_macs_midnight(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RADICLE_TIMEZONE", raising=False)
+    link = tmp_path / "localtime"
+    link.symlink_to("/var/db/timezone/zoneinfo/America/Mexico_City")
+    assert launcher.system_timezone(link) == "America/Mexico_City"
+    odd = tmp_path / "odd"
+    odd.symlink_to("/somewhere/zoneinfo/Mars/Olympus")
+    assert launcher.system_timezone(odd) == "UTC"
+    assert launcher.system_timezone(tmp_path / "missing") == "UTC"
+    monkeypatch.setenv("RADICLE_TIMEZONE", "Europe/Madrid")
+    assert launcher.system_timezone(link) == "Europe/Madrid"
+
+
 def test_worker_runs_the_same_program(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(launcher.sys, "frozen", True, raising=False)
     assert launcher.worker_command()[1:] == ["worker"]

@@ -11329,6 +11329,18 @@
             },
             "title": "Projects",
             "type": "array"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name; null means the instance's time zone",
+            "title": "Timezone"
           }
         },
         "required": [
@@ -11341,6 +11353,7 @@
           "auth_source",
           "created_at",
           "mcp_tools",
+          "timezone",
           "projects",
           "has_password",
           "desktop"
@@ -11383,6 +11396,19 @@
               }
             ],
             "title": "New Password"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA name, such as America/Mexico_City. The web app keeps it up to date",
+            "title": "Timezone"
           }
         },
         "title": "MePatch",
