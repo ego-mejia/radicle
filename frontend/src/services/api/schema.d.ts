@@ -5930,6 +5930,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/view-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List View Blocks
+         * @description The blocks views and Docs pages are made of, each with its JSON Schema and an example.
+         *     Send a block only as data that passes its schema; there is no HTML or code.
+         */
+        get: operations["list_view_blocks_api_v1_view_blocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks": {
         parameters: {
             query?: never;
@@ -14157,6 +14178,42 @@ export interface components {
             restored_from: number | null;
             /** Title */
             title: string;
+        };
+        /** ViewBlockOut */
+        ViewBlockOut: {
+            /** Description */
+            description: string;
+            /**
+             * Example
+             * @description Data that passes the schema
+             */
+            example: {
+                [key: string]: unknown;
+            };
+            /**
+             * Group
+             * @description numbers, charts, lists, flows or actions
+             */
+            group: string;
+            /**
+             * Id
+             * @description tiles, bars, line, barlist, table, list, timeline, ...
+             */
+            id: string;
+            /**
+             * Schema
+             * @description JSON Schema of its data
+             */
+            schema: {
+                [key: string]: unknown;
+            };
+        };
+        /** ViewBlocksOut */
+        ViewBlocksOut: {
+            /** Groups */
+            groups: string[];
+            /** Items */
+            items: components["schemas"]["ViewBlockOut"][];
         };
         /** ViewIn */
         ViewIn: {
@@ -27235,6 +27292,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Version"];
+                };
+            };
+        };
+    };
+    list_view_blocks_api_v1_view_blocks_get: {
+        parameters: {
+            query?: {
+                /** @description Only this group */
+                group?: string | null;
+                /** @description Only this block */
+                block?: string | null;
+                /** @description Language of the examples */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewBlocksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

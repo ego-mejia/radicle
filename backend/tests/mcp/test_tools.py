@@ -83,6 +83,7 @@ TOOLS = {
     "update_flow",
     "publish_flow_version",
     "flow_workflow",
+    "list_view_blocks",
 }
 
 

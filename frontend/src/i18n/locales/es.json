@@ -599,7 +599,8 @@
         "inbox": "Buzón",
         "agents": "Agentes y prompts",
         "skills": "Skills",
-        "flows": "Flujos"
+        "flows": "Flujos",
+        "views": "Vistas en el chat"
       }
     },
     "kinds": {

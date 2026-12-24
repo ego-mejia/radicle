@@ -21828,6 +21828,69 @@
         "title": "VersionOut",
         "type": "object"
       },
+      "ViewBlockOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "example": {
+            "additionalProperties": true,
+            "description": "Data that passes the schema",
+            "title": "Example",
+            "type": "object"
+          },
+          "group": {
+            "description": "numbers, charts, lists, flows or actions",
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "description": "tiles, bars, line, barlist, table, list, timeline, ...",
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of its data",
+            "title": "Schema",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "description",
+          "schema",
+          "example"
+        ],
+        "title": "ViewBlockOut",
+        "type": "object"
+      },
+      "ViewBlocksOut": {
+        "properties": {
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ViewBlockOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups",
+          "items"
+        ],
+        "title": "ViewBlocksOut",
+        "type": "object"
+      },
       "ViewIn": {
         "additionalProperties": false,
         "properties": {
@@ -42671,6 +42734,92 @@
         "summary": "Version",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/view-blocks": {
+      "get": {
+        "description": "The blocks views and Docs pages are made of, each with its JSON Schema and an example.\nSend a block only as data that passes its schema; there is no HTML or code.",
+        "operationId": "list_view_blocks_api_v1_view_blocks_get",
+        "parameters": [
+          {
+            "description": "Only this group",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this group",
+              "title": "Group"
+            }
+          },
+          {
+            "description": "Only this block",
+            "in": "query",
+            "name": "block",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this block",
+              "title": "Block"
+            }
+          },
+          {
+            "description": "Language of the examples",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of the examples",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewBlocksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List View Blocks",
+        "tags": [
+          "view-blocks"
         ]
       }
     },
