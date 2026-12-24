@@ -852,7 +852,18 @@
     "notAToken": "That doesn't look like a GitHub token. It starts with github_pat_ and has no spaces.",
     "connect": "Connect",
     "connecting": "Reading the repo…",
+    "connected": "Connected",
+    "withProblem": "Has a problem",
     "connectedToast": "{{repo}} is connected.",
+    "whose": "with {{login}}'s token",
+    "read": "read {{when}}",
+    "readNow": "Read now",
+    "changeToken": "Change token",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect {{repo}}?",
+    "disconnectText": "Radicle deletes the token, the issues and PRs it brought and their links with tickets. Nothing changes on GitHub: if you don't use that token any more, delete it there too.",
+    "broad": "This token opens every repo of {{login}}. One that only opens this repo is safer: change it with the steps in Change token.",
+    "triesAgain": "Radicle tries again every two minutes.",
     "problems": {
       "github_token": "GitHub no longer accepts the token: it expired, was deleted or is incomplete. Create another one and change it.",
       "github_access": "The token can't read this repo. Check that the repo exists, that the token includes it and that it has the permissions in the steps.",
@@ -863,7 +874,16 @@
       "github_no_issues": "The repo has its issues turned off on GitHub.",
       "github_failed": "GitHub answered with an error.",
       "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
-    }
+    },
+    "webhookTitle": "GitHub webhook",
+    "webhookHelp": "Paste both values on GitHub. Set <0>Content type</0> to application/json, and choose the events <1>Issues</1>, <2>Pull requests</2> and <3>Pushes</3>.",
+    "webhookOpen": "Open the repo's webhooks",
+    "webhook": {
+      "url": "Payload URL",
+      "secret": "Secret"
+    },
+    "webhookOnce": "The secret shows only this once. If you lose it, create another one.",
+    "webhookDone": "I pasted them"
   },
   "tagCatalog": {
     "title": "Tag catalog",
