@@ -1201,6 +1201,23 @@ Del 24 de diciembre de 2026, con la ADR 0069 y la maqueta S.
 - `uv run pytest -k "estimate or calibration"` y `pnpm vitest run Estimate WorkTab CreateTicketModal ApprovalsView`.
 - En la app: Agentes › Rayo › prender, agregarlo a un proyecto en Ajustes › Miembros y crear un ticket con estimado.
 
+## Lupa, el agente de patrones de bugs (RAD-191)
+
+Del 24 de diciembre de 2026, con la ADR 0070 y la maqueta S.
+
+- **Bugs y arreglos** de un proyecto con lo que dice por qué pasó cada uno: `list_fixes`. Los tickets con nivel de seguridad no salen.
+- **Reglas del equipo**: páginas de Docs de tipo `rule`, con la regla, el porqué, cómo revisarla y los tickets donde pasó. Salen en Guías.
+- **Por aprobar** enseña cada regla por partes, con **Publicar la regla** y **Rechazar**.
+- **La página de Lupa** enseña lo que se repite en un proyecto, cuántas veces y su regla. **Copiar para CLAUDE.md** copia las publicadas.
+- **Agente** `lupa`: su prompt, la skill `bug-patterns`, su tarea de los viernes y sus casos de prueba. Llega apagado.
+- **MCP**: `list_fixes`, y en el de Docs `list_rules` y `save_rule`.
+- Probado en local con 17 bugs reales de un proyecto: salieron dos patrones, con dos casos cada uno.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "rule or fixes"` y `pnpm vitest run RulesWork RuleText SubmissionReview WorkTab`.
+- En la app: Agentes › Lupa › prender, agregarla a un proyecto y a un espacio de Docs, y pedirle a tu Claude, con su token, que haga la revisión de la semana.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
