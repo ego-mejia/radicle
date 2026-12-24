@@ -446,6 +446,9 @@ class FolioChunk(Base):
     text: Mapped[str] = mapped_column(Text)
     token_count: Mapped[int] = mapped_column(BigInteger)
     metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB)
+    # Set when the entry is a visual of the page and not a section (RAD-204): its key, kind,
+    # tags and the block to draw. Searching docs leaves these out.
+    visual: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     embedding: Mapped[Any] = mapped_column(Vector(), nullable=True)
     embedding_dims: Mapped[int | None] = mapped_column(BigInteger)
     # Which model made the vector: a local model id, or "provider:<model>" (RAD-203).
