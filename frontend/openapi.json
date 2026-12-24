@@ -3345,6 +3345,41 @@
         "title": "CardOut",
         "type": "object"
       },
+      "CategoryCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "CategoryCount",
+        "type": "object"
+      },
       "CategoryCounts": {
         "properties": {
           "done": {
@@ -25551,6 +25586,54 @@
         "title": "TypeChangeIn",
         "type": "object"
       },
+      "UiCatalogOut": {
+        "properties": {
+          "categories": {
+            "description": "Before filtering by category",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UiElementOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "categories"
+        ],
+        "title": "UiCatalogOut",
+        "type": "object"
+      },
+      "UiCodeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "code"
+        ],
+        "title": "UiCodeOut",
+        "type": "object"
+      },
       "UiElementDraftOut": {
         "properties": {
           "missing": {
@@ -25746,6 +25829,141 @@
         "title": "UiElementIn",
         "type": "object"
       },
+      "UiElementOut": {
+        "properties": {
+          "avoid": {
+            "description": "When not to",
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "items": {
+              "$ref": "#/components/schemas/UiCodeOut"
+            },
+            "title": "Code",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rest of the page (TipTap)",
+            "title": "Notes"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UiPreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "states": {
+            "description": "What the preview draws besides its normal state",
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "tokens": {
+            "items": {
+              "$ref": "#/components/schemas/UiTokenOut"
+            },
+            "title": "Tokens",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use": {
+            "description": "When to use it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Use",
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node",
+          "space",
+          "category",
+          "description",
+          "language",
+          "version",
+          "updated_at",
+          "preview",
+          "states",
+          "code",
+          "variants",
+          "use",
+          "avoid",
+          "tokens",
+          "notes"
+        ],
+        "title": "UiElementOut",
+        "type": "object"
+      },
       "UiElementPatch": {
         "additionalProperties": false,
         "description": "The sections to change; what is left out stays as it was written.",
@@ -25923,6 +26141,57 @@
           }
         },
         "title": "UiElementPatch",
+        "type": "object"
+      },
+      "UiPreviewOut": {
+        "properties": {
+          "code": {
+            "description": "Shown in the Visual block's sandbox, in light and dark",
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "svg",
+              "html"
+            ],
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "code",
+          "description"
+        ],
+        "title": "UiPreviewOut",
+        "type": "object"
+      },
+      "UiTokenOut": {
+        "properties": {
+          "dark": {
+            "title": "Dark",
+            "type": "string"
+          },
+          "light": {
+            "title": "Light",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "light",
+          "dark"
+        ],
+        "title": "UiTokenOut",
         "type": "object"
       },
       "UnsplashPhotoOut": {
@@ -39814,6 +40083,167 @@
           }
         },
         "summary": "Query Tickets",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/ui-elements": {
+      "get": {
+        "description": "The published UI elements you can read, with their preview, code and when to use them.",
+        "operationId": "list_ui_elements_api_v1_folio_ui_elements_get",
+        "parameters": [
+          {
+            "description": "Space key; all you can read if not",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key; all you can read if not",
+              "title": "Space"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "actions",
+                    "containers",
+                    "forms",
+                    "data",
+                    "messages",
+                    "navigation",
+                    "tokens"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "const": "other",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "description": "In its name, uses or tokens",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In its name, uses or tokens",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Ui Elements",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/ui-elements/{ref}": {
+      "get": {
+        "description": "One element, by its name (`button`) or its page id.",
+        "operationId": "get_ui_element_api_v1_folio_ui_elements__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Space"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiElementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ui Element",
         "tags": [
           "folio",
           "folio"

@@ -372,6 +372,9 @@ EXEMPT = {
     "/api/v1/folio/page-list",
     "/api/v1/folio/spaces/{key}/specs",
     "/api/v1/folio/spaces/{key}/decisions",
+    # Pages of type ui-element, a restricted one too: test_folio_ui_elements.py.
+    "/api/v1/folio/ui-elements",
+    "/api/v1/folio/ui-elements/{ref}",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",

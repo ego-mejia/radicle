@@ -1,17 +1,23 @@
-"""Writing UI elements without the editor (RAD-193, ADR 0068)."""
+"""The catalog of UI elements (RAD-193, ADR 0068): the published `ui-element` pages a person
+can see, what an agent reads before it writes a screen, and writing one without the editor."""
 
+import uuid
+from collections import Counter
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import (
     FolioDraft,
     FolioNode,
     FolioSpace,
+    FolioVersion,
     NodeKind,
 )
 from radicle.folio.services import (
+    access,
     catalogs,
     drafts,
     nodes,
@@ -19,6 +25,7 @@ from radicle.folio.services import (
     ui_element_doc,
     visuals,
 )
+from radicle.folio.services.build_spec import fold
 from radicle.folio.services.metadata import UI_CATEGORIES as CATEGORIES
 from radicle.folio.services.metadata import MetadataIncomplete, validate_metadata
 from radicle.folio.services.ui_element_doc import (
@@ -31,7 +38,114 @@ from radicle.folio.services.ui_element_doc import (
     parse,
 )
 from radicle.platform.db.models import User, UserKind
-from radicle.platform.errors import ValidationFailed
+from radicle.platform.errors import Conflict, NotFound, ValidationFailed
+
+MAX_ELEMENTS = 500
+OTHER = "other"  # elements without a category
+
+
+@dataclass(frozen=True)
+class Entry:
+    """A published element, with what the page says of it."""
+
+    node: FolioNode
+    space: str
+    version: int
+    metadata: dict[str, Any]
+    element: Element
+
+    @property
+    def category(self) -> str:
+        return category_of(self.metadata)
+
+
+@dataclass(frozen=True)
+class Catalog:
+    items: list[Entry]
+    total: int
+    categories: list[tuple[str, int]]  # before filtering by category, in their order
+
+
+def category_of(metadata: dict[str, Any]) -> str:
+    found = metadata.get("ui_category")
+    return str(found) if found in CATEGORIES else OTHER
+
+
+async def _published(
+    db: AsyncSession, user: User, space: str | None, node_id: uuid.UUID | None = None
+) -> list[Entry]:
+    query = (
+        select(FolioNode, FolioSpace.key, FolioVersion)
+        .join(FolioVersion, FolioVersion.id == FolioNode.published_version_id)
+        .join(FolioSpace, FolioSpace.id == FolioNode.space_id)
+        .where(
+            FolioVersion.metadata_["doc_type"].astext == DOC_TYPE,
+            FolioNode.archived_at.is_(None),
+            await access.node_filter(db, user),
+        )
+        .order_by(FolioNode.title, FolioNode.id)
+        .limit(MAX_ELEMENTS)
+    )
+    if space:
+        query = query.where(FolioSpace.key == space)
+    if node_id:
+        query = query.where(FolioNode.id == node_id)
+    return [
+        Entry(node, key, v.number, dict(v.metadata_), parse(v.content_json))
+        for node, key, v in (await db.execute(query)).all()
+    ]
+
+
+def _says(entry: Entry, words: list[str]) -> bool:
+    e = entry.element
+    about = [entry.node.title, str(entry.metadata.get("description", "")), entry.category]
+    text = fold(" ".join([*about, *e.variants, *e.use, *(t.name for t in e.tokens)]))
+    return all(w in text for w in words)
+
+
+async def catalog(
+    db: AsyncSession,
+    user: User,
+    *,
+    space: str | None = None,
+    category: str | None = None,
+    q: str | None = None,
+) -> Catalog:
+    """The elements the person can see, by category and name."""
+    found = await _published(db, user, space)
+    if q and q.strip():
+        words = fold(q).split()
+        found = [e for e in found if _says(e, words)]
+    order = [*CATEGORIES, OTHER]
+    count = Counter(e.category for e in found)
+    shown = [e for e in found if category in (None, e.category)]
+    shown.sort(key=lambda e: (order.index(e.category), fold(e.node.title)))
+    return Catalog(shown, len(shown), [(c, count[c]) for c in order if count[c]])
+
+
+async def get(db: AsyncSession, user: User, ref: str, space: str | None = None) -> Entry:
+    """One element by its name or its page id."""
+    try:
+        node_id = uuid.UUID(ref)
+    except ValueError:
+        node_id = None
+    found = await _published(db, user, space, node_id)
+    if node_id is None:
+        slug = nodes.slugify(ref)
+        found = [e for e in found if nodes.slugify(e.node.title) == slug]
+    if not found:
+        raise NotFound(
+            f"There is no published UI element '{ref}'. List them with GET /folio/ui-elements "
+            "(get_ui_catalog over MCP).",
+            code="ui_element_not_found",
+        )
+    if len(found) > 1:
+        spaces = ", ".join(sorted({e.space for e in found}))
+        raise Conflict(
+            f"There is more than one '{ref}', in {spaces}. Say the space, or use the page's id.",
+            code="ui_element_repeated",
+        )
+    return found[0]
 
 
 @dataclass(frozen=True)
