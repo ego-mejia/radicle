@@ -122,6 +122,11 @@ describe('SkillsView', () => {
       within(card).getByText('The best code is the code you never write.'),
     ).toBeInTheDocument();
 
+    await userEvent.click(within(card).getByRole('button', { name: 'See an example' }));
+    const dialog = screen.getByRole('dialog', { name: 'Ponytail, with an example' });
+    expect(within(dialog).getByText('<input type="date" name="date">')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
     await userEvent.click(within(card).getByRole('button', { name: 'Install' }));
     expect(await screen.findByText(/Ponytail is installed/)).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(true);

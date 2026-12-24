@@ -23,3 +23,18 @@ export function kindsOf(skills: PackSkill[]): { kind: Kind; count: number }[] {
 export function inLanguage(text: Record<string, string> | null | undefined, language = 'en') {
   return text?.[language.slice(0, 2)] ?? text?.en ?? '';
 }
+
+/** The skill each package shows in its example, and whether its answer is code or a tree. */
+export const SAMPLES: Record<string, { skill: string; look?: 'code' | 'phone' }> = {
+  mattpocock: { skill: 'grill-me' },
+  gstack: { skill: 'careful' },
+  superpowers: { skill: 'systematic-debugging' },
+  ponytail: { skill: 'ponytail', look: 'code' },
+  'i-have-adhd': { skill: 'i-have-adhd' },
+  nuwa: { skill: 'nuwa' },
+  'book-to-skill': { skill: 'book-to-skill', look: 'code' },
+  'icm-architect': { skill: 'icm-architect', look: 'code' },
+  skillspector: { skill: 'skill-inspector' },
+  bughunter: { skill: 'hunt-idor' },
+  'ego-mejia': { skill: 'visual-check', look: 'phone' },
+};
