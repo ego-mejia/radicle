@@ -14810,6 +14810,164 @@
         "title": "PermissionsPut",
         "type": "object"
       },
+      "PersonOut": {
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PlanRowOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed in the view, else the last end among its open milestones",
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Milestone"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed in the view, else the first start among its open milestones",
+            "title": "Start"
+          },
+          "state": {
+            "description": "The worst of its open milestones",
+            "enum": [
+              "on_track",
+              "at_risk",
+              "no_forecast",
+              "done",
+              "no_milestones"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tickets": {
+            "description": "Tickets of its open milestones that you can see",
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "typed": {
+            "description": "Which dates someone typed",
+            "items": {
+              "enum": [
+                "start",
+                "end"
+              ],
+              "type": "string"
+            },
+            "title": "Typed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_key",
+          "project_name",
+          "lead",
+          "start",
+          "end",
+          "typed",
+          "tickets",
+          "done",
+          "percent",
+          "state",
+          "next_milestone",
+          "next_date"
+        ],
+        "title": "PlanRowOut",
+        "type": "object"
+      },
+      "PlanTableOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "PlanTableOut",
+        "type": "object"
+      },
       "PlanningMilestone": {
         "properties": {
           "done": {
@@ -39491,6 +39649,58 @@
           }
         },
         "summary": "Get Planning",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/table": {
+      "get": {
+        "description": "One row per project with its dates, progress, state and next milestone, before saving\nit as a view. Projects you cannot see never show.",
+        "operationId": "get_table_api_v1_planning_table_get",
+        "parameters": [
+          {
+            "description": "Comma-separated project keys, like RAD,VG; default: all yours",
+            "in": "query",
+            "name": "projects",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated project keys, like RAD,VG; default: all yours",
+              "title": "Projects"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanTableOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Table",
         "tags": [
           "planning"
         ]
