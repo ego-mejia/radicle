@@ -98,14 +98,14 @@ describe('FolioSearchView', () => {
     );
   });
 
-  it('explains when semantic search has no AI provider', async () => {
+  it('explains when semantic search has no search model', async () => {
     stub(() => ({
       status: 422,
-      body: { status: 422, detail: 'Semantic search needs an AI provider.', errors: [] },
+      body: { status: 422, detail: 'Semantic search needs a search model.', errors: [] },
     }));
     renderWithProviders(<FolioSearchView />);
     await userEvent.type(await screen.findByRole('searchbox'), 'x');
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
-    expect(await screen.findByText('Semantic search needs an AI provider.')).toBeInTheDocument();
+    expect(await screen.findByText('Semantic search needs a search model.')).toBeInTheDocument();
   });
 });

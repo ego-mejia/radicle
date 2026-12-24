@@ -1,8 +1,6 @@
-"""Searching Folio (Folio 1.6): text, semantic and hybrid, filters, and visibility."""
+"""Searching Folio by its words (Folio 1.6): snippets, filters and visibility. Search by
+meaning is in test_folio_local_search.py."""
 
-import json
-
-import httpx
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -50,7 +48,7 @@ async def test_acceptance_the_right_guide_at_the_right_section(
     first = r.json()["items"][0]
     assert first["node_id"] == docs["guide"] and first["section"] == ["Conecta un agente"]
     assert first["url"].endswith("#conecta-un-agente") and "**" in first["snippet"]
-    assert first["matched_by"] == ["text"]  # no AI provider: hybrid falls back to text
+    assert first["matched_by"] == ["text"]  # no search model: hybrid falls back to text
 
 
 async def test_a_title_that_is_also_a_heading_lands_on_the_section(
@@ -123,74 +121,13 @@ async def test_filters(client: AsyncClient, team: Team, docs: dict) -> None:
     assert await ids(language="en") == []
 
 
-async def test_semantic_and_hybrid_with_a_provider(
-    client: AsyncClient, db: AsyncSession, team: Team, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def vector(text: str) -> list[float]:
-        return [1.0, 0.0] if "despliegue" in text.lower() or "subir" in text.lower() else [0.0, 1.0]
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        inputs = json.loads(request.content)["input"]
-        inputs = [inputs] if isinstance(inputs, str) else inputs
-        return httpx.Response(
-            200, json={"data": [{"index": n, "embedding": vector(t)} for n, t in enumerate(inputs)]}
-        )
-
-    from radicle.platform.services import ai
-
-    monkeypatch.setattr(ai, "transport", httpx.MockTransport(handler))
-    await client.put(
-        "/api/v1/admin/ai",
-        headers=team.instance.headers,
-        json={"provider": "openai", "embedding_model": "m", "api_key": "k"},
-    )
-    await client.post(
-        f"{API}/spaces", headers=team.instance.headers, json={"key": "docs", "name": "Docs"}
-    )
-    await _page(client, team, "Conecta un agente", GUIDE)
-    deploy = await _page(client, team, "Guía de deploy", DEPLOY)
-    await run_jobs(db)
-
-    r = await client.get(
-        f"{API}/search",
-        params={"q": "subir a producción", "mode": "semantic"},
-        headers=team.member.headers,
-    )
-    assert r.json()["items"][0]["node_id"] == deploy
-    assert r.json()["items"][0]["matched_by"] == ["semantic"]
-    r = await client.get(
-        f"{API}/search", params={"q": "despliegue docker"}, headers=team.member.headers
-    )
-    top = r.json()["items"][0]
-    assert top["node_id"] == deploy and sorted(top["matched_by"]) == ["semantic", "text"]
-
-
-async def test_hybrid_survives_a_provider_that_fails(
-    client: AsyncClient, team: Team, docs: dict, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from radicle.platform.services import ai
-
-    await client.put(
-        "/api/v1/admin/ai",
-        headers=team.instance.headers,
-        json={"provider": "openai", "embedding_model": "m", "api_key": "k"},
-    )
-    monkeypatch.setattr(ai, "transport", httpx.MockTransport(lambda r: httpx.Response(500)))
-    params = {"q": "conecta agente"}
-    r = await client.get(f"{API}/search", params=params, headers=team.member.headers)
-    assert r.status_code == 200 and r.json()["items"][0]["matched_by"] == ["text"]
-    params["mode"] = "semantic"
-    r = await client.get(f"{API}/search", params=params, headers=team.member.headers)
-    assert r.status_code >= 400 and "500" in r.json()["detail"]
-
-
-async def test_semantic_without_a_provider_says_how(
+async def test_semantic_without_a_model_says_how(
     client: AsyncClient, team: Team, docs: dict
 ) -> None:
     r = await client.get(
         f"{API}/search", params={"q": "x", "mode": "semantic"}, headers=team.member.headers
     )
-    assert r.status_code == 422 and "AI provider" in r.json()["detail"]
+    assert r.status_code == 422 and "Search models" in r.json()["detail"]
     r = await client.get(f"{API}/search", params={"q": ""}, headers=team.member.headers)
     assert r.status_code == 422
 
