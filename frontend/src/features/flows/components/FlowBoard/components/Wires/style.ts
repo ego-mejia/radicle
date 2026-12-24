@@ -16,7 +16,7 @@ export const Arrow = styled.marker.attrs({ markerWidth: 8, markerHeight: 8 })`
   }
 `;
 
-export const Line = styled.g<{ $selected: boolean; $loop: boolean }>`
+export const Line = styled.g<{ $selected: boolean; $loop: boolean; $passed: boolean }>`
   path {
     fill: none;
   }
@@ -29,8 +29,9 @@ export const Line = styled.g<{ $selected: boolean; $loop: boolean }>`
   }
 
   .line {
-    stroke: ${({ theme, $selected }) => ($selected ? theme.color.text : theme.color.textMuted)};
-    stroke-width: ${({ $selected }) => ($selected ? 2.5 : 1.75)};
+    stroke: ${({ theme, $selected, $passed }) =>
+      $selected ? theme.color.text : $passed ? theme.color.green : theme.color.textMuted};
+    stroke-width: ${({ $selected, $passed }) => ($selected || $passed ? 2.5 : 1.75)};
     stroke-dasharray: ${({ $loop }) => ($loop ? '6 5' : 'none')};
     marker-end: url(#flow-arrow);
   }
