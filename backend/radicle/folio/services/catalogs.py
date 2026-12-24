@@ -41,6 +41,12 @@ async def active_keys(db: AsyncSession, catalog: Catalog) -> list[str]:
     return [e.key for e in await entries(db, catalog)]
 
 
+async def default_audience(db: AsyncSession) -> str:
+    """Who a page is for when nobody said."""
+    keys = await active_keys(db, "audiences")
+    return "everyone" if "everyone" in keys or not keys else keys[0]
+
+
 async def _admin(db: AsyncSession, user: User) -> None:
     (await authz.authorize(db, user, "folio", "folio.admin")).raise_if_denied()
 
