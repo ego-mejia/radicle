@@ -88,6 +88,35 @@ class AreaPatch(Input):
     archived: bool | None = None
 
 
+class RepoOut(Output):
+    name: str
+    url: str
+    default_branch: str
+    local_path: str | None
+    note: str = Field(description="What lives in this repo, in a line or two")
+    reads: list[str] = Field(description="Files an agent reads first, relative to the root")
+    position: int
+
+
+class RepoCreate(Input):
+    name: str
+    url: str = Field(description="https://github.com/owner/repo or git@github.com:owner/repo.git")
+    default_branch: str = "main"
+    local_path: str | None = Field(default=None, description="Absolute path, like ~/code/app")
+    note: str = Field(default="", max_length=2000)
+    reads: list[str] = Field(default_factory=list, max_length=20)
+
+
+class RepoPatch(Input):
+    name: str | None = None
+    url: str | None = None
+    default_branch: str | None = None
+    local_path: str | None = Field(default=None, description="null clears it")
+    note: str | None = Field(default=None, max_length=2000)
+    reads: list[str] | None = Field(default=None, max_length=20)
+    position: int | None = None
+
+
 class MilestoneOut(Output):
     name: str
     description_md: str

@@ -4453,6 +4453,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/repos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Repos */
+        get: operations["list_repos_api_v1_projects__key__repos_get"];
+        put?: never;
+        /** Add Repo */
+        post: operations["add_repo_api_v1_projects__key__repos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Repo
+         * @description Unlinks the repo from the project. The repo itself is not touched.
+         */
+        delete: operations["remove_repo_api_v1_projects__key__repos__name__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Repo
+         * @description Only the fields you send change; `local_path: null` clears it.
+         */
+        patch: operations["patch_repo_api_v1_projects__key__repos__name__patch"];
+        trace?: never;
+    };
     "/api/v1/projects/{key}/save-as-template": {
         parameters: {
             query?: never;
@@ -10579,6 +10621,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[RepoOut] */
+        Page_RepoOut_: {
+            /** Items */
+            items: components["schemas"]["RepoOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[ScreenOut] */
         Page_ScreenOut_: {
             /** Items */
@@ -11395,6 +11444,76 @@ export interface components {
          * @enum {string}
          */
         RemainingMode: "auto" | "manual";
+        /** RepoCreate */
+        RepoCreate: {
+            /**
+             * Default Branch
+             * @default main
+             */
+            default_branch?: string;
+            /**
+             * Local Path
+             * @description Absolute path, like ~/code/app
+             */
+            local_path?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /** Reads */
+            reads?: string[];
+            /**
+             * Url
+             * @description https://github.com/owner/repo or git@github.com:owner/repo.git
+             */
+            url: string;
+        };
+        /** RepoOut */
+        RepoOut: {
+            /** Default Branch */
+            default_branch: string;
+            /** Local Path */
+            local_path: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @description What lives in this repo, in a line or two
+             */
+            note: string;
+            /** Position */
+            position: number;
+            /**
+             * Reads
+             * @description Files an agent reads first, relative to the root
+             */
+            reads: string[];
+            /** Url */
+            url: string;
+        };
+        /** RepoPatch */
+        RepoPatch: {
+            /** Default Branch */
+            default_branch?: string | null;
+            /**
+             * Local Path
+             * @description null clears it
+             */
+            local_path?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Position */
+            position?: number | null;
+            /** Reads */
+            reads?: string[] | null;
+            /** Url */
+            url?: string | null;
+        };
         /** ReportItem */
         ReportItem: {
             /** Committed Hours */
@@ -23623,6 +23742,138 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_repos_api_v1_projects__key__repos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RepoOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_repo_api_v1_projects__key__repos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepoCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_repo_api_v1_projects__key__repos__name__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_repo_api_v1_projects__key__repos__name__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RepoPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepoOut"];
                 };
             };
             /** @description Validation Error */

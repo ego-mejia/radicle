@@ -173,6 +173,35 @@ class Milestone(Base):
     )
 
 
+class ProjectRepo(Base):
+    """A repo linked to a project: where its code lives, for the agents that work on it.
+    Only metadata: Radicle never stores credentials here nor calls the host."""
+
+    __tablename__ = "project_repos"
+    __table_args__ = (
+        Index("uq_project_repos_project_name", "project_id", func.lower("name"), unique=True),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(Text)
+    url: Mapped[str] = mapped_column(Text)
+    default_branch: Mapped[str] = mapped_column(Text, default="main", server_default="main")
+    local_path: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # Files an agent reads first, relative to the repo root (CLAUDE.md, docs/...).
+    reads: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default="{}")
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now(), onupdate=utcnow
+    )
+
+
 class Status(Base):
     __tablename__ = "statuses"
     __table_args__ = (
