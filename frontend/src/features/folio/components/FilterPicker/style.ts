@@ -95,7 +95,7 @@ export const Box = styled.span<{ $on: boolean }>`
   svg {
     width: 11px;
     height: 11px;
-    color: ${({ theme }) => theme.color.bg};
+    color: ${({ theme }) => theme.color.onAccent};
   }
 `;
 

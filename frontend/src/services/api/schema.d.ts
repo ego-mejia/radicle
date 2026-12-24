@@ -86,6 +86,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/embeddings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Models */
+        get: operations["list_models_api_v1_admin_embeddings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Model
+         * @description Delete its files. Deleting the active model turns semantic search off.
+         */
+        delete: operations["delete_model_api_v1_admin_embeddings__model_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Model
+         * @description Docs search embeds with this model from now on; documents are re-embedded.
+         */
+        post: operations["activate_model_api_v1_admin_embeddings__model_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download Model
+         * @description The worker downloads the files and checks them; poll the list for progress.
+         */
+        post: operations["download_model_api_v1_admin_embeddings__model_id__download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Model
+         * @description Embed two phrases on this machine and say how close they are.
+         */
+        post: operations["try_model_api_v1_admin_embeddings__model_id__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/plugins": {
         parameters: {
             query?: never;
@@ -315,6 +412,48 @@ export interface paths {
          * @description Remove a case and its results. Instance admins only.
          */
         delete: operations["delete_eval_case_api_v1_agents__handle__eval_cases__case_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agent Folder
+         * @description The agent as an ICM folder: prompt, approved skills, permissions, tasks and evals.
+         *
+         *     Claude, Codex or any MCP client opens it to work as the agent; Radicle never runs it.
+         */
+        get: operations["get_agent_folder_api_v1_agents__handle__folder_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/folder.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Agent Folder
+         * @description The same folder as a zip whose entries sit under `<handle>/`.
+         */
+        get: operations["download_agent_folder_api_v1_agents__handle__folder_zip_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1040,6 +1179,129 @@ export interface paths {
          * @description Only the owner. To change someone else's filter, save a copy.
          */
         patch: operations["patch_filter_api_v1_filters__filter_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flows
+         * @description The project's flows and the templates it has not overridden, by name.
+         */
+        get: operations["list_flows_api_v1_flows_get"];
+        put?: never;
+        /**
+         * Create Flow
+         * @description A new flow as draft v1. With project and based_on, the project's copy of a template.
+         */
+        post: operations["create_flow_api_v1_flows_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow
+         * @description The project's own flow, or else the global template with that slug.
+         */
+        get: operations["get_flow_api_v1_flows__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Flow Draft
+         * @description Save a draft: the newest version if it is a draft, else a new one.
+         */
+        post: operations["save_flow_draft_api_v1_flows__slug__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Flow Version */
+        get: operations["get_flow_version_api_v1_flows__slug__versions__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/versions/{number}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Flow Version
+         * @description Publish a draft; tickets follow it from now on. A person who is a project admin
+         *     (or an instance admin, for a template) publishes.
+         */
+        post: operations["publish_flow_version_api_v1_flows__slug__versions__number__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Workflow
+         * @description The flow as a ticket workflow: To Do, a status per stage, Done, and a transition per
+         *     edge, with each stage's gate and each loop's limit.
+         */
+        get: operations["get_flow_workflow_api_v1_flows__slug__workflow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/folio/action-items/{item_id}": {
@@ -3108,11 +3370,32 @@ export interface paths {
         /**
          * Search
          * @description Pages you can see, one result per page at its best section. Hybrid fuses text and
-         *     semantic search; without an AI provider it is text only.
+         *     semantic search; without a search model or an AI provider it is text only.
          */
         get: operations["search_api_v1_folio_search_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/search/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Model
+         * @description Search the docs' titles and descriptions with a downloaded model before switching
+         *     to it (RAD-203). Instance admins, who manage the search models.
+         */
+        post: operations["try_model_api_v1_folio_search_try_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5807,6 +6090,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/view-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List View Blocks
+         * @description The blocks views and Docs pages are made of, each with its JSON Schema and an example.
+         *     Send a block only as data that passes its schema; there is no HTML or code.
+         */
+        get: operations["list_view_blocks_api_v1_view_blocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks": {
         parameters: {
             query?: never;
@@ -6027,6 +6331,22 @@ export interface components {
             /** Mcp Url */
             mcp_url: string;
             token: components["schemas"]["TokenCreated"];
+        };
+        /**
+         * AgentFolderOut
+         * @description The agent as an ICM folder (ADR 0052). Write each file under `root/`.
+         */
+        AgentFolderOut: {
+            /**
+             * Files
+             * @description AGENTS.md first; agent.json last
+             */
+            files: components["schemas"]["FolderFileOut"][];
+            /**
+             * Root
+             * @description Folder name: the agent's handle
+             */
+            root: string;
         };
         /** AgentOut */
         AgentOut: {
@@ -8123,6 +8443,69 @@ export interface components {
              */
             original: string;
         };
+        /** EmbeddedOut */
+        EmbeddedOut: {
+            /**
+             * Done
+             * @description Vectors the active model has made
+             */
+            done: number;
+            /**
+             * Total
+             * @description Vectors there are to make
+             */
+            total: number;
+        };
+        /** EmbeddingModelOut */
+        EmbeddingModelOut: {
+            /** Active */
+            active: boolean;
+            /** Default */
+            default: boolean;
+            /** Dims */
+            dims: number;
+            /** Downloaded At */
+            downloaded_at: string | null;
+            /** Downloaded Bytes */
+            downloaded_bytes: number;
+            /** Error */
+            error: string | null;
+            /** Id */
+            id: string;
+            /** Languages */
+            languages: number;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Repo
+             * @description Where the files come from, on Hugging Face
+             */
+            repo: string;
+            /**
+             * Size Bytes
+             * @description What it takes on disk once downloaded
+             */
+            size_bytes: number;
+            /**
+             * State
+             * @description available, queued, downloading, ready or failed
+             */
+            state: string;
+        };
+        /** EmbeddingModelsOut */
+        EmbeddingModelsOut: {
+            /**
+             * Active
+             * @description The model Docs search uses; null: search by words
+             */
+            active: string | null;
+            /** @description Re-embedding progress of the active model */
+            embedded: components["schemas"]["EmbeddedOut"] | null;
+            /** Models */
+            models: components["schemas"]["EmbeddingModelOut"][];
+        };
         /** EntryIn */
         EntryIn: {
             /**
@@ -8525,6 +8908,253 @@ export interface components {
          * @enum {string}
          */
         FilterVisibility: "private" | "project" | "instance";
+        /** FlowCreate */
+        FlowCreate: {
+            /**
+             * Based On
+             * @description A global template's slug to copy into the project
+             */
+            based_on?: string | null;
+            /**
+             * Definition
+             * @description The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.
+             */
+            definition?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Project
+             * @description Project key; leave out for a template
+             */
+            project?: string | null;
+            /**
+             * Slug
+             * @description Lowercase with dashes, e.g. ship-a-feature
+             */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description task, bug or draft
+             */
+            ticket_type?: string | null;
+        };
+        /** FlowDetail */
+        FlowDetail: {
+            /**
+             * Based On
+             * @description Slug of the global template it overrides
+             */
+            based_on: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Definition
+             * @description The newest version's definition
+             */
+            definition: {
+                [key: string]: unknown;
+            } | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["FlowVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key; null for a global template
+             */
+            project: string | null;
+            /**
+             * Published Version
+             * @description The version tickets follow
+             */
+            published_version: number | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "global" | "project";
+            /** Slug */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description The ticket type it is meant for, if any
+             */
+            ticket_type: string | null;
+            /** Updated At */
+            updated_at: string;
+            /** Versions */
+            versions: components["schemas"]["FlowVersionOut"][];
+        };
+        /** FlowDraft */
+        FlowDraft: {
+            /**
+             * Definition
+             * @description The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.
+             */
+            definition: {
+                [key: string]: unknown;
+            };
+            /**
+             * Note
+             * @description What changes in this version
+             * @default
+             */
+            note?: string;
+        };
+        /** FlowOut */
+        FlowOut: {
+            /**
+             * Based On
+             * @description Slug of the global template it overrides
+             */
+            based_on: string | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["FlowVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key; null for a global template
+             */
+            project: string | null;
+            /**
+             * Published Version
+             * @description The version tickets follow
+             */
+            published_version: number | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "global" | "project";
+            /** Slug */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description The ticket type it is meant for, if any
+             */
+            ticket_type: string | null;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** FlowStatusOut */
+        FlowStatusOut: {
+            category: components["schemas"]["StatusCategory"];
+            gate: components["schemas"]["Gate"] | null;
+            /** Is Initial */
+            is_initial: boolean;
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Stage
+             * @description Key of the stage it stands for
+             */
+            stage: string | null;
+        };
+        /** FlowTransitionOut */
+        FlowTransitionOut: {
+            /** Allowed Resolutions */
+            allowed_resolutions: components["schemas"]["Resolution"][] | null;
+            /**
+             * From Status
+             * @description Status ref; null means from any open status
+             */
+            from_status: string | null;
+            /**
+             * Max Loops
+             * @description How many times a ticket may take it
+             */
+            max_loops: number | null;
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /** To Status */
+            to_status: string;
+        };
+        /** FlowVersionDetail */
+        FlowVersionDetail: {
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            status: components["schemas"]["FlowVersionStatus"];
+        };
+        /** FlowVersionOut */
+        FlowVersionOut: {
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            status: components["schemas"]["FlowVersionStatus"];
+        };
+        /**
+         * FlowVersionStatus
+         * @enum {string}
+         */
+        FlowVersionStatus: "draft" | "published";
+        /**
+         * FlowWorkflowOut
+         * @description The flow as the statuses and transitions a ticket moves through.
+         */
+        FlowWorkflowOut: {
+            /** Flow */
+            flow: string;
+            /** Statuses */
+            statuses: components["schemas"]["FlowStatusOut"][];
+            /** Transitions */
+            transitions: components["schemas"]["FlowTransitionOut"][];
+            /** Version */
+            version: number;
+        };
+        /** FolderFileOut */
+        FolderFileOut: {
+            /** Content */
+            content: string;
+            /**
+             * Path
+             * @description Path inside the folder, e.g. prompt/PROMPT.md
+             */
+            path: string;
+        };
         /** FolioAnchor */
         FolioAnchor: {
             /**
@@ -8967,6 +9597,11 @@ export interface components {
             transition: string | null;
             type: components["schemas"]["TicketType"];
         };
+        /**
+         * Gate
+         * @enum {string}
+         */
+        Gate: "automatic" | "agent" | "human";
         /** GlossarySource */
         GlossarySource: {
             /**
@@ -11923,6 +12558,23 @@ export interface components {
              */
             notified: string[];
         };
+        /** SimilarityIn */
+        SimilarityIn: {
+            /** Passage */
+            passage: string;
+            /** Query */
+            query: string;
+        };
+        /** SimilarityOut */
+        SimilarityOut: {
+            /** Latency Ms */
+            latency_ms: number;
+            /**
+             * Similarity
+             * @description From -1 to 1; closer to 1 means closer meaning
+             */
+            similarity: number;
+        };
         /** SiteAnalyticsOut */
         SiteAnalyticsOut: {
             /**
@@ -13651,6 +14303,47 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TrialHitOut */
+        TrialHitOut: {
+            /** Description */
+            description: string;
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+            /**
+             * Score
+             * @description From -1 to 1; closer to 1 means closer meaning
+             */
+            score: number;
+            /** Title */
+            title: string;
+        };
+        /** TrialIn */
+        TrialIn: {
+            /**
+             * Limit
+             * @default 5
+             */
+            limit?: number;
+            /**
+             * Model
+             * @description A downloaded search model, active or not
+             */
+            model: string;
+            /** Q */
+            q: string;
+        };
+        /** TrialOut */
+        TrialOut: {
+            /** Items */
+            items: components["schemas"]["TrialHitOut"][];
+            /** Latency Ms */
+            latency_ms: number;
+            /** Model */
+            model: string;
+        };
         /** TypeChangeIn */
         TypeChangeIn: {
             /**
@@ -13843,6 +14536,42 @@ export interface components {
             restored_from: number | null;
             /** Title */
             title: string;
+        };
+        /** ViewBlockOut */
+        ViewBlockOut: {
+            /** Description */
+            description: string;
+            /**
+             * Example
+             * @description Data that passes the schema
+             */
+            example: {
+                [key: string]: unknown;
+            };
+            /**
+             * Group
+             * @description numbers, charts, lists, flows or actions
+             */
+            group: string;
+            /**
+             * Id
+             * @description tiles, bars, line, barlist, table, list, timeline, ...
+             */
+            id: string;
+            /**
+             * Schema
+             * @description JSON Schema of its data
+             */
+            schema: {
+                [key: string]: unknown;
+            };
+        };
+        /** ViewBlocksOut */
+        ViewBlocksOut: {
+            /** Groups */
+            groups: string[];
+            /** Items */
+            items: components["schemas"]["ViewBlockOut"][];
         };
         /** ViewIn */
         ViewIn: {
@@ -14388,6 +15117,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssistantTestOut"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_admin_embeddings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+        };
+    };
+    delete_model_api_v1_admin_embeddings__model_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_model_api_v1_admin_embeddings__model_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_model_api_v1_admin_embeddings__model_id__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_model_api_v1_admin_embeddings__model_id__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimilarityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -14944,6 +15819,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_folder_api_v1_agents__handle__folder_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentFolderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_agent_folder_api_v1_agents__handle__folder_zip_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The folder as a zip */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -16673,6 +17610,249 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_flows_api_v1_flows_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_flow_api_v1_flows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_api_v1_flows__slug__get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_flow_draft_api_v1_flows__slug__versions_post: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_version_api_v1_flows__slug__versions__number__get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_flow_version_api_v1_flows__slug__versions__number__publish_post: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_workflow_api_v1_flows__slug__workflow_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+                /** @description Defaults to the published one */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowWorkflowOut"];
                 };
             };
             /** @description Validation Error */
@@ -20623,6 +21803,8 @@ export interface operations {
                 label?: string | null;
                 author?: string | null;
                 owner?: string | null;
+                /** @description A Docket project key, e.g. PA */
+                project?: string | null;
                 audience?: string | null;
                 language?: string | null;
                 from?: string | null;
@@ -20644,6 +21826,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_model_api_v1_folio_search_try_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
                 };
             };
             /** @description Validation Error */
@@ -26748,6 +27963,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Version"];
+                };
+            };
+        };
+    };
+    list_view_blocks_api_v1_view_blocks_get: {
+        parameters: {
+            query?: {
+                /** @description Only this group */
+                group?: string | null;
+                /** @description Only this block */
+                block?: string | null;
+                /** @description Language of the examples */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewBlocksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

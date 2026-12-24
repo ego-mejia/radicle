@@ -1,7 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
+import {
+  ME,
+  makeClient,
+  mockFetch,
+  renderWithProviders,
+} from '../../../../test/renderWithProviders';
 import { folioKeys } from '../../../../services/api/folio';
 import { FolioAdminView } from '.';
 
@@ -21,6 +26,7 @@ describe('FolioAdminView', () => {
     client.setQueryData(folioKeys.me, admin);
     renderWithProviders(<FolioAdminView />, client);
     expect(await screen.findByText('Everyone')).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Search models' })).toBeNull();
     expect(screen.getByRole('combobox', { name: 'Role of Everyone' })).toHaveValue('reader');
     await userEvent.type(screen.getByLabelText('Group'), 'equipo-docs');
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
@@ -56,6 +62,21 @@ describe('FolioAdminView', () => {
     renderWithProviders(<FolioAdminView />, client);
     await userEvent.click(await screen.findByRole('tab', { name: 'Audiences' }));
     expect(await screen.findByText('Ingeniería')).toBeInTheDocument();
+  });
+
+  it('shows the search models to instance admins', async () => {
+    mockFetch({
+      'GET /api/v1/folio/admin/grants': { status: 200, body: { items: [everyone] } },
+      'GET /api/v1/admin/embeddings': {
+        status: 200,
+        body: { models: [], active: null, embedded: null },
+      },
+    });
+    const client = makeClient({ ...ME, is_instance_admin: true });
+    client.setQueryData(folioKeys.me, admin);
+    renderWithProviders(<FolioAdminView />, client);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Search models' }));
+    expect(await screen.findByText('Model to search by meaning')).toBeInTheDocument();
   });
 
   it('turns away readers and creators', async () => {

@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../../../styles/marks';
 
 export type Tone = 'accent' | 'warning' | 'danger' | 'muted';
 
@@ -35,6 +36,6 @@ export const Status = styled.span<{ $tone: Tone }>`
 `;
 
 export const Mention = styled.span`
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font-weight: 600;
 `;

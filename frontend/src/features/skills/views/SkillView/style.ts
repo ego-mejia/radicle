@@ -89,7 +89,7 @@ export const When = styled.div`
 
   svg {
     flex-shrink: 0;
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 
   p {

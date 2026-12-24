@@ -62,7 +62,6 @@
     "firstProject": "Crea tu primer proyecto",
     "agents": "Agentes",
     "approvals": "Por aprobar",
-    "radi": "Radi",
     "planning": "Planeación",
     "agentsGroup": "Agentes",
     "radiMcp": "Radi y MCP",
@@ -599,7 +598,9 @@
         "planning": "Planeación",
         "inbox": "Buzón",
         "agents": "Agentes y prompts",
-        "skills": "Skills"
+        "skills": "Skills",
+        "flows": "Flujos",
+        "views": "Vistas en el chat"
       }
     },
     "kinds": {
@@ -1076,6 +1077,7 @@
     "light": "Cambiar a tema claro",
     "dark": "Cambiar a tema oscuro",
     "settings": "Settings de {{key}}",
+    "radi": "Hablar con Radi",
     "groups": {
       "recent": "Recientes",
       "tickets": "Tickets",
@@ -1719,6 +1721,49 @@
       "none": "Nadie tiene rol: Docs solo aparece para los admins de instancia.",
       "forbidden": "Solo los admins de Docs pueden gestionar los roles globales."
     },
+    "searchModels": {
+      "tab": "Modelos para buscar",
+      "title": "Modelo para buscar por significado",
+      "help": "Modelos de embeddings de Hugging Face. Se descargan y corren en esta máquina: tus docs no salen de aquí y Radicle no llama a ningún LLM. Una vez descargados funcionan sin internet.",
+      "forbidden": "Solo los admins de la instancia manejan los modelos para buscar.",
+      "columns": {
+        "model": "Modelo",
+        "size": "Tamaño",
+        "languages": "Idiomas",
+        "license": "Licencia"
+      },
+      "languages_one": "{{count}} idioma",
+      "languages_other": "{{count}} idiomas",
+      "notes": {
+        "multilingual-e5-small": "Rápido, bueno en español",
+        "multilingual-e5-base": "Más preciso, más pesado",
+        "paraphrase-multilingual-minilm": "El más ligero, mejor con textos cortos"
+      },
+      "download": "Descargar",
+      "queued": "En cola, empieza en un momento",
+      "downloading": "Descargando… {{percent}} %",
+      "try": "Probar",
+      "use": "Usar este",
+      "inUse": "En uso",
+      "delete": "Borrar {{name}}",
+      "deleteTitle": "¿Borrar {{name}}?",
+      "deleteMessage": "Sus archivos se borran de esta máquina. Puedes descargarlo otra vez después.",
+      "deleteActive": "Es el modelo en uso: la búsqueda por significado se apaga hasta que elijas otro.",
+      "downloadStarted": "Descargando {{name}}. Cada archivo se revisa antes de usarlo.",
+      "used": "La búsqueda ya usa {{name}}. Los docs se recalculan en segundo plano.",
+      "deleted": "{{name}} borrado.",
+      "trialTitle": "Probar {{name}}",
+      "trialLabel": "Qué buscar",
+      "trialExample": "las directivas de Docker",
+      "trialSubmit": "Buscar",
+      "trialNone": "Todavía no hay docs publicados para comparar.",
+      "trialTime": "Ordenados por título y descripción en {{ms}} ms.",
+      "similarity": "Parecido, de -1 a 1",
+      "reembedding": "Recalculando vectores",
+      "upToDate": "Vectores al día",
+      "progress": "{{done}} de {{total}} secciones",
+      "switchNote": "Cambiar de modelo recalcula los vectores en segundo plano. Mientras tanto la búsqueda sigue con el modelo anterior."
+    },
     "homeEditor": {
       "title": "Home",
       "palette": "Agregar un bloque",
@@ -1894,16 +1939,7 @@
       "diagram": "Diagrama",
       "diagramError": "Este diagrama no compila:",
       "formulaError": "Esta fórmula no compila",
-      "chart": "Gráfica",
       "chartEmpty": "Esta gráfica aún no tiene datos: pon una tabla con números justo antes.",
-      "showTable": "Ver tabla",
-      "showChart": "Ver gráfica",
-      "timeline": "Línea de tiempo",
-      "milestone": {
-        "done": "Hecho",
-        "in_progress": "En curso",
-        "planned": "Planeado"
-      },
       "pageList": "Páginas con el label {{label}}",
       "pageListEmpty": "Aún no hay páginas publicadas que puedas ver con este label.",
       "pageListFailed": "No se pudo cargar la lista.",
@@ -2132,6 +2168,7 @@
       "placeholder": "Palabras o una pregunta, p. ej. cómo conecto un agente",
       "submit": "Buscar",
       "hint": "La búsqueda encuentra la sección que te responde, en español e inglés.",
+      "semanticHint": "Compara lo que escribes con el título, la descripción y el texto de cada doc, no solo las palabras. Tu Claude busca igual con la tool search_docs.",
       "none": "Nada coincide con “{{q}}”.",
       "results": "Resultados",
       "mode": "Cómo buscar",
@@ -2144,12 +2181,17 @@
         "text": "palabras",
         "semantic": "significado"
       },
+      "similarity": "parecido {{score}}",
+      "similarityHelp": "Qué tan cerca está en significado, de -1 a 1",
       "filters": "Filtros",
       "any": "Cualquiera",
       "space": "Space",
       "kind": "Tipo",
       "docType": "Tipo de documento",
       "language": "Idioma",
+      "project": "Proyecto",
+      "from": "Publicado desde",
+      "to": "Publicado hasta",
       "label": "Label",
       "rql": "Consulta con RQL",
       "rqlLabel": "Consulta RQL",
@@ -3173,6 +3215,126 @@
       "open": "Abrir",
       "writers": "Quién escribe",
       "noWriters": "Por ahora, solo los admins del espacio."
+    }
+  },
+  "blocks": {
+    "label": "Bloque",
+    "tiles": {
+      "label": "Cifras"
+    },
+    "chart": {
+      "label": "Gráfica",
+      "empty": "Aún no hay nada que graficar.",
+      "showTable": "Ver tabla",
+      "showChart": "Ver gráfica"
+    },
+    "barlist": {
+      "label": "Clasificación"
+    },
+    "timeline": {
+      "label": "Línea de tiempo",
+      "done": "Hecho",
+      "in_progress": "En curso",
+      "planned": "Planeado"
+    },
+    "table": {
+      "sortBy": "Ordenar por {{column}}"
+    },
+    "list": {
+      "label": "Tickets",
+      "empty": "No hay tickets."
+    },
+    "stepper": {
+      "label": "Pasos",
+      "done": "Hecho",
+      "current": "En curso",
+      "next": "Sigue",
+      "blocked": "Bloqueado"
+    },
+    "tree": {
+      "label": "Árbol"
+    },
+    "diff": {
+      "label": "Cambios"
+    },
+    "pipeline": {
+      "label": "Flujo",
+      "input": "Entra",
+      "output": "Sale"
+    },
+    "confirm": {
+      "yes": "Sí",
+      "no": "Ahora no",
+      "sent": "Confirmado.",
+      "dropped": "No se cambió nada."
+    },
+    "tabs": {
+      "label": "Pestañas"
+    },
+    "groups": {
+      "all": "Todos",
+      "numbers": "Números",
+      "charts": "Gráficas",
+      "lists": "Listas",
+      "flows": "Flujos",
+      "actions": "Acciones"
+    },
+    "names": {
+      "tiles": "Cifras",
+      "bars": "Barras",
+      "line": "Línea",
+      "barlist": "Clasificación",
+      "table": "Tabla",
+      "list": "Lista de tickets",
+      "timeline": "Línea de tiempo",
+      "stepper": "Pasos",
+      "tree": "Árbol",
+      "diff": "Cambios",
+      "pipeline": "Flujo",
+      "note": "Nota",
+      "confirm": "Confirmar",
+      "tabs": "Pestañas"
+    },
+    "about": {
+      "tiles": "Hasta cuatro cifras clave, cada una con su cambio y una pista.",
+      "bars": "Barras por etiqueta, lado a lado o apiladas, con una meta opcional.",
+      "line": "Una tendencia en el tiempo, con una meta opcional.",
+      "barlist": "Una clasificación, de la barra más larga a la más corta.",
+      "table": "Filas y columnas que quien lee puede ordenar.",
+      "list": "Tickets con clave, estado, responsable y fecha límite.",
+      "timeline": "Hitos en orden, cada uno con su fecha y su estado.",
+      "stepper": "En qué paso va un proceso: hecho, en curso, sigue o bloqueado.",
+      "tree": "Una jerarquía, como una épica y sus tickets.",
+      "diff": "Dos versiones de un texto, línea por línea.",
+      "pipeline": "Lo que entra, los pasos por los que pasa y lo que sale.",
+      "note": "Un comentario corto: información, buena noticia o aviso.",
+      "confirm": "Pregunta antes de una acción; nada pasa hasta que dices que sí.",
+      "tabs": "Otros bloques en pestañas, una pestaña a la vez."
+    },
+    "catalog": {
+      "label": "Bloques",
+      "groups": "Grupos",
+      "pick": "Elige un bloque para ver sus campos y su ejemplo.",
+      "rule": "Regla:",
+      "ruleText": "los agentes solo envían datos que pasan estos esquemas, nunca HTML ni código.",
+      "close": "Cerrar",
+      "fields": "Campos",
+      "field": "Campo",
+      "type": "Tipo",
+      "required": "Obligatorio",
+      "yes": "Sí",
+      "example": "Ejemplo",
+      "data": "Datos del ejemplo",
+      "usedIn": "Se usa en",
+      "docs": "Páginas de Docs",
+      "chat": "Vistas en el chat"
+    },
+    "kit": {
+      "title": "Kit de bloques",
+      "subtitle": "Los bloques con los que se arman las páginas de Docs y las vistas en el chat. Los agentes los llenan con datos y los mismos componentes los dibujan aquí y allá."
+    },
+    "app": {
+      "waiting": "Esperando el kit de bloques…"
     }
   },
   "notifications": {

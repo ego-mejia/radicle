@@ -48,6 +48,6 @@ export const List = styled.ul`
   }
 
   a:hover {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;

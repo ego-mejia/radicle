@@ -2,8 +2,7 @@
 // (docs/folio/markdown.md): a chart is rows of cells split by |, a timeline one
 // milestone per line, `[x] date | title | text`.
 
-import type { ChartData } from '../../../ChartBlock/tableData';
-import type { TimelineItem } from '../../../Timeline';
+import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
 
 export function chartToText(data: ChartData | null | undefined): string {
   return (data ?? []).map((row) => row.join(' | ')).join('\n');

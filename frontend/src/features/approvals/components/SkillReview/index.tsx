@@ -14,7 +14,7 @@ import {
 } from '../../../../services/api/skills';
 import { SkillTests } from '../../../skills/components/SkillTests';
 import { Decide } from '../Decide';
-import { DiffView } from '../DiffView';
+import { Diff } from '../../../../components/blocks/Diff';
 import * as S from '../PromptReview/style';
 
 type Props = { slug: string; number: number; name: string };
@@ -74,7 +74,11 @@ export function SkillReview({ slug, number, name }: Props) {
       </S.Head>
       <SkillTests slug={slug} version={proposed} />
       <h3>{approved ? t('approvals.against', { n: approved }) : t('approvals.first')}</h3>
-      <DiffView before={skillMd(inUse) ?? ''} after={skillMd(proposed) ?? ''} />
+      <Diff
+        label={t('approvals.changes')}
+        before={skillMd(inUse) ?? ''}
+        after={skillMd(proposed) ?? ''}
+      />
       <Link to="/skills/$slug" params={{ slug }}>
         {t('approvals.openSkill', { name })}
       </Link>
