@@ -4157,6 +4157,31 @@
       "loops_other": "Vuelve hasta {{count}} veces",
       "remove": "Quitar la conexión"
     },
+    "check": {
+      "title": "Revisión",
+      "fine": "El flujo está completo.",
+      "count_one": "Falta {{count}} cosa",
+      "count_other": "Faltan {{count}} cosas",
+      "noName": "Un paso no tiene nombre.",
+      "sameName": "Hay dos pasos llamados {{what}}.",
+      "reservedName": "{{what}} ya es un estado de todo flujo. Ponle otro nombre al paso.",
+      "nobody": "{{name}} no tiene quién lo haga.",
+      "agentGone": "{{name}} usa a @{{what}}, que ya no existe.",
+      "skillGone": "{{name}} usa el skill {{what}}, que ya no existe.",
+      "loose": "{{name}} no está conectado al inicio.",
+      "openPort": "La salida {{what}} de {{name}} no lleva a ningún paso.",
+      "noWhen": "{{name}} tiene varios caminos sin decir cuándo tomar cada uno.",
+      "sameWhen": "{{name}} tiene dos caminos con la misma condición.",
+      "neverEnds": "El flujo nunca termina: deja un paso sin salida.",
+      "tooMany": "Un flujo tiene {{what}} pasos como máximo."
+    },
+    "versions": {
+      "title": "Versiones",
+      "current": "La que siguen los tickets",
+      "published": "Publicada",
+      "draft": "Borrador",
+      "help": "Un ticket termina con la versión con la que empezó, aunque publiques otra."
+    },
     "palette": {
       "title": "Bloques",
       "step": "Paso",
