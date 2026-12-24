@@ -2888,6 +2888,77 @@
         "title": "CalendarsOut",
         "type": "object"
       },
+      "CalibratedEstimateOut": {
+        "properties": {
+          "agent_minutes": {
+            "description": "The likely time with agents (P50)",
+            "title": "Agent Minutes",
+            "type": "integer"
+          },
+          "agent_minutes_max": {
+            "description": "Nine of ten tickets stay under it (P90)",
+            "title": "Agent Minutes Max",
+            "type": "integer"
+          },
+          "estimate_hours": {
+            "title": "Estimate Hours",
+            "type": "number"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "similar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimilarOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "description": "Whose closed tickets it comes from: the project's, every project you see, or Radicle's starting point",
+            "enum": [
+              "project",
+              "instance",
+              "starting"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "suggested_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The estimate to propose; null when the current one is fine",
+            "title": "Suggested Hours"
+          },
+          "tickets": {
+            "description": "How many closed tickets it comes from",
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "estimate_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "source",
+          "tickets",
+          "similar",
+          "suggested_hours"
+        ],
+        "title": "CalibratedEstimateOut",
+        "type": "object"
+      },
       "CandidateGroup": {
         "properties": {
           "description": {
@@ -19618,6 +19689,41 @@
           "granted"
         ],
         "title": "ShareOut",
+        "type": "object"
+      },
+      "SimilarOut": {
+        "description": "Closed tickets like this one.",
+        "properties": {
+          "by": {
+            "enum": [
+              "area",
+              "type",
+              "tag"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "times_normal": {
+            "description": "1.4: they took 1.4 times what is normal here",
+            "title": "Times Normal",
+            "type": "number"
+          }
+        },
+        "required": [
+          "by",
+          "name",
+          "tickets",
+          "times_normal"
+        ],
+        "title": "SimilarOut",
         "type": "object"
       },
       "SimilarityIn": {
@@ -43476,6 +43582,112 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/calibrated-estimate": {
+      "get": {
+        "description": "The same for a ticket that does not exist yet.",
+        "operationId": "calibrated_estimate_api_v1_projects__key__calibrated_estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The estimate, in hours of hand work",
+            "in": "query",
+            "name": "hours",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "The estimate, in hours of hand work",
+              "title": "Hours"
+            }
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TicketType",
+              "default": "task"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibratedEstimateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calibrated Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/context": {
       "get": {
         "description": "The project's description and its linked repos, with the files to read first.",
@@ -49031,6 +49243,49 @@
         "summary": "Upload Attachment",
         "tags": [
           "attachments"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/calibrated-estimate": {
+      "get": {
+        "description": "The ticket's estimate in minutes with agents, from what closed tickets took.",
+        "operationId": "ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibratedEstimateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ticket Calibrated Estimate",
+        "tags": [
+          "estimates"
         ]
       }
     },
