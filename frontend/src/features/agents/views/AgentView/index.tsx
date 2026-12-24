@@ -84,7 +84,11 @@ export function AgentView() {
               <span>{agent.is_active ? t('agents.free') : t('agents.inactive')}</span>
             )}
           </S.Now>
-          {agent.builtin && <S.Builtin>{t('agents.builtinNote')}</S.Builtin>}
+          {agent.builtin && (
+            <S.Builtin>
+              {t(agent.handle === 'atlas' ? 'agents.builtinNoteDocs' : 'agents.builtinNote')}
+            </S.Builtin>
+          )}
           {me.is_instance_admin && <SproutPicker agent={agent} />}
         </div>
         <S.Actions>

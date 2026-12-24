@@ -3060,8 +3060,25 @@
         "failed": "No se pudo",
         "undone": "Deshecho"
       },
+      "status": {
+        "pending": "Espera tu decisión",
+        "applied": "Aplicado",
+        "discarded": "Descartado",
+        "undone": "Deshecho",
+        "superseded": "Reemplazado"
+      },
       "hidden": "Una página que no puedes ver",
-      "rewrites": "Ver cómo queda {{title}}"
+      "rewrites": "Ver cómo queda {{title}}",
+      "space": "Espacio",
+      "count_one": "{{count}} cambio",
+      "count_other": "{{count}} cambios",
+      "undo": "Deshacer el plan",
+      "undone": "Deshecho. Todo volvió a como estaba.",
+      "undoneSome_one": "Deshecho, menos {{count}} cambio que no se pudo regresar. La tabla dice por qué.",
+      "undoneSome_other": "Deshecho, menos {{count}} cambios que no se pudieron regresar. La tabla dice por qué.",
+      "none": "Todavía no hay planes para {{space}}",
+      "noneText": "Pide una revisión y pégale el prompt a tu Claude. El plan llega a Por aprobar y su resultado se queda aquí.",
+      "noSpaces": "Necesitas poder escribir en un espacio de Docs para revisarlo."
     },
     "shortcuts": {
       "favorites": "Favoritos",
@@ -4477,6 +4494,7 @@
     "inactive": "Desactivado",
     "builtin": "Viene con Radicle",
     "builtinNote": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. Préndelo, agrégalo a los proyectos que debe leer y dale a tu Claude un token de Admin › Agentes: tu Claude hace el trabajo.",
+    "builtinNoteDocs": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. El Claude que ya conectaste puede trabajar como Atlas. Para que firme con su nombre, préndelo, dale acceso al espacio y dale a tu Claude su token de Admin › Agentes.",
     "builtinTools": "Viene con Radicle, así que solo puede tener tools que leen, comentan o proponen.",
     "switch": {
       "label": "Prender o apagar a {{name}}",
@@ -4630,6 +4648,16 @@
         "department": {
           "shipped": "Quality",
           "name": "Calidad"
+        }
+      },
+      "atlas": {
+        "role": {
+          "shipped": "Docs cleanup",
+          "name": "Limpieza de Docs"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
         }
       },
       "rayo": {
