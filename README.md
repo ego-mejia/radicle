@@ -54,7 +54,7 @@
   - [20. Radicle in Orca](#20-radicle-in-orca)
 - [Configuration](#%EF%B8%8F-configuration)
 - [Architecture](#%EF%B8%8F-architecture)
-- [Development](#-development)
+- [Development](#%E2%80%8D-development)
 - [Roadmap and known issues](#%EF%B8%8F-roadmap-and-known-issues)
 - [Contributing](#-contributing)
 - [License](#-license)
