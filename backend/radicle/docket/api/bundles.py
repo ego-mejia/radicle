@@ -1,9 +1,11 @@
-"""The .radicle file (ADR 0054): share an agent, a skill or a prompt with another Radicle.
+"""The .radicle file (ADR 0054): share an agent, a skill, a prompt or a view with another
+Radicle.
 
 Everyone signed in may export, like the agent's folder. Nothing in a file is a secret.
 Importing puts each version in To approve; who may import depends on what the file brings.
 """
 
+import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile
@@ -55,6 +57,13 @@ async def export_skill_bundle(
     return _file(await bundles.export_skill(db, slug, version))
 
 
+@router.get("/views/{view_id}/bundle", response_class=Response, responses=FILE)
+async def export_view_bundle(view_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> Response:
+    """A saved view you can open as a .radicle file: its blocks and what each one asks for,
+    never its numbers nor who sees it."""
+    return _file(await bundles.export_view(db, principal.user, view_id))
+
+
 @router.post("/bundles/preview", response_model=BundlePlanOut)
 async def preview_bundle(
     principal: CurrentPrincipal, db: Db, file: Upload, agent: Target = None
@@ -69,8 +78,8 @@ async def preview_bundle(
 async def import_bundle(
     principal: CurrentPrincipal, db: Db, file: Upload, agent: Target = None
 ) -> BundlePlanOut:
-    """Import the file: every skill and prompt version waits in To approve. Importing it twice
-    changes nothing the second time."""
+    """Import the file: every skill and prompt version waits in To approve, and a view is yours
+    at once. Importing it twice changes nothing the second time."""
     data = await file.read(bundle_format.MAX_BYTES + 1)
     plan = await bundle_import.run(db, principal.user, data, agent=agent)
     audit.record(

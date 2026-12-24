@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Bot, Download, MessageSquareText, Puzzle } from 'lucide-react';
+import { Blocks, Bot, Download, MessageSquareText, Puzzle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
@@ -21,7 +21,7 @@ import {
 import { ApiError } from '../../../../services/api/client';
 import * as S from './style';
 
-const ICON = { agent: Bot, prompt: MessageSquareText, skill: Puzzle };
+const ICON = { agent: Bot, prompt: MessageSquareText, skill: Puzzle, view: Blocks };
 const TONE = { create: 'accent', update: 'warning', unchanged: 'neutral' } as const;
 
 function Detail({ item }: { item: BundleItem }) {

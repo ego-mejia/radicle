@@ -262,6 +262,7 @@ EXEMPT = {
     "/api/v1/views",
     "/api/v1/views/{view_id}",
     "/api/v1/view-specs",
+    "/api/v1/views/{view_id}/bundle",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",
