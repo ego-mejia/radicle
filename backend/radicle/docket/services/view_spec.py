@@ -115,6 +115,17 @@ class WavesSpec(_Only):
     show: Literal["waves", "load"] = "waves"
 
 
+class BranchesSpec(_Only):
+    """The branches of a project's repo: where each comes from and how far it is."""
+
+    type: Literal["branches"]
+    title: Title = None
+    project: Annotated[str, Field(min_length=1, max_length=10, description="Its key")]
+    repo: Annotated[
+        str | None, Field(max_length=80, description="Its name in the Context; default: the first")
+    ] = None
+
+
 # These say what someone wrote, so they are the kit's as they are.
 class NoteSpec(view_blocks.Note, _Only):
     """A short note you write."""
@@ -148,6 +159,7 @@ Leaf = Annotated[
     | TableSpec
     | ListSpec
     | WavesSpec
+    | BranchesSpec
     | NoteSpec
     | TimelineSpec
     | StepperSpec
@@ -179,6 +191,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "table": TableSpec,
     "list": ListSpec,
     "waves": WavesSpec,
+    "branches": BranchesSpec,
     "note": NoteSpec,
     "timeline": TimelineSpec,
     "stepper": StepperSpec,
