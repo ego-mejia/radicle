@@ -4117,5 +4117,75 @@
     "in": "Zoom in",
     "out": "Zoom out",
     "fit": "See everything"
+  },
+  "flows": {
+    "starter": {
+      "blank": {
+        "name": "Blank",
+        "about": "One step, and you build the rest."
+      },
+      "solve": {
+        "name": "Solve a ticket",
+        "about": "Plan, build, test and deliver, with two approvals of yours."
+      },
+      "bug": {
+        "name": "Fix a bug",
+        "about": "Reproduce it, fix it and test until it passes."
+      },
+      "review": {
+        "name": "Review a PR",
+        "about": "Read it, comment on it and leave you the decision."
+      },
+      "step": {
+        "first": {
+          "name": "First step",
+          "do": ""
+        },
+        "plan": {
+          "name": "Plan",
+          "do": "Read the ticket and write a short plan: what changes, where and how it is tested."
+        },
+        "approvePlan": {
+          "name": "Approve the plan",
+          "do": "Sum up the plan in a comment on the ticket so a person can approve it."
+        },
+        "build": {
+          "name": "Build",
+          "do": "Make the change on its own branch, with tests."
+        },
+        "test": {
+          "name": "Test",
+          "do": "Run the tests and check the change in the app. If something fails, go back to the step before with what you found."
+        },
+        "deliver": {
+          "name": "Deliver",
+          "do": "Open the PR and comment on the ticket what changed and how to try it."
+        },
+        "reproduce": {
+          "name": "Reproduce",
+          "do": "Find the steps that cause the bug and write them on the ticket."
+        },
+        "fix": {
+          "name": "Fix",
+          "do": "Fix the cause and add a test that failed before."
+        },
+        "close": {
+          "name": "Close",
+          "do": "Comment on the ticket the cause and the solution."
+        },
+        "read": {
+          "name": "Read the change",
+          "do": "Read the whole PR and its ticket. Note what breaks something and what is missing."
+        },
+        "comment": {
+          "name": "Comment",
+          "do": "Write the comments on the PR, from the most serious to the least."
+        },
+        "decide": {
+          "name": "Decide",
+          "do": "Sum up on the ticket whether to approve the PR or ask for changes, and why."
+        }
+      }
+    }
   }
 }

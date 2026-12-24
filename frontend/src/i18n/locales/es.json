@@ -4117,5 +4117,75 @@
     "in": "Acercar",
     "out": "Alejar",
     "fit": "Ver todo"
+  },
+  "flows": {
+    "starter": {
+      "blank": {
+        "name": "En blanco",
+        "about": "Un paso, y tú armas el resto."
+      },
+      "solve": {
+        "name": "Resolver un ticket",
+        "about": "Planear, construir, probar y entregar, con dos aprobaciones tuyas."
+      },
+      "bug": {
+        "name": "Arreglar un bug",
+        "about": "Reproducirlo, corregirlo y probar hasta que pase."
+      },
+      "review": {
+        "name": "Revisar un PR",
+        "about": "Leerlo, comentarlo y dejarte la decisión."
+      },
+      "step": {
+        "first": {
+          "name": "Primer paso",
+          "do": ""
+        },
+        "plan": {
+          "name": "Planear",
+          "do": "Lee el ticket y escribe un plan corto: qué cambia, dónde y cómo se prueba."
+        },
+        "approvePlan": {
+          "name": "Aprobar el plan",
+          "do": "Resume el plan en un comentario del ticket para que una persona lo apruebe."
+        },
+        "build": {
+          "name": "Construir",
+          "do": "Haz el cambio en su propia rama, con pruebas."
+        },
+        "test": {
+          "name": "Probar",
+          "do": "Corre las pruebas y revisa el cambio en la app. Si algo falla, regresa al paso anterior con lo que encontraste."
+        },
+        "deliver": {
+          "name": "Entregar",
+          "do": "Abre el PR y comenta en el ticket qué cambió y cómo probarlo."
+        },
+        "reproduce": {
+          "name": "Reproducir",
+          "do": "Encuentra los pasos que causan el bug y escríbelos en el ticket."
+        },
+        "fix": {
+          "name": "Corregir",
+          "do": "Corrige la causa y agrega una prueba que fallaba antes."
+        },
+        "close": {
+          "name": "Cerrar",
+          "do": "Comenta en el ticket la causa y la solución."
+        },
+        "read": {
+          "name": "Leer el cambio",
+          "do": "Lee el PR completo y su ticket. Anota lo que rompe algo y lo que falta."
+        },
+        "comment": {
+          "name": "Comentar",
+          "do": "Escribe los comentarios en el PR, del más grave al menos grave."
+        },
+        "decide": {
+          "name": "Decidir",
+          "do": "Resume en el ticket si conviene aprobar el PR o pedir cambios, y por qué."
+        }
+      }
+    }
   }
 }
