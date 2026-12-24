@@ -838,6 +838,21 @@
     "noReads": "Ninguno todavía"
   },
   "github": {
+    "connectTitle": "Conecta un repo de GitHub",
+    "repo": "Repo",
+    "how": "Cómo sacar el token",
+    "step1": "Abre GitHub. El nombre, los permisos y los días que dura ya van escogidos.",
+    "create": "Crear el token en GitHub",
+    "step2": "En <0>Repository access</0> escoge <1>Only select repositories</1> y marca <2>{{repo}}</2>.",
+    "step3": "Da clic en <0>Generate token</0>, cópialo y pégalo aquí abajo.",
+    "permissions": "Con él, Radicle lee los issues, los PRs y las ramas, y puede abrir issues. No puede cambiar tu código.",
+    "org": "Si el repo es de una organización, quizá alguien que la administra tenga que aprobar el token.",
+    "token": "Token",
+    "tokenHint": "Se guarda cifrado y Radicle no lo vuelve a mostrar.",
+    "notAToken": "Eso no parece un token de GitHub. Empieza con github_pat_ y no lleva espacios.",
+    "connect": "Conectar",
+    "connecting": "Leyendo el repo…",
+    "connectedToast": "{{repo}} quedó conectado.",
     "problems": {
       "github_token": "GitHub ya no acepta el token: venció, lo borraron o está incompleto. Crea otro y cámbialo.",
       "github_access": "El token no puede leer este repo. Revisa que el repo exista, que el token lo incluya y que tenga los permisos de los pasos.",
