@@ -37,8 +37,9 @@ def _version(v: dict[str, Any], *, body: bool = False) -> dict[str, Any]:
 def register(server: MCPServer) -> None:
     @server.tool()
     async def list_approvals(ctx: Context) -> list[dict[str, Any]]:
-        """What waits for a person to approve: proposed prompt versions and skill versions in
-        review, newest first. Docs pages sent for approval are on Folio's server."""
+        """What waits for a decision, newest first: proposed prompt versions, skill versions
+        in review, and flow stages waiting for you (a review with review_step, or a person's
+        approval or answer). Docs pages sent for approval are on Folio's server."""
         items: list[dict[str, Any]] = []
         async with api(ctx) as client:
             for agent in await client.call("GET", "/agents"):
@@ -72,6 +73,21 @@ def register(server: MCPServer) -> None:
                             else None,
                         }
                     )
+            for w in await client.call("GET", "/flow-approvals"):
+                step = w["step"]
+                items.append(
+                    {
+                        "kind": "flow_step",
+                        "ticket": w["ticket"],
+                        "flow": w["flow"],
+                        "stage": step["stage_name"],
+                        "waits_for": step["status"],  # review, approval or asking
+                        "question": w["question"],
+                        "note": step["summary"],
+                        "by": step["assignee"],
+                        "at": step["finished_at"] or step["started_at"],
+                    }
+                )
         return sorted(items, key=lambda i: str(i["at"]), reverse=True)
 
     @server.tool()

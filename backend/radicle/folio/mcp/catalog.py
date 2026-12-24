@@ -19,11 +19,11 @@ READ = (
     "validate_visual",
     "get_docs_for_ticket",
     "get_build_spec_items",
-    "ask_docs",
     "get_page_analytics",
     "get_search_gaps",
     "list_calendar_events",
     "export_page",
+    "list_covers",
 )
 
 WRITE = (
@@ -47,6 +47,8 @@ WRITE = (
     "unlink_ticket",
     "create_tickets_from_build_spec",
     "add_calendar_event",
+    "suggest_glossary_terms",
+    "set_cover",
 )
 
 CATALOG: tuple[Tool, ...] = (

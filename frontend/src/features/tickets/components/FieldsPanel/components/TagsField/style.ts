@@ -20,7 +20,7 @@ export const Tag = styled.span`
 `;
 
 export const Add = styled.input`
-  width: 90px;
+  width: 118px;
   height: 24px;
   padding: 0 6px;
   border: 1px dashed ${({ theme }) => theme.color.border};

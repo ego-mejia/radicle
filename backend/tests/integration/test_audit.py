@@ -88,6 +88,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skills/diagrams/versions/2/reject", headers=i)
     await client.put(f"{API}/skills/diagrams/agents/bot", headers=i)
     await client.delete(f"{API}/skills/diagrams/agents/bot", headers=i)
+    shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
+    await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
     body = {"slug": "ship", "name": "Ship", "definition": flow}
     await client.post(f"{API}/flows", headers=i, json=body)
@@ -241,6 +243,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/projects/PZ/repos", headers=i, json=repo)
     await client.patch(f"{API}/projects/PZ/repos/app", headers=i, json={"note": "Web app"})
     await client.delete(f"{API}/projects/PZ/repos/app", headers=i)
+    tags = {"entries": [{"tag": "quick-fix"}]}
+    await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)
     r = await client.post(f"{API}/tickets/PA-1/move", headers=i, json={"target_project": "PZ"})
     assert r.status_code == 200, r.text
 

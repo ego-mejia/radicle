@@ -50,5 +50,7 @@ describe('PromptsView', () => {
     expect(
       await screen.findByText('Lupa uses prompt v1 and has no version proposed.'),
     ).toBeInTheDocument();
+    const share = screen.getByRole('link', { name: 'Share' });
+    expect(share).toHaveAttribute('href', '/api/v1/agents/lupa/prompt/bundle');
   });
 });

@@ -112,6 +112,9 @@ fn main() {
                     .title("Radicle")
                     .inner_size(1280.0, 820.0)
                     .min_inner_size(900.0, 600.0)
+                    // Files dropped on the window reach the web app (a .radicle file, ticket
+                    // attachments) instead of Tauri's own drop events.
+                    .disable_drag_drop_handler()
                     // Links that ask for a new window (target=_blank) open in the default browser.
                     .on_new_window(|url, _| {
                         let _ = Command::new("/usr/bin/open").arg(url.as_str()).spawn();

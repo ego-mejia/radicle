@@ -8,6 +8,7 @@ import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
+import { ImportButton } from '../../../agents/components/ImportButton';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { NewSkillForm } from '../../components/NewSkillForm';
 import { SkillCard } from '../../components/SkillCard';
@@ -50,10 +51,13 @@ export function SkillsView() {
           t('skills.toApprove', { count: count('review') }),
         ].join(' · ')}
         actions={
-          <Button variant="primary" onClick={() => setAdding(true)} disabled={adding}>
-            <Plus aria-hidden />
-            {t('skills.new.title')}
-          </Button>
+          <S.Actions>
+            <ImportButton />
+            <Button variant="primary" onClick={() => setAdding(true)} disabled={adding}>
+              <Plus aria-hidden />
+              {t('skills.new.title')}
+            </Button>
+          </S.Actions>
         }
       />
       {adding && <NewSkillForm onClose={() => setAdding(false)} />}

@@ -4,6 +4,7 @@ import re
 import uuid
 from datetime import date
 from decimal import Decimal, InvalidOperation
+from typing import Any
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,6 +29,8 @@ TAG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,49}$")
 TAGS_MAX = 20
 KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9]{1,9})-(\d{1,9})$")
 ESTIMATE_MAX = Decimal("9999")
+AGENT_MINUTES_MAX = 100_000
+WAVE_MAX = 50
 
 
 def invalid(field: str, message: str, detail: str) -> ValidationFailed:
@@ -90,6 +93,37 @@ def normalize_estimate(value: float | Decimal | str | None) -> Decimal | None:
             "estimate_hours", "out of range", "estimate_hours must be between 0 and 9999."
         )
     return estimate
+
+
+def check_int(name: str, value: Any, low: int, high: int) -> int | None:
+    """A whole number between both, or None."""
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
+        raise invalid(name, "out of range", f"{name} is a whole number from {low} to {high}.")
+    return value
+
+
+def check_agent_minutes(likely: Any, up_to: Any) -> tuple[int | None, int | None]:
+    """Minutes with agents: the likely time and the most it should take (RAD-214)."""
+    minutes = check_int("agent_minutes", likely, 1, AGENT_MINUTES_MAX)
+    most = check_int("agent_minutes_max", up_to, 1, AGENT_MINUTES_MAX)
+    if most is not None and (minutes is None or most < minutes):
+        raise invalid(
+            "agent_minutes_max",
+            "below agent_minutes",
+            "agent_minutes_max is the most it should take: send it with agent_minutes, and "
+            "never below it.",
+        )
+    return minutes, most
+
+
+def check_wave(value: Any, milestone_id: uuid.UUID | None) -> int | None:
+    """The wave a ticket is moved to inside its milestone; None follows its links."""
+    wave = check_int("wave", value, 1, WAVE_MAX)
+    if wave is not None and milestone_id is None:
+        raise invalid("wave", "needs a milestone", "Waves belong to a milestone: set one first.")
+    return wave
 
 
 def require_area(ticket_type: TicketType, area: Area | None) -> None:

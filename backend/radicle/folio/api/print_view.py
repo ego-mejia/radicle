@@ -8,6 +8,7 @@ from fastapi import APIRouter, Response
 from fastapi.responses import RedirectResponse
 from pydantic import Field
 
+from radicle.folio.api.covers import cover_out
 from radicle.folio.api.public_links import PublicNodeOut, PublicPageOut, PublicSpaceOut
 from radicle.folio.services import assets, exports
 from radicle.folio.services.exporting.pages import owned_asset
@@ -32,6 +33,10 @@ def _node(n: object) -> PublicNodeOut:
 async def read_print(token: str, db: Db) -> PrintOut:
     """The pages of an export being printed. The token comes with the export's job."""
     _, space, pages = await exports.print_view(db, token)
+
+    def asset_url(asset_id: uuid.UUID) -> str:
+        return f"/api/v1/folio/print/{token}/assets/{asset_id}"
+
     out = []
     for p in pages:
         n, v = p.node, p.version
@@ -45,6 +50,7 @@ async def read_print(token: str, db: Db) -> PrintOut:
                 icon=n.icon,
                 parent_id=n.parent_id,
                 cover_asset_id=n.cover_asset_id,
+                cover=cover_out(n, asset_url),
                 published_at=n.published_at,
                 version=v.number,
                 metadata=v.metadata_,
@@ -58,6 +64,7 @@ async def read_print(token: str, db: Db) -> PrintOut:
             description=space.description,
             icon=space.icon,
             cover_asset_id=space.cover_asset_id,
+            cover=cover_out(space, asset_url),
         ),
         pages=out,
     )

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Sparkles, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton } from '../../../../components/ui/Button';
@@ -10,29 +10,29 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
 import {
-  aiKeys,
+  glossaryKeys,
   createGlossaryTerm,
   fetchGlossary,
   patchGlossaryTerm,
-  suggestGlossaryTerms,
   type GlossaryStatus,
   type GlossaryTerm,
-} from '../../../../services/api/folioAi';
+} from '../../../../services/api/folioGlossary';
 import * as S from './style';
 
-/** Folio, Admin, Glossary (Folio 4.6): approve or reject what the AI suggests from Verified
- * docs, and write terms by hand. Readers only ever see approved terms. */
+/** Folio, Admin, Glossary (Folio 4.6): approve or reject what an MCP client suggests from
+ * Verified docs (prompt build_glossary, RAD-213), and write terms by hand. Readers only ever
+ * see approved terms. */
 export function GlossaryAdmin() {
   const { t } = useTranslation();
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const client = useQueryClient();
   const suggested = useQuery({
-    queryKey: aiKeys.glossary('suggested'),
+    queryKey: glossaryKeys.glossary('suggested'),
     queryFn: () => fetchGlossary('suggested'),
   });
   const approved = useQuery({
-    queryKey: aiKeys.glossary('approved'),
+    queryKey: glossaryKeys.glossary('approved'),
     queryFn: () => fetchGlossary('approved'),
   });
   const refresh = () => void client.invalidateQueries({ queryKey: ['folio', 'glossary'] });
@@ -43,14 +43,6 @@ export function GlossaryAdmin() {
     onSuccess: refresh,
     onError: failed,
   });
-  const suggest = useMutation({
-    mutationFn: suggestGlossaryTerms,
-    onSuccess: (made) => {
-      refresh();
-      toast(t('folio.glossary.suggested', { count: made.length }));
-    },
-    onError: failed,
-  });
 
   return (
     <>
@@ -58,12 +50,6 @@ export function GlossaryAdmin() {
         title={t('folio.glossary.suggestions')}
         help={t('folio.glossary.suggestionsHelp')}
       >
-        <P.Actions>
-          <Button onClick={() => suggest.mutate()} disabled={suggest.isPending}>
-            <Sparkles aria-hidden size={16} />
-            {suggest.isPending ? t('folio.ai.thinking') : t('folio.glossary.suggest')}
-          </Button>
-        </P.Actions>
         {suggested.data ? (
           <P.Rows>
             {suggested.data.map((term) => (

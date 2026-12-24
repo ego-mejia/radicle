@@ -21,7 +21,7 @@ from radicle.docket.db.models import (
     User,
     utcnow,
 )
-from radicle.docket.services import screens
+from radicle.docket.services import screens, tag_catalog
 from radicle.docket.services.access import ProjectAccess
 from radicle.docket.services.projects import check_description, normalize_name
 from radicle.docket.services.template_config import (
@@ -387,16 +387,20 @@ async def instantiate(
     if template is None:  # pragma: no cover - the default template comes with migrations
         await apply_config(db, project, default_config(), actor=actor)
         return
-    await apply_config(db, project, parse(template.config), actor=actor)
+    config = parse(template.config)
+    await apply_config(db, project, config, actor=actor)
     project.template_id = template.id
     project.template_mode = mode
     project.template_version = template.version
+    if mode is TemplateMode.detached:  # a linked project reads the template's catalog live
+        project.tag_catalog = tag_catalog.dump(config.tag_catalog)
 
 
-def detach(access: ProjectAccess) -> Project:
+async def detach(db: AsyncSession, access: ProjectAccess) -> Project:
     project = access.project
     if project.template_mode is not TemplateMode.linked:
         raise Conflict(f"{project.key} is not linked to a template.", code="not_linked")
+    await tag_catalog.keep_copy(db, project)
     project.template_mode = TemplateMode.detached
     project.updated_at = utcnow()
     return project
@@ -536,6 +540,10 @@ async def config_from_project(db: AsyncSession, project: Project) -> TemplateCon
         screens=screen_confs,
         areas=[AreaConf(name=a.name, color=a.color) for a in area_list],
         tags=list(project.suggested_tags or []),
+        tag_catalog=[
+            tag_catalog.TagEntry(tag=e.tag, description=e.description, rules=list(e.rules))
+            for e in (await tag_catalog.catalog(db, project)).entries
+        ],
         custom_fields=[
             FieldConf(
                 ref=f.template_ref or f.key,

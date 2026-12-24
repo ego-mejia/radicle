@@ -83,4 +83,4 @@ Each agent can be limited to some MCP tools. Use **MCP permissions** on the agen
 Click your name at the bottom left to open your profile: change your name, password, language (English or Spanish) and personal API tokens. The moon button at the top switches light and dark mode.
 
 ## Radi, the assistant {#radi}
-Radi is the green ball at the bottom right. Click it to ask how to use Radicle. An instance admin can connect an LLM in **Admin → Settings → Assistant** (Anthropic or any OpenAI-compatible server, like Ollama); without one, Radi answers from this guide.
+Radi is the green ball at the bottom right. Click it to ask how to use Radicle. Radi answers from this guide and, when there is a tour, **Show me** walks you through the screen. For questions about your own docs and tickets, connect Claude or another MCP client: it reads them with your permissions.

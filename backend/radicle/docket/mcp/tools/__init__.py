@@ -5,14 +5,18 @@ from mcp.server.mcpserver import MCPServer
 from radicle.docket.mcp.tools import (
     agents,
     bulk,
+    bundles,
     context,
     core,
     files,
+    flow_runs,
     flows,
     inbox,
+    notebook,
     planning,
     skills,
     sprints,
+    tags,
     time,
     views,
     work,
@@ -26,6 +30,7 @@ def register(server: MCPServer) -> None:
     for module in (
         core,
         context,
+        tags,
         files,
         time,
         bulk,
@@ -35,7 +40,10 @@ def register(server: MCPServer) -> None:
         inbox,
         agents,
         skills,
+        bundles,
         flows,
+        flow_runs,
+        notebook,
         views,
     ):
         module.register(server)

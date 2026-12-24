@@ -6,15 +6,14 @@ from typing import Literal
 from fastapi import APIRouter, Response
 from pydantic import Field
 
-from radicle.folio.api import ai as ai_api
 from radicle.folio.api import analytics as analytics_api
 from radicle.folio.api import assets as assets_api
 from radicle.folio.api import build_spec as build_spec_api
 from radicle.folio.api import calendars as calendars_api
 from radicle.folio.api import catalogs as catalogs_api
-from radicle.folio.api import chat as chat_api
 from radicle.folio.api import collab as collab_api
 from radicle.folio.api import comments as comments_api
+from radicle.folio.api import covers as covers_api
 from radicle.folio.api import databases as databases_api
 from radicle.folio.api import drafts as drafts_api
 from radicle.folio.api import exports as exports_api
@@ -155,6 +154,7 @@ router.include_router(spaces_api.router)
 router.include_router(space_overview_api.router)
 router.include_router(drafts_api.router)
 router.include_router(assets_api.router)
+router.include_router(covers_api.router)
 router.include_router(catalogs_api.router)
 router.include_router(publishing_api.router)
 router.include_router(sharing_api.router)
@@ -180,11 +180,9 @@ router.include_router(visuals_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)
 router.include_router(build_spec_api.router)
-router.include_router(ai_api.router)
 router.include_router(glossary_api.router)
 router.include_router(calendars_api.router)
 router.include_router(plugin_blocks_api.router)
-router.include_router(chat_api.router)
 router.include_router(public_links_api.router)
 router.include_router(exports_api.router)
 router.include_router(print_view_api.router)

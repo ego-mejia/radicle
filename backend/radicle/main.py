@@ -15,16 +15,20 @@ from radicle.docket.api import (
     auth,
     boards,
     bulk,
+    bundles,
     context,
     dashboards,
     discussion,
     fields,
+    flow_runs,
     flows,
     groups,
     inbox,
     jobs,
     me,
+    notebook,
     planning,
+    planning_overview,
     projects,
     prompt_evals,
     reports,
@@ -35,6 +39,7 @@ from radicle.docket.api import (
     sprints,
     sso,
     system,
+    tag_catalog,
     templates,
     tickets,
     time,
@@ -46,6 +51,7 @@ from radicle.docket.core import mcp_catalog
 from radicle.docket.core.authz import DocketAuthz
 from radicle.docket.mcp import server as mcp_server
 from radicle.docket.public.router import router as public_router
+from radicle.docket.services import builtin_agents, flow_events
 from radicle.folio.api import ical as folio_ical
 from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
@@ -55,13 +61,13 @@ from radicle.folio.mcp import server as folio_mcp
 from radicle.folio.services import automation_actions, collab, plugin_blocks, public_events
 from radicle.folio.services import chat_commands as folio_commands
 from radicle.platform import authz, mcp_tools
-from radicle.platform.api import ai as ai_api
 from radicle.platform.api import automation as automation_api
 from radicle.platform.api import embeddings as embeddings_api
 from radicle.platform.api import hooks as hooks_api
 from radicle.platform.api import integrations as integrations_api
 from radicle.platform.api import notifications as notifications_api
 from radicle.platform.api import plugins as plugins_api
+from radicle.platform.api import unsplash as unsplash_api
 from radicle.platform.api import view_blocks as view_blocks_api
 from radicle.platform.api import webhooks as webhooks_api
 from radicle.platform.config import get_settings
@@ -76,6 +82,7 @@ API_PREFIX = "/api/v1"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await builtin_agents.sync_on_startup()  # ADR 0056: the agents that come with Radicle
     async with (
         mcp_server.server.session_manager.run(),
         folio_mcp.server.session_manager.run(),
@@ -94,6 +101,7 @@ def create_app() -> FastAPI:
     authz.register(DocketAuthz())
     authz.register(FolioAuthz())
     public_events.register()
+    flow_events.register()
     folio_commands.register()
     automation_actions.register()
     plugin_blocks.register()
@@ -116,14 +124,19 @@ def create_app() -> FastAPI:
         system,
         auth,
         me,
+        notebook,
         users,
         agents,
         prompt_evals,
         skills,
+        bundles,
         flows,
+        flow_runs,
         projects,
         planning,
+        planning_overview,
         context,
+        tag_catalog,
         bulk,
         work,
         boards,
@@ -146,7 +159,6 @@ def create_app() -> FastAPI:
         sso,
         assistant,
         audit,
-        ai_api,
         embeddings_api,
         notifications_api,
         webhooks_api,
@@ -155,6 +167,7 @@ def create_app() -> FastAPI:
         hooks_api,
         automation_api,
         view_blocks_api,
+        unsplash_api,
     ):
         api.include_router(module.router)
     api.include_router(folio_router)

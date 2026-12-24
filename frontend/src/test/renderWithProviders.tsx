@@ -22,6 +22,8 @@ export const ME: Me = {
   auth_source: 'local',
   mcp_tools: null,
   created_at: '2026-10-18T10:00:00Z',
+  // The one the tests run in: the shell has nothing to save (useTimeZone).
+  timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
   has_password: true,
   desktop: false,
   projects: [{ key: 'PA', name: 'ProyectoA', role: 'member', permissions: MEMBER_PERMISSIONS }],
@@ -58,8 +60,9 @@ export function mockFetch(handlers: Record<string, Handler | { status: number; b
   const calls: { method: string; path: string; body: unknown }[] = [];
   const fetchMock = async (input: Request) => {
     const url = new URL(input.url);
-    const text = input.method === 'GET' ? '' : await input.text();
-    // Uploads (multipart) aren't JSON: keep their raw text.
+    // Node 22 never finishes reading an upload made with jsdom's File: leave its body out.
+    const upload = input.headers.get('content-type')?.startsWith('multipart/');
+    const text = input.method === 'GET' || upload ? '' : await input.text();
     let body: unknown = undefined;
     try {
       body = text ? JSON.parse(text) : undefined;

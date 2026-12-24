@@ -1014,3 +1014,85 @@ Del 21 de diciembre de 2026.
 - **Versión v0.1.0 en GitHub** con `Radicle_0.1.0_aarch64.dmg` y su SHA-256 en las notas. Antes de subirlo se armó de nuevo sin rutas de la máquina que lo compila; `build-mac.sh` falla si el bundle trae `$HOME` (#546).
 - **README:** cómo descargar la app y abrirla sin firma de Apple (Configuración del Sistema → Privacidad y seguridad → Abrir de todas formas), y la compilación queda como opción. Logo nuevo y las 54 capturas otra vez, con la UI actual y datos de prueba (Mónica, Ana, Luis y la tienda Acme Store).
 
+## Agentes que vienen con Radicle (RAD-189)
+
+**Qué se hizo**
+
+- ADR 0056: los agentes que vienen con Radicle son datos y los corre el Claude o el Codex del dueño por MCP; ni el runner (RAD-118) ni el worker.
+- Catálogo en `backend/radicle/docket/builtin_agents/<clave>/` con `agent.json`, `prompt/PROMPT.md` y `skills/<slug>/`, la misma forma que la carpeta exportada. El cargador revisa cada campo como lo hace la API y solo acepta tools de leer, comentar y proponer.
+- Al arrancar, la app agrega los agentes que faltan, apagados (`agent_profiles.builtin`, migración 0084). Un handle ocupado se deja en paz y queda en el log; un error no detiene el arranque.
+- `GET /agents` dice `builtin`; `PATCH /users/{handle}` no les da tools de más (422 `builtin_agent_tools`). Un prompt o una skill nuevos del catálogo llegan como versión por aprobar.
+- Switch para prender y apagar cualquier agente en su tarjeta y en su página, con la marca Viene con Radicle.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_builtin_agents_catalog.py tests/integration/test_builtin_agents.py tests/integration/test_builtin_agents_api.py`.
+- Los agentes concretos (RAD-190, RAD-191, RAD-192, RAD-195 y RAD-196) llegan en olas siguientes: mientras el catálogo esté vacío, en Agentes solo se ve el switch en cada agente.
+
+## Corridas de flujos (RAD-114)
+
+**Qué se hizo**
+
+- ADR 0055: el gate es la salida de la etapa; una corrida por ticket; la salida se elige por su condición o su puerto; `max_loops` se respeta; se asigna al agente de la etapa o al primero con su rol, nunca a una persona; el estado del ticket no se mueve.
+- `flow_runs` y `flow_steps` (migración 0079) y el motor en `docket/services/flow_runs.py`: empezar, tomar, entregar, preguntar, contestar, decidir y cancelar, más lo que espera a cada quien.
+- Eventos por el outbox (`docket/services/flow_events.py`): avisos al agente o a los admins del proyecto y los eventos públicos `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`, sin tickets restringidos.
+- REST: `GET` y `POST /tickets/{key}/flow-runs`, `/tickets/{key}/flow-run/{start-step,finish-step,ask,answer,decide,cancel}` y `GET /flow-approvals`. MCP: `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step` y `cancel_flow_run`; `list_approvals` suma las etapas que esperan.
+- UI: Por aprobar lista las etapas de flujo (aprobar, regresar con nota o contestar) y el ticket muestra su corrida, solo de lectura. El editor visual es RAD-115.
+- RAD-99 y RAD-100 siguen abiertos: aquí solo se usa su parte mínima (la regla etapa, rol, agente y Por aprobar para los pasos de flujo).
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_flow_runs.py tests/integration/test_flow_run_events.py tests/integration/test_flow_runs_api.py tests/mcp/test_flow_run_tools.py tests/integration/test_restricted.py`.
+- En la app: publica un flujo en un proyecto, córrelo en un ticket con `start_flow` y entrega etapas con `finish_step`; la etapa con gate de persona aparece en Por aprobar y el panel Flujo del ticket muestra cada paso.
+
+## Radicle sin modelos de lenguaje (RAD-213)
+
+Del 23 de diciembre de 2026, con la ADR 0057.
+
+- **Se fue** todo lo que llamaba a un proveedor: Radi con LLM, el chat de Docs, la IA del editor, el proveedor de Admin con su llave y sus tablas (migración 0083).
+- **En su lugar,** cinco prompts del MCP de Docs para que tu Claude pregunte, resuma, reescriba, revise y arme el glosario (`docs/folio/preguntar.md`). `get_page` puede leer el borrador.
+- **Buscar por significado** usa solo el modelo local de RAD-203.
+- **Una prueba lo vigila:** `tests/unit/test_no_llm_clients.py` falla si alguien agrega un cliente o la dirección de un proveedor.
+
+## Portadas de Docs (RAD-186)
+
+Del 23 de diciembre de 2026, con la ADR 0060 y la maqueta S.
+
+- **Elegir portada:** ocho colores, ocho degradados, seis imágenes dibujadas en Radicle, una imagen propia o una foto de Unsplash. Sirve en la tarjeta Empieza aquí del espacio (admins del espacio) y en cada página (quien la edita). Migración 0082.
+- **Sin portada queda limpio:** se fue el dibujo de raíces de la tarjeta, de la lectura y de los links públicos.
+- **Unsplash** se enciende con su llave en Admin › Integraciones. La foto se enlaza y lleva el crédito del autor; Radicle no guarda una copia porque las reglas de Unsplash no lo permiten.
+- **MCP:** `list_covers` y `set_cover` en el servidor de Docs.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_folio_covers.py tests/integration/test_folio_unsplash_covers.py tests/integration/test_unsplash.py tests/mcp/test_folio_mcp_covers.py`.
+- En la app: Docs, un espacio, Agregar portada en la tarjeta Empieza aquí.
+
+## Libreta del developer (RAD-166)
+
+Del 23 de diciembre de 2026, con la ADR 0058 y la maqueta R5.
+
+- **Libreta** en el sidebar (`/notebook`): Pendientes y Cerrado, solo para su dueño, con lo que cerraste ayer y lo que vence hoy arriba.
+- **Anotar** en una línea, con su día y sus links; validar, posponer, empezar (crea el ticket si eliges un proyecto), editar, agregar imagen, borrar y reabrir.
+- **Por MCP**, nueve tools: `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note` y `attach_note_image`. El resumen se dibuja en el chat.
+- Migración 0080.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k notebook` y `pnpm vitest run notebook`.
+- En el chat: "apunta que mañana reviso PA-4", confirma y abre Libreta.
+
+## Olas y carga de un milestone (RAD-214)
+
+Del 23 de diciembre de 2026, con la ADR 0061 y las maquetas T1 y T2.
+
+- **Página del milestone** (`/p/PA/milestones/V1`, desde Milestones o desde el ticket): cifras, pestaña Olas y pestaña Carga.
+- **Olas:** una columna por ola con el estado, el tamaño y el aviso de cada ticket. Se mueve arrastrando la agarradera, con el teclado o con el menú, y queda en el historial.
+- **Carga:** lo probable como barra y lo máximo como línea, por ticket y por tipo, y como tabla.
+- **Minutos con agentes** en el panel del ticket y por MCP (`create_ticket`, `update_ticket`). Migración 0087.
+- **En el chat** con `get_milestone_waves`, y **en Docs** con el bloque Olas de un milestone.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "waves or agent_minutes"` y `pnpm vitest run milestones Waves AgentTime`.
+- En el chat: "muéstrame las olas de V1".

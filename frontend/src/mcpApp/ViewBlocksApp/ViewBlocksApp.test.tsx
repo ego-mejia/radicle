@@ -53,4 +53,19 @@ describe('ViewBlocksApp', () => {
     });
     expect(await screen.findByRole('alert')).toHaveTextContent("Unknown block 'chart'.");
   });
+
+  it('draws a view made of kit blocks, like where you left off in the notebook', async () => {
+    render(<ViewBlocksApp />);
+    const blocks = [
+      { type: 'note', tone: 'ok', text: 'Ayer cerraste 2. Hoy vence 1.' },
+      { type: 'tiles', items: [{ label: 'Pendientes', value: 4 }] },
+    ];
+    fromHost({
+      method: 'ui/notifications/tool-result',
+      params: { structuredContent: { title: 'Tu libreta · 2026-12-22', blocks } },
+    });
+    expect(await screen.findByRole('heading', { name: 'Tu libreta · 2026-12-22' })).toBeVisible();
+    expect(screen.getByText('Ayer cerraste 2. Hoy vence 1.')).toBeInTheDocument();
+    expect(screen.getByText('Pendientes')).toBeInTheDocument();
+  });
 });

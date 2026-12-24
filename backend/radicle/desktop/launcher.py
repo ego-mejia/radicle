@@ -24,6 +24,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 if TYPE_CHECKING:
     import uvicorn
@@ -148,6 +149,18 @@ def save_state(paths: Paths, state: dict[str, object]) -> None:
     paths.state.chmod(0o600)
 
 
+def system_timezone(link: Path = Path("/etc/localtime")) -> str:
+    """This Mac's time zone: days in reports, dates and searches start at its midnight."""
+    chosen = os.environ.get("RADICLE_TIMEZONE")
+    if chosen:
+        return chosen
+    try:
+        name = str(link.readlink()).partition("zoneinfo/")[2]
+        return ZoneInfo(name).key
+    except (OSError, ValueError, ZoneInfoNotFoundError):
+        return "UTC"
+
+
 def server_env(paths: Paths, state: dict[str, object], static_dir: Path) -> dict[str, str]:
     url = f"http://127.0.0.1:{state['app_port']}"
     db = state.get("db_name", DB_NAME)
@@ -161,6 +174,7 @@ def server_env(paths: Paths, state: dict[str, object], static_dir: Path) -> dict
         "RADICLE_STORAGE_DIR": str(paths.attachments),
         "RADICLE_STATIC_DIR": str(static_dir),
         "RADICLE_INTERNAL_URL": url,
+        "RADICLE_TIMEZONE": system_timezone(),
     }
     if CHROME.is_file():
         env["RADICLE_CHROMIUM_PATH"] = str(CHROME)

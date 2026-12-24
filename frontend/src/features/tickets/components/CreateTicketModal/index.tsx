@@ -20,11 +20,13 @@ import { createTicket, ticketKeys } from '../../../../services/api/tickets';
 import {
   CLASSIFICATIONS,
   type Classification,
+  type Priority,
   TICKET_TYPES,
   type TicketCreate,
   type TicketType,
 } from '../../../../services/api/types';
 import { CreateProjectModal } from '../../../projects/components/CreateProjectModal';
+import { TagPicker } from '../../../tags/components/TagPicker';
 import { useProject } from '../../../projects/hooks/useProject';
 import { usePendingFiles } from '../../hooks/usePendingFiles';
 import { SchemaFields } from '../SchemaFields';
@@ -129,8 +131,10 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
     handle: m.handle,
     name: m.display_name,
   }));
-  const required = fields.filter((f) => f.required);
-  const optional = fields.filter((f) => !f.required);
+  // Tags go right under the title, with what each one means and the ones its rules suggest.
+  const tagsField = fields.find((f) => f.field === 'tags');
+  const required = fields.filter((f) => f.required && f !== tagsField);
+  const optional = fields.filter((f) => !f.required && f !== tagsField);
   const shownError =
     mutation.error && !Object.keys(serverErrors).some((f) => fields.some((x) => x.field === f))
       ? errorMessage(mutation.error)
@@ -246,6 +250,26 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
             maxLength={255}
           />
         </Field>
+        {tagsField && (
+          <Field
+            label={`${t('ticket.fields.tags')}${tagsField.required ? ' *' : ''}`}
+            error={errors.tags}
+          >
+            <TagPicker
+              project={projectKey}
+              tags={(values.tags as string[] | undefined) ?? []}
+              onChange={(tags) => set('tags', tags)}
+              draft={{
+                title: String(values.title ?? ''),
+                description_md: String(values.description_md ?? ''),
+                type,
+                priority: (values.priority as Priority | undefined) ?? null,
+                area,
+                estimate_hours: (values.estimate_hours as number | null | undefined) ?? null,
+              }}
+            />
+          </Field>
+        )}
         {noArea && (
           <SetupNotice
             title={t('create.setup.noArea.title')}

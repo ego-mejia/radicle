@@ -53,6 +53,8 @@ type InputProps = {
   onCommit: (value: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  /** Of a number; half by half unless it says otherwise. */
+  step?: string;
 };
 
 /** Text-like inline input that saves on blur or Enter. */
@@ -63,6 +65,7 @@ export function InlineInput({
   onCommit,
   disabled,
   placeholder,
+  step = '0.5',
 }: InputProps) {
   return (
     <S.BareInput
@@ -72,7 +75,7 @@ export function InlineInput({
       defaultValue={value}
       disabled={disabled}
       placeholder={placeholder}
-      step={type === 'number' ? '0.5' : undefined}
+      step={type === 'number' ? step : undefined}
       min={type === 'number' ? 0 : undefined}
       onBlur={(e) => e.target.value !== value && onCommit(e.target.value)}
       onKeyDown={(e) => {

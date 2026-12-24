@@ -16,6 +16,11 @@ export type Area = S['AreaOut'];
 export type Repo = S['RepoOut'];
 export type RepoCreate = S['RepoCreate'];
 export type RepoPatch = S['RepoPatch'];
+export type TagEntry = S['TagEntry'];
+export type TagCatalog = S['TagCatalogOut'];
+export type TagCatalogEntry = S['TagCatalogEntryOut'];
+export type TagDraft = S['TagDraft'];
+export type TagSuggest = S['TagSuggestOut'];
 export type Milestone = S['MilestoneOut'];
 export type MilestoneRecap = S['MilestoneRecapOut'];
 export type Member = S['MemberOut'];
@@ -116,6 +121,10 @@ export type Sprint = S['SprintOut'];
 export type SprintDetail = S['SprintDetail'];
 export type SprintReport = S['SprintReport'];
 export type SprintState = Sprint['state'];
+
+export type Planning = S['PlanningOut'];
+export type PlanningMilestone = S['PlanningMilestone'];
+export type PlanningSprint = S['PlanningSprint'];
 
 export type Timeline = S['TimelineOut'];
 export type TimelineTicket = S['TimelineTicket'];

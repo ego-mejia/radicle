@@ -15,6 +15,7 @@ import { LevelsSection } from '../../components/LevelsSection';
 import { MembersSection } from '../../components/MembersSection';
 import { PermissionsSection } from '../../components/PermissionsSection';
 import { ScreensSection } from '../../components/ScreensSection';
+import { TagCatalogSection } from '../../components/TagCatalogSection';
 import { TemplateBanner } from '../../components/TemplateBanner';
 import { WorkflowsSection } from '../../components/WorkflowsSection';
 import { MilestonesList } from '../../../milestones/components/MilestonesList';
@@ -29,6 +30,7 @@ type Tab =
   | 'inbox'
   | 'audit'
   | 'areas'
+  | 'tags'
   | 'milestones'
   | 'workflows'
   | 'fields'
@@ -41,6 +43,7 @@ const TABS: Tab[] = [
   'inbox',
   'audit',
   'areas',
+  'tags',
   'milestones',
   'workflows',
   'fields',
@@ -101,6 +104,7 @@ export function SettingsView() {
           />
         )}
         {current === 'areas' && <AreasSection project={project} isAdmin={isAdmin} />}
+        {current === 'tags' && <TagCatalogSection project={project} isAdmin={isAdmin} />}
         {current === 'milestones' && (
           <MilestonesList project={project} renderHeader={(addButton) => addButton} />
         )}

@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '../../../../lib/format';
+import { formatDay } from '../../../../lib/format';
 import type { PublicPage } from '../../../../services/api/folioPublic';
 import { DocContent } from '../DocContent';
 import type { DocNode } from '../DocContent/anchors';
 import { readingMinutes } from '../DocContent/anchors';
 import { DocEnvContext, type DocEnv } from '../DocContent/env';
-import { RootsArt } from '../RootsArt';
+import { CoverArt } from '../CoverArt';
 import * as S from './style';
 
 type Props = {
@@ -21,12 +21,19 @@ export function PublicArticle({ page, env: links }: Props) {
   const doc = page.content_json as DocNode;
   const description = page.metadata.description ? String(page.metadata.description) : '';
   const env: DocEnv = { ...links, isPublic: true };
+  // An uploaded image is read through this link's own address.
+  const cover =
+    page.cover?.kind === 'image' && page.cover_asset_id
+      ? { ...page.cover, url: env.assetUrl(page.cover_asset_id) }
+      : page.cover;
 
   return (
     <div>
-      <S.Cover $image={page.cover_asset_id ? env.assetUrl(page.cover_asset_id) : null} aria-hidden>
-        {!page.cover_asset_id && <RootsArt />}
-      </S.Cover>
+      {cover && (
+        <S.Cover>
+          <CoverArt cover={cover} />
+        </S.Cover>
+      )}
       <S.Layout>
         <S.Article>
           {page.metadata.doc_type ? <S.Tag>{String(page.metadata.doc_type)}</S.Tag> : null}
@@ -37,7 +44,7 @@ export function PublicArticle({ page, env: links }: Props) {
           {description && <S.Lead>{description}</S.Lead>}
           <S.Byline>
             <span>
-              {page.published_at && <>{formatDate(page.published_at.slice(0, 10))} · </>}
+              {page.published_at && <>{formatDay(page.published_at)} · </>}
               {t('folio.reader.minutes', { count: readingMinutes(doc) })}
             </span>
           </S.Byline>

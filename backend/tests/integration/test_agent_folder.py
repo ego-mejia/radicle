@@ -98,9 +98,10 @@ async def test_export_an_agent_as_a_folder(client: AsyncClient, admin: Actor) ->
     assert manifest["agent"]["handle"] == "bolt" and manifest["agent"]["mcp_tools"] is None
     assert manifest["prompt"]["in_use"] == 1
     assert [v["status"] for v in manifest["prompt"]["versions"]] == ["approved", "proposed"]
+    blank = {"description": "", "when_to_use": ""}
     assert manifest["skills"] == [
-        {"slug": "diagrams", "name": "Diagrams", "version": 1},
-        {"slug": "notes", "name": "Notes", "version": None},
+        {"slug": "diagrams", "name": "Diagrams", **blank, "version": 1},
+        {"slug": "notes", "name": "Notes", **blank, "version": None},
     ]
     token = bolt.headers["Authorization"].removeprefix("Bearer ")
     assert token not in r.text, "the export never carries a token"

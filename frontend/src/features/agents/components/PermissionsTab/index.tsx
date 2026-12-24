@@ -35,6 +35,7 @@ export function PermissionsTab({ agent }: { agent: Agent }) {
     <S.Wrap>
       <p>
         {mcpSummary(t, agent)}. {t('agents.permissions.help')}
+        {agent.builtin && ` ${t('agents.builtinTools')}`}
       </p>
       {me.is_instance_admin ? (
         <>

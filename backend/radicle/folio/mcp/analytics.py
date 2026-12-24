@@ -1,5 +1,5 @@
-"""Folio analytics over MCP (5.9): a page's readership, and what people search for or ask
-without an answer, so an agent can propose what to document next."""
+"""Folio analytics over MCP (5.9): a page's readership, and what people search for
+without finding it, so an agent can propose what to document next."""
 
 from typing import Annotated, Any
 
@@ -28,8 +28,8 @@ def register(server: MCPServer) -> None:
 
     @server.tool()
     async def get_search_gaps(ctx: Context, days: Days = 30) -> dict[str, Any]:
-        """What people searched in Folio without a result (most frequent first) and the chat
-        questions the docs didn't answer. Use it to propose what to document. Folio admins."""
+        """What people searched in Folio without a result, most frequent first. Use it to
+        propose what to document. Folio admins."""
         async with api(ctx) as client:
             site = await client.call("GET", "/folio/analytics/site", params={"days": days})
-        return {"no_results": site["no_results"], "unanswered": site["unanswered"]}
+        return {"no_results": site["no_results"]}

@@ -31,6 +31,18 @@ export function formatDate(day: string | null | undefined): string {
   );
 }
 
+/** YYYY-MM-DD of a moment on this browser's calendar. */
+export function localDay(at: Date | string = new Date()): string {
+  const d = typeof at === 'string' ? new Date(at) : at;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** The day a moment happened, "Nov 15, 2026", on this browser's calendar. */
+export function formatDay(iso: string | null | undefined): string {
+  return iso ? formatDate(localDay(iso)) : '';
+}
+
 export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(iso),
@@ -39,7 +51,7 @@ export function formatDateTime(iso: string): string {
 
 export function isOverdue(day: string | null | undefined, today = new Date()): boolean {
   if (!day) return false;
-  return day < today.toISOString().slice(0, 10);
+  return day < localDay(today);
 }
 
 const KEY_RE = /^\s*([A-Za-z][A-Za-z0-9]{1,9})-(\d+)\s*$/;

@@ -1,0 +1,85 @@
+"""Flow runs on tickets (RAD-114, ADR 0055). Radicle records each step; the connected
+agent reports progress (start, finish, ask a person) and people decide on human gates.
+Radicle never runs an agent (ADR 0052)."""
+
+from fastapi import APIRouter
+
+from radicle.docket.api.schemas.flow_runs import (
+    AnswerHuman,
+    AskHuman,
+    DecideStep,
+    FinishStep,
+    FlowApprovalOut,
+    FlowRunOut,
+    FlowRunStart,
+)
+from radicle.docket.services import flow_runs
+from radicle.platform.api.deps import CurrentPrincipal, Db
+
+router = APIRouter(tags=["flow runs"])
+RUN = "/tickets/{key}/flow-run"
+
+
+@router.get("/tickets/{key}/flow-runs", response_model=list[FlowRunOut])
+async def list_flow_runs(key: str, principal: CurrentPrincipal, db: Db) -> list[FlowRunOut]:
+    """The ticket's flow runs with their steps, newest first."""
+    return [FlowRunOut.build(v) for v in await flow_runs.list_runs(db, principal.user, key)]
+
+
+@router.post("/tickets/{key}/flow-runs", response_model=FlowRunOut, status_code=201)
+async def start_flow_run(
+    key: str, body: FlowRunStart, principal: CurrentPrincipal, db: Db
+) -> FlowRunOut:
+    """Run a flow's published version on the ticket; its first stage goes to its agent."""
+    return FlowRunOut.build(await flow_runs.start_run(db, principal.user, key, body.flow))
+
+
+@router.post(f"{RUN}/start-step", response_model=FlowRunOut)
+async def start_flow_step(key: str, principal: CurrentPrincipal, db: Db) -> FlowRunOut:
+    """The agent starts the current stage. Agents take their own or unassigned stages."""
+    return FlowRunOut.build(await flow_runs.start_step(db, principal.user, key))
+
+
+@router.post(f"{RUN}/finish-step", response_model=FlowRunOut)
+async def finish_flow_step(
+    key: str, body: FinishStep, principal: CurrentPrincipal, db: Db
+) -> FlowRunOut:
+    """Deliver the current stage; its gate decides whether the next one opens now."""
+    view = await flow_runs.finish_step(
+        db, principal.user, key, outcome=body.outcome, summary=body.summary
+    )
+    return FlowRunOut.build(view)
+
+
+@router.post(f"{RUN}/ask", response_model=FlowRunOut)
+async def ask_human(key: str, body: AskHuman, principal: CurrentPrincipal, db: Db) -> FlowRunOut:
+    """The agent asks a person; the stage waits in To approve for the answer."""
+    return FlowRunOut.build(await flow_runs.ask_human(db, principal.user, key, body.question))
+
+
+@router.post(f"{RUN}/answer", response_model=FlowRunOut)
+async def answer_human(
+    key: str, body: AnswerHuman, principal: CurrentPrincipal, db: Db
+) -> FlowRunOut:
+    """A person answers the agent's question and the stage goes on."""
+    return FlowRunOut.build(await flow_runs.answer(db, principal.user, key, body.answer))
+
+
+@router.post(f"{RUN}/decide", response_model=FlowRunOut)
+async def decide_flow_step(
+    key: str, body: DecideStep, principal: CurrentPrincipal, db: Db
+) -> FlowRunOut:
+    """Pass a delivered stage through its gate or send it back."""
+    view = await flow_runs.decide(db, principal.user, key, approve=body.approve, note=body.note)
+    return FlowRunOut.build(view)
+
+
+@router.post(f"{RUN}/cancel", response_model=FlowRunOut)
+async def cancel_flow_run(key: str, principal: CurrentPrincipal, db: Db) -> FlowRunOut:
+    return FlowRunOut.build(await flow_runs.cancel(db, principal.user, key))
+
+
+@router.get("/flow-approvals", response_model=list[FlowApprovalOut])
+async def list_flow_approvals(principal: CurrentPrincipal, db: Db) -> list[FlowApprovalOut]:
+    """Flow stages that wait for you, newest first: reviews, approvals and questions."""
+    return [FlowApprovalOut.build(w) for w in await flow_runs.waiting_for(db, principal.user)]

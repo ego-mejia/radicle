@@ -29,7 +29,8 @@
     "you": "you",
     "seeAll": "See all",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "done": "Done"
   },
   "nav": {
     "projects": "Projects",
@@ -67,7 +68,8 @@
     "agentsGroup": "Agents",
     "radiMcp": "Radi and MCP",
     "mobileNav": "Bottom navigation",
-    "more": "More"
+    "more": "More",
+    "notebook": "Notebook"
   },
   "theme": {
     "label": "Theme",
@@ -126,7 +128,10 @@
       "collaborator": "Collaborator",
       "votes": "Votes",
       "start": "Start date",
-      "sprint": "Sprint"
+      "sprint": "Sprint",
+      "agentMinutes": "With agents (min)",
+      "agentMinutesMax": "With agents, at most (min)",
+      "wave": "Wave"
     },
     "unassigned": "Unassigned",
     "noArea": "No area",
@@ -202,7 +207,29 @@
         "build_spec_item": "deliverable",
         "manual": "linked"
       }
-    }
+    },
+    "flowRun": {
+      "title": "Flow",
+      "summary": "{{flow}} · v{{version}}",
+      "steps": "Flow stages",
+      "nobody": "Nobody",
+      "run": {
+        "active": "Running",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "step": {
+        "ready": "Ready",
+        "running": "In progress",
+        "asking": "Asking a person",
+        "review": "In review",
+        "approval": "To approve",
+        "done": "Done",
+        "returned": "Sent back",
+        "cancelled": "Cancelled"
+      }
+    },
+    "waveByLinks": "Automatic"
   },
   "create": {
     "title": "Create ticket",
@@ -507,12 +534,126 @@
     },
     "docs": "Docs of {{name}}",
     "docsTitle_one": "{{count}} doc",
-    "docsTitle_other": "{{count}} docs"
+    "docsTitle_other": "{{count}} docs",
+    "notFound": "This milestone doesn't exist or you can't see it.",
+    "waves": {
+      "see": "See waves",
+      "hint": "Each wave starts when the one before it ends. Drag a ticket by its handle to another wave, or use its menu.",
+      "drag": "Drag {{key}} to another wave",
+      "move": "Move {{key}} to another wave",
+      "moveTo": "Move to wave {{wave}}",
+      "moveNew": "Move to a new wave ({{wave}})",
+      "follow": "Follow its links again",
+      "byHand": "Moved by hand",
+      "dropNew": "Drop here for wave {{wave}}",
+      "moved": "{{key}} is now in wave {{wave}}.",
+      "followed": "{{key}} follows its links again.",
+      "tabs": "Milestone views",
+      "tab": "Waves",
+      "load": "Load",
+      "showTable": "See as a table",
+      "showChart": "See as bars",
+      "loadHint": "The bar is the likely time with agents; the line reaches the most it should take. Hours by hand are in the table.",
+      "likely": "Likely (min)",
+      "most": "At most (min)",
+      "hours": "By hand (h)",
+      "ticket": "Ticket",
+      "type": "Type",
+      "title": "Title",
+      "empty": "Wave {{wave}}, empty"
+    }
   },
   "myTickets": {
     "subtitle": "Open tickets assigned to you in every project, most urgent first.",
     "emptyTitle": "Nothing assigned to you",
     "emptyText": "Enjoy the quiet. New work shows up here when someone assigns you."
+  },
+  "notebook": {
+    "due": {
+      "none": "No date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "late": "Was due {{day}}"
+    },
+    "closedOn": "Validated {{day}}",
+    "closedToday": "Validated today",
+    "closedYesterday": "Validated yesterday",
+    "started": "In progress",
+    "title": "Notebook",
+    "subtitle": "Your pending things and what you already closed. Only you see it.",
+    "tab": {
+      "pending": "Pending",
+      "closed": "Closed"
+    },
+    "order": {
+      "label": "Order",
+      "due": "By date",
+      "added": "As I wrote them"
+    },
+    "group": {
+      "started": "In progress",
+      "late": "Late",
+      "today": "Today",
+      "week": "This week",
+      "later": "Later",
+      "none": "No date"
+    },
+    "add": {
+      "label": "New entry",
+      "placeholder": "Write something pending, for example: tomorrow review PA-4",
+      "button": "Add",
+      "links_one": "{{count}} link",
+      "links_other": "{{count}} links"
+    },
+    "validate": "Mark as validated",
+    "isClosed": "Validated",
+    "validated": "Moved to Closed",
+    "reopen": "Reopen",
+    "reopened": "Back in Pending",
+    "postpone": "Postpone",
+    "postponed": "Postponed to {{day}}",
+    "undated": "It has no date now",
+    "addImage": "Add image",
+    "options": "Options for: {{text}}",
+    "saidOn": "You said it on {{day}} from the chat:",
+    "writtenOn": "Written on {{day}}",
+    "deleted": "Entry deleted",
+    "more": "Show older ones",
+    "delete": {
+      "title": "Delete entry",
+      "message": "\"{{text}}\" is deleted for good. If it is done, mark it as validated instead."
+    },
+    "start": {
+      "button": "Start",
+      "title": "Start this",
+      "project": "Create its ticket in",
+      "noTicket": "No ticket, only mark it in progress",
+      "area": "Area",
+      "pickArea": "Choose an area",
+      "type": "Type",
+      "task": "Task",
+      "bug": "Bug",
+      "branch": "Branch",
+      "branchHint": "Optional. The branch you will work on, to find it later.",
+      "withTicket": "Create ticket and start",
+      "created": "{{key}} created and assigned to you",
+      "done": "In progress"
+    },
+    "edit": {
+      "title": "Edit entry",
+      "text": "Text",
+      "due": "For when",
+      "links": "Links",
+      "linksHint": "One per line, starting with https://",
+      "tags": "Tags",
+      "tagsHint": "Separated by commas",
+      "ticket": "Ticket"
+    },
+    "empty": {
+      "pending": "Nothing pending",
+      "closed": "Nothing closed yet",
+      "hint": "Write above, or tell your Claude: \"note that tomorrow I review PA-4\"."
+    }
   },
   "ticketsView": {
     "title": "Tickets",
@@ -601,6 +742,7 @@
         "agents": "Agents and prompts",
         "skills": "Skills",
         "flows": "Flows",
+        "notebook": "Notebook",
         "views": "Views in the chat"
       }
     },
@@ -621,6 +763,7 @@
     "general": "General",
     "members": "Members",
     "areas": "Areas",
+    "tags": "Tags",
     "milestones": "Milestones",
     "workflows": "Workflows",
     "keyFixed": "The key is part of every ticket key and cannot change.",
@@ -691,6 +834,58 @@
     "readsHint": "One per line, inside the repo, like CLAUDE.md or docs/architecture.md.",
     "noPath": "Not set",
     "noReads": "None yet"
+  },
+  "tagCatalog": {
+    "title": "Tag catalog",
+    "help": "Each tag says what it is and when it goes. A ticket can take several. Radi and agents read these rules over MCP.",
+    "inherited": "Inherited from the template {{template}}",
+    "templateNote": "The template's tags are edited in the template. Here you add others, or replace one for this project with a tag of the same name.",
+    "import": "Import JSON",
+    "export": "Export JSON",
+    "add": "Tag",
+    "empty": "No tags yet. Add one or import a JSON.",
+    "tag": "Tag",
+    "tagHint": "Lowercase letters, digits, - or _, like quick-fix.",
+    "description": "Description",
+    "descriptionPlaceholder": "Small, focused fix",
+    "rules": "Rules: it goes when",
+    "rulesHint": "One per line. Write a rule as a condition, like estimate_hours <= 4, type = bug or title ~ error, and Radicle checks it to suggest the tag. The others show when someone picks it.",
+    "rulesPlaceholder": "estimate_hours <= 2\nno design change",
+    "tickets": "Tickets",
+    "actions": "Actions",
+    "fromTemplate": "Template",
+    "checked": "Radicle checks it",
+    "checkedHint": "Written as a condition, so Radicle checks it to suggest the tag.",
+    "edit": "Edit {{tag}}",
+    "remove": "Remove {{tag}}",
+    "newTitle": "New tag",
+    "editTitle": "Edit tag",
+    "taken": "That tag is already in the catalog.",
+    "importTitle": "Import catalog",
+    "exportTitle": "Export catalog",
+    "importHint": "Paste the JSON or choose a file. Tags with the same name are updated.",
+    "exportHint": "Copy the JSON or download it to use in another project or template.",
+    "json": "Catalog JSON",
+    "file": "Or choose a .json file",
+    "download": "Download",
+    "importAction": "Import",
+    "imported_one": "{{count}} tag imported.",
+    "imported_other": "{{count}} tags imported.",
+    "saved": "Tag catalog saved.",
+    "errors": {
+      "json": "That is not valid JSON.",
+      "list": "The catalog is a list: [{\"tag\": \"...\", \"description\": \"...\", \"rules\": [\"...\"]}].",
+      "entry": "Entry {{n}} needs a tag, and its rules must be a list of text."
+    },
+    "picker": {
+      "suggested": "suggested by the rules",
+      "because": "Holds: {{rules}}",
+      "catalog_one": "See the catalog ({{count}} tag)",
+      "catalog_other": "See the catalog ({{count}} tags)",
+      "add": "Add {{tag}}",
+      "holds": "holds",
+      "fails": "does not hold"
+    }
   },
   "profile": {
     "details": "Details",
@@ -796,6 +991,7 @@
       "general": "General",
       "workflows": "Workflows",
       "fields": "Custom fields",
+      "tags": "Tags",
       "sync": "Propagation",
       "screens": "Screens"
     },
@@ -1193,6 +1389,39 @@
       "quarter": "Quarter"
     },
     "truncated": "Showing the first 2,000 tickets. Narrow the query."
+  },
+  "planning": {
+    "subtitle": "{{projects}}. Rows of projects you cannot see never show.",
+    "allProjects": "All your projects",
+    "projects": "Projects",
+    "all": "All",
+    "tabs": "Planning views",
+    "tab": {
+      "roadmap": "Roadmap",
+      "milestones": "Milestones",
+      "sprints": "Sprints"
+    },
+    "project": "Project",
+    "milestone": "Milestone",
+    "sprint": "Sprint",
+    "target": "Target",
+    "dates": "Dates",
+    "progress": "Progress",
+    "forecast": "Forecast",
+    "remaining": "Left",
+    "doneOf": "{{done}} of {{total}}",
+    "span": "{{start}} to {{end}}",
+    "noDate": "No date",
+    "barTip": "{{project}} · {{name}}: {{start}} to {{end}}, {{percent}}% done",
+    "roadmapHelp": "The lime line is today. A dashed bar has no target date yet. Click a bar to open the project's milestones.",
+    "state": {
+      "active": "Active",
+      "future": "Next"
+    },
+    "noMilestones": "No milestones in these projects",
+    "noMilestonesText": "Create one in a project's Milestones tab.",
+    "noSprints": "No active or upcoming sprints",
+    "noSprintsText": "Sprints live on a project's scrum board."
   },
   "reports": {
     "title": "Reports",
@@ -1608,35 +1837,6 @@
       "board": "How do I move cards on the board?",
       "agent": "How do I connect an AI agent?"
     },
-    "admin": {
-      "title": "Assistant (Radi)",
-      "help": "Radi answers from the usage guide. Connect an LLM so he writes the answers for you; without one he quotes the guide.",
-      "provider": "Provider",
-      "providers": {
-        "none": "None",
-        "anthropic": "Anthropic",
-        "openai": "OpenAI-compatible"
-      },
-      "providerHints": {
-        "none": "Radi quotes the usage guide.",
-        "anthropic": "Claude models.",
-        "openai": "OpenAI, Ollama, LM Studio and others."
-      },
-      "model": "Model",
-      "modelHint": "Empty uses the default: claude-haiku-5-5 or gpt-4o-mini.",
-      "baseUrl": "Base URL",
-      "baseUrlHint": {
-        "anthropic": "Empty uses https://api.anthropic.com.",
-        "openai": "Empty uses https://api.openai.com/v1. For Ollama: http://<host>:11434/v1."
-      },
-      "apiKey": "API key",
-      "keyHint": "Stored encrypted and never shown again. Local servers may not need one.",
-      "keySaved": "A key is saved. Type a new one to replace it.",
-      "removeKey": "Remove key",
-      "test": "Test connection",
-      "saved": "Assistant saved",
-      "managedByEnv": "Set by RADICLE_ASSISTANT_* environment variables on the server, so it is read-only here."
-    },
     "more": "Ask something else:",
     "tour": {
       "title": "Radi's tour",
@@ -1674,43 +1874,6 @@
     "copied": "Image copied: paste it into your LinkedIn post.",
     "downloaded": "Image downloaded: attach it to your LinkedIn post.",
     "post": "🎉 We just completed {{milestone}} in {{project}}! {{done}} tickets shipped, {{bugs}} bugs squashed and {{hours}} hours invested by {{team}}. Tracked with Radicle."
-  },
-  "aiProvider": {
-    "title": "AI provider",
-    "help": "One provider for chat and embeddings, shared by Tickets and Docs. Without one, everything else keeps working.",
-    "provider": "Provider",
-    "providers": {
-      "none": "None",
-      "openai": "OpenAI",
-      "openai_compatible": "OpenAI-compatible",
-      "ollama": "Ollama",
-      "anthropic": "Anthropic"
-    },
-    "providerHints": {
-      "none": "No AI features.",
-      "openai": "Chat and embeddings.",
-      "openai_compatible": "Voyage, vLLM, LM Studio and others.",
-      "ollama": "Local models on your server.",
-      "anthropic": "Claude for chat; it has no embeddings API."
-    },
-    "chatModel": "Chat model",
-    "embeddingModel": "Embedding model",
-    "embeddingHint": "For search and the RAG index, e.g. text-embedding-3-small or nomic-embed-text.",
-    "dimensions": "Embedding dimensions",
-    "dimensionsHint": "Empty uses the model's own.",
-    "baseUrl": "Base URL",
-    "baseUrlHint": {
-      "openai": "Empty uses https://api.openai.com/v1.",
-      "openai_compatible": "Required, e.g. https://api.voyageai.com/v1.",
-      "ollama": "Empty uses http://localhost:11434.",
-      "anthropic": "Empty uses https://api.anthropic.com."
-    },
-    "apiKey": "API key",
-    "keyHint": "Stored encrypted and never shown again. Ollama does not need one.",
-    "keySaved": "A key is saved. Type a new one to replace it.",
-    "removeKey": "Remove key",
-    "test": "Test connection",
-    "saved": "AI provider saved"
   },
   "folio": {
     "search": "Search the docs",
@@ -1847,7 +2010,6 @@
         "spaces": "Spaces",
         "text": "Text",
         "search": "Search",
-        "chat": "Chat",
         "calendar": "Calendar"
       }
     },
@@ -2031,11 +2193,9 @@
         "whiteboard": "Whiteboard",
         "ticketTable": "Ticket table",
         "ticketProgress": "Ticket progress",
+        "milestoneWaves": "Milestone waves",
         "calendar": "Calendar"
       },
-      "addCover": "Add cover",
-      "changeCover": "Change cover",
-      "removeCover": "Remove cover",
       "actionItem": {
         "done": "Done",
         "assignee": "Assigned to",
@@ -2055,7 +2215,8 @@
         "data": "Give the chart a table of numbers.",
         "items": "Add at least one milestone.",
         "label": "Choose the label whose pages it lists.",
-        "rql": "Write the tickets query (RQL) to show them."
+        "rql": "Write the tickets query (RQL) to show them.",
+        "milestone": "Choose the project and the milestone whose waves it shows."
       },
       "panel": {
         "edit": "Edit",
@@ -2393,8 +2554,6 @@
       "verifyDays": "Days a verification lasts",
       "verifyDaysHint": "After this many days a Verified page turns Outdated and its owner is told (1 to 730).",
       "saved": "Settings saved",
-      "ai": "Editor AI",
-      "aiHint": "Summarize, rewrite and suggest metadata while writing in this space.",
       "readers": "Name readers in page analytics",
       "readersHint": "Page owners and space admins see who read each page, not only how many."
     },
@@ -2616,32 +2775,6 @@
         "none": "No whiteboards you can see yet."
       }
     },
-    "ai": {
-      "button": "AI",
-      "summarize": "Summarize the page",
-      "summaryTitle": "Summary",
-      "summaryHeading": "Summary",
-      "thinking": "Thinking…",
-      "proposalNote": "A proposal: nothing changes in the page until you insert it.",
-      "again": "Try again",
-      "insertSummary": "Insert at the top",
-      "rewrite": "Rewrite with AI",
-      "modes": {
-        "clearer": "Clearer",
-        "shorter": "Shorter",
-        "formal": "More formal",
-        "translate": "Translate"
-      },
-      "language": "Language",
-      "languagePlaceholder": "e.g. English",
-      "proposal": "AI proposal",
-      "accept": "Replace the selection",
-      "discard": "Discard",
-      "suggesting": "The AI is suggesting metadata…",
-      "suggestions": "AI suggestions",
-      "use": "Use the suggested {{field}}",
-      "useShort": "Use"
-    },
     "tickets": {
       "restricted": "Restricted ticket",
       "unassigned": "Unassigned",
@@ -2690,40 +2823,11 @@
       "noTicket": "No ticket yet",
       "checklist": "Checklist of {{key}}"
     },
-    "chat": {
-      "title": "Ask the docs",
-      "open": "Ask",
-      "shortcut": "Ask the docs (A)",
-      "close": "Close the chat",
-      "hint": "Ask anything about the docs. Answers cite the section they come from.",
-      "placeholder": "How do I connect an agent?",
-      "question": "Your question",
-      "send": "Ask",
-      "thinking": "Looking in the docs…",
-      "sources": "Sources",
-      "outdated": "Some of these docs are marked Outdated: check them before relying on the answer.",
-      "helpful": "Helpful",
-      "notHelpful": "Not helpful",
-      "note": "What was missing?",
-      "notePlaceholder": "What was missing or wrong?",
-      "sendNote": "Send",
-      "unanswered": {
-        "tab": "Chat",
-        "title": "Questions the docs didn't answer",
-        "help": "Questions answered without a source, or whose answer someone rated not helpful. Each one is a doc worth writing.",
-        "empty": "Every question so far found its answer in the docs.",
-        "down": "Rated not helpful",
-        "noSource": "No source in the docs"
-      }
-    },
     "glossary": {
       "source": "Source: {{title}}",
       "title": "Glossary",
-      "suggestions": "Suggested by the AI",
-      "suggestionsHelp": "Terms the AI found in Verified docs. Approve them to show their definition to readers.",
-      "suggest": "Suggest from Verified docs",
-      "suggested_one": "{{count}} new suggestion",
-      "suggested_other": "{{count}} new suggestions",
+      "suggestions": "Suggested terms",
+      "suggestionsHelp": "Terms your Claude, or any MCP client, found in Verified docs with the build_glossary prompt. Approve them to show their definition to readers.",
       "approve": "Approve {{term}}",
       "reject": "Reject {{term}}",
       "noSuggestions": "No suggestions waiting.",
@@ -2771,7 +2875,6 @@
         "noGaps": "Every search found something.",
         "times_one": "{{count}} time",
         "times_other": "{{count}} times",
-        "unanswered": "Chat questions without an answer",
         "tab": "Analytics"
       }
     },
@@ -3102,6 +3205,54 @@
       "recent": "Recently updated",
       "empty": "This space has no pages yet. Write the first one."
     },
+    "covers": {
+      "credit": "Photo by <author>{{author}}</author> on <site>Unsplash</site>",
+      "title": "Cover",
+      "add": "Add cover",
+      "change": "Change cover",
+      "remove": "Remove cover",
+      "upload": "Drop an image here, or click to choose one",
+      "uploading": "Uploading…",
+      "tab": {
+        "color": "Colors",
+        "gradient": "Gradients",
+        "gallery": "Gallery",
+        "upload": "Upload",
+        "unsplash": "Unsplash"
+      },
+      "names": {
+        "color-ink": "Ink",
+        "color-lime": "Lime",
+        "color-moss": "Moss",
+        "color-teal": "Teal",
+        "color-blue": "Blue",
+        "color-violet": "Violet",
+        "color-magenta": "Magenta",
+        "color-orange": "Orange",
+        "gradient-lime": "Lime",
+        "gradient-sea": "Sea",
+        "gradient-grape": "Grape",
+        "gradient-dusk": "Dusk",
+        "gradient-forest": "Forest",
+        "gradient-night": "Night",
+        "gradient-dawn": "Dawn",
+        "gradient-ember": "Ember",
+        "gallery-hills": "Hills",
+        "gallery-sea": "Sea",
+        "gallery-sunset": "Sunset",
+        "gallery-stripes": "Stripes",
+        "gallery-night": "Night",
+        "gallery-leaves": "Leaves"
+      },
+      "unsplash": {
+        "label": "Search Unsplash photos",
+        "placeholder": "mountains, city, nature…",
+        "search": "Search",
+        "none": "No photos for “{{query}}”. Try another word.",
+        "by": "Photo by {{author}}",
+        "note": "Free photos from Unsplash. The cover shows the author’s credit, and the photo loads from Unsplash."
+      }
+    },
     "decisionsTable": {
       "topic": "Topic",
       "project": "Project",
@@ -3139,14 +3290,6 @@
       "categories": "Categories"
     },
     "radi": {
-      "name": "Radi",
-      "subtitle": "Help with Docs",
-      "tools": "What Radi did",
-      "writeDraft": "Write a draft with this",
-      "draft": "draft",
-      "draftReady": "Draft ready:",
-      "draftTitle": "Draft from Radi",
-      "openDraft": "Open the draft",
       "suggestion": "Suggestion from Radi",
       "dismiss": "Dismiss",
       "staleTitle": "This page went stale.",
@@ -3239,6 +3382,16 @@
       "open": "Open",
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
+    },
+    "waves": {
+      "project": "Project",
+      "milestone": "Milestone",
+      "view": "Show",
+      "waves": "Its tickets in waves",
+      "load": "How long each ticket takes",
+      "pick": "Choose…",
+      "failed": "Couldn't load this milestone.",
+      "open": "Open the milestone"
     }
   },
   "blocks": {
@@ -3253,7 +3406,8 @@
       "showChart": "Show chart"
     },
     "barlist": {
-      "label": "Ranking"
+      "label": "Ranking",
+      "upTo": "up to {{most}}"
     },
     "timeline": {
       "label": "Timeline",
@@ -3303,6 +3457,11 @@
       "flows": "Flows",
       "actions": "Actions"
     },
+    "waves": {
+      "label": "Waves",
+      "current": "Now",
+      "done": "{{done}} of {{total}} done"
+    },
     "names": {
       "tiles": "Figures",
       "bars": "Bars",
@@ -3315,6 +3474,7 @@
       "tree": "Tree",
       "diff": "Changes",
       "pipeline": "Pipeline",
+      "waves": "Waves",
       "note": "Note",
       "confirm": "Confirm",
       "tabs": "Tabs"
@@ -3331,6 +3491,7 @@
       "tree": "A hierarchy, like an epic and its tickets.",
       "diff": "Two versions of a text, line by line.",
       "pipeline": "What goes in, the steps it goes through and what comes out.",
+      "waves": "Tickets in waves: what goes at the same time and what waits.",
       "note": "A short remark: information, good news or a warning.",
       "confirm": "Asks before an action; nothing happens until you say yes.",
       "tabs": "Other blocks behind tabs, one tab at a time."
@@ -3404,6 +3565,18 @@
         "submission_pending": "{{actor}} sent '{{page}}' for approval",
         "task_assigned": "{{actor}} assigned you a task in '{{page}}'",
         "page_outdated": "'{{page}}' is outdated"
+      },
+      "docket": {
+        "flow_step_ready": {
+          "ready": "{{page}}: {{stage}} is yours",
+          "answered": "{{page}}: your question about {{stage}} was answered",
+          "unassigned": "{{page}}: no agent can take {{stage}}"
+        },
+        "flow_step_waiting": {
+          "review": "{{page}}: {{stage}} waits for your review",
+          "approval": "{{page}}: {{stage}} waits for your approval",
+          "asking": "{{page}}: an agent asks you about {{stage}}"
+        }
       }
     }
   },
@@ -3436,7 +3609,7 @@
       "skipped": "Skipped"
     },
     "chat": "Slack and Teams",
-    "chatHelp": "Post events on channels, and answer /radicle search and /radicle ask with the permissions of whoever asks. Paste the command URL in Slack (slash command) or Teams (outgoing webhook); in Slack, paste the events URL too for link previews.",
+    "chatHelp": "Post events on channels, and answer /radicle search with the permissions of whoever asks. Paste the command URL in Slack (slash command) or Teams (outgoing webhook); in Slack, paste the events URL too for link previews.",
     "newChat": "Connect Slack or Teams",
     "kind": "Kind",
     "slack": "Slack",
@@ -3477,6 +3650,19 @@
       "sent": "Done",
       "failed": "Failed",
       "skipped": "Skipped"
+    },
+    "unsplash": {
+      "title": "Unsplash",
+      "help": "Free photos for the covers of Docs. Off until you add the access key of your app on Unsplash.",
+      "on": "On",
+      "off": "Off",
+      "key": "Access key",
+      "keySaved": "Saved, write a new one to replace it",
+      "app": "App name on Unsplash",
+      "remove": "Remove the key",
+      "saved": "Unsplash saved",
+      "privacy": "Radicle stores the key encrypted. Whoever opens a page with an Unsplash cover loads that photo from Unsplash, which sees their IP address.",
+      "getKey": "Get a key"
     }
   },
   "plugins": {
@@ -3513,6 +3699,16 @@
     "working": "working",
     "free": "Free",
     "inactive": "Deactivated",
+    "builtin": "Comes with Radicle",
+    "builtinNote": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. Turn it on, add it to the projects it should read and give your Claude a token from Admin › Agents: your Claude does the work.",
+    "builtinTools": "It comes with Radicle, so it can only have tools that read, comment or propose.",
+    "switch": {
+      "label": "Turn {{name}} on or off",
+      "on": "On",
+      "off": "Off",
+      "turnedOn": "{{name}} is on. Your Claude works as it over MCP with a token from Admin › Agents.",
+      "turnedOff": "{{name}} is off. Its tokens stop working until you turn it on again."
+    },
     "workingOn": "Working on",
     "allTools": "All",
     "promptPending_one": "{{count}} version to approve",
@@ -3528,6 +3724,51 @@
     "promptVersion": "prompt v{{n}}",
     "noTickets": "This agent has no tickets yet.",
     "viaMcp": "Over MCP:",
+    "bundle": {
+      "share": "Share",
+      "hint": {
+        "agent": "Download {{name}} as a .radicle file, with its prompt and skills, to import it in another Radicle",
+        "skill": "Download this skill as a .radicle file to import it in another Radicle",
+        "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
+      },
+      "open": "Import .radicle",
+      "drop": "Drop the .radicle file to import it",
+      "openHint": "Import an agent, a skill or a prompt from another Radicle. You can also drop the file on the app.",
+      "title": "Import {{file}}",
+      "kind": {
+        "agent": "Agent",
+        "skill": "Skill",
+        "prompt": "Prompt"
+      },
+      "from": "made with Radicle {{version}}",
+      "brings": "What it brings",
+      "action": {
+        "create": "New",
+        "update": "Updates",
+        "unchanged": "Already here"
+      },
+      "version": {
+        "create": "v{{n}} goes to To approve",
+        "update": "v{{n}} goes to To approve",
+        "unchanged": "same as v{{n}}"
+      },
+      "noToken": "no token yet: create one on its page",
+      "extras": "+{{tasks}} tasks · +{{cases}} eval cases",
+      "warnings": {
+        "unknown_tools": "These MCP tools don't exist in this Radicle, so the agent won't get them: {{items}}.",
+        "permissions_kept": "The agent already exists: its MCP permissions here stay as they are. Change them on its page.",
+        "too_many_tasks": "{{items}} standing tasks don't fit (30 at most) and are left out."
+      },
+      "note": "Everything it brings waits in To approve: importing approves nothing.",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "agent": "For the agent",
+      "agentHint": "A prompt goes to the agent with its handle, or to the one you choose.",
+      "pick": "Choose an agent",
+      "import": "Import",
+      "nothing": "Nothing new",
+      "imported": "{{name}} is in To approve"
+    },
     "tabs": {
       "label": "Agent sections",
       "prompt": "Prompt",
@@ -3704,7 +3945,8 @@
     "kind": {
       "prompt": "Prompt",
       "skill": "Skill",
-      "docs": "Docs page"
+      "docs": "Docs page",
+      "flow": "Flow stage"
     },
     "noNote": "No note",
     "approve": "Approve",
@@ -3719,6 +3961,22 @@
     "done": {
       "approved": "Approved.",
       "rejected": "Rejected."
+    },
+    "flow": {
+      "title": "{{stage}} · {{ticket}}",
+      "waits": {
+        "review": "Flow stage to review",
+        "approval": "Flow stage to approve",
+        "asking": "Question from an agent"
+      },
+      "delivered": "What was delivered",
+      "question": "The question",
+      "outcome": "Way out it took: {{outcome}}",
+      "note": "Note for the agent (optional)",
+      "answer": "Your answer",
+      "send": "Send answer",
+      "answered": "Answered. The agent goes on.",
+      "open": "Open {{ticket}}"
     },
     "keys": "J and K move between items · A approves · C rejects"
   },

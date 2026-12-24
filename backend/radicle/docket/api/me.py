@@ -28,6 +28,7 @@ async def me_out(db: AsyncSession, user: User) -> MeOut:
     base = UserOut.model_validate(user).model_dump()
     return MeOut(
         **base,
+        timezone=user.timezone,
         has_password=user.password_hash is not None,
         desktop=bool(get_settings().desktop_key),
         projects=[
@@ -60,8 +61,9 @@ async def patch_me(body: MePatch, user: HumanUser, db: Db) -> MeOut:
             new_password=body.new_password,
             require_current=not get_settings().desktop_key,
         )
-    if body.display_name is not None:
-        await users.update_user(db, user, users.UserChanges(display_name=body.display_name))
+    if body.display_name is not None or body.timezone is not None:
+        changes = users.UserChanges(display_name=body.display_name, timezone=body.timezone)
+        await users.update_user(db, user, changes)
     return await me_out(db, user)
 
 

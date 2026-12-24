@@ -1,40 +1,10 @@
-"""The glossary (Folio 4.6): the AI suggests terms from Verified docs, a Folio admin
-approves them, and readers only see approved terms, with a source they may open."""
+"""The glossary (Folio 4.6, RAD-213): your MCP client suggests terms from Verified docs, a
+Folio admin approves them, and readers only see approved terms, with a source they may open."""
 
-import json
-
-import httpx
-import pytest
 from httpx import AsyncClient
 
-from radicle.platform.services import ai
 from tests.conftest import Team
 from tests.integration.folio_helpers import API, publish
-
-ANSWER = json.dumps(
-    [
-        {
-            "term": "Docket",
-            "aliases": ["tickets"],
-            "definition": "El tracker de Radicle.",
-            "doc": 1,
-        },
-        {"term": "Folio", "definition": "Los docs de Radicle.", "doc": 9},
-        {"term": "", "definition": "sin término"},
-    ]
-)
-
-
-@pytest.fixture
-def llm(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
-    bodies: list[dict] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        bodies.append(json.loads(request.content))
-        return httpx.Response(200, json={"content": [{"type": "text", "text": ANSWER}]})
-
-    monkeypatch.setattr(ai, "transport", httpx.MockTransport(handler))
-    return bodies
 
 
 async def _page(client: AsyncClient, team: Team, title: str, *, verified: bool) -> str:
@@ -50,32 +20,20 @@ async def _page(client: AsyncClient, team: Team, title: str, *, verified: bool) 
     return nid
 
 
-async def _ai(client: AsyncClient, team: Team) -> None:
-    r = await client.put(
-        "/api/v1/admin/ai",
-        headers=team.instance.headers,
-        json={"provider": "anthropic", "chat_model": "claude-sonnet-5-5", "api_key": "k"},
-    )
-    assert r.status_code == 200, r.text
-
-
-async def test_acceptance_suggest_approve_and_read(
-    client: AsyncClient, team: Team, llm: list[dict]
-) -> None:
+async def test_acceptance_suggest_approve_and_read(client: AsyncClient, team: Team) -> None:
     i, m = team.instance.headers, team.member.headers
     await client.post(f"{API}/spaces", headers=i, json={"key": "eng", "name": "Ingeniería"})
     verified = await _page(client, team, "Guía de Docket", verified=True)
-    await _page(client, team, "Borrador suelto", verified=False)
-    await _ai(client, team)
-
-    r = await client.post(f"{API}/glossary/suggestions", headers=i)
+    terms = [
+        {"term": "Docket", "aliases": ["tickets"], "definition": "El tracker.", "source": verified},
+        {"term": "Folio", "definition": "Los docs de Radicle."},
+    ]
+    r = await client.post(f"{API}/glossary/suggestions", headers=i, json={"terms": terms})
     assert r.status_code == 201, r.text
     made = r.json()["items"]
-    assert [t["term"] for t in made] == ["Docket", "Folio"]
+    assert [t["term"] for t in made] == ["Docket", "Folio"] and r.json()["skipped"] == []
     assert made[0]["status"] == "suggested" and made[0]["source"]["id"] == verified
-    assert made[1]["source"] is None  # the AI pointed at a doc that wasn't sent
-    sent = llm[0]["messages"][0]["content"]
-    assert "Guía de Docket" in sent and "Borrador suelto" not in sent  # only Verified docs
+    assert made[1]["source"] is None
 
     # Suggested terms aren't shown to readers.
     assert (await client.get(f"{API}/glossary", headers=m)).json()["items"] == []
@@ -89,9 +47,10 @@ async def test_acceptance_suggest_approve_and_read(
         ("Docket", ["tickets"], "Guía de Docket")
     ]
 
-    # Asking again only adds what's new.
-    r = await client.post(f"{API}/glossary/suggestions", headers=i)
-    assert r.json()["items"] == []
+    # Suggesting again only adds what's new, whatever the status of the old ones.
+    again = [{"term": "folio", "definition": "Otra vez."}, {"term": "RQL", "definition": "Q."}]
+    r = await client.post(f"{API}/glossary/suggestions", headers=i, json={"terms": again})
+    assert [t["term"] for t in r.json()["items"]] == ["RQL"] and r.json()["skipped"] == ["folio"]
     pending = await client.get(f"{API}/glossary", params={"status": "rejected"}, headers=i)
     assert [t["term"] for t in pending.json()["items"]] == ["Folio"]
 
@@ -132,19 +91,24 @@ async def test_admins_write_terms(client: AsyncClient, team: Team) -> None:
     assert (await client.patch(missing, headers=i, json={"status": "approved"})).status_code == 404
 
 
-async def test_errors_and_permissions(client: AsyncClient, team: Team, llm: list[dict]) -> None:
+async def test_errors_and_permissions(client: AsyncClient, team: Team) -> None:
     i, m = team.instance.headers, team.member.headers
     await client.post(f"{API}/spaces", headers=i, json={"key": "eng", "name": "Ingeniería"})
-    r = await client.post(f"{API}/glossary/suggestions", headers=i)
-    assert r.status_code == 409 and "No AI provider" in r.json()["detail"]
-    await _ai(client, team)
-    r = await client.post(f"{API}/glossary/suggestions", headers=i)
-    assert r.status_code == 422 and "no Verified docs" in r.json()["detail"]
-    assert llm == []
+    url = f"{API}/glossary/suggestions"
+    assert (await client.post(url, headers=i, json={"terms": []})).status_code == 422
+    bad = [{"term": "Docket", "definition": "El tracker."}, {"term": " ", "definition": "x"}]
+    r = await client.post(url, headers=i, json={"terms": bad})
+    assert r.status_code == 422 and "Term 2: A term is 1 to 80" in r.json()["detail"]
+    hidden = [{"term": "X", "definition": "y", "source": "00000000-0000-0000-0000-000000000000"}]
+    assert (await client.post(url, headers=i, json={"terms": hidden})).status_code == 422
+    assert (await client.get(f"{API}/glossary", params={"status": "suggested"}, headers=i)).json()[
+        "items"
+    ] == []  # nothing saved from a request that failed
 
     body = {"term": "Docket", "definition": "El tracker."}
     assert (await client.post(f"{API}/glossary", headers=m, json=body)).status_code == 403
-    assert (await client.post(f"{API}/glossary/suggestions", headers=m)).status_code == 403
+    r = await client.post(url, headers=m, json={"terms": [body]})
+    assert r.status_code == 403 and "creator role" in r.json()["detail"]
     r = await client.get(f"{API}/glossary", params={"status": "suggested"}, headers=m)
     assert r.status_code == 403
     tid = (await client.post(f"{API}/glossary", headers=i, json=body)).json()["id"]

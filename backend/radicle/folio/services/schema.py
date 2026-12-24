@@ -297,6 +297,15 @@ NODES: dict[str, NodeSpec] = {
     ),
     # The live status of the tickets made from this build spec's deliverables (Folio 4.3).
     "ticketProgress": NodeSpec(BLOCK, attrs={"title": Attr((str, type(None)), max_length=200)}),
+    # A milestone's waves or load (RAD-214), as Docket shows them to each reader.
+    "milestoneWaves": NodeSpec(
+        BLOCK,
+        attrs={
+            "project": Attr(str, required=True, max_length=10),
+            "milestone": Attr(str, required=True, max_length=200),
+            "view": Attr((str, type(None)), choices=("waves", "load", None)),
+        },
+    ),
     # A database's view inside a page (Folio 3.6); the reader without access to the
     # database sees a placeholder, not its rows.
     "databaseView": NodeSpec(

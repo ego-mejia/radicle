@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PROJECT, TICKET } from '../../../../test/fixtures';
 import type { TicketSummary } from '../../../../services/api/types';
 import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
+import { TagTitlesContext } from '../../../../contexts/tagTitles';
 import { FlashContext, useFlash } from '../../hooks/flash';
 import { TicketCard } from '.';
 
@@ -78,5 +79,19 @@ describe('TicketCard chips', () => {
     expect(await screen.findByText('Backend')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Backend' })).toBeNull());
+  });
+});
+
+describe('TicketCard tags', () => {
+  it('says what a tag means when the catalog describes it', async () => {
+    mockFetch({ 'GET /api/v1/projects/PA': { status: 200, body: PROJECT } });
+    const ticket = { ...TICKET, tags: ['quick-fix', 'legacy'] } as unknown as TicketSummary;
+    renderWithProviders(
+      <TagTitlesContext.Provider value={{ 'quick-fix': 'Small fix' }}>
+        <TicketCard ticket={ticket} />
+      </TagTitlesContext.Provider>,
+    );
+    expect(await screen.findByText('quick-fix')).toHaveAttribute('title', 'Small fix');
+    expect(screen.getByText('legacy')).not.toHaveAttribute('title');
   });
 });
