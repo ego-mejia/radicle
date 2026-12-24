@@ -409,6 +409,8 @@ EXEMPT = {
     "/api/v1/folio/visuals/{ref}",
     # Pages of type rule; the titles of their tickets are checked in test_folio_rules.py.
     "/api/v1/folio/rules",
+    # Pages of type report and closed tickets, a restricted one too: test_report_list.py.
+    "/api/v1/folio/reports",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
