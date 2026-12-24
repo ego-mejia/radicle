@@ -15466,6 +15466,222 @@
         "title": "MilestonePatch",
         "type": "object"
       },
+      "MilestonePlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "content_md": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The whole plan in Markdown. Left out, a new plan starts from its headings. The block with the waves is added if it has none",
+            "title": "Content Md"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "en",
+              "es"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What changed, and why",
+            "title": "Note"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "send": {
+            "default": false,
+            "description": "Send it to To approve",
+            "title": "Send",
+            "type": "boolean"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of a new one; the space with the project's pages if left out",
+            "title": "Space"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "MilestonePlanIn",
+        "type": "object"
+      },
+      "MilestonePlanOut": {
+        "properties": {
+          "can_validate": {
+            "description": "There is something to validate, and you may",
+            "title": "Can Validate",
+            "type": "boolean"
+          },
+          "can_write": {
+            "title": "Can Write",
+            "type": "boolean"
+          },
+          "changes": {
+            "description": "The draft against the version that counts, block by block; empty without both",
+            "items": {
+              "$ref": "#/components/schemas/BlockChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was written after it, for who may edit the page or decide on it"
+          },
+          "history": {
+            "description": "Newest first",
+            "items": {
+              "$ref": "#/components/schemas/PlanVersionOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "milestone": {
+            "title": "Milestone",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "state": {
+            "description": "hidden: there is one, on a page you can't open. draft: nobody has validated it yet",
+            "enum": [
+              "none",
+              "hidden",
+              "draft",
+              "validated"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while it waits in To approve",
+            "title": "Submission Id"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its page in Docs",
+            "title": "Url"
+          },
+          "validated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanTextOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version that counts"
+          },
+          "validated_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanVersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "project",
+          "milestone",
+          "state",
+          "page",
+          "url",
+          "validated",
+          "validated_version",
+          "draft",
+          "changes",
+          "submission_id",
+          "can_write",
+          "can_validate",
+          "history"
+        ],
+        "title": "MilestonePlanOut",
+        "type": "object"
+      },
       "MilestoneRecapOut": {
         "description": "A milestone's numbers, for the celebration card when its last ticket is done.",
         "properties": {
@@ -19178,6 +19394,34 @@
         "title": "PlanOut",
         "type": "object"
       },
+      "PlanPageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id"
+        ],
+        "title": "PlanPageIn",
+        "type": "object"
+      },
+      "PlanPromptOut": {
+        "properties": {
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "title": "PlanPromptOut",
+        "type": "object"
+      },
       "PlanRowIn": {
         "additionalProperties": false,
         "description": "Leave a field out to keep it; null goes back to the calculated date, or to no lead.",
@@ -19438,6 +19682,56 @@
         "title": "PlanTableOut",
         "type": "object"
       },
+      "PlanTextOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who wrote it last",
+            "title": "By"
+          },
+          "content_json": {
+            "additionalProperties": true,
+            "title": "Content Json",
+            "type": "object"
+          },
+          "content_md": {
+            "title": "Content Md",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What they said about it",
+            "title": "Note"
+          }
+        },
+        "required": [
+          "content_json",
+          "content_md",
+          "by",
+          "at",
+          "note"
+        ],
+        "title": "PlanTextOut",
+        "type": "object"
+      },
       "PlanTicketIn": {
         "additionalProperties": false,
         "properties": {
@@ -19519,6 +19813,73 @@
           "title"
         ],
         "title": "PlanTicketIn",
+        "type": "object"
+      },
+      "PlanValidateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "title": "PlanValidateIn",
+        "type": "object"
+      },
+      "PlanVersionOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "description": "Who wrote it, which may be an agent",
+            "title": "Author",
+            "type": "string"
+          },
+          "by": {
+            "description": "Who validated it, or published it",
+            "title": "By",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "validated": {
+            "description": "A person read it. False: an agent's token published it",
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "number",
+          "by",
+          "author",
+          "note",
+          "at",
+          "validated"
+        ],
+        "title": "PlanVersionOut",
         "type": "object"
       },
       "PlanViewIn": {
@@ -44705,6 +45066,357 @@
           }
         },
         "summary": "People",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/plans/{project}/{milestone}": {
+      "get": {
+        "description": "Its text, whether a person validated it and what changed since.",
+        "operationId": "get_milestone_plan_api_v1_folio_plans__project___milestone__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Milestone Plan",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      },
+      "put": {
+        "description": "Write its draft. The version a person validated stays until they validate this one.",
+        "operationId": "put_milestone_plan_api_v1_folio_plans__project___milestone__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MilestonePlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Milestone Plan",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/plans/{project}/{milestone}/page": {
+      "delete": {
+        "description": "The milestone goes without a plan. The page stays in Docs.",
+        "operationId": "untie_plan_page_api_v1_folio_plans__project___milestone__page_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Untie Plan Page",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      },
+      "put": {
+        "description": "A page that already exists becomes the plan.",
+        "operationId": "use_page_as_plan_api_v1_folio_plans__project___milestone__page_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanPageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Use Page As Plan",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/plans/{project}/{milestone}/prompt": {
+      "get": {
+        "description": "The validated plan as a prompt for your Claude or Codex, with the tickets left. 409\n`plan_not_validated` if no person has validated one.",
+        "operationId": "get_milestone_plan_prompt_api_v1_folio_plans__project___milestone__prompt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Milestone Plan Prompt",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/plans/{project}/{milestone}/validate": {
+      "post": {
+        "description": "What is written becomes the version that counts. A person does it in the app: with a\ntoken it answers 403 `validate_in_app`.",
+        "operationId": "validate_milestone_plan_api_v1_folio_plans__project___milestone__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "milestone",
+            "required": true,
+            "schema": {
+              "title": "Milestone",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanValidateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Validate Milestone Plan",
         "tags": [
           "folio",
           "folio"
