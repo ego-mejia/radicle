@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { agentKeys, fetchAgents, fetchPromptVersions } from '../../../services/api/agents';
 import { fetchFolioMe, fetchSubmissions, folioKeys } from '../../../services/api/folio';
+import { fetchFlowApprovals, flowRunKeys, type FlowApproval } from '../../../services/api/flowRuns';
 import { fetchSkills, skillKeys } from '../../../services/api/skills';
 
 type Base = { id: string; title: string; who: string | null; at: string; note: string };
@@ -9,9 +10,11 @@ type Base = { id: string; title: string; who: string | null; at: string; note: s
 export type Approval =
   | (Base & { kind: 'prompt'; handle: string; number: number })
   | (Base & { kind: 'skill'; slug: string; number: number })
-  | (Base & { kind: 'docs'; submission: string });
+  | (Base & { kind: 'docs'; submission: string })
+  | (Base & { kind: 'flow'; flow: FlowApproval });
 
-/** Proposed prompt versions, skill versions in review and, for Docs admins, pages agents sent. */
+/** Proposed prompt versions, skill versions in review, flow stages waiting for you (RAD-114)
+ * and, for Docs admins, pages agents sent. */
 export function useApprovals(): { items: Approval[]; isPending: boolean } {
   const agents = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const skills = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
@@ -22,6 +25,7 @@ export function useApprovals(): { items: Approval[]; isPending: boolean } {
     queryFn: () => fetchSubmissions('pending'),
     enabled: docsAdmin,
   });
+  const flows = useQuery({ queryKey: flowRunKeys.approvals, queryFn: fetchFlowApprovals });
   const waiting = (agents.data ?? []).filter((a) => a.prompts_pending > 0);
   const prompts = useQueries({
     queries: waiting.map((a) => ({
@@ -68,6 +72,18 @@ export function useApprovals(): { items: Approval[]; isPending: boolean } {
       at: d.created_at,
       note: d.change_note ?? '',
       submission: d.id,
+    });
+  }
+  for (const f of flows.data ?? []) {
+    const { step } = f;
+    items.push({
+      kind: 'flow',
+      id: `flow:${f.ticket}:${step.number}`,
+      title: `${f.ticket} · ${step.stage_name}`,
+      who: step.assignee,
+      at: step.finished_at ?? step.started_at ?? step.created_at,
+      note: f.question ?? step.summary,
+      flow: f,
     });
   }
   items.sort((a, b) => b.at.localeCompare(a.at));
