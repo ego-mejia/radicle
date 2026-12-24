@@ -55,6 +55,8 @@ export function problemOf(problem: Problem): { title: string; help: string } {
       return { title: t('problem.token'), help: t('problem.tokenHelp') };
     case 'address':
       return { title: t('problem.address'), help: t('problem.addressHelp') };
+    case 'older':
+      return { title: t('problem.older'), help: t('problem.olderHelp', problem) };
     case 'refused':
       return { title: t('problem.refused'), help: problem.detail };
     case 'disconnected':

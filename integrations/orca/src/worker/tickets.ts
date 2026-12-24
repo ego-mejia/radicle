@@ -37,11 +37,11 @@ type LinkOut = {
 type DetailOut = TicketOut & {
   project: string;
   milestone: string | null;
-  wave: number | null;
+  wave?: number | null;
   assignee: { display_name: string } | null;
   estimate_hours: number | null;
-  agent_minutes: number | null;
-  agent_minutes_max: number | null;
+  agent_minutes?: number | null;
+  agent_minutes_max?: number | null;
   description_md: string;
   checklist: { text: string; checked: boolean }[];
   links: LinkOut[];
@@ -155,11 +155,12 @@ export async function getTicket(connection: Connection, key: string): Promise<Ti
     ...ticketOf(t),
     project: t.project,
     milestone: t.milestone,
-    wave: t.wave,
+    // Radicle before 0.2.0 does not know about waves nor agents' minutes.
+    wave: t.wave ?? null,
     assignee: t.assignee?.display_name ?? null,
     hours: t.estimate_hours,
-    minutes: t.agent_minutes,
-    minutesMax: t.agent_minutes_max,
+    minutes: t.agent_minutes ?? null,
+    minutesMax: t.agent_minutes_max ?? null,
     description: plainText(t.description_md),
     checklist: t.checklist.map(({ text, checked }) => ({ text, checked })),
     waitsFor: linked(t.links, 'is blocked by'),

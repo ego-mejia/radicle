@@ -91,3 +91,27 @@ test('gives the waves of a milestone, whatever its name', async () => {
     },
   });
 });
+
+test('an older Radicle says it has to be updated, and what it does have still works', async () => {
+  const older = {
+    status: 404,
+    body: { detail: 'No API route /api/v1/flow-approvals. See /api/docs.' },
+  };
+  const worker = await connected({
+    'GET /projects/PA/milestones/V2/waves': older,
+    'GET /projects/PA/milestones/V9/waves': { status: 404, body: { detail: 'No milestone V9.' } },
+    'GET /agents': { body: [] },
+    'GET /skills': { body: [] },
+    'GET /flow-approvals': older,
+    'GET /folio/me': { body: { role: 'member' } },
+  });
+  assert.deepEqual(await worker.request('milestone.waves', { project: 'PA', name: 'V2' }), {
+    ok: false,
+    problem: { kind: 'older', url: radicle?.url },
+  });
+  assert.deepEqual(await worker.request('milestone.waves', { project: 'PA', name: 'V9' }), {
+    ok: false,
+    problem: { kind: 'refused', detail: 'No milestone V9.' },
+  });
+  assert.deepEqual(await worker.request('approvals.list'), { ok: true, data: [] });
+});

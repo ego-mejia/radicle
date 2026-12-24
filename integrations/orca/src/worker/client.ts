@@ -51,6 +51,10 @@ export async function call<T>(
   }
   if (!response.ok) {
     const detail = (data as { detail?: unknown } | null)?.detail;
+    // What Radicle says of a route it does not have, unlike a ticket it does not find.
+    if (response.status === 404 && String(detail).startsWith('No API route')) {
+      throw new RadicleError({ kind: 'older', url });
+    }
     throw new RadicleError({
       kind: 'refused',
       detail: typeof detail === 'string' ? detail : `HTTP ${response.status}`,
