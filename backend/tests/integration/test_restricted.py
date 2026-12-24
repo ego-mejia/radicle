@@ -588,6 +588,8 @@ READ_TOOLS = {
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
     "list_view_blocks": {},
+    "list_notes": {},
+    "get_notebook_summary": {},
     "get_skill": {"slug": "nope"},
     "run_skill_test": {"slug": "nope"},
 }

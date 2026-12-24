@@ -623,6 +623,7 @@
         "agents": "Agentes y prompts",
         "skills": "Skills",
         "flows": "Flujos",
+        "notebook": "Libreta",
         "views": "Vistas en el chat"
       }
     },
