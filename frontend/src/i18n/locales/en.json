@@ -4932,6 +4932,9 @@
         "reject": "v{{n}} rejected."
       }
     },
+    "link": {
+      "unreviewed": "Not reviewed"
+    },
     "packs": {
       "installed": "{{name}} is installed. Choose which agents load each skill.",
       "isInstalled": "Installed",
@@ -4992,6 +4995,7 @@
         "security": "Security"
       },
       "risk": {
+        "partial": "Partly reviewed",
         "medium": "Medium risk",
         "high": "High risk",
         "critical": "Critical risk"

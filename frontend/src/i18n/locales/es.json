@@ -4932,6 +4932,9 @@
         "reject": "v{{n}} rechazada."
       }
     },
+    "link": {
+      "unreviewed": "Sin revisar"
+    },
     "packs": {
       "installed": "{{name}} está instalado. Elige qué agentes cargan cada skill.",
       "isInstalled": "Instalado",
@@ -4992,6 +4995,7 @@
         "security": "Seguridad"
       },
       "risk": {
+        "partial": "Revisada en parte",
         "medium": "Riesgo medio",
         "high": "Riesgo alto",
         "critical": "Riesgo crítico"
