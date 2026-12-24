@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/embeddings/ollama": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Use Ollama
+         * @description Use the Ollama of this computer for search models, or stop using it. Radicle never
+         *     downloads a model there nor starts it.
+         */
+        put: operations["use_ollama_api_v1_admin_embeddings_ollama_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/embeddings/{model_id}": {
         parameters: {
             query?: never;
@@ -33,7 +54,8 @@ export interface paths {
         post?: never;
         /**
          * Delete Model
-         * @description Delete its files. Deleting the active model turns semantic search off.
+         * @description Delete its files; one of Ollama's only stops being used. Deleting the active model
+         *     turns semantic search off.
          */
         delete: operations["delete_model_api_v1_admin_embeddings__model_id__delete"];
         options?: never;
@@ -8731,6 +8753,11 @@ export interface components {
         EmbeddingModelOut: {
             /** Active */
             active: boolean;
+            /**
+             * Command
+             * @description What to run in a terminal so Ollama has it
+             */
+            command: string | null;
             /** Default */
             default: boolean;
             /** Dims */
@@ -8755,13 +8782,18 @@ export interface components {
              */
             repo: string;
             /**
+             * Runner
+             * @description radicle: it downloads and runs it; ollama: Ollama does
+             */
+            runner: string;
+            /**
              * Size Bytes
              * @description What it takes on disk once downloaded
              */
             size_bytes: number;
             /**
              * State
-             * @description available, queued, downloading, ready or failed
+             * @description available, queued, downloading, ready or failed; missing when Ollama answers and doesn't have it
              */
             state: string;
         };
@@ -8776,6 +8808,7 @@ export interface components {
             embedded: components["schemas"]["EmbeddedOut"] | null;
             /** Models */
             models: components["schemas"]["EmbeddingModelOut"][];
+            ollama: components["schemas"]["OllamaOut"];
         };
         /** EntryIn */
         EntryIn: {
@@ -11731,6 +11764,36 @@ export interface components {
             next_cursor: string | null;
             /** Unread */
             unread: number;
+        };
+        /** OllamaIn */
+        OllamaIn: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Url
+             * @description This computer's address for Ollama; others are refused. Default: as it was
+             */
+            url?: string | null;
+        };
+        /** OllamaOut */
+        OllamaOut: {
+            /**
+             * Answers
+             * @description Whether Ollama answered just now; false when it is off
+             */
+            answers: boolean;
+            /**
+             * Enabled
+             * @description Off until an admin turns it on
+             */
+            enabled: boolean;
+            /**
+             * Error
+             * @description What to do when it is on and doesn't answer
+             */
+            error: string | null;
+            /** Url */
+            url: string;
         };
         /**
          * Origin
@@ -16041,6 +16104,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+        };
+    };
+    use_ollama_api_v1_admin_embeddings_ollama_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OllamaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
