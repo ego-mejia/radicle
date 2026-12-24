@@ -1,13 +1,14 @@
 from pydantic import Field
 
 from radicle.docket.api.schemas.skills import SkillOut
-from radicle.docket.core.skill_packs import catalog
+from radicle.docket.core.skill_packs import about, catalog
 from radicle.docket.services.skill_packs import Change, Changes, PackView
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
 class PackSkillOut(Output):
     slug: str = Field(description="Its name in the package")
+    description: str = Field(description="What it does, in its author's words and shortened")
     kind: str = Field(description="code, write, visual, security, data or plan")
     files: int
     risk: str = Field(description="What SkillSpector said: low, medium, high or critical")
@@ -53,7 +54,12 @@ class SkillPackOut(Output):
             reviewer=catalog().reviewer,
             skills=[
                 PackSkillOut(
-                    slug=s.slug, kind=s.kind, files=len(s.files), risk=s.risk, found=s.found
+                    slug=s.slug,
+                    description=about(p.id, s.slug),
+                    kind=s.kind,
+                    files=len(s.files),
+                    risk=s.risk,
+                    found=s.found,
                 )
                 for s in p.skills
             ],
