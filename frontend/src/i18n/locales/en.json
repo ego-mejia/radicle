@@ -3967,6 +3967,58 @@
       "title": "Block kit",
       "subtitle": "The blocks Docs pages and the views in the chat are made of. Agents fill them with data; the same components draw them here and there."
     },
+    "builder": {
+      "ranges": {
+        "week": "Week",
+        "month": "Month"
+      },
+      "titleHint": "Leave it empty for a fitting one",
+      "queryHint": "RQL: only these tickets, e.g. type = bug",
+      "only": {
+        "week": "Only in week",
+        "month": "Only in month"
+      },
+      "fields": {
+        "metrics": "Figures",
+        "columns": "Columns",
+        "metric": "Figure",
+        "split": "Stacked by",
+        "x": "Each point is a",
+        "by": "Per",
+        "rows": "A row per",
+        "title": "Title",
+        "text": "Text",
+        "query": "Tickets",
+        "only": "When it shows"
+      },
+      "none": {
+        "split": "Not stacked",
+        "only": "In week and month"
+      },
+      "metrics": {
+        "closed": "Closed",
+        "created": "Created",
+        "open": "Open",
+        "late": "Late",
+        "on_time": "On time",
+        "hours": "Hours"
+      },
+      "by": {
+        "kind": "People and agents",
+        "assignee": "Assignee",
+        "area": "Area",
+        "project": "Project",
+        "milestone": "Milestone",
+        "type": "Type",
+        "priority": "Priority",
+        "tag": "Tag"
+      },
+      "periods": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      }
+    },
     "app": {
       "waiting": "Waiting for the block kit…"
     }
