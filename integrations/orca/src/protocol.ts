@@ -148,6 +148,8 @@ declare module 'orca' {
     /** Open milestones of one project, or of all of them. */
     'milestones.list': { input: { project: string | null }; output: Answer<Milestone[]> };
     'milestone.waves': { input: { project: string; name: string }; output: Answer<Waves> };
+    /** The branches of the repository on screen in Orca. */
+    'branches.list': { output: Answer<Repository> };
     'approvals.list': { output: Answer<Approval[]> };
     'approvals.decide': { input: Decision; output: Answer<true> };
     /** Opens the board's tab. Without a file to open it answers `asking`, unless it may create one. */

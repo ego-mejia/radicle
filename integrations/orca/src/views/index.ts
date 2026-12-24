@@ -7,6 +7,7 @@ import type { IconName } from '../ui/icons';
 import { icon } from '../ui/icons';
 import { loading, number, problemBox, projectSquare, statusIcon } from '../ui/pieces';
 import type { Queries } from '../ui/queries';
+import { branchesSmall, repository, tree } from './branches';
 import { loadLarge, loadSmall } from './load';
 import { ticketMap } from './map';
 import { blocks, columns, summary } from './waves';
@@ -15,6 +16,7 @@ import { blocks, columns, summary } from './waves';
 
 const ICONS: Record<Source['kind'], IconName> = {
   projects: 'layers',
+  branches: 'branch',
   waves: 'waves',
   load: 'bars',
   ticket: 'ticket',
@@ -22,7 +24,7 @@ const ICONS: Record<Source['kind'], IconName> = {
 };
 
 export function sourceName(source: Source): string {
-  if (source.kind === 'projects') return t('view.projects');
+  if (source.kind === 'projects' || source.kind === 'branches') return t(`view.${source.kind}`);
   if ('ticket' in source) return t(`view.${source.kind}`, { key: source.ticket });
   return t(`view.${source.kind}`, { milestone: source.milestone });
 }
@@ -66,6 +68,8 @@ export function small(source: Source, { read }: Queries): Html {
   switch (source.kind) {
     case 'projects':
       return answered(read('projects.list'), (projects) => projectBars(projects, false));
+    case 'branches':
+      return repository(read('branches.list'), branchesSmall);
     case 'ticket':
       return answered(read('ticket.get', { key: source.ticket }), ticketCard);
     case 'map':
@@ -81,6 +85,8 @@ export function large(source: Source, { read }: Queries, asTable: boolean): Html
   switch (source.kind) {
     case 'projects':
       return answered(read('projects.list'), (projects) => projectBars(projects, true));
+    case 'branches':
+      return repository(read('branches.list'), tree);
     case 'ticket':
       return answered(
         read('ticket.get', { key: source.ticket }),

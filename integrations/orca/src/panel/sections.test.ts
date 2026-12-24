@@ -1,9 +1,11 @@
 import { assert, beforeEach, test } from 'orca/testing';
-import type { Approval, Milestone, Waves, WaveTicket } from '../protocol';
+import type { Approval, Branches, BranchRow, Milestone, Waves, WaveTicket } from '../protocol';
 import { setLocale } from '../ui/i18n';
 import { ago } from '../ui/pieces';
+import { branchesSmall } from '../views/branches';
 import { blocks, columns, waveId } from '../views/waves';
 import { approvalsSection } from './approvals';
+import { branchesSection } from './branches';
 import { restore, type State } from './state';
 import { milestoneId, pickMilestone, wavesSection } from './waves';
 
@@ -85,6 +87,46 @@ test('says what to do without milestones or without tickets in one', () => {
 test('draws the milestone small and wide', () => {
   assert.match(blocks(WAVES).text, /class="done" style="height:74px".*class="todo"/s);
   assert.match(columns(WAVES).text, /class="current".*Ola 2.*Ticket PA-2/s);
+});
+
+const part = (state: 'merged' | 'ready' | 'working', name: string) => ({ state, name });
+const FORM: BranchRow = {
+  key: 'PA-2',
+  title: 'Cobro <con> tarjeta',
+  branch: 'feat/form',
+  parts: [part('ready', 'feat/form'), part('working', 'feat/form')],
+  added: 1500,
+  removed: 0,
+};
+const MODEL: BranchRow = {
+  ...FORM,
+  key: 'PA-1',
+  title: 'Modelo',
+  parts: [part('merged', '#41'), part('merged', '#43')],
+};
+const LOOSE: BranchRow = { ...FORM, key: null, title: 'fix: tax', parts: [part('ready', 'fix')] };
+const BRANCHES: Branches = {
+  kind: 'branches',
+  repository: 'tienda',
+  trunk: 'main',
+  prs: 2,
+  groups: [
+    { base: 'feat/v2', rows: [FORM, MODEL] },
+    { base: null, rows: [LOOSE] },
+  ],
+};
+
+test('draws each ticket with the branches it has, under the one they go into', () => {
+  const { text } = branchesSection({ ok: true, data: BRANCHES });
+  assert.match(text, /1 de 3 integradas.*2 PRs.*main.*feat\/v2.*PA-2.*&lt;con&gt;/s);
+  assert.match(text, /1 de 2 listas.*\+1,500.*PA-1.*integrada.*#41 a #43.*fix: tax/s);
+  assert.ok(!text.includes('−0'));
+  assert.match(branchesSmall(BRANCHES).text, /feat\/v2.*PA-2.*1\/2.*PA-1.*2\/2/s);
+
+  assert.match(branchesSection(undefined).text, /role="status"/);
+  assert.match(branchesSection({ ok: true, data: { kind: 'none' } }).text, /no tiene git/);
+  const none = { ...BRANCHES, groups: [] };
+  assert.match(branchesSection({ ok: true, data: none }).text, /No hay ramas recientes/);
 });
 
 const SKILL: Approval = {

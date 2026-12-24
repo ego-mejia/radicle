@@ -1,0 +1,155 @@
+/* Branches: a line that goes down from the trunk and a row for each ticket. */
+.parts {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  min-width: 0;
+}
+.parts i {
+  display: block;
+  flex: 1 1 0;
+  min-width: 3px;
+  max-width: 26px;
+  height: 7px;
+  border-radius: 2px;
+}
+.parts .merged,
+.key .merged {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 75%, transparent);
+}
+.parts .ready,
+.key .ready {
+  background: var(--fg);
+}
+.parts .working,
+.key .working {
+  box-shadow: inset 0 0 0 1.5px var(--fg);
+}
+.trunk {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 26px;
+  padding-left: 4px;
+}
+.trunk i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.trunk.on {
+  position: relative;
+  margin-left: 14px;
+}
+.trunk.on::before {
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  width: 10px;
+  height: 22px;
+  border: solid var(--track);
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 7px;
+  content: '';
+}
+.trunk.on i {
+  background: var(--lime);
+  box-shadow: 0 0 0 1.5px var(--fg);
+}
+.tree {
+  margin-left: 9px;
+  padding-left: 12px;
+  border-left: 2px solid var(--track);
+}
+.tree.on {
+  margin-bottom: 8px;
+  margin-left: 23px;
+}
+.branch {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 7px 6px;
+  border-radius: 7px;
+}
+.branch::before {
+  position: absolute;
+  top: 17px;
+  left: -12px;
+  width: 12px;
+  border-top: 2px solid var(--track);
+  content: '';
+}
+button.branch:hover {
+  background: var(--hov);
+}
+.branch .name {
+  display: flex;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 500;
+}
+.branch .name .mono {
+  flex: none;
+}
+.branch .foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mut);
+  font-size: 11.5px;
+}
+.plus {
+  color: var(--green);
+}
+.minus {
+  color: var(--red);
+}
+.branches {
+  container-type: inline-size;
+}
+.branches .key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 13px;
+  padding: 10px 6px 0;
+  color: var(--mut);
+  font-size: 11.5px;
+}
+.branches .key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.branches .key i {
+  width: 12px;
+  height: 7px;
+  border-radius: 2px;
+}
+.total {
+  padding-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.total b {
+  font-weight: 600;
+}
+.branch-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+.branch-row > .mut:last-child {
+  font-size: 11.5px;
+  text-align: right;
+}
+.line .fixed {
+  flex: none;
+}

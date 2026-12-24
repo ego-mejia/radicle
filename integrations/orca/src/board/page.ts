@@ -121,7 +121,7 @@ function choices(milestones: Milestone[]): Source[] {
     { kind: 'waves', project, milestone },
     { kind: 'load', project, milestone },
   ]);
-  return [{ kind: 'projects' }, ...of];
+  return [{ kind: 'projects' }, { kind: 'branches' }, ...of];
 }
 
 setLocale(window.orca.locale);

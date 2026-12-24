@@ -41,7 +41,13 @@ const es: Messages = {
     disconnect: 'Desconectar',
     sections: 'Radicle',
   },
-  section: { board: 'Pizarrón', tickets: 'Tickets', waves: 'Olas', approvals: 'Por aprobar' },
+  section: {
+    board: 'Pizarrón',
+    tickets: 'Tickets',
+    waves: 'Olas',
+    branches: 'Ramas',
+    approvals: 'Por aprobar',
+  },
   category: { todo: 'Por hacer', in_progress: 'En curso', done: 'Hechos' },
   priority: {
     highest: 'La más alta',
@@ -91,6 +97,22 @@ const es: Messages = {
     noneHelp: 'Crea uno en Radicle y dale tickets.',
     empty: 'Este milestone todavía no tiene tickets',
     emptyHelp: 'Agrégalos en Radicle y aquí aparecen sus olas.',
+  },
+  branches: {
+    merged: 'integrada',
+    ready: 'lista en su rama',
+    working: 'en curso',
+    some: '{ready} de {total} listas',
+    range: '{first} a {last}',
+    total: '{done} de {total} integradas',
+    prs: '{count} PR | {count} PRs',
+    empty: 'No hay ramas recientes',
+    emptyHelp:
+      'Aquí salen las de las últimas tres semanas que todavía no están en la rama principal.',
+    nowhere: 'Abre un proyecto en Orca',
+    remote: 'Ese proyecto está en otra computadora',
+    none: 'Esta carpeta no tiene git',
+    noneHelp: 'Las ramas salen del proyecto que tienes en pantalla.',
   },
   approvals: {
     kind: { prompt: 'Prompt', skill: 'Skill', flow: 'Etapa de flujo', docs: 'Página de Docs' },
@@ -152,6 +174,7 @@ const es: Messages = {
   },
   view: {
     projects: 'Tickets abiertos por proyecto',
+    branches: 'Ramas',
     waves: 'Olas de {milestone}',
     load: 'Carga de {milestone}',
     ticket: '{key}',

@@ -3,6 +3,7 @@
 import type { OrcaWorkerApi } from 'orca/worker';
 import { decide, listApprovals } from './worker/approvals';
 import { openBoard } from './worker/board';
+import { listBranches } from './worker/branches';
 import { answer, type Connection } from './worker/client';
 import { connect, connection, disconnect, getSession } from './worker/session';
 import { watchApprovals } from './worker/status';
@@ -34,6 +35,8 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('milestone.waves', ({ project, name }) =>
     connected((c) => getWaves(c, project, name)),
   );
+
+  orca.panels.handle('branches.list', () => connected((c) => listBranches(orca, c)));
 
   const approvals = () => connected(listApprovals);
   const status = watchApprovals(orca, approvals);
