@@ -69,12 +69,12 @@ def prompt_file(v: PromptVersion) -> str:
 
 
 async def _skills(db: AsyncSession, agent: AgentView) -> list[tuple[Skill, SkillVersion | None]]:
-    """The skills assigned to the agent, each with its newest approved version (or none)."""
+    """The allowed skills assigned to the agent, each with its newest approved version (or none)."""
     assigned = list(
         await db.scalars(
             select(Skill)
             .join(SkillAssignment, SkillAssignment.skill_id == Skill.id)
-            .where(SkillAssignment.agent_id == agent.user.id)
+            .where(SkillAssignment.agent_id == agent.user.id, Skill.allowed)
             .order_by(Skill.slug)
         )
     )

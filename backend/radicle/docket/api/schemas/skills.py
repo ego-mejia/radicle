@@ -65,6 +65,9 @@ class SkillOut(Output):
     created_by: str | None
     approved_version: int | None = Field(description="The version agents load")
     agents: list[str] = Field(description="Handles of the agents that load it")
+    allowed: bool = Field(description="Off, no agent loads it")
+    kind: str | None = Field(description="What it is for: code, write, visual, security...")
+    pack: str | None = Field(description="The package it came with")
     latest: SkillVersionOut | None
     updated_at: UtcDatetime
 
@@ -80,6 +83,9 @@ class SkillOut(Output):
             created_by=s.created_by.handle if s.created_by else None,
             approved_version=view.approved.number if view.approved else None,
             agents=view.agents,
+            allowed=s.allowed,
+            kind=s.kind,
+            pack=s.pack_id,
             latest=SkillVersionOut.build(view.latest) if view.latest else None,
             updated_at=s.updated_at,
         )
@@ -108,6 +114,10 @@ class SkillCreate(Input):
 class SkillDraft(Input):
     files: list[SkillFile] = Field(max_length=50)
     note: str = Field(default="", max_length=200, description="What changes in this version")
+
+
+class SkillAllowed(Input):
+    allowed: bool
 
 
 class SkillTestResult(Input):
