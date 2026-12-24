@@ -1,5 +1,12 @@
 import type { Session, TicketFilter } from '../protocol';
 
+export const SECTION_ICONS = {
+  board: 'board',
+  tickets: 'ticket',
+  waves: 'waves',
+  branches: 'branch',
+  approvals: 'checkCircle',
+} as const;
 export const SECTIONS = ['board', 'tickets', 'waves', 'branches', 'approvals'] as const;
 export type Section = (typeof SECTIONS)[number];
 

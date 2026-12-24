@@ -178,7 +178,7 @@ const es: Messages = {
     waves: 'Olas de {milestone}',
     load: 'Carga de {milestone}',
     ticket: '{key}',
-    map: 'Mapa de {key}',
+    map: 'Qué desbloquea {key}',
     open: '{count} abierto | {count} abiertos',
   },
   load: {
