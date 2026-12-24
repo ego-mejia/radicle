@@ -4627,6 +4627,11 @@
       "tokens": "~{{n}} mil tokens",
       "tokensMax": "más o menos, hasta {{n}} mil"
     },
+    "writing": {
+      "changed": "Cambió",
+      "took": "Quitó",
+      "said": "Dijo al regresarla"
+    },
     "rules": {
       "proposed": "Regla propuesta",
       "inForce": "Regla",
@@ -4972,6 +4977,14 @@
     "openAgent": "Abrir a {{name}}",
     "openSkill": "Abrir {{name}}",
     "changes": "Cambios",
+    "learned": {
+      "from_one": "corrección de la que salió",
+      "from_other": "correcciones de las que salió",
+      "tests": "casos de prueba que pasa, de {{total}}",
+      "title": "De dónde salió",
+      "hidden_one": "{{count}} más está en un ticket o página que no puedes ver.",
+      "hidden_other": "{{count}} más están en tickets o páginas que no puedes ver."
+    },
     "done": {
       "approved": "Aprobado.",
       "rejected": "Rechazado."
