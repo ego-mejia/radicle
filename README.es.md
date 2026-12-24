@@ -508,6 +508,14 @@ El sidebar empieza con **Por aprobar**, **Planeación**, **Tickets** y **Docs**;
 - **Compartir como archivo .radicle.** **Compartir** en un agente, un skill o en Prompts descarga un archivo `.radicle`: un zip con `manifest.json` y los archivos tal cual (ADR 0054). Otro Radicle lo importa con **Importar .radicle** en Agentes o en Skills, o soltando el archivo en cualquier parte de la app. Primero muestra qué trae y qué va a crear, actualizar o dejar igual; luego cada versión de prompt y de skill espera en Por aprobar, e importar dos veces el mismo archivo no cambia nada. Por MCP: `export_bundle` e `import_bundle`. Un archivo nunca lleva tokens, llaves, emails ni datos de tickets, y al leerlo se rechazan las bombas zip y las rutas que salen del archivo.
 - **Corridas de flujos.** Un ticket corre la versión publicada de un flujo y Radicle guarda cada paso; nunca corre al agente ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Tu Claude lo mueve por MCP: `start_flow`, `start_step`, `finish_step` (con la salida cuando la etapa tiene varias), `ask_human`, `review_step`, `get_flow_run` y `cancel_flow_run`. Al terminar una etapa se toma la arista que corresponde, se respeta `max_loops` y se aplica el gate de la etapa: automático le pasa la siguiente al agente de su rol (nunca a una persona), de agente espera la revisión de otro agente y de persona espera en **Por aprobar**. Las preguntas de un agente también esperan ahí. Cada etapa lista, cada espera y cada fin salen por el outbox: un aviso despierta al siguiente agente o a los admins del proyecto, y webhooks, chat y reglas reciben `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`. El ticket muestra su corrida, solo de lectura.
 
+### 17. Radicle en Orca
+
+Si corres tus agentes en [Orca](https://github.com/stablyai/orca), un plugin pone Radicle junto a ellos: tus proyectos, tickets, olas y Por aprobar en la barra derecha, y un Pizarrón para las vistas que quieres tener a la mano, que también se abre como pestaña en el centro.
+
+![La pestaña de Radicle en la barra derecha de Orca y el Pizarrón en el centro](docs/images/orca-plugin-es.png)
+
+Usa tu token personal y hace lo mismo que tú puedes hacer en Radicle, nada más. Se instala desde una copia de este repositorio con `orca plugin install integrations/orca`; la [guía](integrations/orca/README.es.md) dice para qué es cada permiso.
+
 ## ⚙️ Configuración
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Las perillas para quien administra Radicle.
