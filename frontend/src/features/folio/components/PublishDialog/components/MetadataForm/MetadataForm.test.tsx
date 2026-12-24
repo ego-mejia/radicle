@@ -29,6 +29,7 @@ const EMPTY: Metadata = {
   docket_project: '',
   docket_milestones: [],
   docket_areas: [],
+  ui_category: '',
 };
 
 function Harness({ onChange }: { onChange: (m: Metadata) => void }) {
