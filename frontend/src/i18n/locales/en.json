@@ -3085,6 +3085,9 @@
       "recent": "Recently updated",
       "empty": "This space has no pages yet. Write the first one."
     },
+    "covers": {
+      "credit": "Photo by <author>{{author}}</author> on <site>Unsplash</site>"
+    },
     "decisionsTable": {
       "topic": "Topic",
       "project": "Project",

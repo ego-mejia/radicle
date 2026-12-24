@@ -42,15 +42,16 @@ export const Card = styled.section<{ $wide?: boolean; $tone?: 'lime' }>`
   }
 `;
 
-export const Start = styled(Link)`
+// The card holds the cover (with its credit links) and the link to the page.
+export const Start = styled.article`
   ${box};
+  gap: 0;
   padding: 0;
   overflow: hidden;
   grid-column: span 2;
   grid-row: span 2;
-  text-decoration: none;
 
-  &:hover {
+  &:has(a:hover) {
     border-color: ${({ theme }) => theme.color.textMuted};
   }
   @media (max-width: 640px) {
@@ -60,21 +61,19 @@ export const Start = styled(Link)`
 `;
 
 export const Cover = styled.div`
+  position: relative;
+  flex: none;
   height: 200px;
-  background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.accentText};
-
-  svg {
-    width: 100%;
-    height: 100%;
-  }
 `;
 
-export const StartBody = styled.div`
+export const StartBody = styled(Link)`
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 20px 22px;
+  color: inherit;
+  text-decoration: none;
 
   h2 {
     margin: 0;
