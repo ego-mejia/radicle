@@ -708,6 +708,18 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "userCreated": "@{{handle}} created",
+    "network": {
+      "card": "Local network",
+      "title": "Let people in from the local network",
+      "off": "While off, Radicle only opens on this Mac.",
+      "onlyThere": "It changes in the app, on the Mac where Radicle runs.",
+      "ask": "Let people in from your network?",
+      "warning": "Anyone on your wifi will be able to see the sign-in page. Only people with an account get in. The connection is not encrypted, so turn it on only on a network you trust and off on public ones. macOS may ask whether Radicle accepts connections.",
+      "turnOn": "Turn on",
+      "open": "Anyone on your network can see the sign-in page at",
+      "close": "Turn it off on public networks.",
+      "noNetwork": "It is on, but this Mac is on no network."
+    },
     "noAgents": "No agents yet.",
     "newToken": "New token",
     "token": "Token",
