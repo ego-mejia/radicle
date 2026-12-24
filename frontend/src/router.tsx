@@ -7,8 +7,8 @@ import { AgentsView } from './features/agents/views/AgentsView';
 import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
-import { PublicPlanView } from './features/planning/views/PublicPlanView';
 import { PromptsView } from './features/prompts/views/PromptsView';
+import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
@@ -34,14 +34,13 @@ import { ProjectsView } from './features/projects/views/ProjectsView';
 import { SettingsView } from './features/settings/views/SettingsView';
 import { TemplateEditorView } from './features/templates/views/TemplateEditorView';
 import { TicketPageView } from './features/tickets/views/TicketPageView';
-import { FolioPrintView } from './features/folio/views/FolioPrintView';
-import { FolioPublicView } from './features/folio/views/FolioPublicView';
 import { RouteError } from './components/ui/RouteError';
 import { AppPage } from './pages/AppPage';
 import { AuthPage } from './pages/AuthPage';
 import { authKeys, fetchMe, fetchSetupStatus } from './services/api/auth';
 import { isApiError } from './services/api/client';
 import { folioRouteTree } from './features/folio/routes';
+import { publicRoutes } from './routerPublic';
 import { rootRoute, str } from './routerRoot';
 
 export type { FolioSearchParams } from './features/folio/routes';
@@ -382,6 +381,15 @@ const skillRoute = createRoute({
   component: SkillView,
 });
 
+const flowRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/flows/$slug',
+  component: FlowView,
+  validateSearch: (search: Record<string, unknown>): { project?: string } => ({
+    project: str(search.project),
+  }),
+});
+
 const adminRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/admin',
@@ -399,37 +407,8 @@ const templateRoute = createRoute({
   }),
 });
 
-/** A public link: no account, no app shell. `$page` is `<id>-<slug>` within a space. */
-const publicRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/pub/$token',
-  component: FolioPublicView,
-});
-
-const publicPageRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/pub/$token/$page',
-  component: FolioPublicView,
-});
-
-const publicPlanRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/plan/$token',
-  component: PublicPlanView,
-});
-
-/** An export being printed to PDF by the worker's browser, by a short-lived token. */
-const printRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/print/$token',
-  component: FolioPrintView,
-});
-
 const routeTree = rootRoute.addChildren([
-  publicRoute,
-  publicPageRoute,
-  publicPlanRoute,
-  printRoute,
+  ...publicRoutes,
   authLayout.addChildren([setupRoute, loginRoute]),
   appLayout.addChildren([
     projectsRoute,
@@ -460,6 +439,7 @@ const routeTree = rootRoute.addChildren([
     promptsRoute,
     skillsRoute,
     skillRoute,
+    flowRoute,
     adminRoute,
     templateRoute,
   ]),

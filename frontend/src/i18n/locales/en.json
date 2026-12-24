@@ -4125,6 +4125,7 @@
     "arrange": "Tidy up the steps",
     "changed": "Someone else changed this flow. You now see their version; you can undo it.",
     "readOnly": "You can see this flow, but not change it.",
+    "notFound": "There is no flow “{{slug}}” here.",
     "publish": "Publish v{{number}}",
     "publishDone": "v{{number}} published",
     "publishWho": "A person who is a project admin publishes it.",

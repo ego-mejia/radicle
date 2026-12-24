@@ -1,0 +1,229 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ThemeModeProvider } from '../../../../contexts/ThemeModeContext';
+import { ToastProvider } from '../../../../contexts/ToastProvider';
+import { flowKeys, type FlowDetail } from '../../../../services/api/flows';
+import { makeClient, mockFetch } from '../../../../test/renderWithProviders';
+import { SAVE_AFTER } from '../../hooks/useFlowDraft';
+import type { Definition } from '../../lib/definition';
+import { agent, detail, line } from '../../test/fixtures';
+import { FlowView } from '.';
+
+const URL = '/api/v1/flows/ship';
+
+/** A server that keeps the flow, so what is saved comes back changed. */
+function setup(first: FlowDetail, role = 'admin') {
+  let kept = first;
+  let clock = 1;
+  const put = (over: Partial<FlowDetail>) => {
+    kept = { ...kept, ...over, updated_at: `2026-12-20T12:00:0${++clock}.000001Z` };
+  };
+  const calls = mockFetch({
+    'GET /api/v1/agents': {
+      status: 200,
+      body: [agent('agent-backend', 'Bruno', 'Backend'), agent('agent-qa', 'Quina', 'QA')],
+    },
+    'GET /api/v1/skills': { status: 200, body: [{ slug: 'pr', name: 'Pull requests' }] },
+    'GET /api/v1/projects': {
+      status: 200,
+      body: { items: [{ key: 'PA', name: 'ProyectoA', role }] },
+    },
+    'GET /api/v1/tickets': { status: 200, body: { items: [], next_cursor: null } },
+    [`GET ${URL}`]: () => ({ status: 200, body: kept }),
+    [`POST ${URL}/versions`]: (_, body) => {
+      const { definition, since } = body as { definition: Definition; since: string };
+      if (since !== kept.updated_at)
+        return { status: 409, body: { status: 409, detail: 'It changed.', errors: [] } };
+      put({ definition });
+      return { status: 200, body: { ...kept.versions[0], definition } };
+    },
+    [`POST ${URL}/versions/2/publish`]: () => {
+      const live = { ...kept.versions[0]!, status: 'published' as const };
+      kept = { ...kept, published_version: 2, latest: live, versions: [live, kept.versions[1]!] };
+      return { status: 200, body: live };
+    },
+    'POST /api/v1/flows': { status: 201, body: { ...kept, project: 'PA', scope: 'project' } },
+    'POST /api/v1/tickets/PA-4/flow-runs': { status: 201, body: { ticket: 'PA-4', steps: [] } },
+  });
+  const client = makeClient();
+  const root = createRootRoute();
+  const page = (path: string, component: () => React.ReactNode) =>
+    createRoute({ getParentRoute: () => root, path, component });
+  const router = createRouter({
+    routeTree: root.addChildren([
+      page('/flows/$slug', () => <FlowView />),
+      page('/t/$key', () => <p>the ticket</p>),
+    ]),
+    history: createMemoryHistory({ initialEntries: ['/flows/ship?project=PA'] }),
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <ThemeModeProvider>
+        <ToastProvider>
+          {/* The app registers its own router's types; this one only has two routes. */}
+          <RouterProvider router={router as never} />
+        </ToastProvider>
+      </ThemeModeProvider>
+    </QueryClientProvider>,
+  );
+  const saves = () =>
+    calls
+      .filter((c) => c.method === 'POST' && c.path.startsWith(`${URL}/versions?`))
+      .map((c) => (c.body as { definition: Definition }).definition);
+  return {
+    saves,
+    calls,
+    put,
+    router,
+    refetch: () => act(() => client.refetchQueries({ queryKey: flowKeys.detail('ship', 'PA') })),
+  };
+}
+
+const node = (name: string) => screen.findByRole('group', { name });
+const open = async (name: string) =>
+  fireEvent.click(within(await node(name)).getByRole('button', { name: new RegExp(`^${name}`) }));
+const saved = () => screen.findByText(/^Draft v2 saved/, {}, { timeout: 3000 });
+
+describe('the flow editor', () => {
+  it('writes the step inside its node and saves by itself', async () => {
+    const { saves } = setup(detail(line('Build', 'Test')));
+    await open('Build');
+    const build = await node('Build');
+    fireEvent.click(within(build).getByRole('button', { name: 'Quina' }));
+    fireEvent.change(within(build).getByLabelText('Instructions'), { target: { value: 'Go' } });
+    fireEvent.change(within(build).getByRole('combobox', { name: 'Skill' }), {
+      target: { value: 'pr' },
+    });
+    fireEvent.click(screen.getByRole('radio', { name: /A person approves it/ }));
+    await waitFor(() => expect(saves()).toHaveLength(1), { timeout: 3000 });
+    expect(saves()[0]!.stages[0]).toMatchObject({
+      agent: 'agent-qa',
+      role: 'QA',
+      instructions: 'Go',
+      skills: ['pr'],
+      gate: 'human',
+    });
+    expect(await saved()).toBeInTheDocument();
+  });
+
+  it('adds a condition after the chosen step, connects it, and undoes it', async () => {
+    const { saves } = setup(detail(line('Build', 'Test')));
+    await open('Build');
+    fireEvent.click(screen.getByRole('button', { name: 'Condition' }));
+    const added = await node('Condition');
+    expect(added).toHaveTextContent('YesNo');
+    expect(await node('Step')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Next step through No' }), {
+      target: { value: 'build' },
+    });
+    // The step nobody reaches now is said, and the flow waits here until it is fixed.
+    const missing = await screen.findByRole('button', { name: '1 thing missing' });
+    await act(() => new Promise((done) => setTimeout(done, SAVE_AFTER + 200)));
+    expect(saves()).toHaveLength(0);
+    fireEvent.click(missing);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Step is not connected to the start.' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(saves()).toHaveLength(1), { timeout: 3000 });
+    expect(saves()[0]!.edges).toContainEqual({
+      from: 'condition',
+      to: 'build',
+      port: 'No',
+      when: 'No',
+      max_loops: 3,
+    });
+    for (let i = 0; i < 3; i++) fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.queryByRole('group', { name: 'Condition' })).toBeNull();
+  });
+
+  it('changes a connection, moves with the keyboard and removes', async () => {
+    setup(detail(line('Build', 'Test', 'Ship')));
+    fireEvent.click(await screen.findByRole('button', { name: 'From Build to Test' }));
+    fireEvent.change(screen.getByLabelText('When it takes this path'), { target: { value: 'ok' } });
+    expect(await screen.findByRole('button', { name: 'From Build to Test' })).toHaveTextContent(
+      'ok',
+    );
+    const test = await node('Test');
+    const head = within(test).getByRole('button', { name: /^Test/ });
+    const before = test.style.left;
+    fireEvent.keyDown(head, { key: 'ArrowRight' });
+    expect((await node('Test')).style.left).toBe(`${parseInt(before) + 20}px`);
+    fireEvent.keyDown(head, { key: 'Delete' });
+    expect(await screen.findByRole('button', { name: 'From Build to Ship' })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add a step after Ship' }), {
+      key: 'Enter',
+    });
+    expect(await screen.findByRole('button', { name: 'From Ship to Step' })).toBeInTheDocument();
+  });
+
+  it('shows what your Claude changed, and asks when both did', async () => {
+    const { put, refetch, saves } = setup(detail(line('Build', 'Test')));
+    await node('Build');
+    put({ definition: line('Build', 'Test', 'Security') });
+    await refetch();
+    expect(await node('Security')).toBeInTheDocument();
+    expect(screen.getByText(/Someone else changed this flow. You now see/)).toBeInTheDocument();
+
+    await open('Build');
+    fireEvent.change(screen.getByLabelText('Step name'), { target: { value: 'Make' } });
+    put({ definition: line('Build', 'Lint') });
+    const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
+    expect(alert).toHaveTextContent('while you were editing it');
+    expect(await node('Make')).toBeInTheDocument();
+    fireEvent.click(within(alert).getByRole('button', { name: 'Keep mine' }));
+    await waitFor(() => expect(saves().at(-1)!.stages).toHaveLength(3), { timeout: 3000 });
+    expect(await saved()).toBeInTheDocument();
+  });
+
+  it('publishes the draft and tries it on a ticket', async () => {
+    const { calls, router } = setup(detail(line('Build', 'Test')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Publish v2' }));
+    expect(await screen.findByRole('button', { name: 'v2 published' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Try it on a ticket' }));
+    fireEvent.change(await screen.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/t/PA-4'));
+    expect(calls.find((c) => c.path.endsWith('/flow-runs'))?.body).toEqual({ flow: 'ship' });
+  });
+
+  it('is only to look at without permission, and a template offers its copy', async () => {
+    const { calls } = setup(detail(line('Build'), { project: null, scope: 'global' }), 'member');
+    expect(await screen.findByText(/This is everyone's template/)).toBeInTheDocument();
+    expect(screen.queryByRole('toolbar')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: "Make PA's copy" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+        project: 'PA',
+        based_on: 'ship',
+      }),
+    );
+  });
+});
+
+describe('writing to the flow', () => {
+  const writeText = vi.fn(async (text: string) => void text);
+  beforeEach(() => vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('makes the prompt for your own Claude', async () => {
+    setup(detail(line('Build')));
+    fireEvent.change(await screen.findByLabelText('Write to the flow'), {
+      target: { value: 'Add a "security" review' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy for your Claude' }));
+    expect(await screen.findByText(/Paste it in your Claude/)).toBeInTheDocument();
+    const prompt = writeText.mock.calls[0]![0];
+    expect(prompt).toContain('(ship) of the project PA');
+    expect(prompt).toContain('update_flow');
+    expect(prompt).toContain('Add a "security" review');
+  });
+});
