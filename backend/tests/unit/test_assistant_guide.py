@@ -8,7 +8,7 @@ from radicle.docket.services.assistant import guide
     [
         ("How do I create a new project?", "Create a project"),
         ("add someone as admin of my project", "Add people to a project"),
-        ("connect claude code with a token", "AI agents and MCP"),
+        ("connect claude code with a token", "Connect your Claude"),
         ("hide swimlanes rows by area", "Swimlanes"),
         ("can I limit which MCP tools an agent uses?", "Agent MCP permissions"),
         ("restricted confidential tickets", "Restricted tickets"),

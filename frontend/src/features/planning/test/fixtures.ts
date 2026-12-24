@@ -1,3 +1,4 @@
+import type { MilestoneWaves, PlannedTicket } from '../../../services/api/milestoneWaves';
 import type { PlanRow, PlanView } from '../../../services/api/planningViews';
 
 export const project = (key: string, name: string) => ({
@@ -38,3 +39,50 @@ export const planView = (more: Partial<PlanView> = {}): PlanView => ({
   public_link: null,
   ...more,
 });
+
+export const planned = (key: string, more: Partial<PlannedTicket> = {}): PlannedTicket => ({
+  key,
+  title: `Ticket ${key}`,
+  type: 'task',
+  status: { name: 'To Do', category: 'todo' },
+  assignee: null,
+  hours: null,
+  minutes: null,
+  minutes_max: null,
+  moved: false,
+  blocked_by: [],
+  early: [],
+  flow: null,
+  version: 3,
+  ...more,
+});
+
+/** A milestone with these tickets, wave by wave, and an arrow for each one that waits. */
+export function wavesOfPlan(waves: PlannedTicket[][]): MilestoneWaves {
+  const load = (tickets: PlannedTicket[]) => ({
+    tickets: tickets.length,
+    done: tickets.filter((t) => t.status.category === 'done').length,
+    hours: 0,
+    minutes: null,
+    minutes_max: null,
+    without_minutes: tickets.length,
+  });
+  return {
+    project: 'PA',
+    milestone: 'V1',
+    current: 1,
+    total: load(waves.flat()),
+    waves: waves.map((tickets, i) => ({
+      wave: i + 1,
+      current: i === 0,
+      load: load(tickets),
+      tickets,
+    })),
+    links: waves
+      .flat()
+      .flatMap((t) =>
+        t.blocked_by.map((source) => ({ id: `${source}-${t.key}`, source, target: t.key })),
+      ),
+    blocks: [],
+  };
+}

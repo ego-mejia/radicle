@@ -1,5 +1,7 @@
 import type { Agent } from '../../../services/api/agents';
+import type { FlowCause, FlowStep } from '../../../services/api/flowRuns';
 import type { Flow, FlowDetail } from '../../../services/api/flows';
+import type { FlowTrigger } from '../../../services/api/flowTriggers';
 import type { Definition } from '../lib/definition';
 import { fromSteps } from '../lib/starters';
 
@@ -39,6 +41,32 @@ export const agent = (handle: string, display_name: string, role: string): Agent
   tasks_enabled: 0,
 });
 
+export const cause = (over: Partial<FlowCause> = {}): FlowCause => ({
+  kind: 'manual',
+  every: null,
+  at: null,
+  repo: null,
+  branch: null,
+  number: null,
+  url: null,
+  ...over,
+});
+
+export const trigger = (over: Partial<FlowTrigger> = {}): FlowTrigger => ({
+  kind: 'manual',
+  every: null,
+  at: null,
+  timezone: null,
+  repo: null,
+  branch: null,
+  area: null,
+  set_by: null,
+  next_run_at: null,
+  last_run_at: null,
+  problem: null,
+  ...over,
+});
+
 const version = (number: number, status: 'draft' | 'published') => ({
   number,
   status,
@@ -69,4 +97,30 @@ export const detail = (definition: Definition, over: Partial<FlowDetail> = {}): 
   versions: [version(2, 'draft'), version(1, 'published')],
   definition,
   ...over,
+});
+
+export const runStep = (
+  number: number,
+  stage: string,
+  status: FlowStep['status'] = 'ready',
+  summary = '',
+): FlowStep => ({
+  number,
+  stage,
+  stage_name: stage[0]!.toUpperCase() + stage.slice(1),
+  gate: 'automatic',
+  status,
+  assignee: 'agent-backend',
+  notice: '',
+  outcome: null,
+  summary,
+  minutes: null,
+  tokens: null,
+  questions: [],
+  decided_by: null,
+  decision_note: '',
+  created_at: '2026-12-24T09:00:00Z',
+  started_at: null,
+  finished_at: null,
+  decided_at: null,
 });

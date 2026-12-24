@@ -53,6 +53,7 @@
     "timeline": "Timeline",
     "reports": "Reports",
     "context": "Context",
+    "customViews": "Views",
     "dashboards": "Dashboards",
     "summary": "Summary",
     "inbox": "Inbox",
@@ -214,6 +215,7 @@
       "summary": "{{flow}} · v{{version}}",
       "steps": "Flow stages",
       "nobody": "Nobody",
+      "live": "See it live",
       "run": {
         "active": "Running",
         "done": "Done",
@@ -554,6 +556,7 @@
     "notFound": "This milestone doesn't exist or you can't see it.",
     "waves": {
       "see": "See waves",
+      "canvas": "See on the canvas",
       "hint": "Each wave starts when the one before it ends. Drag a ticket by its handle to another wave, or use its menu.",
       "drag": "Drag {{key}} to another wave",
       "move": "Move {{key}} to another wave",
@@ -1563,7 +1566,69 @@
       "roadmap": "Roadmap",
       "table": "Projects table",
       "milestones": "Milestones",
-      "sprints": "Sprints"
+      "sprints": "Sprints",
+      "canvas": "Canvas"
+    },
+    "canvas": {
+      "help": "The arrows say what blocks what. Click a ticket to see its steps.",
+      "board": "Map of tickets",
+      "side": "Steps and tickets to add",
+      "wave": "Wave {{wave}}",
+      "newWave": "Wave {{wave}}, new",
+      "steps": "{{done}} of {{count}} steps",
+      "noSteps_one": "{{count}} step",
+      "noSteps_other": "{{count}} steps",
+      "waits": "Waits for you",
+      "more": "More of {{key}}",
+      "draw": "Drag it to the ticket that has to wait",
+      "arrow": {
+        "done": "{{source}} no longer stops {{target}}.",
+        "waiting": "{{target}} waits for {{source}}.",
+        "early": "{{target}} waits for {{source}}, which does not go before it.",
+        "remove": "Remove the arrow"
+      },
+      "linked": "{{target}} now waits for {{source}}.",
+      "unlinked": "{{target}} no longer waits for {{source}}.",
+      "added": "{{key}} is on the map.",
+      "empty": "This milestone has no tickets",
+      "emptyText": "Add the ones you have or create several from your plan.",
+      "solver": {
+        "title": "How a ticket gets solved",
+        "help": "Each ticket follows these steps.",
+        "edit": "See and change the steps",
+        "none": "There is no flow yet with the steps to solve a ticket: understand it, propose, evaluate, you decide, and test it.",
+        "create": "Create the 8-step template",
+        "made": "The template is ready. Change it in Flows whenever you want.",
+        "draft": "The template is a draft. A project admin publishes it in Flows."
+      },
+      "list": {
+        "title": "Drag a ticket",
+        "help": "These are in no milestone. Drop one on a wave.",
+        "search": "Search a ticket",
+        "add": "Add {{key}} to the map",
+        "none": "None with that text.",
+        "all": "They are all in a milestone."
+      },
+      "plan": {
+        "button": "Create tickets from your plan",
+        "title": "Create tickets from your plan",
+        "help": "Write a ticket per line, or paste your whole list in the first one. Check the ones that go at the same time as the one above.",
+        "ticket": "Ticket",
+        "parallel": "In parallel",
+        "together": "With the one above",
+        "name": "Ticket {{number}}",
+        "areaOf": "Area of ticket {{number}}",
+        "placeholder": "What there is to do",
+        "checklist_one": "With {{count}} item on its checklist",
+        "checklist_other": "With {{count}} items on its checklist",
+        "remove": "Remove ticket {{number}}",
+        "add": "Add another",
+        "first": "The first ones go in",
+        "create_one": "Create {{count}} ticket",
+        "create_other": "Create {{count}} tickets",
+        "done_one": "{{keys}} was created.",
+        "done_other": "{{count}} tickets were created: {{keys}}."
+      }
     },
     "project": "Project",
     "milestone": "Milestone",
@@ -1839,6 +1904,71 @@
       "at_risk": "At risk",
       "no_forecast": "No forecast",
       "done": "Done"
+    }
+  },
+  "customViews": {
+    "title": "Views",
+    "intro": "Put together with blocks, always with today's data",
+    "new": "New view",
+    "newHelp": "Start from this one and change its blocks",
+    "none": "You have no views yet",
+    "noneHelp": "Ask your Claude for one, like your week or how a project is going, and save it. Or start a new one here.",
+    "notFound": "This view doesn't exist, or it wasn't shared with you.",
+    "by": "Made by {{name}}",
+    "private": "Only you",
+    "shared_one": "Shared with {{count}}",
+    "shared_other": "Shared with {{count}}",
+    "saved": "View saved.",
+    "copied": "{{name}} is now yours to change.",
+    "deleted": "View deleted.",
+    "keep": "Copy to my views",
+    "copy": "Duplicate",
+    "rename": "Name and tickets",
+    "forDocs": "Copy for Docs",
+    "docsCopied": "Copied. Paste it in a Docs page.",
+    "export": "Export .radicle",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteHelp": "Nobody will be able to open it, and the Docs pages that show it will say it's gone. Your tickets stay the same.",
+    "unsaved": "You have changes that aren't saved.",
+    "drop": "Discard",
+    "save": "Save changes",
+    "saveNew": "Save view",
+    "starter": {
+      "title": "My progress",
+      "late": "Late"
+    },
+    "details": {
+      "name": "Name",
+      "nameHint": "Your Claude opens it by this name: show me my progress.",
+      "about": "What it's for",
+      "range": "Opens in",
+      "query": "Tickets it looks at",
+      "queryHint": "RQL for the whole view, e.g. project = RAD. Empty: every ticket you can see."
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share {{name}}",
+      "done": "Done",
+      "who": "Project or person",
+      "pick": "Add a project or a person…",
+      "projects": "Everyone in a project",
+      "people": "People",
+      "seenBy": "Who can open it",
+      "owner": "made it",
+      "everyone": "everyone in {{key}}",
+      "remove": "Stop sharing with {{name}}",
+      "note": "Each person sees it with the tickets they can see, so its figures can be different from yours. Your titles, notes and queries show as you wrote them."
+    },
+    "ask": {
+      "label": "Ask your Claude to change this view",
+      "labelNew": "Ask your Claude for a view",
+      "hint": "Ask your Claude: add the hours of each project…",
+      "hintNew": "What do you want to see? For example: what each agent closed this month",
+      "copy": "Copy prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "notCopied": "It couldn't be copied. Try again.",
+      "create": "With Radicle's MCP, put together a view of this: {{text}}\n\nUse compose_view and show it to me. If I like it, ask me before you save it with save_view.",
+      "change": "With Radicle's MCP, change my saved view \"{{title}}\" (id {{id}}): {{text}}\n\nOpen it with show_view to read its spec, put the change together with compose_view and show it to me. Ask me before you save it with update_view."
     }
   },
   "dashboards": {
@@ -2143,6 +2273,18 @@
       "missing": "I can't find this part here. Skip to the next step.",
       "showMe": "Show me"
     }
+  },
+  "help": {
+    "title": "Help",
+    "heading": "What Radicle does",
+    "intro": "One card per feature. Ask Radi for help and he walks you through it on the real screen.",
+    "seenCount": "{{seen}} of {{total}} seen",
+    "seen": "Seen",
+    "how": "How it is used:",
+    "ask": "Ask Radi for help",
+    "again": "See it again",
+    "done": "Done. It is marked as seen in Help.",
+    "failed": "Help could not be loaded."
   },
   "celebration": {
     "title": "Milestone complete!",
@@ -2505,6 +2647,7 @@
         "ticketTable": "Ticket table",
         "ticketProgress": "Ticket progress",
         "milestoneWaves": "Milestone waves",
+        "customView": "Saved view",
         "calendar": "Calendar"
       },
       "actionItem": {
@@ -2527,15 +2670,17 @@
         "items": "Add at least one milestone.",
         "label": "Choose the label whose pages it lists.",
         "rql": "Write the tickets query (RQL) to show them.",
+        "view": "Choose which saved view it shows.",
         "milestone": "Choose the project and the milestone whose waves it shows."
       },
+      "undescribed": "To be found when someone searches, it needs a description: choose Edit.",
       "panel": {
         "edit": "Edit",
         "close": "Close",
         "title": "Title",
         "format": "Format",
         "description": "Description",
-        "descriptionHint": "What it shows: the alt text and what search reads. Required.",
+        "descriptionHint": "What it shows and what for: search reads it, and screen readers too.",
         "code": "Code",
         "preview": "Preview",
         "previewMode": "Preview mode",
@@ -2556,6 +2701,7 @@
           "area": "Area",
           "pie": "Pie"
         },
+        "kindAuto": "What its format says",
         "dataFrom": "Data",
         "dataOwn": "Its own numbers",
         "dataTable": "The table right before it",
@@ -2666,6 +2812,11 @@
       "hint": "Search finds the section that answers you, in English and Spanish.",
       "semanticHint": "Compares what you write with each doc's title, description and text, not only the words. Your Claude searches the same way with the search_docs tool.",
       "none": "Nothing matches “{{q}}”.",
+      "show": {
+        "what": "What to find",
+        "pages": "Documents",
+        "visuals": "Visuals"
+      },
       "results": "Results",
       "mode": "How to search",
       "modes": {
@@ -2833,7 +2984,7 @@
       "transfer": "Transfer owner",
       "transferTitle": "Transfer the page",
       "newOwner": "New owner",
-      "newOwnerHint": "Their handle, e.g. @ana. They must be able to read Docs.",
+      "newOwnerHint": "Their handle, e.g. @monica. They must be able to read Docs.",
       "transferred": "Now @{{handle}} owns it",
       "done": {
         "verified": "Verified",
@@ -2862,9 +3013,65 @@
       "archivedSection_one": "Archived ({{count}})",
       "archivedSection_other": "Archived ({{count}})",
       "archivedBy": "By @{{who}} on {{date}}",
+      "trash": "Send to trash",
+      "trashTitle": "Send \"{{title}}\" to the trash?",
+      "trashMessage": "It and the pages inside it leave the tree and search. Nothing is deleted for good: you can restore them from the trash of the space.",
+      "trashed": "In the trash",
+      "trashSection_one": "Trash ({{count}})",
+      "trashSection_other": "Trash ({{count}})",
+      "mergedInto": "Merged into \"{{title}}\"",
       "restore": "Restore",
       "restoreTitle": "Restore {{title}}",
       "restored": "“{{title}}” is back"
+    },
+    "cleanup": {
+      "button": "Review my docs",
+      "title": "Review {{space}}",
+      "intro": "Atlas looks for pages that are empty, repeated, old, forgotten as drafts or out of place, and writes a plan: to the trash, archive, merge, move or rename.",
+      "flagged_one": "pages. {{count}} stands out",
+      "flagged_other": "pages. {{count}} stand out",
+      "prompt": "Work as Atlas, the Radicle agent that tidies docs. Read its instructions with get_prompt(\"atlas\") and its skill tidy-docs with get_skill. Then review the space {{space}} (key {{key}}): use scan_space, read what you need with get_page and send a plan with propose_cleanup. Change nothing: I choose what gets done in To approve.",
+      "note": "Your connected Claude runs it, not Radicle. The plan arrives in To approve with a checkbox per change, and deleting only sends to the trash.",
+      "actions": {
+        "trash": "Trash",
+        "archive": "Archive",
+        "merge": "Merge",
+        "move": "Move",
+        "rename": "Rename"
+      },
+      "cols": {
+        "pick": "Pick",
+        "change": "Change",
+        "page": "Page",
+        "why": "Why",
+        "state": "What happened"
+      },
+      "states": {
+        "proposed": "Waiting",
+        "applied": "Done",
+        "skipped": "Left as it was",
+        "failed": "Couldn't be done",
+        "undone": "Undone"
+      },
+      "status": {
+        "pending": "Waits for you",
+        "applied": "Applied",
+        "discarded": "Discarded",
+        "undone": "Undone",
+        "superseded": "Replaced"
+      },
+      "hidden": "A page you can't see",
+      "rewrites": "See what {{title}} will say",
+      "space": "Space",
+      "count_one": "{{count}} change",
+      "count_other": "{{count}} changes",
+      "undo": "Undo the plan",
+      "undone": "Undone. Everything is back as it was.",
+      "undoneSome_one": "Undone, except {{count}} change that couldn't be put back. The table says why.",
+      "undoneSome_other": "Undone, except {{count}} changes that couldn't be put back. The table says why.",
+      "none": "No plans for {{space}} yet",
+      "noneText": "Ask for a review and paste the prompt in your Claude. The plan arrives in To approve and what came of it stays here.",
+      "noSpaces": "You need to be able to write in a Docs space to review it."
     },
     "shortcuts": {
       "favorites": "Favorites",
@@ -3465,6 +3672,13 @@
         "cta": "New element",
         "search": "Search an element, a use or a token"
       },
+      "visuals": {
+        "label": "Visuals",
+        "title": "Visuals",
+        "description": "Every diagram, image and chart of this space's pages, with what it shows. Your agents find them from the chat.",
+        "cta": "Upload a visual",
+        "search": "What does it show?"
+      },
       "crumbLabel": "Path"
     },
     "nav": {
@@ -3547,6 +3761,36 @@
         "namePlaceholder": "Button, Card, Date field…",
         "descriptionHint": "What it is for, in a sentence or two. You can write it later.",
         "next": "It opens in the editor with its sections ready: preview, code, variants, when to use it and tokens. It shows in the catalog once you publish it."
+      }
+    },
+    "visuals": {
+      "error": "The visuals couldn't load",
+      "empty": "No visuals yet",
+      "emptyHint": "The diagrams, images and charts of the pages show here. You can also upload one on its own.",
+      "noMatch": "No visual matches “{{q}}”",
+      "noMatchHint": "Say it another way, or ask your agent to draw it.",
+      "filter": "Filter by kind",
+      "all": "All",
+      "label": "Visuals",
+      "more": "Showing {{shown}} of {{total}}. Search to find the others.",
+      "new": {
+        "file": "Choose a file",
+        "drop": "Drop an SVG, an image or an HTML file here, or paste its code.",
+        "code": "Or paste its code",
+        "unreadable": "Paste an SVG, HTML or a Mermaid diagram.",
+        "chart": "You will see the chart when it's saved.",
+        "title": "Title",
+        "missing_one": "{{count}} more character: say what it shows and what it is for.",
+        "missing_other": "{{count}} more characters: say what it shows and what it is for.",
+        "descriptionHint": "With this it can be found, like a document.",
+        "descriptionPlaceholder": "What it shows and what it is for",
+        "noProject": "No project",
+        "tags": "Tags",
+        "tagsHint": "Separated by commas.",
+        "tagsPlaceholder": "docker, ports",
+        "rest": "The date and the author fill themselves in: today, {{name}}.",
+        "saved": "Saved. It can be found now, also from the chat.",
+        "sent": "Sent. It can be found once a Docs admin approves it."
       }
     },
     "sectionDocs": {
@@ -3766,6 +4010,16 @@
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
     },
+    "savedView": {
+      "view": "View",
+      "pick": "Choose a saved view…",
+      "range": "Opens in",
+      "default": "As it was saved",
+      "title": "Title",
+      "open": "Open the view",
+      "failed": "Couldn't load this view.",
+      "gone": "This view was deleted, or it wasn't shared with you."
+    },
     "waves": {
       "project": "Project",
       "milestone": "Milestone",
@@ -3847,6 +4101,24 @@
       "current": "Now",
       "done": "{{done}} of {{total}} done"
     },
+    "visuals": {
+      "alike": "{{score}} alike",
+      "similarity": "How close it is in meaning to what you asked, up to 1",
+      "open": "Open its page",
+      "none": "None of these",
+      "kinds": {
+        "diagram": "Diagram",
+        "image": "Image",
+        "chart": "Chart",
+        "interactive": "Interactive"
+      },
+      "found": "I found these. Is it one of them?",
+      "told": "Your agent knows: you picked {{title}}.",
+      "toldNone": "Your agent knows: none of these.",
+      "say": "Tell your agent: {{message}}",
+      "mine": "It is this visual: “{{title}}” ({{id}}).",
+      "noneOf": "None of those visuals is the one I mean."
+    },
     "names": {
       "tiles": "Figures",
       "bars": "Bars",
@@ -3860,6 +4132,7 @@
       "diff": "Changes",
       "pipeline": "Pipeline",
       "waves": "Waves",
+      "visuals": "Visuals",
       "note": "Note",
       "confirm": "Confirm",
       "tabs": "Tabs"
@@ -3877,6 +4150,7 @@
       "diff": "Two versions of a text, line by line.",
       "pipeline": "What goes in, the steps it goes through and what comes out.",
       "waves": "Tickets in waves: what goes at the same time and what waits.",
+      "visuals": "Diagrams, images and charts as cards, to pick the one you mean.",
       "note": "A short remark: information, good news or a warning.",
       "confirm": "Asks before an action; nothing happens until you say yes.",
       "tabs": "Other blocks behind tabs, one tab at a time."
@@ -3897,14 +4171,139 @@
       "data": "Example data",
       "usedIn": "Used in",
       "docs": "Docs pages",
-      "chat": "Views in the chat"
+      "chat": "Views in the chat",
+      "prompt": "Ask for it",
+      "live": "With your data"
     },
-    "kit": {
-      "title": "Block kit",
-      "subtitle": "The blocks Docs pages and the views in the chat are made of. Agents fill them with data; the same components draw them here and there."
+    "builder": {
+      "range": "Range",
+      "ranges": {
+        "week": "Week",
+        "month": "Month"
+      },
+      "show": "See its blocks",
+      "change": "Change its blocks",
+      "how": "How it was put together",
+      "blocks": "Blocks",
+      "add": "Add a block",
+      "options": "What {{name}} shows",
+      "up": "Move {{name}} up",
+      "down": "Move {{name}} down",
+      "remove": "Take out {{name}}",
+      "rule": "Blocks ask Radicle for their figures each time the view opens. Anything else, ask your Claude for it.",
+      "howHint": "It says what to show, never the numbers. Your Claude can put it together again from this.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "newNote": "Write your note here.",
+      "titleHint": "Leave it empty for a fitting one",
+      "queryHint": "RQL: only these tickets, e.g. type = bug",
+      "only": {
+        "week": "Only in week",
+        "month": "Only in month"
+      },
+      "about": {
+        "tiles": "Up to 4 figures against the period before",
+        "bars": "Day by day or week by week",
+        "line": "A trend over the last weeks",
+        "barlist": "Who or what has more",
+        "table": "Several figures per person, area or project",
+        "list": "The tickets of a search",
+        "note": "A short text you write"
+      },
+      "fields": {
+        "metrics": "Figures",
+        "columns": "Columns",
+        "metric": "Figure",
+        "split": "Stacked by",
+        "x": "Each point is a",
+        "by": "Per",
+        "rows": "A row per",
+        "title": "Title",
+        "text": "Text",
+        "query": "Tickets",
+        "only": "When it shows"
+      },
+      "none": {
+        "split": "Not stacked",
+        "only": "In week and month"
+      },
+      "metrics": {
+        "closed": "Closed",
+        "created": "Created",
+        "open": "Open",
+        "late": "Late",
+        "on_time": "On time",
+        "hours": "Hours"
+      },
+      "by": {
+        "kind": "People and agents",
+        "assignee": "Assignee",
+        "area": "Area",
+        "project": "Project",
+        "milestone": "Milestone",
+        "type": "Type",
+        "priority": "Priority",
+        "tag": "Tag"
+      },
+      "periods": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      },
+      "save": "Save as a view",
+      "saveAsk": "It goes to Views in Radicle as {{title}}, with {{count}} blocks. It keeps up with your tickets, and you can paste it in a Docs page. Save it?",
+      "saveYes": "Yes, save it",
+      "saved": "Saved in Views. Ask for it any time: show me {{title}}.",
+      "update": "Save changes",
+      "updateAsk": "{{title}} changes for everyone who can open it. Save the changes?",
+      "updated": "{{title}} is up to date in Radicle.",
+      "failed": "Radicle didn't answer. Try again."
     },
     "app": {
       "waiting": "Waiting for the block kit…"
+    }
+  },
+  "uiKit": {
+    "title": "UI components",
+    "intro": "The blocks your agent draws with in the chat, here with the data of your projects. Copy a prompt and paste it in Orca or Claude.",
+    "dataOf": "Data from",
+    "show": "Show",
+    "example": "Example",
+    "exampleNote": "This project has nothing to draw it with yet: this is an example.",
+    "copyPrompt": "Copy prompt",
+    "promptCopied": "Prompt copied. Paste it in Orca or Claude.",
+    "notCopied": "Your browser didn't let it copy. Select the text and copy it.",
+    "inChat": "See it in the chat",
+    "how": "How to see it",
+    "tabs": {
+      "chat": "In the chat",
+      "data": "The data it takes"
+    },
+    "connect": {
+      "title": "Connect your chat",
+      "intro": "The MCP server of this Radicle already has the blocks. Add it once.",
+      "where": "Where you chat",
+      "hosts": {
+        "orca": "Orca",
+        "desktop": "Claude Desktop",
+        "code": "Claude Code"
+      },
+      "token": "YOUR_TOKEN",
+      "create": "Create a token in your profile, under Personal tokens. It is shown only once.",
+      "openTokens": "Create a token",
+      "open": {
+        "orca": "In Orca open Settings, Skills & MCP, MCP servers. Choose Add a server, Custom server, and paste this with your token:",
+        "desktop": "In Claude Desktop open Settings, Developer, Edit Config. Paste this with your token (it needs Node):",
+        "code": "In the terminal, with your token:"
+      },
+      "snippet": "What to paste",
+      "copy": "Copy",
+      "copied": "Copied. Change YOUR_TOKEN for yours.",
+      "done": {
+        "orca": "Open a new chat and paste a prompt: the block is drawn right there.",
+        "desktop": "Quit Claude Desktop, open it again and paste a prompt in a new chat.",
+        "code": "Paste a prompt. A terminal doesn't draw: it tells you the same with text. Inside Orca it does draw."
+      }
     }
   },
   "notifications": {
@@ -3931,6 +4330,7 @@
         "page_published": "A page you follow is published",
         "page_mention": "You are mentioned in a page",
         "submission_pending": "An agent's page waits for approval",
+        "cleanup_pending": "A plan to tidy a space waits for approval",
         "task_assigned": "A task is assigned to you",
         "page_shared": "Someone shares a page with you",
         "page_outdated": "A page you own is outdated"
@@ -3948,6 +4348,7 @@
         "page_published": "{{actor}} published '{{page}}' (v{{version}})",
         "page_mention": "{{actor}} mentioned you in '{{page}}'",
         "submission_pending": "{{actor}} sent '{{page}}' for approval",
+        "cleanup_pending": "{{actor}} sent a plan to tidy {{space}}",
         "task_assigned": "{{actor}} assigned you a task in '{{page}}'",
         "page_outdated": "'{{page}}' is outdated"
       },
@@ -4086,6 +4487,7 @@
     "inactive": "Deactivated",
     "builtin": "Comes with Radicle",
     "builtinNote": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. Turn it on, add it to the projects it should read and give your Claude a token from Admin › Agents: your Claude does the work.",
+    "builtinNoteWhole": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. The Claude you already connected can work as {{name}}. For it to sign with its own name, turn it on, give it access to the projects and spaces it should read and give your Claude its token from Admin › Agents.",
     "builtinTools": "It comes with Radicle, so it can only have tools that read, comment or propose.",
     "switch": {
       "label": "Turn {{name}} on or off",
@@ -4114,15 +4516,17 @@
       "hint": {
         "agent": "Download {{name}} as a .radicle file, with its prompt and skills, to import it in another Radicle",
         "skill": "Download this skill as a .radicle file to import it in another Radicle",
+        "view": "Download {{name}} as a .radicle file, with its blocks but none of your data",
         "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
       },
       "open": "Import .radicle",
       "drop": "Drop the .radicle file to import it",
-      "openHint": "Import an agent, a skill or a prompt from another Radicle. You can also drop the file on the app.",
+      "openHint": "Import an agent, a skill, a prompt or a view from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
       "kind": {
         "agent": "Agent",
         "skill": "Skill",
+        "view": "View",
         "prompt": "Prompt"
       },
       "from": "made with Radicle {{version}}",
@@ -4144,6 +4548,7 @@
         "permissions_kept": "The agent already exists: its MCP permissions here stay as they are. Change them on its page.",
         "too_many_tasks": "{{items}} standing tasks don't fit (30 at most) and are left out."
       },
+      "viewNote": "It arrives as yours, and only you see it. It asks this Radicle for its figures.",
       "note": "Everything it brings waits in To approve: importing approves nothing.",
       "files_one": "{{count}} file",
       "files_other": "{{count}} files",
@@ -4152,6 +4557,7 @@
       "pick": "Choose an agent",
       "import": "Import",
       "nothing": "Nothing new",
+      "importedView": "{{name}} is in Views",
       "imported": "{{name}} is in To approve"
     },
     "tabs": {
@@ -4212,6 +4618,40 @@
     "work": {
       "noProjects": "Join a project to see what it does here."
     },
+    "ask": {
+      "copy": "Copy the prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "prompt": "The prompt",
+      "connect": "How to connect it",
+      "minutes": "of your Claude, up to {{max}}",
+      "tokens": "~{{n}}k tokens",
+      "tokensMax": "more or less, up to {{n}}k"
+    },
+    "writing": {
+      "recent": "Recent corrections",
+      "none": "None to learn from. When someone changes a ticket or a page an agent wrote, or sends one back with a comment, it shows up here.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
+      "changed": "Changed",
+      "took": "Took out",
+      "said": "Said when sending it back",
+      "proposes": "What it proposes",
+      "waits": "Version {{n}} of {{name}} waits for you to approve it.",
+      "inUse": "Version {{n}} of {{name}} is the one agents load.",
+      "learned_one": "It comes from {{count}} correction.",
+      "learned_other": "It comes from {{count}} corrections.",
+      "passes": "It passes {{passed}} of {{total}} test cases.",
+      "review": "See it in To approve",
+      "rules": "See its rules and who loads it",
+      "onlyPluma": "Only Pluma loads it. Give it to your other agents so they write this way too.",
+      "noSkill": "The skill clear-writing is not here. It comes back when Radicle restarts.",
+      "ask": "Improve the writing",
+      "intro": "Pluma reads what people changed in what agents wrote and turns it into rules, each one with its test case. The agents that load the skill write with them.",
+      "toRead_one": "correction to read",
+      "toRead_other": "corrections to read",
+      "prompt": "Work as Pluma, the Radicle agent that teaches the others to write. Read its instructions with get_prompt(\"pluma\") and its skills learn-writing and clear-writing with get_skill. Then read with list_corrections what people changed in what agents wrote, and send a new version of clear-writing with a test case for each rule. Approve nothing: I decide in To approve.",
+      "note": "Your connected Claude runs it, not Radicle. The new version arrives in To approve with its changes and its tests, and agents keep the one in use until you approve it."
+    },
     "rules": {
       "proposed": "Proposed rule",
       "inForce": "Rule",
@@ -4235,6 +4675,26 @@
         "department": {
           "shipped": "Quality",
           "name": "Quality"
+        }
+      },
+      "atlas": {
+        "role": {
+          "shipped": "Docs cleanup",
+          "name": "Docs cleanup"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
+        }
+      },
+      "pluma": {
+        "role": {
+          "shipped": "Writing",
+          "name": "Writing"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
         }
       },
       "rayo": {
@@ -4534,6 +4994,7 @@
       "skill": "Skill",
       "docs": "Docs page",
       "estimate": "Estimate",
+      "cleanup": "Docs cleanup",
       "flow": "Flow stage"
     },
     "noNote": "No note",
@@ -4546,6 +5007,14 @@
     "openAgent": "Open {{name}}",
     "openSkill": "Open {{name}}",
     "changes": "Changes",
+    "learned": {
+      "from_one": "correction it comes from",
+      "from_other": "corrections it comes from",
+      "tests": "test cases it passes, of {{total}}",
+      "title": "Where it comes from",
+      "hidden_one": "{{count}} more is in a ticket or page you can't see.",
+      "hidden_other": "{{count}} more are in tickets or pages you can't see."
+    },
     "done": {
       "approved": "Approved.",
       "rejected": "Rejected."
@@ -4576,6 +5045,21 @@
       "most": "With agents, at worst",
       "upTo": "up to {{time}}",
       "report": "See the report"
+    },
+    "cleanup": {
+      "title_one": "{{count}} change to tidy {{space}}",
+      "title_other": "{{count}} changes to tidy {{space}}",
+      "hint_one": "It reviewed {{count}} page. Untick what you don't want.",
+      "hint_other": "It reviewed {{count}} pages. Untick what you don't want.",
+      "apply_one": "Apply {{count}} ticked",
+      "apply_other": "Apply {{count}} ticked",
+      "discard": "Discard the plan",
+      "undoable": "The trash never deletes for good. You can undo the whole plan from Atlas's page, or put back one page from Manage, in the space.",
+      "applied_one": "Done: {{count}} change. You can undo it on Atlas's page.",
+      "applied_other": "Done: {{count}} changes. You can undo them on Atlas's page.",
+      "some_one": "{{count}} change made and {{failed}} that couldn't be. Atlas's page says why.",
+      "some_other": "{{count}} changes made and {{failed}} that couldn't be. Atlas's page says why.",
+      "discarded": "Discarded. Nothing changed."
     },
     "keys": "J and K move between items · A approves · C rejects"
   },
@@ -4659,7 +5143,6 @@
       "humanHelp": "It stops and waits in To approve."
     },
     "node": {
-      "start": "Start",
       "end": "End",
       "noName": "No name",
       "nobody": "Choose who does it",
@@ -4761,13 +5244,158 @@
       "option": "Option",
       "agent": "Agent"
     },
+    "tabs": {
+      "label": "Views of the flow",
+      "edit": "Editor",
+      "runs": "Runs"
+    },
+    "start": {
+      "title": "Start",
+      "about": "What starts it in {{project}}.",
+      "what": "What starts it",
+      "help": "Radicle does not run the flow: it leaves a ticket with the first step assigned, and your connected Claude takes it.",
+      "noProject": "A template starts by hand. Open it from a project to give it a schedule or a GitHub event.",
+      "way": {
+        "manual": "By hand",
+        "schedule": "On a schedule",
+        "github": "GitHub event"
+      },
+      "when": "When",
+      "days": "Days",
+      "time": "Time",
+      "zone": "{{place}} time",
+      "scheduled": "{{every}}, {{at}}",
+      "every": {
+        "day": "Every day",
+        "weekday": "Monday to Friday",
+        "mon": "Every Monday",
+        "tue": "Every Tuesday",
+        "wed": "Every Wednesday",
+        "thu": "Every Thursday",
+        "fri": "Every Friday",
+        "sat": "Every Saturday",
+        "sun": "Every Sunday"
+      },
+      "repo": "Repo",
+      "happens": "On",
+      "branch": "Branch",
+      "branchHint": "Empty is any branch.",
+      "event": {
+        "push": "Push",
+        "pr_opened": "PR opened",
+        "pr_closed": "PR closed",
+        "issue_opened": "New issue"
+      },
+      "pushTo": "Push to {{branch}}",
+      "pick": "Pick one",
+      "noRepos": "{{project}} has no repos connected to GitHub.",
+      "connect": "Connect one",
+      "area": "Each time it creates a ticket there.",
+      "areaGithub": "If the PR or the issue already has a ticket, it runs on that one. If not, it creates one there.",
+      "saved": "Done: the flow now starts by itself.",
+      "savedManual": "The flow starts by hand.",
+      "next": "Next: {{when}}",
+      "last": "The last one: {{when}}",
+      "by": "Runs with @{{who}}'s permissions",
+      "who": "A person who administers the project changes it.",
+      "problem": {
+        "flow_untaken": "It did not start again: nobody had taken the run before it.",
+        "flow_too_many": "It did not start: too many runs had not ended.",
+        "flow_trigger_owner": "It did not start: whoever set it is gone. Save it again to run it with your permissions.",
+        "insufficient_role": "It did not start: whoever set it no longer administers the project. Save it again to run it with your permissions.",
+        "flow_not_published": "It did not start: the flow had no published version.",
+        "other": "It did not start the last time. Check the area and the required fields of new tickets."
+      }
+    },
+    "cost": {
+      "time": "~{{likely}} of your Claude, up to {{most}}",
+      "timeOnly": "~{{likely}} of your Claude",
+      "timeMost": "Up to {{most}} of your Claude",
+      "tokens": "~{{likely}} tokens, up to {{most}}",
+      "tokensOnly": "~{{likely}} tokens",
+      "tokensMost": "up to {{most}} tokens",
+      "basis": {
+        "runs_one": "From the last run.",
+        "runs_other": "From the last {{count}} runs.",
+        "ticket": "From the ticket's estimate.",
+        "budget": "From the limits of its steps.",
+        "none": "No finished runs yet to know what it takes."
+      }
+    },
+    "runs": {
+      "ticket": "Ticket",
+      "when": "When",
+      "cause": "Started by",
+      "steps": "Steps",
+      "time": "Work",
+      "tokens": "Tokens",
+      "state": "State",
+      "ready": "To take",
+      "none": "This flow has not run yet",
+      "noneHelp": "Run it now, or say when it starts in Start.",
+      "help": "The time is your agents' work, without the waits. Your Claude reports the tokens at the end of each step.",
+      "more": "See more"
+    },
     "try": {
-      "button": "Try it on a ticket",
-      "publishFirst": "Publish a version to try it.",
-      "title": "Try {{name}}",
+      "button": "Run now",
+      "publishFirst": "Publish a version to run it.",
+      "title": "Run {{name}}",
       "ticket": "Ticket",
       "start": "Start",
-      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
+      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP.",
+      "changes": "Only for this ticket",
+      "changed": "Changed",
+      "where": "Where",
+      "existing": "On a ticket",
+      "new": "On a new ticket",
+      "what": "What there is to do",
+      "example": "Check who can get into the shop"
+    },
+    "prompt": {
+      "button": "Copy as prompt",
+      "title": "{{name}} as a prompt",
+      "help": "Paste it in Claude, Codex or your agent. It says what the ticket asks, the steps, who does each and where to stop. While it works, the canvas turns green.",
+      "text": "The prompt",
+      "copied": "Copied. Paste it in your Claude and watch it move here."
+    },
+    "copy": {
+      "button": "Duplicate",
+      "asTemplate": "Save as template",
+      "title": "Duplicate {{name}}",
+      "name": "{{name}} (copy)",
+      "where": "Where",
+      "everyone": "Everyone's templates",
+      "ready": "It is published, ready to use with a ticket.",
+      "draft": "It is saved as a draft: someone who can publish there makes it available.",
+      "help": "It keeps the steps, their agents and their skills. The ticket is chosen when you use it.",
+      "done": "{{name}} is ready.",
+      "doneTemplate": "Template saved: {{name}}."
+    },
+    "live": {
+      "look": {
+        "ready": "Next",
+        "running": "Working",
+        "approval": "Waits in To approve",
+        "review": "Another agent reviews it",
+        "asking": "It asks a person",
+        "done": "Done"
+      },
+      "progress": "{{done}} of {{count}} steps in green",
+      "none": "{{ticket}} does not follow this flow yet",
+      "noneHelp": "Copy the prompt and paste it in your Claude. The canvas shows up here as soon as it starts.",
+      "start": "Start",
+      "notYet_one": "{{count}} step, not started",
+      "notYet_other": "{{count}} steps, not started",
+      "map": "Map of {{name}}",
+      "notFound": "There is no ticket {{ticket}} here.",
+      "edit": "See the flow",
+      "ticket": "Open the ticket",
+      "side": "The run",
+      "steps": "What each step delivered",
+      "help": "Your Claude moves it over MCP. It refreshes by itself.",
+      "asked": "It asked: {{question}}",
+      "time": "{{time}} of work",
+      "tokens": "{{tokens}} tokens"
     },
     "ask": {
       "label": "Write to the flow",
@@ -4788,6 +5416,7 @@
       "templatesHelp": "They work in any project. Copy one to change it.",
       "noTemplates": "There are no templates yet. The instance's admins create them.",
       "own": "Flows of {{project}}",
+      "use": "Use",
       "none": "{{project}} has no flows yet",
       "noneHelp": "Start with a ready-made one or from scratch.",
       "failed": "The flows could not be loaded.",
@@ -4812,7 +5441,7 @@
       },
       "solve": {
         "name": "Solve a ticket",
-        "about": "Plan, build, test and deliver, with two approvals of yours."
+        "about": "Eight steps: understand, propose, evaluate, you decide, do it and test it."
       },
       "bug": {
         "name": "Fix a bug",
@@ -4827,25 +5456,41 @@
           "name": "First step",
           "do": ""
         },
-        "plan": {
-          "name": "Plan",
-          "do": "Read the ticket and write a short plan: what changes, where and how it is tested."
+        "explain": {
+          "name": "Explain what happens",
+          "do": "Read the ticket and the code. Explain with a drawing or a short page what happens and who it affects."
         },
-        "approvePlan": {
-          "name": "Approve the plan",
-          "do": "Sum up the plan in a comment on the ticket so a person can approve it."
+        "ideas": {
+          "name": "Brainstorm",
+          "do": "Propose two to four different solutions, each in two or three lines."
         },
-        "build": {
-          "name": "Build",
-          "do": "Make the change on its own branch, with tests."
+        "evaluate": {
+          "name": "Evaluate them",
+          "do": "Compare the ideas by risk, cost and time. Say which one you prefer and why."
+        },
+        "data": {
+          "name": "Get the data",
+          "do": "Gather what is missing to decide: logs, metrics, code or small tests."
+        },
+        "report": {
+          "name": "Write the report",
+          "do": "Write a direct report on the ticket: what happens, the options, the data and what you recommend."
+        },
+        "choose": {
+          "name": "You decide",
+          "do": "Leave a comment with the decision to make and its options. A person chooses and approves it."
+        },
+        "execute": {
+          "name": "Do it",
+          "do": "Do what was decided on its own branch, with tests, and open the PR."
+        },
+        "prove": {
+          "name": "Tests and metrics",
+          "do": "Run the tests and check that what the ticket asks for was met. Deliver the results for a person to approve."
         },
         "test": {
           "name": "Test",
           "do": "Run the tests and check the change in the app. If something fails, go back to the step before with what you found."
-        },
-        "deliver": {
-          "name": "Deliver",
-          "do": "Open the PR and comment on the ticket what changed and how to try it."
         },
         "reproduce": {
           "name": "Reproduce",

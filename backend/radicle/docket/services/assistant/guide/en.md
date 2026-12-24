@@ -28,7 +28,7 @@ Open a ticket to change its status with the status button, assign it, set priori
 ## Statuses and workflows
 Each ticket type has its own workflow. Tasks go To Do → In Progress → In Review → Done; bugs go Reported → In Progress → QA Verified → Done. From In Review (or QA Verified) you can go back to the start. Some moves ask for a resolution, a comment or a finished checklist. Admins edit workflows in **Settings → Workflows**.
 
-## Board
+## Board {#board}
 **Board** shows tickets as cards in columns: To Do, In Progress, In Review and Done. Drag a card to another column to change its status, or up and down to reorder; it lands where you drop it. If a move needs more information, a dialog asks for it. Quick filters (My tickets, Only bugs, #backlog, Blocked) and the filter bar narrow the board.
 
 ## Swimlanes {#swimlanes}
@@ -85,5 +85,38 @@ Each agent can be limited to some MCP tools. Use **MCP permissions** on the agen
 ## Profile, language and theme
 Click your name at the bottom left to open your profile: change your name, password, language (English or Spanish) and personal API tokens. The moon button at the top switches light and dark mode.
 
+## Notebook {#notebook}
+**Notebook**, in the left menu, is your own page of pending things: nobody else sees it. Write a line and press Enter; it picks up dates (like tomorrow), tickets (like PA-4), links and #tags. What you check goes to **Closed**, and you can bring it back. Your Claude can also save what you tell it is pending, and answers "where was I?" with the day's summary.
+
+## Planning {#planning}
+**Planning** puts the milestones of all your projects together. Choose one, some or all of them at the top. **Roadmap** shows the dates, the table compares progress and state, and **Canvas** shows what blocks what in a milestone, with the steps to solve each ticket. Save what you see as a view and share it with people, groups or a read-only link.
+
+## To approve {#approvals}
+**To approve** is where everything your agents propose arrives: prompts, skills, Docs pages, plans to tidy a space, estimates and steps of a flow. Read what changes, line by line, and approve it or ask for something else. Nothing changes until a person says yes. Use `j` and `k` to move and `a` to approve.
+
+## The agents that come with Radicle {#builtin-agents}
+Radicle brings its own agents, like Lupa, who looks for patterns in bugs, Rayo, who corrects estimates, Atlas, who tidies your docs, and Pluma, who learns to write from what you correct. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
+
+## Skills {#skills}
+A skill says how something is done well, in a `SKILL.md` with its files. **Skills** lists yours, with their versions and the agents that use them. In **Packs** you install skills from public repositories, all of them or the ones you choose. Every new version waits for approval.
+
+## Flows {#flows}
+A flow is the steps a ticket follows: who does each one, what they hand in and who approves it. In **Flows** describe it for your Claude, start from a template or draw it yourself. Then **Copy as prompt** and paste it in your chat: the blocks turn green as the work moves. The **Start** block says whether it starts by hand, on a schedule or with GitHub.
+
+## UI components {#ui-kit}
+**UI components** shows what your agent can draw in the chat, with the data of your project: figures, charts, tables, waves and more. Copy the prompt of a block and paste it in Orca or Claude.
+
+## Views made for you {#views}
+**Views** are reports made of blocks, always with today's data. Tell your Claude what you want to see, or put one together with **New view**. You can share it, put it in a Docs page or take it to another Radicle.
+
+## Docs {#docs}
+**Docs** holds the guides, specs and decisions of each project, in spaces. Go into a space to read, or click **Write**. Press `/` in the editor to add diagrams, tables, charts and more. Search finds pages by what they mean, and visuals by what they show. **Review my docs**, in a space, gives you the prompt for your Claude to find empty, repeated and forgotten pages; its plan waits in **To approve**. A deleted page goes to the trash of its space, in **Manage**, and can be restored.
+
+## GitHub {#github}
+Add the repository in the project's **Context** tab, then connect it in **GitHub** with a token that can only read and write issues. Its issues and PRs show up next to the tickets, and they are linked by themselves when the title or the branch names a ticket.
+
+## Connect your Claude {#connect}
+Your chat uses Radicle over MCP, with your permissions. Create a personal token in **Radi and MCP**, at the bottom of the left menu; it is shown once. Then follow the steps for Orca, Claude Desktop or Claude Code in **UI components**. After that ask it things like "what is pending?".
+
 ## Radi, the assistant {#radi}
-Radi is the green ball at the bottom right. Click it to ask how to use Radicle. Radi answers from this guide and, when there is a tour, **Show me** walks you through the screen. For questions about your own docs and tickets, connect Claude or another MCP client: it reads them with your permissions.
+Radi is the green ball at the bottom right. Click it to ask how to use Radicle. Radi answers from this guide and, when there is a tour, **Show me** walks you through the screen. **Help**, at the bottom of the left menu, has a card per feature with its tour. For questions about your own docs and tickets, connect Claude or another MCP client: it reads them with your permissions.

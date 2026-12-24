@@ -12,6 +12,7 @@ import { type NewKind, NewNodeDialog } from '../NewNodeDialog';
 import { SpaceTree } from '../SpaceTree';
 import { StatusBadge } from '../StatusBadge';
 import { ArchivedList } from '../ArchivedList';
+import { TrashList } from '../TrashList';
 import { MyShortcuts } from '../MyShortcuts';
 import * as S from './style';
 
@@ -83,6 +84,7 @@ export function SpacePage({ spaceKey }: { spaceKey: string }) {
             <PageSpinner />
           )}
           <ArchivedList space={spaceKey} canRestore={canCreate} />
+          <TrashList space={spaceKey} />
         </S.Side>
         <S.Main>
           <S.SectionTitle>{t('folio.space.posts')}</S.SectionTitle>

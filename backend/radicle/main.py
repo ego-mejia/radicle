@@ -17,6 +17,8 @@ from radicle.docket.api import (
     bulk,
     bundles,
     context,
+    corrections,
+    custom_views,
     dashboards,
     desktop,
     discussion,
@@ -67,9 +69,17 @@ from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
 from radicle.folio.authz import FolioAuthz
 from radicle.folio.mcp import catalog as folio_catalog
+from radicle.folio.mcp import cleanups, read, visual_search
 from radicle.folio.mcp import server as folio_mcp
-from radicle.folio.services import automation_actions, collab, plugin_blocks, public_events
+from radicle.folio.services import (
+    automation_actions,
+    collab,
+    plugin_blocks,
+    public_events,
+    visual_sample,
+)
 from radicle.folio.services import chat_commands as folio_commands
+from radicle.folio.services import corrections as folio_corrections
 from radicle.platform import authz, mcp_tools
 from radicle.platform.api import automation as automation_api
 from radicle.platform.api import embeddings as embeddings_api
@@ -103,6 +113,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await dispose_engine()
 
 
+# Finding a visual (RAD-204) and tidying a space (RAD-195) also work where most chats connect,
+# /mcp: only here do Docket's server and Docs' tools meet.
+visual_search.register(mcp_server.server)
+cleanups.register(mcp_server.server)
+read.register_page(mcp_server.server)
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     require_key()  # no secret key, no app: secrets in the database depend on it
@@ -114,8 +131,10 @@ def create_app() -> FastAPI:
     flow_events.register()
     github_events.register()
     folio_commands.register()
+    folio_corrections.register()
     automation_actions.register()
     plugin_blocks.register()
+    visual_sample.register()
     app = FastAPI(
         title="Radicle",
         version=__version__,
@@ -143,6 +162,7 @@ def create_app() -> FastAPI:
         prompt_evals,
         skills,
         skill_packs,
+        corrections,
         bundles,
         flows,
         github,
@@ -173,6 +193,7 @@ def create_app() -> FastAPI:
         time,
         timeline,
         reports,
+        custom_views,
         dashboards,
         groups,
         security,

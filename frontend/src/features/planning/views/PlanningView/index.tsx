@@ -13,6 +13,7 @@ import { isoPlus } from '../../../../lib/sprints';
 import { fetchPlanning, planningKeys } from '../../../../services/api/planning';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
+import { CanvasTab } from '../../components/CanvasTab';
 import { MilestonesTab } from '../../components/MilestonesTab';
 import { ProjectPicker } from '../../components/ProjectPicker';
 import { Roadmap } from '../../components/Roadmap';
@@ -31,8 +32,11 @@ import {
 import { reorder, typedRows } from '../../lib/table';
 import * as S from './style';
 
-type Search = { p?: string; tab?: string; view?: string };
-const TOOLS = ['get_planning_table', 'save_planning_view', 'share_planning_view'];
+type Search = { p?: string; tab?: string; view?: string; m?: string };
+const TOOLS: Partial<Record<PlanningTab, string[]>> = {
+  table: ['get_planning_table', 'save_planning_view', 'share_planning_view'],
+  canvas: ['get_milestone_waves', 'plan_tickets', 'link_tickets'],
+};
 
 /** /planning (RAD-187): roadmap, projects table, milestones and sprints of every project you
  * can see, or of the ones you pick. Projects, tab and saved table live in the URL
@@ -80,7 +84,7 @@ export function PlanningView() {
         subtitle={t('planning.subtitle', { projects: names })}
         actions={
           <S.Actions>
-            <ViaMcp tools={tab === 'table' ? TOOLS : ['get_planning']} />
+            <ViaMcp tools={TOOLS[tab] ?? ['get_planning']} />
             {!view && (
               <Button
                 onClick={() => {
@@ -93,6 +97,7 @@ export function PlanningView() {
             )}
             <Button
               variant="primary"
+              data-tour="planning.share"
               onClick={() => {
                 // Sharing needs a name: without a view open, it is saved first.
                 if (!view) openView(undefined);
@@ -119,6 +124,7 @@ export function PlanningView() {
       )}
       <Tabs<PlanningTab>
         label={t('planning.tabs')}
+        tour="planning.tab"
         value={tab}
         onChange={(id) => go({ tab: id === PLANNING_TABS[0] ? undefined : id })}
         tabs={PLANNING_TABS.map((id) => ({ id, label: t(`planning.tab.${id}`) }))}
@@ -138,6 +144,12 @@ export function PlanningView() {
           error={plan.error}
           notFound={t('planning.noMilestones')}
           onRetry={() => void plan.refetch()}
+        />
+      ) : tab === 'canvas' ? (
+        <CanvasTab
+          milestones={plan.data.milestones}
+          chosen={search.m}
+          onChoose={(m) => go({ m })}
         />
       ) : tab === 'sprints' ? (
         <SprintsTab sprints={plan.data.sprints} tones={tones} />

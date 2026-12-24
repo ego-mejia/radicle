@@ -49,6 +49,15 @@ export function formatDateTime(iso: string): string {
   );
 }
 
+/** "71 mil", "71K": a big number at a glance. */
+export function formatCount(n: number): string {
+  const language = i18n.resolvedLanguage === 'es' ? 'es' : 'en-US';
+  return new Intl.NumberFormat(language, {
+    notation: 'compact',
+    maximumSignificantDigits: 3,
+  }).format(n);
+}
+
 export function isOverdue(day: string | null | undefined, today = new Date()): boolean {
   if (!day) return false;
   return day < localDay(today);

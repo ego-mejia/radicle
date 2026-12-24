@@ -16,6 +16,7 @@ from sqlalchemy import (
     Index,
     Text,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -23,6 +24,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, CITEXT, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radicle.platform.db.models.base import Base, _enum, utcnow
+from radicle.platform.request_context import by_token
 
 
 class GranteeType(enum.StrEnum):
@@ -188,6 +190,10 @@ class FolioNode(Base):
     archived_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
+    # In the trash because its content went to this page: its links lead there (RAD-195).
+    merged_into: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("folio_nodes.id", name="fk_folio_nodes_merged_into", ondelete="SET NULL")
+    )
 
 
 class FolioNodeEvent(Base):
@@ -301,6 +307,10 @@ class FolioVersion(Base):
     restored_from: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("folio_versions.id"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+    # Through an API token: an agent, or a person's own Claude (RAD-196).
+    by_token: Mapped[bool] = mapped_column(
+        Boolean, default=lambda: by_token.get(), server_default=false()
     )
 
 
@@ -446,6 +456,9 @@ class FolioChunk(Base):
     text: Mapped[str] = mapped_column(Text)
     token_count: Mapped[int] = mapped_column(BigInteger)
     metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB)
+    # Set when the entry is a visual of the page and not a section (RAD-204): its key, kind,
+    # tags and the block to draw. Searching docs leaves these out.
+    visual: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     embedding: Mapped[Any] = mapped_column(Vector(), nullable=True)
     embedding_dims: Mapped[int | None] = mapped_column(BigInteger)
     # Which model made the vector: a local model id, or "provider:<model>" (RAD-203).

@@ -1238,6 +1238,155 @@ Del 24 de diciembre de 2026, con la ADR 0071 y la maqueta S.
 - `uv run pytest -k "invite or local_network or lan_door or desktop"` y `pnpm vitest run UsersTab InviteView LocalNetworkCard`.
 - En la app: Admin › Personas › Nueva cuenta, encender la red desde ahí y abrir el link en otro equipo de la misma red.
 
+## Flujos como prompt, en vivo y plantillas (RAD-201)
+
+Del 24 de diciembre de 2026, con la ADR 0072 y la maqueta S.
+
+- **Copiar como prompt** en cada flujo y plantilla: eliges el ticket y sale el texto para Claude, Codex o tu agente, en español o inglés. También como prompt del MCP (`run_flow`).
+- **Lienzo en vivo** (`/flows/<slug>?project=PA&ticket=PA-4`): verde lo hecho, ámbar lo que espera a una persona, y a un lado lo que entregó cada paso. Se aprueba, se regresa o se responde ahí mismo. Desde el ticket se abre con **Verlo en vivo**.
+- **Usar con un ticket**: otro agente, skills o instrucciones por paso, solo para ese ticket.
+- **Guardar como plantilla** y **Duplicar**, con `copy_flow` en el MCP.
+- **Una persona aprueba en la app** lo que entregó su propio Claude. Con un token sigue sin poder.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows FlowRunPanel`.
+- En la app: Agentes › Flujos › un flujo publicado › Copiar como prompt, pegarlo en tu Claude y ver el lienzo.
+
+## Disparadores e historial de flujos (RAD-197)
+
+Del 24 de diciembre de 2026, con la ADR 0073 y la maqueta S.
+
+- **Inicio**, el primer bloque de cada flujo: a mano, por horario o con un evento de GitHub (push, PR abierto o cerrado, issue nuevo). Se guarda por proyecto y dice cuándo sigue, cuándo fue la última y por qué no arrancó.
+- **Al arrancar** queda un ticket con el primer paso asignado a su agente. Un PR o un issue que ya tiene ticket usa ese.
+- **Correr ahora** en un ticket o en uno nuevo, con el tiempo y los tokens que puede tomar.
+- **Corridas**: qué arrancó cada una, sus pasos, tiempo, tokens y estado. Cada una abre su lienzo.
+- **MCP**: `set_flow_trigger`, `run_flow_now`, `list_flow_runs` y `tokens` en `finish_step`.
+- Probado con un push a un repo privado de prueba en GitHub: Radicle creó el ticket y dejó el primer paso asignado. También con un horario, un PR y un issue en el laboratorio.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows`.
+- En la app: Agentes › Flujos › un flujo publicado › Inicio › Evento de GitHub, hacer un push al repo y ver la corrida en Corridas.
+
+## El canvas de tickets (RAD-199)
+
+Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
+
+- **Planeación › Canvas**: los tickets de un milestone en columnas, una por ola, con flechas de lo que bloquea a lo que espera. Cada tarjeta dice en qué paso va y si espera a una persona.
+- **Se arrastra** un ticket a otra ola, su punto al ticket que tiene que esperar, y uno sin milestone al mapa. La flecha se quita en su centro.
+- **Entrar a un ticket** abre sus pasos en vivo, o los pasos que seguiría y **Empezar**.
+- **Plantilla de 8 pasos**, del problema a las pruebas, con dos aprobaciones. Se crea con un clic y se edita en Flujos.
+- **Crear tickets desde tu planeación**: se pega la lista y salen los tickets con su checklist, sus olas y lo que va en paralelo. Por MCP es `plan_tickets`.
+- Sin migración: usa las olas, las ligas y las corridas que ya había.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
+- En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
+
+## Pluma aprende de lo que corriges (RAD-196)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0078.
+
+- **Agentes › Pluma** enseña las correcciones recientes, con las palabras de antes y las de después, y la versión de `clear-writing` que está en uso o la que espera.
+- **Mejorar la escritura** dice cuántas correcciones hay, los minutos y los tokens, y copia el prompt para tu Claude. Radicle no lo corre.
+- **Por aprobar** enseña de cuántas correcciones salió, los casos que pasaba y los que pasa, el cambio línea por línea y cada corrección con su liga.
+- **Radicle ya sabe si un cambio llegó con un token.** Lo que escribió tu Claude a tu nombre también se puede corregir.
+- **Probado** con Haiku y Sonnet y 4 correcciones reales en la app de prueba. Los dos sacaron una regla nueva (decir cada cosa una vez), agregaron ejemplos a dos que ya estaban y dejaron fuera la que solo cambiaba un nombre. La versión nueva pasó 14 de 14 casos; la que estaba en uso, 10 y 12.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "corrections or wording or clear_writing"` y `cd frontend && pnpm vitest run src/features/agents src/features/approvals`.
+- En la app: cambiar la descripción de un ticket que escribió un agente, abrir Agentes › Pluma › Mejorar la escritura, pegar el prompt en tu Claude y abrir Por aprobar.
+
+## Atlas ordena tus docs (RAD-195)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0077.
+
+- **Docs › un espacio › Revisar mis docs** enseña cuántas páginas hay, cuántas llaman la atención, los minutos y los tokens, y copia el prompt para tu Claude. Radicle no lo corre.
+- **Por aprobar** recibe un plan con una casilla y una razón por cambio: a la papelera, archivar, juntar, mover o renombrar. Al juntar se puede ver antes cómo queda el texto.
+- **Al aplicar** se hace solo lo marcado, con los permisos de quien aprueba. **Deshacer el plan**, en la página de Atlas, lo regresa.
+- **La papelera** de cada espacio se ve en Administrar, con Restaurar. Antes solo existía por dentro.
+- **Probado** con Haiku y Sonnet en un espacio de prueba con 16 páginas de basura y 4 carpetas: cada uno tardó unos 30 segundos y propuso 9 cambios con sentido. Los dos dejaron en paz la guía para restaurar un respaldo, que nadie lee.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "cleanup"` y `cd frontend && pnpm vitest run src/features/approvals src/features/agents src/features/folio/components/CleanupChanges`.
+- En la app: Docs › un espacio › Revisar mis docs, pegar el prompt en tu Claude y abrir Por aprobar.
+
+## Ayuda con recorridos (RAD-184)
+
+Del 24 de diciembre de 2026, con la maqueta S.
+
+- **Ayuda** (`/help`), abajo en el menú y en el menú del perfil: una tarjeta por función con su dibujo, qué es y cómo se usa. Lo que solo puede hacer quien administra la instancia no le sale a los demás.
+- **Pídele ayuda a Radi** corre el recorrido de esa función en la pantalla real. Al terminarlo la tarjeta queda como **Vista**; si se detiene antes, no.
+- **Una sola fuente**: los textos están en `guide/features.json` y los recorridos en `guide/tours.json`, que también usa el chat de Radi. La guía ganó once temas.
+- Lo visto se guarda con las preferencias de cada persona, así que sale igual en la app de Mac y en el navegador. No hay migración.
+- **Probado**: los 15 recorridos de principio a fin, y cada paso encontró su lugar. De día, de noche y en 390 px.
+- **Falta** probarlo en la app de Mac 0.2.0.
+- Que tu Claude arme recorridos a la medida es RAD-211.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "help_features or assistant"` y `cd frontend && pnpm vitest run src/features/help src/features/assistant`.
+- En la app: Ayuda › Planeación › Pídele ayuda a Radi.
+
+## Visuales que se encuentran por lo que muestran (RAD-204)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0076.
+
+- **Docs › un espacio › Visuales** enseña los diagramas, imágenes, gráficas e interactivos de sus páginas, por tipo y con buscador.
+- **Subir visual** toma un archivo o su código y pide título, descripción de 40 caracteres o más, tipo, proyecto y etiquetas. La fecha y el autor se llenan solos. Queda en una página de tipo `visual`.
+- **En el editor**, un diagrama, una gráfica, un visual o una imagen tiene los mismos campos en su panel, y dice cuando nada explica qué muestra.
+- **La búsqueda de Docs** tiene las pestañas Documentos y Visuales. Los dos usan el mismo modelo.
+- **En el chat**, `search_visuals` enseña los más parecidos en un carrusel. Elegir uno le dice al agente cuál es. En Claude Code sale la lista en texto.
+- **Arreglo de paso**: dos páginas publicadas a la vez se bloqueaban al crear el índice de búsqueda y quedaban fuera.
+- **Probado** con un agente (Haiku) conectado a una copia local: encontró un diagrama por lo que muestra, lo explicó y guardó uno nuevo.
+- **Falta** probarlo en Orca con diagramas reales y la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "visual"` y `cd frontend && pnpm vitest run src/mcpApp src/components/blocks src/features/folio/components/VisualGallery`.
+- En la app: Docs › un espacio › Visuales › Subir visual, y buscarlo con otras palabras.
+- En el chat: "¿Tenemos un diagrama de cómo se cobra un pedido?".
+
+## Componentes UI (RAD-202)
+
+Del 24 de diciembre de 2026, con la maqueta S.
+
+- **Componentes UI**, en el grupo Agentes, enseña los 16 bloques del kit con los datos de un proyecto tuyo, de día y de noche. Lo que el proyecto aún no tiene sale con el ejemplo del kit y lo dice.
+- **Cada bloque** trae la tool del MCP que lo arma y un prompt para copiar que nombra la tool y el bloque. Sin eso, un agente leía los tickets y contestaba con texto en vez de dibujar.
+- **Conecta tu chat**: los pasos y lo que se pega en Orca, Claude Desktop y Claude Code, con la dirección de esta instancia y sin tu token.
+- **Por MCP**: `list_view_blocks` con `project` trae los bloques con esos datos y sus prompts.
+- `/folio/kit` ahora lleva a esta página.
+- **Probado** con un agente (Haiku) conectado a una copia local: diez prompts copiados usaron la tool y el bloque que dice la página.
+- **Falta** verlo dibujado en Orca con la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest tests/integration/test_view_gallery.py tests/mcp/test_view_blocks_tools.py`
+- En la app: Componentes UI, elegir un proyecto, copiar un prompt y pegarlo en el chat.
+
+## Vistas a la medida (RAD-178)
+
+Del 24 de diciembre de 2026, con la ADR 0075 y la maqueta R8.
+
+- **En el chat**: tu Claude arma una vista con `compose_view`. Trae Semana y Mes, sus bloques para cambiarlos, cómo se armó y **Guardar como vista**, que pregunta antes. "Muéstrame mi progreso" abre la guardada.
+- **En la app**: **Vistas** las lista. Cada una se abre con los datos del día, se cambian sus bloques, se duplica, se borra o se empieza desde cero con una de progreso.
+- **Compartir** con personas o con todos los de un proyecto. Cada quien la ve con sus tickets; solo su dueño la cambia.
+- **En Docs** con `::view{id=…}`, desde el menú / o pegando lo que da **Copiar para Docs**.
+- **En un archivo `.radicle`**, con sus bloques y sin datos.
+- Un bloque inventado contesta con la lista de los que hay. Migración 0097.
+- **Falta** enseñarlas en el Pizarrón del plugin de Orca.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "custom_view or bundle or migrations"` y `pnpm vitest run src/features/customViews src/components/blocks src/mcpApp`.
+- En la app: Vistas › Nueva vista › Cambiar bloques › Agregar un bloque › Guardar vista. En el chat, con el MCP conectado: "arma una vista de lo que cerramos esta semana".
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.

@@ -11,16 +11,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeModeProvider } from '../../../../contexts/ThemeModeContext';
 import { ToastProvider } from '../../../../contexts/ToastProvider';
 import { flowKeys, type FlowDetail } from '../../../../services/api/flows';
-import { makeClient, mockFetch } from '../../../../test/renderWithProviders';
+import type { Me } from '../../../../services/api/types';
+import { makeClient, ME, mockFetch } from '../../../../test/renderWithProviders';
 import { SAVE_AFTER } from '../../hooks/useFlowDraft';
 import type { Definition } from '../../lib/definition';
-import { agent, detail, line } from '../../test/fixtures';
+import { agent, detail, line, trigger } from '../../test/fixtures';
 import { FlowView } from '.';
 
 const URL = '/api/v1/flows/ship';
 
 /** A server that keeps the flow, so what is saved comes back changed. */
-function setup(first: FlowDetail, role = 'admin') {
+function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
   let kept = first;
   let clock = 1;
   const put = (over: Partial<FlowDetail>) => {
@@ -51,9 +52,34 @@ function setup(first: FlowDetail, role = 'admin') {
       return { status: 200, body: live };
     },
     'POST /api/v1/flows': { status: 201, body: { ...kept, project: 'PA', scope: 'project' } },
+    [`GET ${URL}/versions/1`]: { status: 200, body: { number: 1, definition: kept.definition } },
     'POST /api/v1/tickets/PA-4/flow-runs': { status: 201, body: { ticket: 'PA-4', steps: [] } },
+    'GET /api/v1/tickets/PA-4/flow-runs': { status: 200, body: [] },
+    [`GET ${URL}/prompt`]: (request) => ({
+      status: 200,
+      body: { text: `Work on ${new globalThis.URL(request.url).searchParams.get('ticket')}` },
+    }),
+    [`POST ${URL}/copy`]: (_, body) => {
+      const { name, to } = body as { name: string; to: string | null };
+      return { status: 201, body: { ...kept, slug: 'copy', name, project: to } };
+    },
+    [`GET ${URL}/trigger`]: { status: 200, body: trigger() },
+    [`GET ${URL}/cost`]: (request) => {
+      const ticket = new globalThis.URL(request.url).searchParams.get('ticket');
+      const cost = { runs: 0, minutes: ticket ? 40 : null, minutes_max: null };
+      const basis = ticket ? 'ticket' : 'none';
+      return { status: 200, body: { ...cost, basis, tokens: null, tokens_max: null } };
+    },
+    [`POST ${URL}/run`]: { status: 201, body: { ticket: 'PA-9', steps: [] } },
+    'GET /api/v1/tickets/PA-9/flow-runs': { status: 200, body: [] },
+    'GET /api/v1/flow-runs': { status: 200, body: { items: [], next_cursor: null } },
+    'GET /api/v1/projects/PA': {
+      status: 200,
+      body: { key: 'PA', areas: [{ name: 'Backend', archived: false }] },
+    },
+    'GET /api/v1/flows/copy': () => ({ status: 200, body: { ...kept, slug: 'copy' } }),
   });
-  const client = makeClient();
+  const client = makeClient(me);
   const root = createRootRoute();
   const page = (path: string, component: () => React.ReactNode) =>
     createRoute({ getParentRoute: () => root, path, component });
@@ -184,15 +210,66 @@ describe('the flow editor', () => {
     expect(await saved()).toBeInTheDocument();
   });
 
-  it('publishes the draft and tries it on a ticket', async () => {
-    const { calls, router } = setup(detail(line('Build', 'Test')));
+  it('publishes the draft', async () => {
+    setup(detail(line('Build', 'Test')));
     fireEvent.click(await screen.findByRole('button', { name: 'Publish v2' }));
     expect(await screen.findByRole('button', { name: 'v2 published' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Try it on a ticket' }));
-    fireEvent.change(await screen.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/t/PA-4'));
-    expect(calls.find((c) => c.path.endsWith('/flow-runs'))?.body).toEqual({ flow: 'ship' });
+  });
+
+  it('runs on a ticket, with another agent in a step only for it', async () => {
+    const { calls, router } = setup(detail(line('Build', 'Test')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Run now' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.change(await dialog.findByLabelText('Ticket'), { target: { value: 'pa-4' } });
+    // What it may take shows before it starts.
+    expect(await dialog.findByText("From the ticket's estimate.")).toBeInTheDocument();
+    const build = (await dialog.findByText('Build')).closest('details')!;
+    fireEvent.click(within(build).getByRole('button', { name: 'Quina' }));
+    expect(build).toHaveTextContent('Changed');
+    fireEvent.click(dialog.getByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ project: 'PA', ticket: 'PA-4' }),
+    );
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      flow: 'ship',
+      changes: { build: { agent: 'agent-qa' } },
+    });
+    // The page is now the ticket's.
+    expect(await screen.findByText(/steps?, not started/)).toBeInTheDocument();
+  });
+
+  it('runs on a new ticket that says what there is to do', async () => {
+    const { calls, router } = setup(detail(line('Build')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Run now' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('radio', { name: 'On a new ticket' }));
+    fireEvent.change(dialog.getByLabelText('What there is to do'), {
+      target: { value: 'Check who can get into the shop' },
+    });
+    expect(dialog.getByRole('button', { name: 'Start' })).toBeDisabled();
+    await dialog.findByRole('option', { name: 'Backend' });
+    fireEvent.change(dialog.getByLabelText('Area'), { target: { value: 'Backend' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ project: 'PA', ticket: 'PA-9' }),
+    );
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      title: 'Check who can get into the shop',
+      area: 'Backend',
+      changes: {},
+    });
+  });
+
+  it('opens its start on the board, and its runs in a tab of their own', async () => {
+    const { router } = setup(detail(line('Build')));
+    const start = await screen.findByRole('button', { name: /^Start/ });
+    fireEvent.click(start);
+    expect(await screen.findByRole('radio', { name: 'By hand' })).toBeChecked();
+    fireEvent.click(start);
+    expect(screen.queryByRole('radio', { name: 'By hand' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Runs' }));
+    expect(await screen.findByText('This flow has not run yet')).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ project: 'PA', tab: 'runs' });
   });
 
   it('is only to look at without permission, and a template offers its copy', async () => {
@@ -225,5 +302,61 @@ describe('writing to the flow', () => {
     expect(prompt).toContain('(ship) of the project PA');
     expect(prompt).toContain('update_flow');
     expect(prompt).toContain('Add a "security" review');
+  });
+
+  it('gives the flow with a ticket in it', async () => {
+    setup(detail(line('Build')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy as prompt' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('button', { name: 'Copy' })).toBeDisabled();
+    fireEvent.change(dialog.getByLabelText('Ticket'), { target: { value: 'PA-4' } });
+    expect(await dialog.findByLabelText('The prompt')).toHaveTextContent('Work on PA-4');
+    fireEvent.click(dialog.getByRole('button', { name: 'Copy' }));
+    expect(await screen.findByText(/watch it move here/)).toBeInTheDocument();
+    expect(writeText).toHaveBeenLastCalledWith('Work on PA-4');
+  });
+});
+
+describe('a copy of the flow', () => {
+  const save = async (name: string) => {
+    fireEvent.click(await screen.findByRole('button', { name }));
+    const dialog = within(await screen.findByRole('dialog'));
+    return dialog;
+  };
+
+  it('is a template for everyone when an instance admin saves it', async () => {
+    const { calls, router } = setup(detail(line('Build')), 'admin', {
+      ...ME,
+      is_instance_admin: true,
+    });
+    const dialog = await save('Save as template');
+    fireEvent.change(dialog.getByLabelText('Name'), { target: { value: 'Ship it' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/flows/copy'));
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      name: 'Ship it',
+      to: null,
+      publish: true,
+    });
+  });
+
+  it('is a draft in a project for who can not publish there', async () => {
+    const { calls } = setup(detail(line('Build')), 'member');
+    const dialog = await save('Duplicate');
+    expect(dialog.getByText(/saved as a draft/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+        name: 'Ship a feature (copy)',
+        to: 'PA',
+        publish: false,
+      }),
+    );
+  });
+
+  it('is not offered to who only looks', async () => {
+    setup(detail(line('Build')), 'viewer');
+    expect(await screen.findByRole('button', { name: 'Copy as prompt' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Duplicate' })).toBeNull();
   });
 });

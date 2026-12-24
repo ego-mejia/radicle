@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useRouterState } from '@tanstack/react-router';
 import {
+  Blocks,
   Bot,
   BookOpen,
   CalendarRange,
   CircleCheckBig,
+  CircleHelp,
+  Component,
   FlaskConical,
   Inbox,
   LayoutDashboard,
@@ -37,7 +40,7 @@ const OrgLink = createLink(L.Org);
 type Props = { open: boolean; onClose: () => void };
 
 /** The one sidebar of the app (ui.md, Navegación, option A): To approve, Planning, Tickets and
- * Docs; the Agents group; projects; saved views; Radi and MCP and the person at the bottom. Inside
+ * Docs; the Agents group; projects; saved views; Help, Radi and MCP and the person at the bottom. Inside
  * Docs it also lists Docs' own places. Radi lives in its own button, not here (RAD-185). */
 export function AppNav({ open, onClose }: Props) {
   const { t } = useTranslation();
@@ -69,16 +72,16 @@ export function AppNav({ open, onClose }: Props) {
         </OrgLink>
 
         <S.Section aria-label={t('nav.mainNav')}>
-          <NavLink to="/approvals">
+          <NavLink to="/approvals" data-tour="nav.approvals">
             <CircleCheckBig />
             <span>{t('nav.approvals')}</span>
             {count(approvals.length)}
           </NavLink>
-          <NavLink to="/notebook">
+          <NavLink to="/notebook" data-tour="nav.notebook">
             <NotebookPen />
             <span>{t('nav.notebook')}</span>
           </NavLink>
-          <NavLink to="/planning">
+          <NavLink to="/planning" data-tour="nav.planning">
             <CalendarRange />
             <span>{t('nav.planning')}</span>
           </NavLink>
@@ -98,11 +101,11 @@ export function AppNav({ open, onClose }: Props) {
 
         <S.Section aria-label={t('nav.agentsGroup')}>
           <S.SectionTitle>{t('nav.agentsGroup')}</S.SectionTitle>
-          <NavLink to="/agents">
+          <NavLink to="/agents" data-tour="nav.agents">
             <Bot />
             <span>{t('nav.agents')}</span>
           </NavLink>
-          <NavLink to="/skills">
+          <NavLink to="/skills" data-tour="nav.skills">
             <Puzzle />
             <span>{t('skills.title')}</span>
             {count(waiting('skill'))}
@@ -112,9 +115,13 @@ export function AppNav({ open, onClose }: Props) {
             <span>{t('prompts.title')}</span>
             {count(waiting('prompt'))}
           </NavLink>
-          <NavLink to="/flows" search={{}}>
+          <NavLink to="/flows" search={{}} data-tour="nav.flows">
             <Workflow />
             <span>{t('nav.flows')}</span>
+          </NavLink>
+          <NavLink to="/components" search={{}} data-tour="nav.ui-kit">
+            <Component />
+            <span>{t('uiKit.title')}</span>
           </NavLink>
         </S.Section>
 
@@ -161,6 +168,10 @@ export function AppNav({ open, onClose }: Props) {
             <Inbox />
             <span>{t('nav.myTickets')}</span>
           </NavLink>
+          <NavLink to="/views" data-tour="nav.views">
+            <Blocks />
+            <span>{t('nav.customViews')}</span>
+          </NavLink>
           <NavLink to="/dashboards" data-tour="nav.dashboards">
             <LayoutDashboard />
             <span>{t('nav.dashboards')}</span>
@@ -169,7 +180,11 @@ export function AppNav({ open, onClose }: Props) {
 
         <S.Spacer />
         <S.Section aria-label={t('nav.settings')}>
-          <NavLink to="/me">
+          <NavLink to="/help" data-tour="nav.help">
+            <CircleHelp />
+            <span>{t('help.title')}</span>
+          </NavLink>
+          <NavLink to="/me" data-tour="nav.radi-mcp">
             <Plug />
             <span>{t('nav.radiMcp')}</span>
           </NavLink>

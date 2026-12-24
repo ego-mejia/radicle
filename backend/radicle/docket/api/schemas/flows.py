@@ -1,8 +1,18 @@
+from dataclasses import asdict
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field
 
-from radicle.docket.db.models import FlowVersion, FlowVersionStatus, Resolution, StatusCategory
+from radicle.docket.api.schemas.flow_runs import StageChange
+from radicle.docket.db.models import (
+    FlowTrigger,
+    FlowVersion,
+    FlowVersionStatus,
+    Resolution,
+    StatusCategory,
+)
+from radicle.docket.services import flow_triggers
+from radicle.docket.services.flow_costs import Basis, Cost
 from radicle.docket.services.flow_graph import Gate
 from radicle.docket.services.flow_workflow import FlowWorkflow
 from radicle.docket.services.flows import FlowView
@@ -109,6 +119,118 @@ class FlowDraft(Input):
         default=None,
         description="The flow's updated_at you started from: 409 if someone changed it since",
     )
+
+
+class FlowCopy(Input):
+    name: str = Field(min_length=1, max_length=120)
+    to: str | None = Field(
+        default=None, description="Project key; leave out to save it as a template for everyone"
+    )
+    publish: bool = Field(
+        default=False, description="Ready for tickets at once. Only a person may, not an agent"
+    )
+
+
+class FlowPromptOut(Output):
+    text: str = Field(description="Paste it into Claude, Codex or your agent")
+
+
+TriggerKind = Literal[
+    "manual",
+    "schedule",
+    "github.push",
+    "github.pr_opened",
+    "github.pr_closed",
+    "github.issue_opened",
+]
+Every = Literal["day", "weekday", "mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+class FlowTriggerIn(Input):
+    """What starts the flow in the project: a person (manual), a time, or something that
+    happens on GitHub in a connected repo."""
+
+    kind: TriggerKind
+    every: Every | None = Field(default=None, description="For schedule; weekday is Mon to Fri")
+    at: str | None = Field(
+        default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$", description="For schedule: 09:00"
+    )
+    timezone: str | None = Field(
+        default=None, max_length=64, description="For schedule: whose clock, America/Mexico_City"
+    )
+    repo: str | None = Field(
+        default=None, max_length=200, description="For GitHub: owner/repo, connected here"
+    )
+    branch: str | None = Field(
+        default=None, max_length=255, description="For github.push; leave out for any branch"
+    )
+    area: str | None = Field(
+        default=None, max_length=200, description="Where the tickets it creates go"
+    )
+
+    def wanted(self) -> flow_triggers.NewTrigger:
+        return flow_triggers.NewTrigger(**self.model_dump())
+
+
+class FlowTriggerOut(Output):
+    kind: TriggerKind
+    every: Every | None = None
+    at: str | None = None
+    timezone: str | None = None
+    repo: str | None = None
+    branch: str | None = None
+    area: str | None = None
+    set_by: str | None = Field(default=None, description="It acts with this person's permissions")
+    next_run_at: UtcDatetime | None = None
+    last_run_at: UtcDatetime | None = None
+    problem: str | None = Field(
+        default=None, description="Code of why it didn't start the last time; null when it did"
+    )
+
+    @classmethod
+    def build(cls, t: FlowTrigger | None) -> "FlowTriggerOut":
+        if t is None:
+            return cls(kind="manual")
+        return cls.model_validate(
+            {
+                "kind": t.kind,
+                **t.config,
+                "area": t.area.name if t.area else None,
+                "set_by": t.created_by.handle if t.created_by else None,
+                "next_run_at": t.next_run_at,
+                "last_run_at": t.last_run_at,
+                "problem": t.problem,
+            }
+        )
+
+
+class FlowRunNow(Input):
+    ticket: str | None = Field(default=None, description="A ticket's key; without it, a new one")
+    title: str | None = Field(
+        default=None, max_length=500, description="For a new ticket: what there is to do"
+    )
+    area: str | None = Field(default=None, max_length=200, description="For a new ticket")
+    changes: dict[str, StageChange] = Field(
+        default_factory=dict, description="By stage key: another agent, skills or instructions"
+    )
+
+
+class FlowCostOut(Output):
+    """What the next run may take: the likely, and what nine in ten stay under."""
+
+    basis: Basis = Field(
+        description="runs: the finished ones; ticket: its own estimate; budget: the limits of "
+        "its stages; none: nothing to go by yet"
+    )
+    runs: int = Field(description="How many earlier runs it comes from")
+    minutes: int | None
+    minutes_max: int | None
+    tokens: int | None
+    tokens_max: int | None
+
+    @classmethod
+    def build(cls, cost: Cost) -> "FlowCostOut":
+        return cls(**asdict(cost))
 
 
 class FlowStatusOut(Output):

@@ -108,7 +108,7 @@ export function PageQuality({ node, canManage }: Props) {
           hint={t('folio.quality.newOwnerHint')}
           error={ownerError}
         >
-          <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="@ana" />
+          <Input value={owner} onChange={(e) => setOwner(e.target.value)} placeholder="@monica" />
         </Field>
       </Modal>
     </S.Card>

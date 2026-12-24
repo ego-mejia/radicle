@@ -35,6 +35,12 @@ async def current(db: AsyncSession) -> str | None:
     return local.key if local else None
 
 
+async def dims(db: AsyncSession) -> int | None:
+    """How long the vectors of that model are."""
+    local = await embeddings.active(db)
+    return local.dims if local else None
+
+
 async def passages(db: AsyncSession, texts: Sequence[str]) -> Vectors | None:
     """Vectors for documents, or None without a model or when it fails (search then falls
     back to full text; `radicle folio reembed` fills them in later)."""
@@ -109,7 +115,7 @@ async def trial(
                 FolioChunk.metadata_["description"].astext,
             )
             .join(FolioNode, FolioNode.id == FolioChunk.node_id)
-            .where(visible)
+            .where(visible, FolioChunk.visual.is_(None))
             .ext(distinct_on(FolioChunk.node_id))
             .order_by(FolioChunk.node_id)
             .limit(TRIAL_DOCS)

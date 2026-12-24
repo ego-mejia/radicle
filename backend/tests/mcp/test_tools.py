@@ -4,6 +4,7 @@ import httpx2
 import pytest
 from httpx import AsyncClient
 
+from radicle.folio.mcp import catalog as folio_catalog
 from tests.conftest import Team, new_ticket
 from tests.mcp.conftest import McpFor, error_text, payload
 
@@ -67,6 +68,7 @@ TOOLS = {
     "complete_sprint",
     "get_milestone_progress",
     "get_milestone_waves",
+    "plan_tickets",
     "get_planning",
     "list_planning_views",
     "get_planning_table",
@@ -97,6 +99,7 @@ TOOLS = {
     "create_skill",
     "update_skill_file",
     "submit_skill_version",
+    "list_corrections",
     "run_skill_test",
     "approve_skill_version",
     "assign_skill",
@@ -107,9 +110,13 @@ TOOLS = {
     "allow_skill",
     "list_flows",
     "get_flow",
+    "copy_flow",
     "create_flow",
     "update_flow",
     "publish_flow_version",
+    "set_flow_trigger",
+    "run_flow_now",
+    "list_flow_runs",
     "flow_workflow",
     "start_flow",
     "get_flow_run",
@@ -119,6 +126,12 @@ TOOLS = {
     "review_step",
     "cancel_flow_run",
     "list_view_blocks",
+    "compose_view",
+    "save_view",
+    "update_view",
+    "show_view",
+    "list_views",
+    "share_view",
     "list_notes",
     "get_notebook_summary",
     "add_notes",
@@ -141,7 +154,7 @@ async def seeded(client: AsyncClient, board: Team) -> Team:
 async def test_tool_catalog(seeded: Team, mcp_for: McpFor) -> None:
     async with mcp_for(seeded.agent) as mcp:
         tools = (await mcp.list_tools()).tools
-        assert {t.name for t in tools} == TOOLS
+        assert {t.name for t in tools} == TOOLS | set(folio_catalog.ON_BOTH)
         assert all(t.description and len(t.description) > 20 for t in tools)
         update = next(t for t in tools if t.name == "update_ticket")
         assert "changes" in update.input_schema["properties"]

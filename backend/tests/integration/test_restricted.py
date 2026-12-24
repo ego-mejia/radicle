@@ -171,6 +171,11 @@ async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatc
 
 # GET routes -> the URLs to try as a member outside the level. {x} come from the world.
 COVERED: dict[str, list[str]] = {
+    "/api/v1/corrections": ["/corrections?used=true"],
+    "/api/v1/projects/{key}/view-blocks": [
+        "/projects/PA/view-blocks",
+        "/projects/PA/view-blocks?group=lists",
+    ],
     "/api/v1/tickets": [
         "/tickets?q=project = PA",
         "/tickets?q=key = PA-2",
@@ -191,6 +196,11 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/tickets/{key}/voters": ["/tickets/PA-1/voters"],
     "/api/v1/tickets/{key}/worklogs": ["/tickets/PA-1/worklogs"],
     "/api/v1/tickets/{key}/flow-runs": ["/tickets/PA-1/flow-runs"],
+    "/api/v1/flow-runs": ["/flow-runs", "/flow-runs?project=PA"],  # and test_flow_history.py
+    "/api/v1/flows/{slug}/cost": [],  # numbers of the runs you can see: test_flow_history.py
+    # With a ticket you can't see, 404 too: test_flow_prompt.py.
+    "/api/v1/flow-runs/{run_id}": [],
+    "/api/v1/flows/{slug}/prompt": [],
     "/api/v1/flow-approvals": ["/flow-approvals"],
     "/api/v1/attachments/{attachment_id}/content": [],  # 404 check below
     "/api/v1/boards/{board_id}": ["/boards/{main}"],
@@ -253,6 +263,11 @@ EXEMPT = {
     # Saved tables of projects: rows, never tickets. See test_planning_views.py.
     "/api/v1/planning/views/{view_id}",
     "/api/v1/planning/pub/{token}",
+    # Views worked out for whoever opens them, and what their blocks take: test_custom_views.py.
+    "/api/v1/views",
+    "/api/v1/views/{view_id}",
+    "/api/v1/view-specs",
+    "/api/v1/views/{view_id}/bundle",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",
@@ -264,6 +279,8 @@ EXEMPT = {
     "/api/v1/invites/{token}",
     "/api/v1/me",
     "/api/v1/me/preferences",
+    # The Help page: what Radicle does, the same for everyone.
+    "/api/v1/assistant/features",
     # Only your own notifications; each app's resolver already left out what you can't see.
     "/api/v1/me/notifications",
     "/api/v1/me/notifications/stream",
@@ -292,6 +309,7 @@ EXEMPT = {
     # Flows are a project's process (stages, gates, edges), never ticket content.
     "/api/v1/flows",
     "/api/v1/flows/{slug}",
+    "/api/v1/flows/{slug}/trigger",
     "/api/v1/flows/{slug}/versions/{number}",
     "/api/v1/flows/{slug}/workflow",
     # The UI kit's block schemas and examples, the same for everyone.
@@ -301,6 +319,8 @@ EXEMPT = {
     "/api/v1/skills",
     "/api/v1/skills/{slug}",
     "/api/v1/skills/{slug}/versions/{number}",
+    # What people corrected, of the tickets each one may see. See test_corrections.py.
+    "/api/v1/skills/{slug}/versions/{number}/corrections",
     # Packages of skills from public repositories, never ticket content.
     "/api/v1/skill-packs",
     "/api/v1/skill-packs/{pack_id}",
@@ -381,6 +401,9 @@ EXEMPT = {
     # Pages of type ui-element, a restricted one too: test_folio_ui_elements.py.
     "/api/v1/folio/ui-elements",
     "/api/v1/folio/ui-elements/{ref}",
+    # Visuals of the pages you can see: test_folio_visual_search.py.
+    "/api/v1/folio/visuals",
+    "/api/v1/folio/visuals/{ref}",
     # Pages of type rule; the titles of their tickets are checked in test_folio_rules.py.
     "/api/v1/folio/rules",
     "/api/v1/folio/glossary",
@@ -394,6 +417,11 @@ EXEMPT = {
     "/api/v1/folio/nodes/{node_id}/build-spec/items",
     "/api/v1/folio/people",
     "/api/v1/folio/spaces/{key}/archived",
+    "/api/v1/folio/spaces/{key}/trash",
+    "/api/v1/folio/spaces/{key}/cleanup-scan",
+    "/api/v1/folio/cleanups",
+    "/api/v1/folio/cleanups/{plan_id}",
+    "/api/v1/folio/cleanups/{plan_id}/changes/{index}",
     "/api/v1/folio/watch/{target_type}/{target_id}",
     "/api/v1/folio/reactions/{target_type}/{target_id}",
     "/api/v1/folio/me/recents",
@@ -593,6 +621,9 @@ async def test_setting_the_level_needs_its_permission(client: AsyncClient, board
 
 
 READ_TOOLS = {
+    "search_visuals": {"q": "secreto"},
+    "get_visual": {"id": "no.existe"},
+    "get_page": {"id": "00000000-0000-0000-0000-000000000000"},
     "search_tickets": {"query": "project = PA"},
     "my_tickets": {},
     "get_ticket": {"key": "PA-1"},
@@ -630,12 +661,17 @@ READ_TOOLS = {
     "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "list_corrections": {"used": True},
     "list_skill_packs": {},
     "list_github_items": {"project": "PA"},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},
-    "list_view_blocks": {},
+    "list_flow_runs": {"project": "PA"},
+    "run_flow_now": {"flow": "nope", "project": "PA", "title": "Check it"},
+    "list_view_blocks": {"project": "PA"},
+    "list_views": {},
+    "show_view": {"view": "nope"},
     "list_notes": {},
     "get_notebook_summary": {},
     "get_skill": {"slug": "nope"},

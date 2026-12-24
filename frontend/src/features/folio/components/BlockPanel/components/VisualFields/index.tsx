@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
-import { Input, Select, Textarea } from '../../../../../../components/ui/Input';
+import { Input, Select } from '../../../../../../components/ui/Input';
 import { useDebounced } from '../../../../../../hooks/useDebounced';
 import { checkVisual } from '../../../../../../services/api/folio';
 import type { ThemeMode } from '../../../../../../styles/theme';
 import { VisualFrame } from '../../../VisualFrame';
+import { AboutFields } from '../AboutFields';
 import * as S from './style';
 
 export type VisualAttrs = {
@@ -14,6 +15,9 @@ export type VisualAttrs = {
   code: string;
   title: string | null;
   description: string;
+  kind?: string | null;
+  tags?: string[] | null;
+  project?: string | null;
 };
 
 type Props = { attrs: VisualAttrs; onChange: (next: Partial<VisualAttrs>) => void };
@@ -26,10 +30,12 @@ export function VisualFields({ attrs, onChange }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<ThemeMode>('light');
   const size = new TextEncoder().encode(attrs.code).length;
-  const checked = useDebounced(attrs, 400);
+  const { format, code, title, description } = attrs;
+  const key = JSON.stringify({ format, code, title, description });
+  const checked = useDebounced(key, 400);
   const { data: report } = useQuery({
     queryKey: ['folio', 'visual-check', checked],
-    queryFn: () => checkVisual({ ...checked, title: checked.title ?? null }),
+    queryFn: () => checkVisual(JSON.parse(checked) as Parameters<typeof checkVisual>[0]),
     retry: false,
   });
 
@@ -52,16 +58,7 @@ export function VisualFields({ attrs, onChange }: Props) {
           </Select>
         </Field>
       </S.Row>
-      <Field
-        label={t('folio.editor.panel.description')}
-        hint={t('folio.editor.panel.descriptionHint')}
-      >
-        <Textarea
-          rows={2}
-          value={attrs.description}
-          onChange={(e) => onChange({ description: e.target.value })}
-        />
-      </Field>
+      <AboutFields attrs={attrs} onChange={onChange} withKind />
       <S.Split>
         <Field label={t('folio.editor.panel.code')}>
           <S.Code

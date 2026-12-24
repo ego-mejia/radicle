@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { createRoute, createRouter, redirect } from '@tanstack/react-router';
+import { createRoute, createRouter } from '@tanstack/react-router';
 import { AdminView } from './features/admin/views/AdminView';
 import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
@@ -8,20 +8,22 @@ import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
+import { flowSearch } from './features/flows/lib/search';
 import { FlowsView } from './features/flows/views/FlowsView';
 import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
-import { InviteView } from './features/auth/views/InviteView';
-import { LoginView } from './features/auth/views/LoginView';
-import { SetupView } from './features/auth/views/SetupView';
 import { BoardSettingsView } from './features/board/views/BoardSettingsView';
 import { BoardView } from './features/board/views/BoardView';
 import { BacklogView } from './features/sprints/views/BacklogView';
 import { TimelineView } from './features/timeline/views/TimelineView';
 import { ReportsView } from './features/reports/views/ReportsView';
+import { HelpView } from './features/help/views/HelpView';
 import { InboxView } from './features/inbox/views/InboxView';
+import { CustomViewsView } from './features/customViews/views/CustomViewsView';
+import { CustomViewView } from './features/customViews/views/CustomViewView';
+import { NewViewView } from './features/customViews/views/NewViewView';
 import { DashboardsView } from './features/dashboards/views/DashboardsView';
 import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
@@ -34,16 +36,14 @@ import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
 import { TicketsView, type TicketsScope } from './features/mytickets/views/TicketsView';
 import { ProfileView } from './features/profile/views/ProfileView';
+import { UiKitView } from './features/uiKit/views/UiKitView';
 import { ProjectsView } from './features/projects/views/ProjectsView';
 import { SettingsView } from './features/settings/views/SettingsView';
 import { TemplateEditorView } from './features/templates/views/TemplateEditorView';
 import { TicketPageView } from './features/tickets/views/TicketPageView';
 import { RouteError } from './components/ui/RouteError';
-import { AppPage } from './pages/AppPage';
-import { AuthPage } from './pages/AuthPage';
-import { authKeys, fetchMe, fetchSetupStatus } from './services/api/auth';
-import { isApiError } from './services/api/client';
 import { folioRouteTree } from './features/folio/routes';
+import { appLayout, authRoutes } from './routerAuth';
 import { publicRoutes } from './routerPublic';
 import { rootRoute, str } from './routerRoot';
 
@@ -60,64 +60,6 @@ export type BoardSearch = {
   qf?: string;
   lane?: string;
 };
-
-async function needsSetup(queryClient: QueryClient): Promise<boolean> {
-  const status = await queryClient.fetchQuery({
-    queryKey: authKeys.setup,
-    queryFn: fetchSetupStatus,
-    staleTime: 0,
-  });
-  return status.needs_setup;
-}
-
-const authLayout = createRoute({
-  getParentRoute: () => rootRoute,
-  id: 'auth',
-  component: AuthPage,
-});
-
-const setupRoute = createRoute({
-  getParentRoute: () => authLayout,
-  path: '/setup',
-  component: SetupView,
-  beforeLoad: async ({ context }) => {
-    if (!(await needsSetup(context.queryClient))) throw redirect({ to: '/login' });
-  },
-});
-
-const inviteRoute = createRoute({
-  getParentRoute: () => authLayout,
-  path: '/invite/$token',
-  component: InviteView,
-});
-
-const loginRoute = createRoute({
-  getParentRoute: () => authLayout,
-  path: '/login',
-  component: LoginView,
-  validateSearch: (search: Record<string, unknown>): { next?: string; sso_error?: string } => ({
-    next: str(search.next),
-    sso_error: str(search.sso_error),
-  }),
-  beforeLoad: async ({ context }) => {
-    if (await needsSetup(context.queryClient)) throw redirect({ to: '/setup' });
-  },
-});
-
-const appLayout = createRoute({
-  getParentRoute: () => rootRoute,
-  id: 'app',
-  component: AppPage,
-  beforeLoad: async ({ context, location }) => {
-    try {
-      await context.queryClient.ensureQueryData({ queryKey: authKeys.me, queryFn: fetchMe });
-    } catch (error) {
-      if (!isApiError(error, 401)) throw error;
-      if (await needsSetup(context.queryClient)) throw redirect({ to: '/setup' });
-      throw redirect({ to: '/login', search: { next: location.href } });
-    }
-  },
-});
 
 const boardSearch = (search: Record<string, unknown>): BoardSearch => ({
   type: str(search.type),
@@ -215,6 +157,38 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/d/$id',
   component: DashboardView,
+});
+
+const uiKitRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/components',
+  component: UiKitView,
+  // p: the project whose data the blocks show (RAD-202).
+  validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
+});
+
+const helpRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/help',
+  component: HelpView,
+});
+
+const customViewsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/views',
+  component: CustomViewsView,
+});
+
+const newViewRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/views/new',
+  component: NewViewView,
+});
+
+const customViewRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/views/$id',
+  component: CustomViewView,
 });
 
 const summaryRoute = createRoute({
@@ -367,11 +341,12 @@ const planningRoute = createRoute({
   path: '/planning',
   component: PlanningView,
   // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
-  // view: a saved projects table, on its tab (RAD-188).
+  // view: a saved projects table (RAD-188). m: the canvas's milestone, RAD/v0.2.0 (RAD-199).
   validateSearch: (
     search: Record<string, unknown>,
-  ): { p?: string; tab?: string; view?: string } => ({
+  ): { p?: string; tab?: string; view?: string; m?: string } => ({
     p: str(search.p),
+    m: str(search.m),
     tab: str(search.tab),
     view: str(search.view),
   }),
@@ -414,9 +389,7 @@ const flowRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/flows/$slug',
   component: FlowView,
-  validateSearch: (search: Record<string, unknown>): { project?: string } => ({
-    project: str(search.project),
-  }),
+  validateSearch: flowSearch,
 });
 
 const adminRoute = createRoute({
@@ -438,7 +411,7 @@ const templateRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   ...publicRoutes,
-  authLayout.addChildren([setupRoute, loginRoute, inviteRoute]),
+  authRoutes,
   appLayout.addChildren([
     projectsRoute,
     boardRoute,
@@ -449,6 +422,10 @@ const routeTree = rootRoute.addChildren([
     inboxRoute,
     dashboardsRoute,
     dashboardRoute,
+    helpRoute,
+    customViewsRoute,
+    newViewRoute,
+    customViewRoute,
     summaryRoute,
     listRoute,
     milestonesRoute,
@@ -469,6 +446,7 @@ const routeTree = rootRoute.addChildren([
     promptsRoute,
     skillsRoute,
     skillRoute,
+    uiKitRoute,
     flowsRoute,
     flowRoute,
     adminRoute,

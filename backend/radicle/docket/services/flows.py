@@ -11,6 +11,7 @@ agents follow them over MCP, and Radicle never runs them (RAD-205).
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -173,6 +174,59 @@ async def checked(db: AsyncSession, raw: dict[str, Any]) -> dict[str, Any]:
                     f"{field}.skills",
                 )
     return d.dump()
+
+
+async def changed(
+    db: AsyncSession, definition: dict[str, Any], changes: dict[str, dict[str, Any]]
+) -> dict[str, Any]:
+    """The definition with another agent, skills or instructions in some of its stages."""
+    d = flow_graph.parse(definition)
+    known = [s.key for s in d.stages]
+    for key in changes:
+        if key not in known:
+            raise _invalid(
+                f"The flow has no stage '{key}'. Its stages: {', '.join(known)}.", "changes"
+            )
+    raw = d.dump()
+    for stage in raw["stages"]:
+        stage.update(changes.get(stage["key"], {}))
+    return await checked(db, raw)
+
+
+async def _free_slug(db: AsyncSession, name: str, project: Project | None) -> str:
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    base = re.sub(r"[^a-z0-9]+", "-", plain)[:56].strip("-") or "flow"
+    slug, n = base, 1
+    while await _find(db, slug, project):
+        n += 1
+        slug = f"{base}-{n}"
+    return slug
+
+
+async def copy_flow(
+    db: AsyncSession, by: User, source: FlowView, *, name: str, to: str | None, live: bool
+) -> FlowView:
+    """The same steps as another flow: in a project, or as a template for everyone when `to`
+    is None. It copies the published version, or the draft if there is none. `live` publishes
+    it at once, for a person who may."""
+    version = source.published or source.latest
+    if version is None:  # pragma: no cover - every flow is created with v1
+        raise NotFound(f"Flow '{source.flow.slug}' has no versions.", code="flow_version_not_found")
+    proj = await _scope(db, by, to, write=True, publish=live)
+    view = await create_flow(
+        db,
+        by,
+        slug=await _free_slug(db, name, proj),
+        name=name,
+        description=source.flow.description,
+        ticket_type=source.flow.ticket_type,
+        project=proj.key if proj else None,
+        definition=version.definition,
+        note=f"{source.flow.name} v{version.number}",
+    )
+    if live:
+        await publish(db, view, view.versions[0], by, to)
+    return view
 
 
 async def create_flow(

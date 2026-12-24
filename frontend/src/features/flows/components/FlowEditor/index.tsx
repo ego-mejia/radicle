@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton } from '../../../../components/ui/Button';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
+import { Tabs } from '../../../../components/ui/Tabs';
 import { typingIn } from '../../../../hooks/useHotkey';
 import { useToast } from '../../../../hooks/useToast';
 import type { Agent } from '../../../../services/api/agents';
 import type { FlowDetail } from '../../../../services/api/flows';
+import type { FlowTrigger } from '../../../../services/api/flowTriggers';
 import type { Skill } from '../../../../services/api/skills';
 import { useFlowDraft } from '../../hooks/useFlowDraft';
 import { useWords } from '../../hooks/useWords';
@@ -24,9 +26,11 @@ import {
 import { arrange } from '../../lib/layout';
 import { AskClaude } from '../AskClaude';
 import { FlowBoard, type Selection } from '../FlowBoard';
+import { FlowRuns } from '../FlowRuns';
 import { Inspector } from '../Inspector';
 import { FlowPanel } from '../Inspector/components/FlowPanel';
 import { Palette } from '../Palette';
+import { StartPanel } from '../StartPanel';
 import { EditorHead } from './components/EditorHead';
 import * as S from './style';
 
@@ -37,12 +41,18 @@ type Props = {
   skills: Skill[];
   canEdit: boolean;
   canPublish: boolean;
+  /** What starts it in the project, and whether this person says so (RAD-197). */
+  trigger?: FlowTrigger;
+  canStart: boolean;
+  /** The flow, or every run of it. */
+  tab: 'edit' | 'runs';
+  onTab: (tab: 'edit' | 'runs') => void;
   /** Makes the project's own copy of the template on screen. */
   onCopy?: () => void;
 };
 
 /** The flow editor (RAD-115): the board, its palette, the side panel and the draft that
- * saves by itself. Radicle keeps the flow; the person's own Claude follows it. */
+ * saves by itself, next to the runs. Radicle keeps the flow; the person's own Claude follows it. */
 export function FlowEditor(props: Props) {
   const { flow, project, agents, skills, canEdit, canPublish, onCopy } = props;
   const { t } = useTranslation();
@@ -69,7 +79,8 @@ export function FlowEditor(props: Props) {
   const problems = useMemo(() => problemsOf(now), [problemsOf, now]);
   const stuck = draft.dirty && problems.some((p) => p.blocks);
   const blocker = useBlocker({
-    shouldBlockFn: () => stuck,
+    // Its runs are another tab of the same page: nothing is lost there.
+    shouldBlockFn: ({ current, next }) => stuck && current.pathname !== next.pathname,
     enableBeforeUnload: () => draft.dirty,
     withResolver: true,
   });
@@ -88,7 +99,9 @@ export function FlowEditor(props: Props) {
 
   // An undo or a change from outside may take away what was chosen.
   const chosen: Selection =
-    selection && ('stage' in selection ? stageOf(now, selection.stage) : now.edges[selection.edge])
+    selection &&
+    ('start' in selection ||
+      ('stage' in selection ? stageOf(now, selection.stage) : now.edges[selection.edge]))
       ? selection
       : null;
   const put = (added: { definition: Definition; key: string }) => {
@@ -101,7 +114,7 @@ export function FlowEditor(props: Props) {
     put(addAfter(now, block, words, after));
   };
   const remove = (what: Selection) => {
-    if (!what) return;
+    if (!what || 'start' in what) return;
     change((d) => ('stage' in what ? removeStage(d, what.stage) : disconnect(d, what.edge)));
     setSelection(null);
   };
@@ -142,7 +155,17 @@ export function FlowEditor(props: Props) {
           </Button>
         </S.Notice>
       )}
-      <S.Frame>
+      <Tabs
+        label={t('flows.tabs.label')}
+        value={props.tab}
+        onChange={props.onTab}
+        tabs={[
+          { id: 'edit', label: t('flows.tabs.edit') },
+          { id: 'runs', label: t('flows.tabs.runs') },
+        ]}
+      />
+      {props.tab === 'runs' && <FlowRuns slug={flow.slug} project={project} />}
+      <S.Frame hidden={props.tab === 'runs'}>
         <S.Board>
           {canEdit && (
             <S.Tools>
@@ -167,6 +190,7 @@ export function FlowEditor(props: Props) {
             problems={problems}
             selection={chosen}
             readOnly={!canEdit}
+            cause={props.trigger}
             onSelect={setSelection}
             onChange={change}
             onConnect={(from, port, to) => change((d) => connect(d, from, port, to, words.option))}
@@ -189,7 +213,11 @@ export function FlowEditor(props: Props) {
           onDuplicate={(key) => put(duplicate(now, key))}
           onExtend={grow}
         >
-          <FlowPanel flow={flow} definition={now} problems={problems} onSelect={setSelection} />
+          {chosen ? (
+            <StartPanel flow={flow} project={project} canSet={props.canStart} />
+          ) : (
+            <FlowPanel flow={flow} definition={now} problems={problems} onSelect={setSelection} />
+          )}
         </Inspector>
       </S.Frame>
       <ConfirmDialog

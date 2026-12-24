@@ -42,6 +42,10 @@ export const Frame = styled.div`
   background: ${({ theme }) => theme.color.surface};
   overflow: hidden;
 
+  &[hidden] {
+    display: none;
+  }
+
   @media (max-width: 900px) {
     flex-direction: column;
   }

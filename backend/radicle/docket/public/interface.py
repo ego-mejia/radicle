@@ -19,12 +19,17 @@ from radicle.docket.db.models import (
     TicketType,
     User,
 )
+from radicle.docket.services import corrections as docket_corrections
 from radicle.docket.services import search as docket_search
 from radicle.docket.services import tickets as docket_tickets
 from radicle.docket.services.access import project_access
+from radicle.docket.services.corrections import Correction as Correction
 from radicle.docket.services.ticket_fields import KEY_RE
 from radicle.platform.errors import NotFound, ValidationFailed
 from radicle.platform.services import markdown
+
+# Where another app says which of its texts a person corrected (ADR 0078).
+register_corrections = docket_corrections.register
 
 MAX_KEYS = 100
 

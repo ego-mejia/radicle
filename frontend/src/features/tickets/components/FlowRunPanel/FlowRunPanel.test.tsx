@@ -57,6 +57,10 @@ describe('FlowRunPanel', () => {
     expect(screen.getByText('@lupa · Tests pass')).toBeInTheDocument();
     expect(screen.getByText('No agent with the role Release works in PA.')).toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See it live' })).toHaveAttribute(
+      'href',
+      '/flows/build-and-test?project=PA&ticket=PA-7',
+    );
   });
 
   it('hides itself when the ticket never ran a flow', async () => {

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { LogOut, Moon, Sun, UserRound } from 'lucide-react';
+import { CircleHelp, LogOut, Moon, Sun, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '../../../../../hooks/useMe';
 import { useSetTheme } from '../../../../../hooks/useSetTheme';
@@ -43,6 +43,12 @@ export function ProfileMenu() {
           label: t('nav.profile'),
           icon: <UserRound />,
           onSelect: () => void navigate({ to: '/me' }),
+        },
+        {
+          key: 'help',
+          label: t('help.title'),
+          icon: <CircleHelp />,
+          onSelect: () => void navigate({ to: '/help' }),
         },
         {
           key: 'theme',

@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import (
+    FolioChunk,
     FolioNode,
     FolioSpace,
     FolioSpaceGrant,
@@ -28,6 +29,7 @@ SECTION_DOC_TYPES: dict[str, tuple[str, ...]] = {
     "guides": ("how-to", "guide", "rule"),
     "docs": ("reference",),
     "ui": ("ui-element",),
+    "visuals": ("visual",),
 }
 ROLE_ORDER = {"admin": 0, "editor": 1, "reader": 2}
 
@@ -164,10 +166,16 @@ async def overview(db: AsyncSession, user: User, space: FolioSpace) -> Overview:
             )
         ).all()
     )
-    sections = [
-        Section(s.key, s.doc_types, s.visible, sum(int(by_type.get(t, 0)) for t in s.doc_types))
-        for s in sections_of(space)
-    ]
+    # The visuals inside other pages count too: the section shows them all (RAD-204).
+    drawn = await db.scalar(
+        select(func.count())
+        .select_from(FolioChunk)
+        .join(FolioNode, FolioNode.id == FolioChunk.node_id)
+        .where(*live, FolioChunk.visual.is_not(None))
+    )
+    count = {s: sum(int(by_type.get(t, 0)) for t in ts) for s, ts in SECTION_DOC_TYPES.items()}
+    count["visuals"] = int(drawn or 0)
+    sections = [Section(s.key, s.doc_types, s.visible, count[s.key]) for s in sections_of(space)]
     people, everyone = await _participants(db, space)
     return Overview(
         pages=pages,

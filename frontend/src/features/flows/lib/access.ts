@@ -11,8 +11,15 @@ export function flowAccess(
 ) {
   const person = me.kind === 'human';
   if (!project)
-    return { edit: me.is_instance_admin, publish: me.is_instance_admin && person, copy: false };
+    return {
+      edit: me.is_instance_admin,
+      publish: me.is_instance_admin && person,
+      copy: false,
+      trigger: false,
+    };
   const writes = role === 'member' || role === 'admin';
-  if (!flow.project) return { edit: false, publish: false, copy: writes };
-  return { edit: writes, publish: role === 'admin' && person, copy: false };
+  // Says what starts it in the project, a template too (services/flow_triggers.py).
+  const trigger = role === 'admin' && person;
+  if (!flow.project) return { edit: false, publish: false, copy: writes, trigger };
+  return { edit: writes, publish: trigger, copy: false, trigger };
 }

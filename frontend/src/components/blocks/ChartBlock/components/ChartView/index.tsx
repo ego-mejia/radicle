@@ -28,10 +28,12 @@ type Props = {
   stacked?: boolean;
   /** A dashed line at this value, e.g. a weekly target. */
   goal?: number | null;
+  /** Only the drawing, this tall: a picture of the chart for a card. */
+  mini?: number;
 };
 
 /** Recharts for a chart block; loaded on its own chunk when a page or view has a chart. */
-export default function ChartView({ kind, data, stacked = false, goal = null }: Props) {
+export default function ChartView({ kind, data, stacked = false, goal = null, mini }: Props) {
   const theme = useTheme();
   const c = theme.color;
   const palette = [c.accent, c.info, c.violet, c.warning, c.danger, c.catDone, c.textMuted];
@@ -40,6 +42,8 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
   const rows = body.map((r) =>
     Object.fromEntries([['label', String(r[0])], ...series.map((s, i) => [s, r[i + 1]])]),
   );
+  // Three tickets have no 2.25 in between.
+  const whole = body.every((r) => r.slice(1).every((v) => Number.isInteger(Number(v))));
   // Text keeps the text color; the swatch next to it carries the series color (lime text on
   // white is unreadable, ADR 0053).
   const tooltip = (
@@ -49,11 +53,12 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
     />
   );
   const legend = <Legend formatter={(value) => <span style={{ color: c.text }}>{value}</span>} />;
-  const axes = (
+  const still = { isAnimationActive: !mini };
+  const axes = mini ? null : (
     <>
       <CartesianGrid stroke={c.border} strokeDasharray="3 3" />
       <XAxis dataKey="label" stroke={c.textMuted} fontSize={11} />
-      <YAxis stroke={c.textMuted} fontSize={11} />
+      <YAxis stroke={c.textMuted} fontSize={11} allowDecimals={!whole} />
       {tooltip}
       {series.length > 1 ? legend : null}
       {goal !== null ? (
@@ -68,12 +73,12 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
   );
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={mini ?? 280}>
       {kind === 'pie' ? (
         <PieChart>
-          {tooltip}
-          {legend}
-          <Pie data={rows} dataKey={series[0]} nameKey="label" outerRadius="80%">
+          {mini ? null : tooltip}
+          {mini ? null : legend}
+          <Pie {...still} data={rows} dataKey={series[0]} nameKey="label" outerRadius="80%">
             {rows.map((_, i) => (
               <Cell key={i} fill={palette[i % palette.length]} stroke={c.surface} />
             ))}
@@ -83,7 +88,13 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
         <LineChart data={rows}>
           {axes}
           {series.map((s, i) => (
-            <Line key={s} dataKey={s} stroke={palette[i % palette.length]} strokeWidth={2} />
+            <Line
+              key={s}
+              {...still}
+              dataKey={s}
+              stroke={palette[i % palette.length]}
+              strokeWidth={2}
+            />
           ))}
         </LineChart>
       ) : kind === 'area' ? (
@@ -92,6 +103,7 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
           {series.map((s, i) => (
             <Area
               key={s}
+              {...still}
               dataKey={s}
               stroke={palette[i % palette.length]}
               fill={palette[i % palette.length]}
@@ -105,6 +117,7 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
           {series.map((s, i) => (
             <Bar
               key={s}
+              {...still}
               dataKey={s}
               fill={palette[i % palette.length]}
               stackId={stacked ? 'all' : undefined}

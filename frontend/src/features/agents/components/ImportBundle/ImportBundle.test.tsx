@@ -65,6 +65,21 @@ describe('ImportBundle', () => {
     );
   });
 
+  it('takes a view to your Views, with nothing to approve', async () => {
+    const body = plan('view', [item('view', 'my-week', 'create', null)], { version: null });
+    const calls = mockFetch({
+      'POST /api/v1/bundles/preview': { status: 200, body },
+      'POST /api/v1/bundles/import': { status: 200, body: { ...body, imported: true } },
+    });
+    renderWithProviders(<ImportBundle file={file} onClose={vi.fn()} />);
+    const row = within(await screen.findByRole('list', { name: 'What it brings' }));
+    expect(row.getByRole('listitem')).toHaveTextContent('My-week' + 'It arrives as yours');
+    expect(screen.queryByText(/importing approves nothing/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Import' }));
+    expect(await screen.findByText('Rayo is in Views')).toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/api/v1/bundles/import')).toBe(true);
+  });
+
   it('lets a prompt go to another agent when its own is not here', async () => {
     let previews = 0;
     const calls = mockFetch({

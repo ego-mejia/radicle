@@ -1,15 +1,27 @@
-"""Share an agent, a skill or a prompt with another Radicle as a .radicle file (ADR 0054).
+"""Share an agent, a skill, a prompt or a view with another Radicle as a .radicle file (ADR
+0054).
 
 Each export reads only agents, prompts and skills: never a token, an email or a ticket.
 """
 
 import json
+import re
+import unicodedata
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.services import agent_folder, agents, bundle_format, prompts, skills
+from radicle.docket.db.models import User
+from radicle.docket.services import (
+    agent_folder,
+    agents,
+    bundle_format,
+    custom_views,
+    prompts,
+    skills,
+)
 from radicle.platform.errors import NotFound
 
 
@@ -94,3 +106,20 @@ async def export_agent(db: AsyncSession, handle: str) -> Export:
     ]
     meta = bundle_format.manifest("agent", name, in_use, contents)
     return Export(f"{folder.root}.radicle", bundle_format.pack(meta, files))
+
+
+def _slug(title: str) -> str:
+    plain = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:60] or "view"
+
+
+async def export_view(db: AsyncSession, user: User, view_id: uuid.UUID) -> Export:
+    """A saved view someone can open (RAD-178): its blocks and what each one asks for. No
+    numbers, no tickets, and not who it is shared with."""
+    view = await custom_views.get(db, user, view_id)
+    slug = _slug(view.title)
+    data = {k: getattr(view, k) for k in ("title", "description", "range", "query", "blocks")}
+    entry = {"kind": "view", "ref": slug, "name": view.title, "description": view.description}
+    meta = bundle_format.manifest("view", view.title, None, [entry])
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    return Export(f"{slug}.radicle", bundle_format.pack(meta, [("view/view.json", text)]))

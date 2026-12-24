@@ -1,3 +1,4 @@
+import { useLocation } from '@tanstack/react-router';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -106,6 +107,19 @@ describe('ReadPage', () => {
     api(NODE, { ...SPACE, permissions: ['view', 'admin'] });
     renderWithProviders(<ReadPage nodeId="n1" />);
     expect(await screen.findByRole('button', { name: 'Analytics' })).toBeInTheDocument();
+  });
+
+  it('leads to the page that kept the text of a merged one (RAD-195)', async () => {
+    const gone = { status: 404, detail: 'Not found', errors: [], merged_into: 'n2-directivas' };
+    mockFetch({ 'GET /api/v1/folio/nodes/n1': { status: 404, body: gone } });
+    const Where = () => <output>{useLocation().pathname}</output>;
+    renderWithProviders(
+      <>
+        <ReadPage nodeId="n1" />
+        <Where />
+      </>,
+    );
+    expect(await screen.findByText('/folio/p/n2-directivas')).toBeInTheDocument();
   });
 
   it('opens the comments beside the page', async () => {

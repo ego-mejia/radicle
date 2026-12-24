@@ -3,16 +3,30 @@ import { useTranslation } from 'react-i18next';
 import { Canvas, type CanvasHandle } from '../../../../components/canvas/Canvas';
 import type { Point } from '../../../../components/canvas/viewport';
 import type { Agent } from '../../../../services/api/agents';
+import type { FlowCause } from '../../../../services/api/flowRuns';
+import type { FlowTrigger } from '../../../../services/api/flowTriggers';
 import type { Skill } from '../../../../services/api/skills';
 import { isBlock, type Block } from '../../lib/blocks';
 import type { Problem } from '../../lib/check';
 import { patchStage, stageOf, waysOut, type Definition, type Stage } from '../../lib/definition';
-import { HEAD, NODE_W, nodeHeight, nodeRect } from '../../lib/layout';
+import { HEAD, NODE_W, nodeHeight, nodeRect, START_W, startAt } from '../../lib/layout';
+import type { Progress } from '../../lib/progress';
 import { FlowNode } from '../FlowNode';
 import { BLOCK_TYPE } from '../Palette';
+import { StartNode } from '../StartNode';
 import { Wires } from './components/Wires';
 
-export type Selection = { stage: string } | { edge: number } | null;
+/** A step, a connection or what starts the flow. */
+export type Selection = { stage: string } | { edge: number } | { start: true } | null;
+const MANUAL: FlowCause = {
+  kind: 'manual',
+  every: null,
+  at: null,
+  repo: null,
+  branch: null,
+  number: null,
+  url: null,
+};
 
 type Props = {
   definition: Definition;
@@ -21,6 +35,10 @@ type Props = {
   problems: Problem[];
   selection: Selection;
   readOnly: boolean;
+  /** What starts it, or what started this run (RAD-197). */
+  cause?: FlowCause | FlowTrigger;
+  /** Where a ticket is in it (RAD-201). */
+  progress?: Progress;
   onSelect: (s: Selection) => void;
   onChange: (change: (d: Definition) => Definition, typing?: string) => void;
   onConnect: (from: string, port: string, to: string) => void;
@@ -66,6 +84,9 @@ export function FlowBoard(props: Props) {
         })
       : definition;
   const selected = selection && 'stage' in selection ? selection.stage : null;
+  const first = stageOf(shown, shown.start);
+  const starting = Boolean(selection && 'start' in selection);
+  const cause = props.cause ?? MANUAL;
 
   // A step just opened or added may be out of sight.
   const latest = useRef(definition);
@@ -74,6 +95,12 @@ export function FlowBoard(props: Props) {
     const stage = stageOf(latest.current, selected);
     if (stage) canvas.current?.show({ ...nodeRect(stage), h: nodeHeight(stage) + FIELDS });
   }, [selected]);
+  // Nor may the step a ticket has just reached.
+  const now = Object.entries(props.progress?.looks ?? {}).find(([, look]) => look !== 'done')?.[0];
+  useEffect(() => {
+    const stage = stageOf(latest.current, now ?? null);
+    if (stage) canvas.current?.show(nodeRect(stage));
+  }, [now]);
 
   const grab = (s: Stage, e: React.PointerEvent) => {
     dragged.current = false;
@@ -142,7 +169,16 @@ export function FlowBoard(props: Props) {
     <Canvas
       ref={canvas}
       label={t('flows.board')}
-      rects={shown.stages.map((s) => ({ ...nodeRect(s), id: s.key, active: s.key === selected }))}
+      rects={[
+        ...(first
+          ? [{ ...startAt(first), w: START_W, h: HEAD, id: '', active: Boolean(props.progress) }]
+          : []),
+        ...shown.stages.map((s) => ({
+          ...nodeRect(s),
+          id: s.key,
+          active: s.key === selected || props.progress?.looks[s.key] === 'done',
+        })),
+      ]}
       onBackground={() => onSelect(null)}
       onDrop={(e, at) => {
         const block = e.dataTransfer.getData(BLOCK_TYPE);
@@ -166,22 +202,35 @@ export function FlowBoard(props: Props) {
             definition={shown}
             selected={selection && 'edge' in selection ? selection.edge : null}
             drawing={wire?.moved ? wire : null}
+            passed={props.progress?.passed}
             onSelect={(edge) => onSelect({ edge })}
             onRemove={(edge) => !readOnly && props.onRemove({ edge })}
           />
+          {first && (
+            <StartNode
+              at={startAt(first)}
+              cause={cause}
+              selected={starting}
+              passed={Boolean(props.progress)}
+              wrong={'problem' in cause && Boolean(cause.problem)}
+              onSelect={
+                props.progress ? undefined : () => onSelect(starting ? null : { start: true })
+              }
+            />
+          )}
           {shown.stages.map((s) => (
             <FlowNode
               key={s.key}
               stage={s}
               agents={agents}
               skills={skills}
-              start={s.key === definition.start}
               end={s.ports.out.length < 2 && !waysOut(definition, s.key).length}
               selected={s.key === selected}
               target={wire?.over === s.key && wire.from !== s.key}
               wrong={problems.some((p) => p.stage === s.key)}
               used={waysOut(definition, s.key).map((e) => e.port)}
               readOnly={readOnly}
+              look={props.progress?.looks[s.key]}
               onSelect={() => {
                 if (!dragged.current) onSelect(s.key === selected ? null : { stage: s.key });
                 dragged.current = false;

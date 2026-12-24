@@ -58,6 +58,11 @@ class FlowRun(Base):
     status: Mapped[FlowRunStatus] = mapped_column(
         Enum(FlowRunStatus, name="flow_run_status"), default=FlowRunStatus.active
     )
+    # Its own copy of the version's definition when someone changed who does a step for this
+    # ticket (ADR 0072); null follows the version as it is.
+    definition: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # What started it, when nobody did it by hand: {"kind": "github.push", "branch": ...}.
+    trigger: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     stage: Mapped[str | None] = mapped_column(Text)  # the current stage; null once it ends
     started_by_id: Mapped[uuid.UUID | None] = _by()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -93,6 +98,7 @@ class FlowStep(Base):
     edge: Mapped[int | None] = mapped_column(Integer)
     outcome: Mapped[str | None] = mapped_column(Text)
     summary: Mapped[str] = mapped_column(Text, default="")
+    tokens: Mapped[int | None] = mapped_column(Integer)  # what its agent said it used
     # [{"question", "asked_at", "answer", "answered_by", "answered_at"}], oldest first.
     questions: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     decided_by_id: Mapped[uuid.UUID | None] = _by()

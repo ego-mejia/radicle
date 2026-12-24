@@ -65,14 +65,15 @@ def test_plain_text_for_search() -> None:
         "Conecta un agente\nTexto negrita y código con link\n@fernando Listo PA-4"
     )
     assert "print('hola')" in text and "Ojo con el token." in text
-    assert "Diagrama El flujo\nspec.pdf\nDemo\n" in text
+    assert "Diagrama El flujo flujo\nspec.pdf\nDemo\n" in text
     # Visual blocks: search reads their description, source, table and items.
     assert text.endswith(
-        "Raíz Un círculo lima: la semilla de Radicle.\n"
-        "Flujo graph TD\n  A-->B\n"
-        "Tickets por área\nÁrea Abiertos Cerrados\nLegal 3 5\nBackend 7 2.5\n"
+        "Raíz Un círculo lima: la semilla de Radicle. marca logo\n"
+        "Flujo De la A a la B. flujo graph TD\n  A-->B\n"
+        "Tickets por área\nLo que falta por área.\n"
+        "Área Abiertos Cerrados\nLegal 3 5\nBackend 7 2.5\n"
         "2026-11-01 Beta Equipo interno\nLanzamiento\n"
         "E = mc^2\nEn línea a^2 + b^2\nAntes\nrápido\nmás rápido\n"
-        "Pendientes\nAvance de la fase\nPA V1\nLa demo\nFin"
+        "Pendientes\nAvance de la fase\nPA V1\nMi avance\nLa demo\nFin"
     )
     assert "**" not in text and ":::" not in text
