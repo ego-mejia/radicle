@@ -192,3 +192,23 @@ async def test_a_flow_as_a_workflow(client: AsyncClient, team: Team) -> None:
     assert r.status_code == 404 and r.json()["type"].endswith("/flow_version_not_found")
     r = await client.get(f"{base}/workflow", headers=team.outsider.headers, params=pa)
     assert r.status_code == 404
+
+
+async def test_a_draft_does_not_erase_a_later_change(client: AsyncClient, team: Team) -> None:
+    h = team.member.headers
+    flow = (await client.post(URL, headers=h, json=body(project="PA"))).json()
+    url, params = f"{URL}/ship-a-feature/versions", {"project": "PA"}
+    mine = {"definition": definition({"deliverable": "Mío"}), "since": flow["updated_at"]}
+    r = await client.post(url, headers=h, params=params, json=mine)
+    assert r.status_code == 200, r.text
+    late = {"definition": definition({"deliverable": "Tarde"}), "since": flow["updated_at"]}
+    r = await client.post(url, headers=h, params=params, json=late)
+    assert r.status_code == 409 and r.json()["type"].endswith("flow_changed")
+    now = (await client.get(f"{URL}/ship-a-feature", headers=h, params=params)).json()
+    assert now["definition"]["stages"][1]["deliverable"] == "Mío"
+    # A new draft after publishing counts as a change too.
+    again = late | {"since": now["updated_at"]}
+    r = await client.post(f"{url}/1/publish", headers=team.instance.headers, params=params)
+    assert r.status_code == 200, r.text
+    assert (await client.post(url, headers=h, params=params, json=again)).json()["number"] == 2
+    assert (await client.post(url, headers=h, params=params, json=again)).status_code == 409

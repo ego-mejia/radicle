@@ -9514,6 +9514,11 @@ export interface components {
              * @default
              */
             note?: string;
+            /**
+             * Since
+             * @description The flow's updated_at you started from: 409 if someone changed it since
+             */
+            since?: string | null;
         };
         /** FlowOut */
         FlowOut: {

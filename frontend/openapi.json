@@ -7041,6 +7041,19 @@
             "maxLength": 200,
             "title": "Note",
             "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The flow's updated_at you started from: 409 if someone changed it since",
+            "title": "Since"
           }
         },
         "required": [
