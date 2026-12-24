@@ -104,7 +104,7 @@ export function NewUserModal({ kind, choose = false, onClose, onCreate }: Props)
             onChange={set('handle')}
             data-tour="user-form.handle"
             required
-            placeholder={human ? 'ana' : 'agent-backend'}
+            placeholder={human ? 'monica' : 'agent-backend'}
           />
         </Field>
         {human && (

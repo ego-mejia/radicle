@@ -77,7 +77,7 @@ function SchemaInput({ field, value, onChange, ...a11y }: InputProps) {
         <Input
           {...a11y}
           value={Array.isArray(value) ? value.join(', ') : text}
-          placeholder={field.kind === 'tags' ? 'backlog, pagos' : 'luis, ana'}
+          placeholder={field.kind === 'tags' ? 'backlog, pagos' : 'monica, luis'}
           onChange={(e) =>
             onChange(
               e.target.value

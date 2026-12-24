@@ -119,7 +119,7 @@ export function ShareDialog({ nodeId, title, space, open, onOpenChange }: Props)
             <Input
               value={users}
               onChange={(e) => setUsers(e.target.value)}
-              placeholder="@ana, @luis"
+              placeholder="@monica, @luis"
             />
           </Field>
           <Field label={t('folio.share.groups')}>
