@@ -187,6 +187,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/timeline": ["/projects/PA/timeline"],
     "/api/v1/planning": ["/planning", "/planning?projects=PA"],
     "/api/v1/planning/table": ["/planning/table", "/planning/table?projects=PA"],
+    "/api/v1/planning/views": ["/planning/views"],
     "/api/v1/projects/{key}/milestones/{name}/waves": ["/projects/PA/milestones/V1/waves"],
     "/api/v1/projects/{key}/dashboard": ["/projects/PA/dashboard"],
     "/api/v1/dashboards": ["/dashboards"],
@@ -225,6 +226,8 @@ COVERED: dict[str, list[str]] = {
 }
 # Routes that never show ticket content (configuration, people, the user's own data).
 EXEMPT = {
+    # Saved tables of projects: rows, never tickets. See test_planning_views.py.
+    "/api/v1/planning/views/{view_id}",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",
