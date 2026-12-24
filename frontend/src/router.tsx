@@ -13,6 +13,7 @@ import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
+import { InviteView } from './features/auth/views/InviteView';
 import { LoginView } from './features/auth/views/LoginView';
 import { SetupView } from './features/auth/views/SetupView';
 import { BoardSettingsView } from './features/board/views/BoardSettingsView';
@@ -82,6 +83,12 @@ const setupRoute = createRoute({
   beforeLoad: async ({ context }) => {
     if (!(await needsSetup(context.queryClient))) throw redirect({ to: '/login' });
   },
+});
+
+const inviteRoute = createRoute({
+  getParentRoute: () => authLayout,
+  path: '/invite/$token',
+  component: InviteView,
 });
 
 const loginRoute = createRoute({
@@ -431,7 +438,7 @@ const templateRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   ...publicRoutes,
-  authLayout.addChildren([setupRoute, loginRoute]),
+  authLayout.addChildren([setupRoute, loginRoute, inviteRoute]),
   appLayout.addChildren([
     projectsRoute,
     boardRoute,
