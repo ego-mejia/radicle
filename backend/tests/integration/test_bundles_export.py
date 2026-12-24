@@ -144,3 +144,15 @@ async def test_a_file_never_carries_secrets_or_tickets(client: AsyncClient, boar
         assert "Ship the backend." in text or "Run the script." in text, path
         for secret in secrets:
             assert secret not in text, (path, secret)
+
+
+async def test_a_skill_holding_a_key_is_not_shared(client: AsyncClient, admin: Actor) -> None:
+    key = "sk-ant-" + "x" * 30  # built here so no scanner mistakes the test for a leak
+    files = [{"path": "SKILL.md", "content": "# Call"}, {"path": "env.md", "content": key}]
+    skill = {"slug": "call", "name": "Call", "files": files}
+    assert (await client.post(f"{API}/skills", headers=admin.headers, json=skill)).is_success
+    r = await client.get(f"{API}/skills/call/bundle", headers=admin.headers)
+    assert r.status_code == 422
+    problem = r.json()
+    assert problem["type"].endswith("/bundle_has_secret")
+    assert "skills/call/env.md" in problem["detail"] and "Anthropic key" in problem["detail"]
