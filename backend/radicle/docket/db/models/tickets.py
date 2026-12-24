@@ -124,6 +124,11 @@ class Ticket(Base):
     # Copied from the first estimate the ticket ever gets, then never changes.
     original_estimate_hours: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
     remaining_hours: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
+    # How long it takes with agents (RAD-214): likely and up to, in minutes.
+    agent_minutes: Mapped[int | None] = mapped_column(Integer)
+    agent_minutes_max: Mapped[int | None] = mapped_column(Integer)
+    # The wave of its milestone someone moved it to; null follows its blocking links.
+    wave: Mapped[int | None] = mapped_column(SmallInteger)
     security_level_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("security_levels.id", ondelete="RESTRICT"), index=True
     )
