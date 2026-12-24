@@ -4769,6 +4769,13 @@
       "start": "Empezar",
       "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP."
     },
+    "prompt": {
+      "button": "Copiar como prompt",
+      "title": "{{name}} como prompt",
+      "help": "Pégalo en Claude, Codex o tu agente. Dice qué pide el ticket, los pasos, quién hace cada uno y dónde parar. Mientras trabaja, el lienzo se pinta de verde.",
+      "text": "El prompt",
+      "copied": "Copiado. Pégalo en tu Claude y mira cómo avanza aquí."
+    },
     "ask": {
       "label": "Escribirle al flujo",
       "labelNew": "Describe el flujo que quieres",
