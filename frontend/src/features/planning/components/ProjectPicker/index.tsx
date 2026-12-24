@@ -18,7 +18,7 @@ export function ProjectPicker({ projects, selected, tones, onChange }: Props) {
   const keys = projects.map((p) => p.key);
   const all = selected.length === 0;
   return (
-    <S.Row role="group" aria-label={t('planning.projects')}>
+    <S.Row role="group" aria-label={t('planning.projects')} data-tour="planning.projects">
       <S.Label>{t('planning.projects')}</S.Label>
       <S.Chip type="button" aria-pressed={all} onClick={() => onChange(undefined)}>
         {t('planning.all')}

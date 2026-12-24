@@ -65,7 +65,7 @@ export function ApprovalsView() {
 
   if (isPending) return <PageSpinner />;
   return (
-    <S.Page>
+    <S.Page data-tour="approvals.inbox">
       <PageTitle
         title={t('approvals.title')}
         subtitle={t('approvals.subtitle', { count: items.length })}
