@@ -81,6 +81,7 @@ async def test_acceptance_the_weekly_post_waits_for_approval(
         )
         source = "flowchart LR; api-->export; export-->pdf"
         diagram = {"id": made["id"], "source": source, "after_heading": "Resumen"}
+        diagram["description"] = "Cómo sale un reporte"
         assert not (await folio.call_tool("insert_diagram", diagram)).is_error
         link = {"id": made["id"], "key": "PA-1", "section": "exportar"}
         assert payload(await folio.call_tool("link_ticket", link))["ticket"]["key"] == "PA-1"

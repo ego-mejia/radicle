@@ -18,6 +18,14 @@ AfterHeading = Annotated[
     Field(description="Add it at the end of this section (heading text); the end if not"),
 ]
 
+Description = Annotated[
+    str, Field(description="What it shows and what for: alt text, and how people find it")
+]
+Tags = Annotated[
+    list[str] | None, Field(max_length=10, description="To find it, e.g. ['docker', 'ports']")
+]
+Project = Annotated[str | None, Field(description="Project key, e.g. PA, when it isn't the page's")]
+
 STARTER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img">
   <style>
     .dot { animation: pulse 2s ease-in-out infinite; transform-origin: 60px 60px; }
@@ -46,7 +54,7 @@ validate_visual, then add it with insert_visual under a heading of the draft.
 - Up to {schema.MAX_VISUAL // 1024} KB of code. The height follows the content, up to
   {MAX_HEIGHT} px.
 - A title and a description are required to publish: the description is the alt text and
-  what search and the assistant read.
+  what search and the assistant read. Add tags too: search_visuals finds it by all three.
 
 ## Theme
 
@@ -72,6 +80,15 @@ Respect `prefers-reduced-motion`: the page passes the reader's setting on.
 
 Prefer those over a hand-made visual when they fit: people can edit them in the editor.
 """
+
+
+def _about(description: str, tags: list[str] | None, project: str | None) -> dict[str, Any]:
+    clean = [t.strip().lower().lstrip("#") for t in tags or []]
+    return {
+        "description": description,
+        "tags": clean or None,
+        "project": project.strip().upper() if project else None,
+    }
 
 
 async def _add(ctx: Context, id: str, block: dict[str, Any], after: str | None) -> dict[str, Any]:
@@ -118,12 +135,19 @@ def register(server: MCPServer) -> None:
         format: Literal["svg", "html"],
         code: Annotated[str, Field(description="SVG or HTML; read folio://guide/visuals")],
         title: Annotated[str, Field(description="A few words; required to publish")],
-        description: Annotated[str, Field(description="What it shows: alt text and search")],
+        description: Description,
+        kind: Annotated[
+            Literal["diagram", "image", "chart", "interactive"] | None,
+            Field(description="What it is; worked out from the code if not"),
+        ] = None,
+        tags: Tags = None,
+        project: Project = None,
         after_heading: AfterHeading = None,
     ) -> dict[str, Any]:
         """Add an SVG or HTML visual to the draft. It is checked like validate_visual and
         refused with the reasons when the sandbox would block it."""
-        attrs = {"format": format, "code": code, "title": title, "description": description}
+        attrs = {"format": format, "code": code, "title": title, "kind": kind}
+        attrs |= _about(description, tags, project)
         return await _add(ctx, id, {"type": "visual", "attrs": attrs}, after_heading)
 
     @server.tool()
@@ -131,11 +155,15 @@ def register(server: MCPServer) -> None:
         ctx: Context,
         id: NodeId,
         source: Annotated[str, Field(description="Mermaid source, e.g. 'flowchart LR; A-->B'")],
+        description: Description,
         caption: str | None = None,
+        tags: Tags = None,
+        project: Project = None,
         after_heading: AfterHeading = None,
     ) -> dict[str, Any]:
         """Add a Mermaid diagram to the draft; pages draw it in the reader's theme."""
         attrs = {"language": "mermaid", "source": source, "caption": caption}
+        attrs |= _about(description, tags, project)
         return await _add(ctx, id, {"type": "diagram", "attrs": attrs}, after_heading)
 
     @server.tool()
@@ -150,11 +178,15 @@ def register(server: MCPServer) -> None:
                 "the others a label and numbers ['Jan', 4, 9]"
             ),
         ],
+        description: Description,
         title: str | None = None,
+        tags: Tags = None,
+        project: Project = None,
         after_heading: AfterHeading = None,
     ) -> dict[str, Any]:
         """Add a chart from a table of numbers to the draft."""
         attrs = {"kind": kind, "title": title, "data": data}
+        attrs |= _about(description, tags, project)
         return await _add(ctx, id, {"type": "chart", "attrs": attrs}, after_heading)
 
     @server.tool()
