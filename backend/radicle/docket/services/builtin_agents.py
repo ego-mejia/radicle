@@ -61,6 +61,7 @@ PROPOSE_TOOLS = frozenset(
         "create_page",
         "update_draft",
         "submit_for_publication",
+        "propose_estimate",
     }
 )
 
