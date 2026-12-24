@@ -14448,6 +14448,16 @@ export interface components {
         /** TicketCreate */
         TicketCreate: {
             /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes?: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max?: number | null;
+            /**
              * Area
              * @description Area name; required for task and bug
              */
@@ -14493,6 +14503,11 @@ export interface components {
             /** Title */
             title: string;
             type: components["schemas"]["TicketType"];
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave?: number | null;
         };
         /** TicketDocOut */
         TicketDocOut: {
@@ -14557,6 +14572,16 @@ export interface components {
         };
         /** TicketOut */
         TicketOut: {
+            /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max: number | null;
             /** Area */
             area: string | null;
             assignee: components["schemas"]["UserRef"] | null;
@@ -14663,12 +14688,27 @@ export interface components {
             voted_by_me: boolean;
             /** Warnings */
             warnings: components["schemas"]["WarningOut"][];
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave: number | null;
         };
         /**
          * TicketPatch
          * @description Only the fields you send change; null clears a field.
          */
         TicketPatch: {
+            /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes?: number | null;
+            /**
+             * Agent Minutes Max
+             * @description The most it should take with agents, in minutes
+             */
+            agent_minutes_max?: number | null;
             /** Area */
             area?: string | null;
             /** Assignee */
@@ -14729,6 +14769,11 @@ export interface components {
             tags?: string[] | null;
             /** Title */
             title?: string | null;
+            /**
+             * Wave
+             * @description Wave of its milestone it was moved to; null follows its blocking links
+             */
+            wave?: number | null;
         };
         /**
          * TicketRef

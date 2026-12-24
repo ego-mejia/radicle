@@ -95,6 +95,13 @@ class TicketOut(Output):
     due_date: date | None
     estimate_hours: float | None
     original_estimate_hours: float | None = Field(description="The first estimate; never changes")
+    agent_minutes: int | None = Field(description="Likely minutes with agents")
+    agent_minutes_max: int | None = Field(
+        description="The most it should take with agents, in minutes"
+    )
+    wave: int | None = Field(
+        description="Wave of its milestone it was moved to; null follows its blocking links"
+    )
     remaining_hours: float | None
     remaining_mode: RemainingMode = Field(description="auto: estimate - spent; manual: as set")
     spent_hours: float
@@ -147,6 +154,14 @@ class TicketCreate(Input):
     start_date: date | None = None
     due_date: date | None = None
     estimate_hours: float | None = None
+    agent_minutes: int | None = Field(default=None, description="Likely minutes with agents")
+    agent_minutes_max: int | None = Field(
+        default=None, description="The most it should take with agents, in minutes"
+    )
+    wave: int | None = Field(
+        default=None,
+        description="Wave of its milestone it was moved to; null follows its blocking links",
+    )
     tags: list[str] = Field(default_factory=list)
     custom_fields: dict[str, Any] = Field(
         default_factory=dict, description='By field key, e.g. {"environment": "prod"}'
@@ -169,6 +184,14 @@ class TicketPatch(Input):
     start_date: date | None = None
     due_date: date | None = None
     estimate_hours: float | None = None
+    agent_minutes: int | None = Field(default=None, description="Likely minutes with agents")
+    agent_minutes_max: int | None = Field(
+        default=None, description="The most it should take with agents, in minutes"
+    )
+    wave: int | None = Field(
+        default=None,
+        description="Wave of its milestone it was moved to; null follows its blocking links",
+    )
     remaining_hours: float | None = Field(
         default=None, description="Setting it switches remaining_mode to manual"
     )

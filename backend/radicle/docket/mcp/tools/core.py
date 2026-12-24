@@ -37,6 +37,13 @@ class TicketChanges(BaseModel):
     start_date: date | None = None
     due_date: date | None = None
     estimate_hours: float | None = None
+    agent_minutes: int | None = Field(default=None, description="Likely minutes with agents")
+    agent_minutes_max: int | None = Field(
+        default=None, description="The most it should take with agents, in minutes"
+    )
+    wave: int | None = Field(
+        default=None, description="Move it to this wave of its milestone; null follows its links"
+    )
     tags: list[str] | None = None
     custom_fields: dict[str, Any] | None = Field(
         default=None,
@@ -161,6 +168,9 @@ def register(server: MCPServer) -> None:
         start_date: date | None = None,
         due_date: date | None = None,
         estimate_hours: float | None = None,
+        agent_minutes: Annotated[int | None, Field(description="Likely, with agents")] = None,
+        agent_minutes_max: Annotated[int | None, Field(description="Up to, with agents")] = None,
+        wave: Annotated[int | None, Field(description="Wave of its milestone")] = None,
         tags: list[str] | None = None,
         custom_fields: Annotated[
             dict[str, Any] | None,
@@ -186,6 +196,9 @@ def register(server: MCPServer) -> None:
             "start_date": start_date.isoformat() if start_date else None,
             "due_date": due_date.isoformat() if due_date else None,
             "estimate_hours": estimate_hours,
+            "agent_minutes": agent_minutes,
+            "agent_minutes_max": agent_minutes_max,
+            "wave": wave,
             "tags": tags,
             "custom_fields": custom_fields,
             "classification": classification,
