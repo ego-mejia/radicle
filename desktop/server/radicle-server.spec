@@ -25,7 +25,9 @@ hiddenimports = [
     # mcp.cli needs typer, which the server does not install.
     *collect_submodules("mcp", filter=lambda name: not name.startswith("mcp.cli")),
 ]
-for package in ("procrastinate", "lark", "pycrdt", "asyncpg", "psycopg", "psycopg_binary"):
+# onnxruntime and tokenizers run the local embedding models of Docs search (RAD-203).
+PACKAGES = ("procrastinate", "lark", "pycrdt", "asyncpg", "psycopg", "psycopg_binary")
+for package in (*PACKAGES, "onnxruntime", "tokenizers"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(package)
     datas += pkg_datas
     binaries += pkg_binaries
