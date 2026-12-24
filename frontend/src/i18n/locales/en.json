@@ -3395,6 +3395,23 @@
       "remove": "Remove {{label}}",
       "clear": "Clear"
     },
+    "ui": {
+      "category": "Category",
+      "categories": {
+        "actions": "Actions",
+        "containers": "Containers",
+        "forms": "Forms",
+        "data": "Data",
+        "messages": "Messages",
+        "navigation": "Navigation",
+        "tokens": "Tokens",
+        "other": "No category"
+      },
+      "needs": {
+        "preview": "Its preview is missing: edit the block under Preview and paste its HTML or SVG.",
+        "code": "Its code is missing: paste under Code what people should copy."
+      }
+    },
     "sectionDocs": {
       "error": "The pages of this section didn't load",
       "empty": "No pages here yet",

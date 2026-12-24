@@ -20,7 +20,7 @@ const entry = (key: string, name: string) => ({
 });
 const SCHEMA = {
   fields: [],
-  doc_types: [entry('how-to', 'How-to')],
+  doc_types: [entry('how-to', 'How-to'), entry('ui-element', 'UI element')],
   audiences: [entry('everyone', 'Everyone'), entry('eng', 'Engineering')],
   languages: [entry('es', 'Español')],
 };
@@ -105,6 +105,32 @@ describe('PublishDialog', () => {
     await userEvent.type(description, METADATA.description);
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
     expect(await screen.findByText('an active person who can read Folio')).toBeInTheDocument();
+  });
+
+  it('says what a UI element still needs, which is not a field here', async () => {
+    const problem = {
+      status: 422,
+      detail: 'Add a Visual block: it is the preview.',
+      errors: [{ field: 'preview', message: 'missing' }],
+    };
+    const element = { ...METADATA, doc_type: 'ui-element', ui_category: 'forms' };
+    const calls = setup(element, { status: 422, body: problem });
+    renderWithProviders(
+      <PublishDialog
+        nodeId={ID}
+        title="Campo"
+        open
+        onOpenChange={() => undefined}
+        onPublished={vi.fn()}
+      />,
+    );
+    const category = await screen.findByLabelText('Category');
+    expect(category).toHaveValue('forms');
+    await userEvent.selectOptions(category, 'Data');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(await screen.findByText(/^Its preview is missing/)).toBeInTheDocument();
+    const saved = calls.find((c) => c.method === 'PUT')?.body as { metadata: object };
+    expect(saved.metadata).toMatchObject({ ui_category: 'data' });
   });
 
   it('agents send it for approval', async () => {
