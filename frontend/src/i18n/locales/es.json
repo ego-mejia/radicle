@@ -331,6 +331,17 @@
     "createAdmin": "Crear admin",
     "loginTitle": "Inicia sesión",
     "signIn": "Entrar",
+    "invite": {
+      "hello": "Hola, {{name}}",
+      "text": "Crea tu contraseña para entrar a Radicle.",
+      "handle": "Tu usuario",
+      "handleHint": "Con él y tu contraseña entras la próxima vez.",
+      "enter": "Crear contraseña y entrar",
+      "over": "Este link ya no sirve",
+      "expired": "Venció. Pide otro a quien te invitó.",
+      "used": "Ya se usó o hay uno más nuevo. Si ya creaste tu contraseña, inicia sesión; si no, pide otro link.",
+      "signIn": "Ir a iniciar sesión"
+    },
     "invalid": "Email, usuario o contraseña incorrectos.",
     "rateLimited": "Demasiados intentos. Intenta de nuevo en {{seconds}} segundos.",
     "continueWith": "Entrar con {{name}}",

@@ -331,6 +331,17 @@
     "createAdmin": "Create admin",
     "loginTitle": "Sign in",
     "signIn": "Sign in",
+    "invite": {
+      "hello": "Hi, {{name}}",
+      "text": "Make your password to enter Radicle.",
+      "handle": "Your user",
+      "handleHint": "You enter with it and your password next time.",
+      "enter": "Make password and enter",
+      "over": "This link no longer works",
+      "expired": "It expired. Ask whoever invited you for another one.",
+      "used": "It was already used, or there is a newer one. If you made your password, sign in; if not, ask for another link.",
+      "signIn": "Go to sign in"
+    },
     "invalid": "Invalid email, handle or password.",
     "rateLimited": "Too many attempts. Try again in {{seconds}} seconds.",
     "continueWith": "Continue with {{name}}",
