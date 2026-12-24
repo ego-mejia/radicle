@@ -1,6 +1,7 @@
 import { html, type Html, type Piece } from '../ui/html';
 import { t } from '../ui/i18n';
 import { icon } from '../ui/icons';
+import { empty, when } from '../ui/pieces';
 import type { Queries } from '../ui/queries';
 import { small, viewIcon, viewName } from '../views';
 import type { Source, View } from './model';
@@ -23,7 +24,7 @@ const button = (view: View, action: string, label: string, inside: Piece, more: 
   </button>`;
 
 export function card(view: View, queries: Queries, state: CardState, wall = false): Html {
-  const { id, pinned, source } = view;
+  const { id, pinned, source, savedAt } = view;
   const name = viewName(view);
   return html`<article class="card ${state.moving === id && 'moving'}" data-id="${id}">
     <header>
@@ -51,6 +52,7 @@ export function card(view: View, queries: Queries, state: CardState, wall = fals
       ${button(view, 'options', t('board.options'), icon('more'), html`aria-haspopup="menu" aria-expanded="false"`)}
     </header>
     <div class="preview" data-a="show" data-id="${id}">${small(source, queries)}</div>
+    ${savedAt && html`<p class="by">${t('board.savedAt', { when: when(savedAt) })}</p>`}
   </article>`;
 }
 
@@ -90,7 +92,28 @@ export function viewTools(source: Source): Html {
 
 /** The views that can be added from here, each with its own icon. */
 export function addMenu(sources: Source[]): Html {
-  return html`${sources.map((source) =>
-    item('keep', sourceData(source), viewIcon(source), viewName({ name: null, source })),
-  )}`;
+  return html`${item('build', html``, icon('board'), t('board.build'))}
+    <hr />
+    ${sources.map((source) =>
+      item('keep', sourceData(source), viewIcon(source), viewName({ name: null, source })),
+    )}`;
 }
+
+/** A board with nothing on it offers to build itself. */
+export const emptyBoard = (): Html =>
+  empty(
+    t('board.empty'),
+    t('board.emptyHelp'),
+    html`<button class="btn lime sm" data-a="build" data-focus="build">
+        ${icon('board')}${t('board.build')}
+      </button>
+      <button
+        class="btn sm"
+        data-a="add"
+        data-focus="add"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        ${icon('plus')}${t('board.add')}
+      </button>`,
+  );

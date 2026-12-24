@@ -36,7 +36,7 @@ export function restore(storage: Pick<Storage, 'getItem'>): State {
     // What was kept is not ours any more: start over.
   }
   return {
-    section: SECTIONS.find((section) => section === saved.section) ?? 'tickets',
+    section: SECTIONS.find((section) => section === saved.section) ?? 'board',
     project: typeof saved.project === 'string' ? saved.project : null,
     milestone: typeof saved.milestone === 'string' ? saved.milestone : null,
     closed: saved.closed ?? { done: true },

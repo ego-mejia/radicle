@@ -105,6 +105,15 @@ export function ago(iso: string, now = Date.now()): string {
   return format.format(-Math.floor(seconds / size), unit);
 }
 
+/** `today, 20:07`, or the day when it was another one. */
+export function when(iso: string, now = new Date()): string {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' });
+  if (at.toDateString() === now.toDateString()) return t('time.today', { time });
+  const date = at.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' });
+  return `${date}, ${time}`;
+}
+
 export function duration(load: {
   minutes: number | null;
   minutesMax: number | null;

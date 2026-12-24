@@ -348,9 +348,9 @@
 }
 .board-head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  padding: 0 0 6px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 6px 4px;
 }
 .notice {
   margin: 2px 8px 10px;
