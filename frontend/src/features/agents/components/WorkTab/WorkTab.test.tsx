@@ -52,6 +52,7 @@ describe('WorkTab', () => {
 
   it('is only for the agents that have it', () => {
     expect(tabsOf({ builtin: true, handle: 'rayo' })[0]).toBe('work');
+    expect(tabsOf({ builtin: true, handle: 'lupa' })[0]).toBe('work');
     expect(tabsOf({ builtin: false, handle: 'rayo' })[0]).toBe('prompt');
     expect(tabsOf({ builtin: true, handle: 'atlas' })[0]).toBe('prompt');
   });
