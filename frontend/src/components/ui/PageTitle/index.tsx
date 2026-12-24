@@ -1,6 +1,6 @@
 import { Head } from './style';
 
-type Props = { title: string; subtitle?: string; actions?: React.ReactNode };
+type Props = { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode };
 
 export function PageTitle({ title, subtitle, actions }: Props) {
   return (

@@ -4120,6 +4120,23 @@
   },
   "flows": {
     "board": "Lienzo del flujo",
+    "publish": "Publicar v{{number}}",
+    "publishDone": "v{{number}} publicada",
+    "publishWho": "Lo publica una persona que administra el proyecto.",
+    "published": "Publicaste la v{{number}}. Los tickets que empiecen el flujo la siguen.",
+    "state": {
+      "failed": "No se guardó.",
+      "saving": "Guardando…",
+      "waiting": "Sin guardar: falta algo en el flujo.",
+      "draft": "Borrador v{{number}} guardado, sin publicar",
+      "live": "v{{number}} publicada"
+    },
+    "template": {
+      "badge": "Plantilla",
+      "shared": "Es una plantilla de todos. Para cambiarla en {{project}}, haz su copia.",
+      "copy": "Hacer la copia de {{project}}",
+      "copied": "{{project}} ya tiene su copia. Cámbiala como quieras."
+    },
     "gate": {
       "automatic": "Sigue solo",
       "automaticHelp": "Pasa al siguiente en cuanto se entrega.",
@@ -4230,6 +4247,14 @@
       "again": "Otra vez",
       "option": "Opción",
       "agent": "Agente"
+    },
+    "try": {
+      "button": "Probar con un ticket",
+      "publishFirst": "Publica una versión para probarla.",
+      "title": "Probar {{name}}",
+      "ticket": "Ticket",
+      "start": "Empezar",
+      "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP."
     },
     "starter": {
       "blank": {
