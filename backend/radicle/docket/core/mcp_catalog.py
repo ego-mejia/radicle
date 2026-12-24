@@ -73,6 +73,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "save_planning_view",
         "share_planning_view",
         "get_report",
+        "get_calibrated_estimate",
+        "propose_estimate",
+        "decide_estimate",
     ),
     "inbox": (
         "list_inbox",
@@ -177,6 +180,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "list_planning_views",
         "get_planning_table",
         "get_report",
+        "get_calibrated_estimate",
         "list_inbox",
         "list_github_items",
         "list_approvals",

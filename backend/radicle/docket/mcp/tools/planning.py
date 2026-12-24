@@ -300,6 +300,7 @@ def register(server: MCPServer) -> None:
                 "distribution",
                 "milestone_progress",
                 "time",
+                "estimates",
             ],
             Field(description="Which report"),
         ],
@@ -314,10 +315,14 @@ def register(server: MCPServer) -> None:
             str | None, Field(description="distribution: area, priority, assignee, type...")
         ] = None,
         interval: Literal["day", "week"] = "day",
-        by: Literal["ticket", "milestone", "area", "assignee"] = "ticket",
+        by: Annotated[
+            Literal["ticket", "milestone", "area", "assignee", "type", "tag"],
+            Field(description="time: not type or tag. estimates: not assignee"),
+        ] = "ticket",
     ) -> dict[str, Any]:
         """Report data in hours, summarized for you to interpret: the summary plus the rows
-        (the last 60 for long series). Same numbers as the REST endpoint."""
+        (the last 60 for long series). Same numbers as the REST endpoint. `estimates` compares
+        what closed tickets were estimated with what they took; use by=area."""
         params = {
             "project": project,
             "board": board,
