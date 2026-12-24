@@ -2698,6 +2698,16 @@
       "changes": "Cambios",
       "preview": "Vista previa"
     },
+    "rules": {
+      "pattern": "Lo que se repite",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} veces",
+      "rule": "La regla",
+      "why": "Por qué",
+      "check": "Cómo revisarla",
+      "publish": "Publicar la regla",
+      "page": "Ver la página completa"
+    },
     "catalogs": {
       "title": "Catálogos",
       "tabs": "Secciones del admin de Docs",

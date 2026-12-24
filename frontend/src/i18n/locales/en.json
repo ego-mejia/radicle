@@ -2698,6 +2698,16 @@
       "changes": "Changes",
       "preview": "Preview"
     },
+    "rules": {
+      "pattern": "What keeps breaking",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "rule": "The rule",
+      "why": "Why",
+      "check": "How to check it",
+      "publish": "Publish the rule",
+      "page": "See the whole page"
+    },
     "catalogs": {
       "title": "Catalogs",
       "tabs": "Docs admin sections",

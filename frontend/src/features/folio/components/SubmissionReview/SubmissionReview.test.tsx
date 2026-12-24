@@ -50,6 +50,33 @@ describe('SubmissionReview', () => {
     await waitFor(() => expect(calls.some((c) => c.path.endsWith('/s1/approve'))).toBe(true));
   });
 
+  it('shows a rule by its parts, with the page one click away', async () => {
+    const node = { id: 'n1', slug: 'x', title: 'x', kind: 'page', icon: null };
+    const rule = {
+      node,
+      space: 'eng',
+      project: 'PA',
+      title: 'The theme is lost',
+      rule: 'Test day and night.',
+      why: 'Two copies.',
+      check: 'An end-to-end test.',
+      cases: [{ key: 'PA-1', what: 'the menu', title: null, status: null }],
+      submission_id: 's1',
+      updated_at: '2026-12-24T10:00:00Z',
+    };
+    const body = { ...detail, metadata: { ...detail.metadata, doc_type: 'rule' } };
+    const calls = setup(true, {
+      'GET /api/v1/folio/submissions/s1': { status: 200, body },
+      'GET /api/v1/folio/rules': { status: 200, body: { items: [], waiting: [rule] } },
+      'POST /api/v1/folio/submissions/s1/approve': { status: 201, body: { number: 1 } },
+    });
+    expect(await screen.findByRole('heading', { name: 'How to check it' })).toBeInTheDocument();
+    expect(screen.getByText('1 time')).toBeInTheDocument();
+    expect(screen.getByText('See the whole page').closest('details')).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish the rule' }));
+    await waitFor(() => expect(calls.some((c) => c.path.endsWith('/s1/approve'))).toBe(true));
+  });
+
   it('asks for a comment to reject and shows the problem', async () => {
     const calls = setup(true, {
       'POST /api/v1/folio/submissions/s1/reject': {
