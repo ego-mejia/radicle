@@ -5872,6 +5872,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/view-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Project View Blocks
+         * @description The UI kit drawn with the data of a project that you can see: each block with the MCP
+         *     tool that draws it in the chat and a prompt to ask your agent for it.
+         */
+        get: operations["list_project_view_blocks_api_v1_projects__key__view_blocks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/workflows": {
         parameters: {
             query?: never;
@@ -14944,6 +14965,62 @@ export interface components {
          * @enum {string}
          */
         Priority: "highest" | "high" | "medium" | "low" | "lowest";
+        /** ProjectBlockOut */
+        ProjectBlockOut: {
+            /** Description */
+            description: string;
+            /**
+             * Example
+             * @description The block with this project's data
+             */
+            example: {
+                [key: string]: unknown;
+            };
+            /**
+             * Group
+             * @description numbers, charts, lists, flows or actions
+             */
+            group: string;
+            /**
+             * Id
+             * @description tiles, bars, line, barlist, table, list, timeline, ...
+             */
+            id: string;
+            /**
+             * Live
+             * @description False when the project has nothing to draw it with: `example` is the kit's
+             */
+            live: boolean;
+            /**
+             * Prompt
+             * @description What to ask your agent to get it
+             */
+            prompt: string;
+            /**
+             * Schema
+             * @description JSON Schema of its data
+             */
+            schema: {
+                [key: string]: unknown;
+            };
+            /**
+             * Tool
+             * @description The MCP tool that draws it in the chat
+             */
+            tool: string;
+        };
+        /** ProjectBlocksOut */
+        ProjectBlocksOut: {
+            /** Groups */
+            groups: string[];
+            /** Items */
+            items: components["schemas"]["ProjectBlockOut"][];
+            /**
+             * Project
+             * @description Its key
+             */
+            project: string;
+        };
         /**
          * ProjectContextOut
          * @description What an agent needs before working on the project's code.
@@ -31612,6 +31689,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_project_view_blocks_api_v1_projects__key__view_blocks_get: {
+        parameters: {
+            query?: {
+                /** @description Only this group */
+                group?: string | null;
+                /** @description Only this block */
+                block?: string | null;
+                /** @description Language of its titles and dates */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBlocksOut"];
                 };
             };
             /** @description Validation Error */

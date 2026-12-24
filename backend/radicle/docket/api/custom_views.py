@@ -20,11 +20,13 @@ from radicle.docket.api.schemas.custom_views import (
     ViewSpecOut,
     ViewSpecsOut,
 )
+from radicle.docket.api.schemas.view_gallery import ProjectBlockOut, ProjectBlocksOut
 from radicle.docket.db.models import CustomView, User
-from radicle.docket.services import custom_views, view_render, view_spec
+from radicle.docket.services import custom_views, view_gallery, view_render, view_spec
 from radicle.docket.services.view_render import Opened
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
 from radicle.platform.config import Settings
+from radicle.platform.services import view_blocks
 
 router = APIRouter(tags=["custom-views"])
 Lang = Annotated[Literal["en", "es"], Query(description="Language of its titles and dates")]
@@ -78,6 +80,38 @@ async def list_view_specs(_: CurrentPrincipal) -> ViewSpecsOut:
     """The blocks a custom view is made of and what each one takes. They are the UI kit's, but
     the ones with figures say what to ask for instead of carrying the numbers."""
     return ViewSpecsOut(items=[ViewSpecOut.model_validate(s) for s in view_spec.catalog()])
+
+
+@router.get(
+    "/projects/{key}/view-blocks", response_model=ProjectBlocksOut, response_model_by_alias=True
+)
+async def list_project_view_blocks(
+    key: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    settings: AppSettings,
+    group: Annotated[str | None, Query(description="Only this group")] = None,
+    block: Annotated[str | None, Query(description="Only this block")] = None,
+    lang: Lang = "en",
+) -> ProjectBlocksOut:
+    """The UI kit drawn with the data of a project that you can see: each block with the MCP
+    tool that draws it in the chat and a prompt to ask your agent for it."""
+    o = _opened(principal.user, settings, "week", lang)
+    found = await view_gallery.gallery(db, o, key, group, block)
+    items = [
+        ProjectBlockOut(
+            id=s.spec.id,
+            group=s.spec.group,
+            description=s.spec.description,
+            schema=s.spec.model.model_json_schema(),
+            example=s.data,
+            live=s.live,
+            tool=s.tool,
+            prompt=s.prompt,
+        )
+        for s in found
+    ]
+    return ProjectBlocksOut(project=key.upper(), groups=list(view_blocks.GROUPS), items=items)
 
 
 @router.post("/views/compose", response_model=ComposedViewOut)
