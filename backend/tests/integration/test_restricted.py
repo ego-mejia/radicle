@@ -379,6 +379,8 @@ EXEMPT = {
     # Pages of type ui-element, a restricted one too: test_folio_ui_elements.py.
     "/api/v1/folio/ui-elements",
     "/api/v1/folio/ui-elements/{ref}",
+    # Pages of type rule; the titles of their tickets are checked in test_folio_rules.py.
+    "/api/v1/folio/rules",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",

@@ -31,6 +31,7 @@ from radicle.folio.api import print_view as print_view_api
 from radicle.folio.api import public_links as public_links_api
 from radicle.folio.api import publishing as publishing_api
 from radicle.folio.api import query as query_api
+from radicle.folio.api import rules as rules_api
 from radicle.folio.api import search as search_api
 from radicle.folio.api import sections as sections_api
 from radicle.folio.api import sharing as sharing_api
@@ -179,6 +180,7 @@ router.include_router(sections_api.router)
 router.include_router(databases_api.router)
 router.include_router(visuals_api.router)
 router.include_router(ui_elements_api.router)
+router.include_router(rules_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)
 router.include_router(build_spec_api.router)
