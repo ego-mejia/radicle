@@ -15,6 +15,9 @@ from typing import Any
 
 KINDS = ("code", "write", "visual", "security", "data", "plan")
 RISKS = ("low", "medium", "high", "critical")
+# Only in packages added from a link: nobody checked it, or the review found little but could not
+# get to the end.
+UNREVIEWED, PARTIAL = UNSURE = ("unknown", "partial")
 # Not part of what an agent reads: the author's build templates, tests, and what isn't text.
 SKIP = (
     *("*.tmpl", "*/test/*", "*/tests/*", "*.test.*", "*/evals/*", "*/lab/*", "*/fixtures/*"),
