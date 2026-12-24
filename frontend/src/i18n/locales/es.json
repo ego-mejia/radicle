@@ -3959,7 +3959,8 @@
     "state": {
       "ok": "En uso: v{{n}}",
       "review": "Por aprobar",
-      "draft": "Borrador"
+      "draft": "Borrador",
+      "off": "Apagada"
     },
     "when": "Cuándo la carga un agente",
     "whenHint": "Es la descripción de SKILL.md: el agente la lee y decide si la necesita.",
@@ -3998,7 +3999,9 @@
       "ok": "En uso",
       "review": "Por aprobar",
       "draft": "Borradores",
-      "anyProject": "Todos los proyectos"
+      "anyProject": "Todos los proyectos",
+      "off": "Apagadas",
+      "search": "Buscar una skill"
     },
     "card": {
       "tests_one": "{{n}} de {{count}} prueba",
@@ -4015,6 +4018,16 @@
         "submit": "v{{n}} pasó a Por aprobar.",
         "approve": "v{{n}} aprobada. Los agentes la cargan desde ahora.",
         "reject": "v{{n}} rechazada."
+      }
+    },
+    "packs": {
+      "kind": {
+        "code": "Programar",
+        "plan": "Planear",
+        "visual": "Visual y diseño",
+        "write": "Escribir",
+        "data": "Datos",
+        "security": "Seguridad"
       }
     },
     "new": {
