@@ -10,6 +10,7 @@ import { isApiError } from '../../../../services/api/client';
 import { useMe } from '../../../../hooks/useMe';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentFigure } from '../../components/AgentFigure';
+import { AgentSwitch } from '../../components/AgentSwitch';
 import { PermissionsTab } from '../../components/PermissionsTab';
 import { PromptTab } from '../../components/PromptTab';
 import { SproutPicker } from '../../components/SproutPicker';
@@ -78,8 +79,14 @@ export function AgentView() {
               <span>{agent.is_active ? t('agents.free') : t('agents.inactive')}</span>
             )}
           </S.Now>
+          {agent.builtin && <S.Builtin>{t('agents.builtinNote')}</S.Builtin>}
           {me.is_instance_admin && <SproutPicker agent={agent} />}
         </div>
+        {me.is_instance_admin && (
+          <S.Switch>
+            <AgentSwitch agent={agent} showState />
+          </S.Switch>
+        )}
       </S.Head>
       <Tabs<AgentTab>
         label={t('agents.tabs.label')}
