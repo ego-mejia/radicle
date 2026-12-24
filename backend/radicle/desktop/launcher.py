@@ -450,11 +450,29 @@ def run(argv: Sequence[str] = ()) -> None:
         fresh = pg.ensure_database() or fresh
         migrate_if_needed(files.backend, paths, state, fresh=fresh)
         # The worker starts once the API answers, so it doesn't slow the window down (R3).
-        serve(int(str(state["app_port"])), entry_path(key), on_ready=worker.start)
+        serve(
+            int(str(state["app_port"])),
+            entry_path(key),
+            on_ready=worker.start,
+            network=Network(bool(state.get("lan")), lambda on: _remember_lan(paths, state, on)),
+        )
     finally:
         done.set()
         worker.stop()
         pg.stop()
+
+
+@dataclass(frozen=True)
+class Network:
+    """Whether others on the local network could enter last time, and how to keep the answer."""
+
+    was_open: bool = False
+    remember: Callable[[bool], None] = lambda _: None
+
+
+def _remember_lan(paths: Paths, state: dict[str, object], on: bool) -> None:
+    state["lan"] = on
+    save_state(paths, state)
 
 
 class Worker:
@@ -507,10 +525,20 @@ def server_config(port: int) -> "uvicorn.Config":
     )
 
 
-def serve(port: int, entry: str, on_ready: Callable[[], None] = lambda: None) -> None:
+def serve(
+    port: int,
+    entry: str,
+    on_ready: Callable[[], None] = lambda: None,
+    network: Network = Network(),
+) -> None:
     import uvicorn
 
-    server = uvicorn.Server(server_config(port))
+    from radicle.desktop.lan import LanDoor
+
+    config = server_config(port)
+    server = uvicorn.Server(config)
+    door = LanDoor(server, port, network.remember)
+    config.app.state.local_network = door  # type: ignore[union-attr]
     stop = threading.Event()
     watch_parent(stop)
 
@@ -519,10 +547,17 @@ def serve(port: int, entry: str, on_ready: Callable[[], None] = lambda: None) ->
         server.should_exit = True
 
     threading.Thread(target=exit_when_stopped, daemon=True).start()
+    from radicle.platform.errors import ProblemError
+
     original_startup = server.startup
 
     async def startup(sockets: list[socket.socket] | None = None) -> None:
         await original_startup(sockets)
+        if network.was_open:
+            try:
+                await door.open()
+            except ProblemError as exc:
+                log.warning("The local network stays closed: %s", exc.detail)
         # The entry signs the owner in and lands on Approvals, the home page (ADR 0047, D3).
         print(f"READY http://127.0.0.1:{port}{entry}", flush=True)
         on_ready()
