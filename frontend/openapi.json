@@ -6941,6 +6941,29 @@
         "title": "FlowDetail",
         "type": "object"
       },
+      "FlowDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "additionalProperties": true,
+            "description": "The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.",
+            "title": "Definition",
+            "type": "object"
+          },
+          "note": {
+            "default": "",
+            "description": "What changes in this version",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "title": "FlowDraft",
+        "type": "object"
+      },
       "FlowOut": {
         "properties": {
           "based_on": {
@@ -7051,6 +7074,75 @@
           "updated_at"
         ],
         "title": "FlowOut",
+        "type": "object"
+      },
+      "FlowVersionDetail": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "title": "Definition",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowVersionStatus"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "note",
+          "created_by",
+          "published_by",
+          "created_at",
+          "published_at",
+          "definition"
+        ],
+        "title": "FlowVersionDetail",
         "type": "object"
       },
       "FlowVersionOut": {
@@ -26595,6 +26687,216 @@
           }
         },
         "summary": "Get Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions": {
+      "post": {
+        "description": "Save a draft: the newest version if it is a draft, else a new one.",
+        "operationId": "save_flow_draft_api_v1_flows__slug__versions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Flow Draft",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions/{number}": {
+      "get": {
+        "operationId": "get_flow_version_api_v1_flows__slug__versions__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Version",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions/{number}/publish": {
+      "post": {
+        "description": "Publish a draft; tickets follow it from now on. A person who is a project admin\n(or an instance admin, for a template) publishes.",
+        "operationId": "publish_flow_version_api_v1_flows__slug__versions__number__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Flow Version",
         "tags": [
           "flows"
         ]

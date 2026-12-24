@@ -1,0 +1,126 @@
+"""Flow tools (RAD-113): read, create, draft and publish flows. Radicle stores and checks
+a flow; the agents that follow it run in Claude or Codex, never in Radicle."""
+
+from typing import Annotated, Any
+
+from mcp.server.mcpserver import Context, MCPServer
+from pydantic import Field
+
+from radicle.docket.api.schemas.flows import DEFINITION
+from radicle.platform.mcp.api import api
+
+Slug = Annotated[str, Field(description="Flow slug, e.g. ship-a-feature")]
+Project = Annotated[
+    str | None,
+    Field(description="Project key. Leave it out to work on the global templates"),
+]
+Definition = Annotated[dict[str, Any], Field(description=DEFINITION)]
+
+
+def _params(project: str | None) -> dict[str, Any]:
+    return {"project": project} if project else {}
+
+
+def _summary(f: dict[str, Any]) -> dict[str, Any]:
+    latest = f["latest"]
+    return {
+        "slug": f["slug"],
+        "name": f["name"],
+        "description": f["description"],
+        "scope": f["scope"],
+        "project": f["project"],
+        "based_on": f["based_on"],
+        "ticket_type": f["ticket_type"],
+        "published_version": f["published_version"],
+        "latest": {"number": latest["number"], "status": latest["status"]} if latest else None,
+    }
+
+
+def _version(v: dict[str, Any]) -> dict[str, Any]:
+    keys = ("number", "status", "note", "created_by", "published_by", "definition")
+    return {k: v[k] for k in keys if k in v}
+
+
+def register(server: MCPServer) -> None:
+    @server.tool()
+    async def list_flows(ctx: Context, project: Project = None) -> list[dict[str, Any]]:
+        """The flows a project uses (its own plus the global templates it has not
+        overridden), or the global templates when project is left out."""
+        async with api(ctx) as client:
+            flows = await client.call("GET", "/flows", params=_params(project))
+        return [_summary(f) for f in flows]
+
+    @server.tool()
+    async def get_flow(
+        ctx: Context,
+        slug: Slug,
+        project: Project = None,
+        version: Annotated[int | None, Field(ge=1, description="Defaults to the newest")] = None,
+    ) -> dict[str, Any]:
+        """A flow with its versions and one version's definition: the stages (who does
+        each, its gate, deliverable, budget and time) and the edges between them."""
+        async with api(ctx) as client:
+            flow = await client.call("GET", f"/flows/{slug}", params=_params(project))
+            if version is not None:
+                path = f"/flows/{slug}/versions/{version}"
+                chosen = await client.call("GET", path, params=_params(project))
+            else:
+                chosen = {**(flow["latest"] or {}), "definition": flow["definition"]}
+        return {
+            **_summary(flow),
+            "versions": [_version(v) for v in flow["versions"]],
+            "version": _version(chosen),
+        }
+
+    @server.tool()
+    async def create_flow(
+        ctx: Context,
+        slug: Slug,
+        name: Annotated[str, Field(max_length=120)],
+        project: Project = None,
+        based_on: Annotated[
+            str | None, Field(description="A global template's slug to copy into the project")
+        ] = None,
+        definition: Annotated[dict[str, Any] | None, Field(description=DEFINITION)] = None,
+        description: Annotated[str, Field(max_length=1000)] = "",
+        ticket_type: Annotated[str | None, Field(description="task, bug or draft")] = None,
+    ) -> dict[str, Any]:
+        """Create a flow as a v1 draft. Pass project and based_on to give a project its own
+        copy of a global template. A person who is a project admin publishes it with
+        publish_flow_version."""
+        body = {
+            "slug": slug,
+            "name": name,
+            "project": project,
+            "based_on": based_on,
+            "definition": definition,
+            "description": description,
+            "ticket_type": ticket_type,
+        }
+        async with api(ctx) as client:
+            return _summary(await client.call("POST", "/flows", json=body))
+
+    @server.tool()
+    async def update_flow(
+        ctx: Context,
+        slug: Slug,
+        definition: Definition,
+        project: Project = None,
+        note: Annotated[str, Field(max_length=200, description="What changes")] = "",
+    ) -> dict[str, Any]:
+        """Save a new definition as a draft: it edits the newest version while it is a
+        draft, or starts the next one once that is published."""
+        body = {"definition": definition, "note": note}
+        async with api(ctx) as client:
+            path = f"/flows/{slug}/versions"
+            return _version(await client.call("POST", path, json=body, params=_params(project)))
+
+    @server.tool()
+    async def publish_flow_version(
+        ctx: Context, slug: Slug, number: Annotated[int, Field(ge=1)], project: Project = None
+    ) -> dict[str, Any]:
+        """Publish a draft so tickets follow it. Only a person who is a project admin (an
+        instance admin, for a global template) can; agents leave it as a draft."""
+        async with api(ctx) as client:
+            path = f"/flows/{slug}/versions/{number}/publish"
+            return _version(await client.call("POST", path, params=_params(project)))

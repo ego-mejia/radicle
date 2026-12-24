@@ -1128,6 +1128,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flows/{slug}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Flow Draft
+         * @description Save a draft: the newest version if it is a draft, else a new one.
+         */
+        post: operations["save_flow_draft_api_v1_flows__slug__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Flow Version */
+        get: operations["get_flow_version_api_v1_flows__slug__versions__number__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/versions/{number}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish Flow Version
+         * @description Publish a draft; tickets follow it from now on. A person who is a project admin
+         *     (or an instance admin, for a template) publishes.
+         */
+        post: operations["publish_flow_version_api_v1_flows__slug__versions__number__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/action-items/{item_id}": {
         parameters: {
             query?: never;
@@ -8675,6 +8733,22 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["FlowVersionOut"][];
         };
+        /** FlowDraft */
+        FlowDraft: {
+            /**
+             * Definition
+             * @description The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.
+             */
+            definition: {
+                [key: string]: unknown;
+            };
+            /**
+             * Note
+             * @description What changes in this version
+             * @default
+             */
+            note?: string;
+        };
         /** FlowOut */
         FlowOut: {
             /**
@@ -8713,6 +8787,26 @@ export interface components {
             ticket_type: string | null;
             /** Updated At */
             updated_at: string;
+        };
+        /** FlowVersionDetail */
+        FlowVersionDetail: {
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            status: components["schemas"]["FlowVersionStatus"];
         };
         /** FlowVersionOut */
         FlowVersionOut: {
@@ -16977,6 +17071,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_flow_draft_api_v1_flows__slug__versions_post: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_version_api_v1_flows__slug__versions__number__get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_flow_version_api_v1_flows__slug__versions__number__publish_post: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowVersionOut"];
                 };
             };
             /** @description Validation Error */

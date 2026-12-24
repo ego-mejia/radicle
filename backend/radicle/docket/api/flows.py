@@ -11,7 +11,10 @@ from fastapi import APIRouter, Query
 from radicle.docket.api.schemas.flows import (
     FlowCreate,
     FlowDetail,
+    FlowDraft,
     FlowOut,
+    FlowVersionDetail,
+    FlowVersionOut,
 )
 from radicle.docket.services import flows
 from radicle.platform.api.deps import CurrentPrincipal, Db
@@ -53,3 +56,52 @@ async def get_flow(
 ) -> FlowDetail:
     """The project's own flow, or else the global template with that slug."""
     return FlowDetail.build(await flows.get_flow(db, principal.user, slug, project))
+
+
+@router.get("/flows/{slug}/versions/{number}", response_model=FlowVersionDetail)
+async def get_flow_version(
+    slug: str, number: int, principal: CurrentPrincipal, db: Db, project: ProjectKey = None
+) -> FlowVersionDetail:
+    view = await flows.get_flow(db, principal.user, slug, project)
+    return FlowVersionDetail.build(flows.get_version(view, number))
+
+
+@router.post("/flows/{slug}/versions", response_model=FlowVersionDetail)
+async def save_flow_draft(
+    slug: str, body: FlowDraft, principal: CurrentPrincipal, db: Db, project: ProjectKey = None
+) -> FlowVersionDetail:
+    """Save a draft: the newest version if it is a draft, else a new one."""
+    view = await flows.editable(db, principal.user, slug, project)
+    version = await flows.save_draft(db, view, principal.user, body.definition, body.note)
+    audit.record(
+        db,
+        principal.user,
+        "flow.draft",
+        target_type="flow",
+        target_id=slug,
+        project_id=view.flow.project_id,
+        version=version.number,
+    )
+    return FlowVersionDetail.build(version)
+
+
+@router.post("/flows/{slug}/versions/{number}/publish", response_model=FlowVersionOut)
+async def publish_flow_version(
+    slug: str, number: int, principal: CurrentPrincipal, db: Db, project: ProjectKey = None
+) -> FlowVersionOut:
+    """Publish a draft; tickets follow it from now on. A person who is a project admin
+    (or an instance admin, for a template) publishes."""
+    view = await flows.editable(db, principal.user, slug, project)
+    version = await flows.publish(
+        db, view, flows.get_version(view, number), principal.user, project
+    )
+    audit.record(
+        db,
+        principal.user,
+        "flow.publish",
+        target_type="flow",
+        target_id=slug,
+        project_id=view.flow.project_id,
+        version=number,
+    )
+    return FlowVersionOut.build(version)
