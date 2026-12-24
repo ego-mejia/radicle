@@ -87,7 +87,7 @@ describe('the projects table', () => {
   it('only lets you look at a view that is shared to look at', async () => {
     const owner = { handle: 'monica', display_name: 'Mónica', kind: 'human' as const };
     setup('/planning?tab=table&view=v1', planView({ mine: false, can_edit: false, owner }));
-    expect(await screen.findByText(/made by Mónica/)).toHaveTextContent('you can look at it');
+    expect(await screen.findByText(/made by Mónica/)).toHaveTextContent('view only');
     expect(screen.queryByRole('button', { name: /End of Radicle/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Columns and states' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Projects' })).toBeNull();

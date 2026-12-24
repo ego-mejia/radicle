@@ -1454,7 +1454,7 @@
       "by": "la armó {{name}}",
       "byYou": "la armaste tú",
       "sharedWith": "compartida con {{names}}",
-      "onlyLook": "la puedes ver",
+      "onlyLook": "solo para verla",
       "unsaved": "Guárdala con un nombre para escribir fechas y responsables, y para compartirla.",
       "views": "Vistas guardadas",
       "withoutView": "Tabla sin vista",
@@ -1502,7 +1502,8 @@
       "export": "Exportar",
       "image": "Imagen",
       "noImage": "No se pudo hacer la imagen. Prueba con el CSV.",
-      "note": "Quien no ve un proyecto no ve su fila, y el link muestra solo proyectos que administras."
+      "note": "Quien no ve un proyecto no ve su fila, y el link muestra solo proyectos que administras.",
+      "localOnly": "Este link abre solo en esta computadora, porque aquí corre tu Radicle. Para enseñarla a otras personas, baja el CSV o la imagen."
     },
     "public": {
       "badge": "Solo lectura",
