@@ -71,3 +71,16 @@ export const Now = styled.p`
     font-weight: 600;
   }
 `;
+
+export const Builtin = styled.p`
+  max-width: 640px;
+  margin-top: 10px !important;
+  padding: 6px 10px;
+  border-radius: ${({ theme }) => theme.radius.md};
+  background: ${({ theme }) => theme.color.accentSoft};
+  color: ${({ theme }) => theme.color.text} !important;
+`;
+
+export const Switch = styled.span`
+  padding-top: ${({ theme }) => theme.space.sm};
+`;
