@@ -614,6 +614,7 @@ READ_TOOLS = {
     "list_planning_views": {},
     "get_planning_table": {"projects": ["PA"]},
     "get_report": {"type": "time", "project": "PA"},
+    "get_calibrated_estimate": {"key": "PA-1"},
     "next_ticket": {"project": "PA"},
     "list_inbox": {"project": "PA"},
     "list_approvals": {},

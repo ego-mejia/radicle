@@ -38,8 +38,9 @@ def register(server: MCPServer) -> None:
     @server.tool()
     async def list_approvals(ctx: Context) -> list[dict[str, Any]]:
         """What waits for a decision, newest first: proposed prompt versions, skill versions
-        in review, and flow stages waiting for you (a review with review_step, or a person's
-        approval or answer). Docs pages sent for approval are on Folio's server."""
+        in review, new estimates (decide_estimate), and flow stages waiting for you (a review
+        with review_step, or a person's approval or answer). Docs pages sent for approval are on
+        Folio's server."""
         items: list[dict[str, Any]] = []
         async with api(ctx) as client:
             for agent in await client.call("GET", "/agents"):
@@ -73,6 +74,20 @@ def register(server: MCPServer) -> None:
                             else None,
                         }
                     )
+            for e in await client.call("GET", "/estimate-proposals"):
+                items.append(
+                    {
+                        "kind": "estimate",
+                        "ticket": e["ticket"],
+                        "from_hours": e["from_hours"],
+                        "to_hours": e["to_hours"],
+                        "agent_minutes": e["agent_minutes"],
+                        "agent_minutes_max": e["agent_minutes_max"],
+                        "note": e["reason"],
+                        "by": e["proposed_by"],
+                        "at": e["created_at"],
+                    }
+                )
             for w in await client.call("GET", "/flow-approvals"):
                 step = w["step"]
                 items.append(
