@@ -125,9 +125,12 @@ describe('WhiteboardPage', () => {
         elementsOf(room.doc).set('note', { ...BOX, id: 'note', index: 'a1' });
       }, 'remote');
     });
-    const scenes = board.api.updateScene.mock.calls
-      .map(([scene]) => scene as { elements?: { id: string }[] })
-      .filter((scene) => scene.elements);
-    expect(scenes.at(-1)?.elements?.map((e) => e.id)).toEqual(['box', 'note']);
+    // even when it lands before the canvas is ready to listen.
+    await waitFor(() => {
+      const scenes = board.api.updateScene.mock.calls
+        .map(([scene]) => scene as { elements?: { id: string }[] })
+        .filter((scene) => scene.elements);
+      expect(scenes.at(-1)?.elements?.map((e) => e.id)).toEqual(['box', 'note']);
+    });
   });
 });
