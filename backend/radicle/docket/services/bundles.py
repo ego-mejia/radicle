@@ -1,4 +1,4 @@
-"""Share an agent, a skill, a prompt or a view with another Radicle as a .radicle file (ADR
+"""Share an agent, a skill, a prompt, a view or a tour with another Radicle as a .radicle file (ADR
 0054).
 
 Each export reads only agents, prompts and skills: never a token, an email or a ticket.
@@ -18,6 +18,7 @@ from radicle.docket.services import (
     agent_folder,
     agents,
     bundle_format,
+    custom_tours,
     custom_views,
     prompts,
     skills,
@@ -108,9 +109,9 @@ async def export_agent(db: AsyncSession, handle: str) -> Export:
     return Export(f"{folder.root}.radicle", bundle_format.pack(meta, files))
 
 
-def _slug(title: str) -> str:
+def _slug(title: str, default: str = "view") -> str:
     plain = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode().lower()
-    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:60] or "view"
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")[:60] or default
 
 
 async def export_view(db: AsyncSession, user: User, view_id: uuid.UUID) -> Export:
@@ -123,3 +124,14 @@ async def export_view(db: AsyncSession, user: User, view_id: uuid.UUID) -> Expor
     meta = bundle_format.manifest("view", view.title, None, [entry])
     text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     return Export(f"{slug}.radicle", bundle_format.pack(meta, [("view/view.json", text)]))
+
+
+async def export_tour(db: AsyncSession, user: User, tour_id: uuid.UUID) -> Export:
+    """A tour someone can see (RAD-211): its steps, without whose it is."""
+    tour = await custom_tours.get(db, user, tour_id)
+    slug = _slug(tour.title, "tour")
+    data = {k: getattr(tour, k) for k in ("title", "description", "steps")}
+    entry = {"kind": "tour", "ref": slug, "name": tour.title, "description": tour.description}
+    meta = bundle_format.manifest("tour", tour.title, None, [entry])
+    text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    return Export(f"{slug}.radicle", bundle_format.pack(meta, [("tour/tour.json", text)]))

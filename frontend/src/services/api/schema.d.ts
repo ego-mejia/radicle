@@ -664,6 +664,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/tour-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tour Targets
+         * @description The parts of the screen a tour can point at. Nothing outside this list exists for one.
+         */
+        get: operations["list_tour_targets_api_v1_assistant_tour_targets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/tours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Custom Tours
+         * @description The tours you made and the ones shared with everyone.
+         */
+        get: operations["list_custom_tours_api_v1_assistant_tours_get"];
+        put?: never;
+        /**
+         * Create Custom Tour
+         * @description Save a tour. A step that can't be played says why and what exists instead.
+         */
+        post: operations["create_custom_tour_api_v1_assistant_tours_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/tours/{tour_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Custom Tour */
+        get: operations["get_custom_tour_api_v1_assistant_tours__tour_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Custom Tour */
+        delete: operations["delete_custom_tour_api_v1_assistant_tours__tour_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Custom Tour
+         * @description Its owner changes it, or an instance admin when everyone sees it.
+         */
+        patch: operations["update_custom_tour_api_v1_assistant_tours__tour_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assistant/tours/{tour_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Tour Bundle
+         * @description A tour of Help as a .radicle file: only its steps.
+         */
+        get: operations["export_tour_bundle_api_v1_assistant_tours__tour_id__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attachments/{attachment_id}": {
         parameters: {
             query?: never;
@@ -1070,8 +1156,8 @@ export interface paths {
         put?: never;
         /**
          * Import Bundle
-         * @description Import the file: every skill and prompt version waits in To approve, and a view is yours
-         *     at once. Importing it twice changes nothing the second time.
+         * @description Import the file: every skill and prompt version waits in To approve, and a view or a tour
+         *     is yours at once. Importing it twice changes nothing the second time.
          */
         post: operations["import_bundle_api_v1_bundles_import_post"];
         delete?: never;
@@ -9342,7 +9428,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill" | "view";
+            kind: "agent" | "prompt" | "skill" | "view" | "tour";
             /** Name */
             name: string;
             /** New Cases */
@@ -9371,7 +9457,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill" | "view";
+            kind: "agent" | "prompt" | "skill" | "view" | "tour";
             /** Name */
             name: string;
             /** Radicle Version */
@@ -10411,6 +10497,101 @@ export interface components {
          * @enum {string}
          */
         CustomFieldType: "text" | "number" | "date" | "select" | "checkbox" | "user" | "url";
+        /** CustomTourIn */
+        CustomTourIn: {
+            /**
+             * Description
+             * @description What it teaches, in a line
+             * @default
+             */
+            description?: string;
+            /**
+             * Shared
+             * @description Everyone sees it in Help. By default only you do; an agent's is for everyone
+             */
+            shared?: boolean | null;
+            /**
+             * Steps
+             * @description In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)
+             */
+            steps: unknown[];
+            /** Title */
+            title: string;
+        };
+        /** CustomTourOut */
+        CustomTourOut: {
+            /**
+             * Can Change
+             * @description Its owner; an instance admin too when it is shared
+             */
+            can_change: boolean;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Shared
+             * @description Everyone in this Radicle sees it in Help
+             */
+            shared: boolean;
+            /**
+             * Steps
+             * @description As Radi plays them
+             */
+            steps: components["schemas"]["CustomTourStep"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CustomTourPatch
+         * @description Only what changes.
+         */
+        CustomTourPatch: {
+            /** Description */
+            description?: string | null;
+            /** Shared */
+            shared?: boolean | null;
+            /**
+             * Steps
+             * @description In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)
+             */
+            steps?: unknown[] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** CustomTourStep */
+        CustomTourStep: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "point" | "click";
+            /**
+             * Page
+             * @description Route it lives on; {project} is the current one
+             */
+            page: string | null;
+            /** Target */
+            target: string;
+            /** Text */
+            text: string;
+        };
+        /** CustomToursOut */
+        CustomToursOut: {
+            /** Items */
+            items: components["schemas"]["CustomTourOut"][];
+        };
         /** CustomViewOut */
         CustomViewOut: {
             /**
@@ -19660,6 +19841,36 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TourTargetOut */
+        TourTargetOut: {
+            /**
+             * About
+             * @description What it is on the screen
+             */
+            about: string;
+            /**
+             * After
+             * @description It is in a dialog: click this one in a step before
+             */
+            after: string | null;
+            /**
+             * Can Click
+             * @description False for what saves: a tour only points at it
+             */
+            can_click: boolean;
+            /**
+             * Page
+             * @description Where it lives; {project} is the one the person is in. Null: on every page or in a dialog
+             */
+            page: string | null;
+            /** Target */
+            target: string;
+        };
+        /** TourTargetsOut */
+        TourTargetsOut: {
+            /** Items */
+            items: components["schemas"]["TourTargetOut"][];
+        };
         /** TransitionConf */
         TransitionConf: {
             /** Allowed Resolutions */
@@ -22269,6 +22480,205 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tour_targets_api_v1_assistant_tour_targets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TourTargetsOut"];
+                };
+            };
+        };
+    };
+    list_custom_tours_api_v1_assistant_tours_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomToursOut"];
+                };
+            };
+        };
+    };
+    create_custom_tour_api_v1_assistant_tours_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTourIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_custom_tour_api_v1_assistant_tours__tour_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_tour_api_v1_assistant_tours__tour_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_custom_tour_api_v1_assistant_tours__tour_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTourPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_tour_bundle_api_v1_assistant_tours__tour_id__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

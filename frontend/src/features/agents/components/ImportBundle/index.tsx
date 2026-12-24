@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Blocks, Bot, Download, MessageSquareText, Puzzle } from 'lucide-react';
+import { Blocks, Bot, Download, MessageSquareText, Puzzle, Route } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
@@ -21,12 +21,15 @@ import {
 import { ApiError } from '../../../../services/api/client';
 import * as S from './style';
 
-const ICON = { agent: Bot, prompt: MessageSquareText, skill: Puzzle, view: Blocks };
+const ICON = { agent: Bot, prompt: MessageSquareText, skill: Puzzle, view: Blocks, tour: Route };
+/** What is the person's at once, with nothing to approve, and where it is. */
+const OWN = { view: '/views', tour: '/help' } as const;
+const isOwn = (kind: string): kind is keyof typeof OWN => kind in OWN;
 const TONE = { create: 'accent', update: 'warning', unchanged: 'neutral' } as const;
 
 function Detail({ item }: { item: BundleItem }) {
   const { t } = useTranslation();
-  if (item.kind === 'view') return <small>{t('agents.bundle.viewNote')}</small>;
+  if (isOwn(item.kind)) return <small>{t(`agents.bundle.${item.kind}Note`)}</small>;
   const parts = [item.kind === 'skill' ? item.ref : `@${item.ref}`];
   if (item.kind !== 'agent' && item.version)
     parts.push(t(`agents.bundle.version.${item.action}`, { n: item.version }));
@@ -76,7 +79,7 @@ function Plan({ plan }: { plan: BundlePlan }) {
           ))}
         </S.Warnings>
       )}
-      {plan.kind !== 'view' && <S.Note>{t('agents.bundle.note')}</S.Note>}
+      {!isOwn(plan.kind) && <S.Note>{t('agents.bundle.note')}</S.Note>}
       <S.Files>
         <summary>{t('agents.bundle.files', { count: plan.files.length })}</summary>
         <ul>
@@ -94,7 +97,7 @@ function Plan({ plan }: { plan: BundlePlan }) {
 type Props = { file: File; onClose: () => void };
 
 /** What a .radicle file brings and what it creates or updates; importing sends every version
- * to To approve (ADR 0054), and a view to your Views. A prompt can go to another agent than its own. */
+ * to To approve (ADR 0054), and a view or a tour is yours at once. A prompt can go to another agent than its own. */
 export function ImportBundle({ file, onClose }: Props) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -120,10 +123,11 @@ export function ImportBundle({ file, onClose }: Props) {
     mutationFn: () => importBundle(file, agent || undefined),
     onSuccess: (done) => {
       void queryClient.invalidateQueries();
-      const view = done.kind === 'view';
-      toast(t(view ? 'agents.bundle.importedView' : 'agents.bundle.imported', { name: done.name }));
+      const own = isOwn(done.kind);
+      const said = own ? (`agents.bundle.arrived.${done.kind}` as const) : 'agents.bundle.imported';
+      toast(t(said, { name: done.name }));
       onClose();
-      void navigate({ to: view ? '/views' : '/approvals' });
+      void navigate({ to: isOwn(done.kind) ? OWN[done.kind] : '/approvals' });
     },
     onError: (e) => toast(errorMessage(e), 'error'),
   });

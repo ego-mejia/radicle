@@ -64,6 +64,12 @@ async def export_view_bundle(view_id: uuid.UUID, principal: CurrentPrincipal, db
     return _file(await bundles.export_view(db, principal.user, view_id))
 
 
+@router.get("/assistant/tours/{tour_id}/bundle", response_class=Response, responses=FILE)
+async def export_tour_bundle(tour_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> Response:
+    """A tour of Help as a .radicle file: only its steps."""
+    return _file(await bundles.export_tour(db, principal.user, tour_id))
+
+
 @router.post("/bundles/preview", response_model=BundlePlanOut)
 async def preview_bundle(
     principal: CurrentPrincipal, db: Db, file: Upload, agent: Target = None
@@ -78,8 +84,8 @@ async def preview_bundle(
 async def import_bundle(
     principal: CurrentPrincipal, db: Db, file: Upload, agent: Target = None
 ) -> BundlePlanOut:
-    """Import the file: every skill and prompt version waits in To approve, and a view is yours
-    at once. Importing it twice changes nothing the second time."""
+    """Import the file: every skill and prompt version waits in To approve, and a view or a tour
+    is yours at once. Importing it twice changes nothing the second time."""
     data = await file.read(bundle_format.MAX_BYTES + 1)
     plan = await bundle_import.run(db, principal.user, data, agent=agent)
     audit.record(
