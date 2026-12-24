@@ -19,7 +19,7 @@ router = APIRouter(tags=["integrations"])
 
 @router.post("/hooks/chat/{integration_id}/command")
 async def chat_command(integration_id: uuid.UUID, request: Request, db: Db) -> dict[str, Any]:
-    """Slack slash commands (`/radicle search …`, `/radicle ask …`) and Teams
+    """Slack slash commands (`/radicle search …`) and Teams
     outgoing webhooks. The answer uses the permissions of the Radicle user behind the
     sender."""
     headers = {k.lower(): v for k, v in request.headers.items()}
