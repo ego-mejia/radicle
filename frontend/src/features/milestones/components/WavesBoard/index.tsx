@@ -11,7 +11,7 @@ import type { WavesBlock } from '../../../../components/blocks/types';
 import { largest } from '../../../../components/blocks/Waves/sizes';
 import type { MilestoneWaves } from '../../../../services/api/milestoneWaves';
 import { useMoveWave } from '../../hooks/useMoveWave';
-import { BoardWave, NewWave } from './components/BoardWave';
+import { BoardWave, EmptyWave } from './components/BoardWave';
 import { MovableTicket } from './components/MovableTicket';
 import * as S from './style';
 
@@ -30,6 +30,8 @@ export function WavesBoard({ plan, block, canMove }: Props) {
   );
   const numbers = plan.waves.map((w) => w.wave);
   const next = Math.max(...numbers, 0) + 1;
+  // A move can leave an empty wave in the middle: it shows, so the numbers don't jump.
+  const all = Array.from({ length: next - 1 }, (_, i) => i + 1);
   const max = largest(block.waves);
 
   function onDragEnd({ active, over }: DragEndEvent) {
@@ -44,8 +46,9 @@ export function WavesBoard({ plan, block, canMove }: Props) {
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       {canMove && <S.Hint>{t('milestones.waves.hint')}</S.Hint>}
       <S.Columns aria-label={t('blocks.waves.label')} aria-busy={move.isPending}>
-        {block.waves.map((column, i) => {
-          const wave = numbers[i]!;
+        {all.map((wave) => {
+          const column = block.waves[numbers.indexOf(wave)];
+          if (!column) return <EmptyWave key={wave} number={wave} />;
           return (
             <BoardWave key={wave} number={wave} column={column}>
               {column.tickets.map((card) => {
@@ -57,7 +60,7 @@ export function WavesBoard({ plan, block, canMove }: Props) {
                     max={max}
                     moved={ticket.moved}
                     canMove={canMove && !move.isPending}
-                    waves={[...numbers.filter((n) => n !== wave), next]}
+                    waves={[...all.filter((n) => n !== wave), next]}
                     next={next}
                     onMove={(to) => move.mutate({ ticket, wave: to })}
                   />
@@ -66,7 +69,7 @@ export function WavesBoard({ plan, block, canMove }: Props) {
             </BoardWave>
           );
         })}
-        {canMove && <NewWave number={next} />}
+        {canMove && <EmptyWave number={next} isNew />}
       </S.Columns>
     </DndContext>
   );

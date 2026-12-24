@@ -128,7 +128,10 @@
       "collaborator": "Colaborador",
       "votes": "Votos",
       "start": "Fecha de inicio",
-      "sprint": "Sprint"
+      "sprint": "Sprint",
+      "agentMinutes": "Con agentes (min)",
+      "agentMinutesMax": "Con agentes, máximo (min)",
+      "wave": "Ola"
     },
     "unassigned": "Sin asignar",
     "noArea": "Sin área",
@@ -225,7 +228,8 @@
         "returned": "Regresada",
         "cancelled": "Cancelada"
       }
-    }
+    },
+    "waveByLinks": "Automática"
   },
   "create": {
     "title": "Crear ticket",
@@ -543,7 +547,20 @@
       "byHand": "Movido a mano",
       "dropNew": "Suelta aquí para la ola {{wave}}",
       "moved": "{{key}} ahora está en la ola {{wave}}.",
-      "followed": "{{key}} sigue otra vez sus dependencias."
+      "followed": "{{key}} sigue otra vez sus dependencias.",
+      "tabs": "Vistas del milestone",
+      "tab": "Olas",
+      "load": "Carga",
+      "showTable": "Ver como tabla",
+      "showChart": "Ver como barras",
+      "loadHint": "La barra es el tiempo probable con agentes; la línea llega a lo máximo que debería tomar. Las horas a mano están en la tabla.",
+      "likely": "Probable (min)",
+      "most": "Máximo (min)",
+      "hours": "A mano (h)",
+      "ticket": "Ticket",
+      "type": "Tipo",
+      "title": "Título",
+      "empty": "Ola {{wave}}, vacía"
     }
   },
   "myTickets": {

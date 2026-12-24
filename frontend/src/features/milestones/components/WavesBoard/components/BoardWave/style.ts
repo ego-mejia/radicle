@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 export { Column, Tickets } from '../../../../../../components/blocks/Waves/style';
 
-export const New = styled.li<{ $over: boolean }>`
+export const Empty = styled.li<{ $over: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
