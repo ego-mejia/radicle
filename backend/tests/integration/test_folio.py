@@ -90,7 +90,11 @@ async def test_grant_changes_are_audited_as_folio(
     )
     await client.delete(f"{API}/admin/grants/{r.json()['id']}", headers=i)
     entries = list(
-        await db.scalars(select(AuditEntry).where(AuditEntry.action.startswith("folio.")))
+        await db.scalars(
+            select(AuditEntry)
+            .where(AuditEntry.action.startswith("folio."))
+            .order_by(AuditEntry.created_at)
+        )
     )
     assert [e.action for e in entries] == ["folio.grant_set", "folio.grant_remove"]
     assert all(e.app == AuditApp.folio for e in entries)
