@@ -63,7 +63,7 @@ export const Top = styled.div`
 
 export const Number = styled.span`
   font-family: ${({ theme }) => theme.fonts.mono};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Meta = styled.small`

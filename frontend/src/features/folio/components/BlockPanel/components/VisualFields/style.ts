@@ -89,6 +89,6 @@ export const Notes = styled.ul<{ $tone: 'danger' | 'warning' }>`
 
 export const Ok = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.green};
   font-size: ${({ theme }) => theme.fontSize.sm};
 `;

@@ -72,7 +72,7 @@ export const Rules = styled.span`
   padding: 0 4px;
   border-radius: ${({ theme }) => theme.radius.full};
   background: ${({ theme }) => theme.color.accent};
-  color: ${({ theme }) => theme.color.surface};
+  color: ${({ theme }) => theme.color.onAccent};
   font-size: 10px;
   font-weight: 600;
 `;

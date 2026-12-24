@@ -10,7 +10,7 @@ export const Warning = styled.strong`
   padding: ${({ theme }) => `${theme.space.sm} ${theme.space.md}`};
   border-radius: ${({ theme }) => theme.radius.md};
   background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => (theme.mode === 'dark' ? theme.color.accent : theme.color.onAccent)};
+  color: ${({ theme }) => (theme.mode === 'dark' ? theme.color.accentText : theme.color.onAccent)};
 `;
 
 export const Code = styled.div`

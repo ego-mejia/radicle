@@ -34,5 +34,5 @@ export const Line = styled.p`
 export const State = styled.p<{ $risk: boolean }>`
   margin: 0;
   font-weight: 600;
-  color: ${({ theme, $risk }) => ($risk ? theme.color.warning : theme.color.accent)};
+  color: ${({ theme, $risk }) => ($risk ? theme.color.warning : theme.color.green)};
 `;

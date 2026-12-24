@@ -16,5 +16,12 @@
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"],
     "noEmit": true
   },
-  "include": ["src", "e2e", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "e2e",
+    "vite.config.ts",
+    "vite.mcp-app.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ]
 }

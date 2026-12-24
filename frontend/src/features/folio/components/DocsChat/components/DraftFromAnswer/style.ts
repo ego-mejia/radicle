@@ -18,7 +18,7 @@ export const Done = styled.div`
   font-size: ${({ theme }) => theme.fontSize.md};
 
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-weight: 600;
   }
 `;

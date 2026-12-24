@@ -92,7 +92,7 @@ export const GroupIcon = styled.span`
     height: 24px;
     border-radius: 50%;
     background: ${({ theme }) => theme.color.accentSoft};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
 
