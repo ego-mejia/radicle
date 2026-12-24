@@ -4898,6 +4898,23 @@
       "off": "Off",
       "search": "Find a skill"
     },
+    "similar": {
+      "title": "Like what you are looking for",
+      "order": "By what they do, from most to least alike.",
+      "none": "No skill does anything like that.",
+      "says": "It says:",
+      "install": "Install",
+      "installAndGive": "Install and give it to {{name}}",
+      "give": "Give it to {{name}}",
+      "indexing": "Radicle is reading new skills. The list updates on its own.",
+      "onlyWords": "It looks for words. With a search model it also finds them by meaning, in any language and without internet.",
+      "turnOn": "Turn one on",
+      "done": {
+        "installed": "{{skill}} is installed.",
+        "given": "{{name}} loads {{skill}} now.",
+        "off": "{{skill}} arrived turned off because of its risk. Turn it on in its package if you trust it."
+      }
+    },
     "card": {
       "tests_one": "{{n}} of {{count}} test",
       "tests_other": "{{n}} of {{count}} tests",
