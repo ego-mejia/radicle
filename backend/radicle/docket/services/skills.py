@@ -253,6 +253,12 @@ async def record_tests(
     return version
 
 
+async def allow(db: AsyncSession, view: SkillView, *, on: bool) -> None:
+    """Off, no agent loads the skill; who had it assigned keeps it for when it is back on."""
+    view.skill.allowed = on
+    await db.flush()
+
+
 async def assign(db: AsyncSession, view: SkillView, agent: User, *, on: bool) -> None:
     """Give the skill to an agent, or take it away. Only agents load skills."""
     if agent.kind is not UserKind.agent:

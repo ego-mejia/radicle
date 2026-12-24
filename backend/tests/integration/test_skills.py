@@ -133,3 +133,36 @@ async def test_assign_skills_to_agents(client: AsyncClient, admin: Actor) -> Non
     assert r.status_code == 403
     r = await client.get("/api/v1/skills", headers=mona.headers)
     assert r.json()[0]["agents"] == ["bolt"]
+
+
+async def test_a_skill_that_is_off_stays_out_of_the_agents_folder(
+    client: AsyncClient, admin: Actor
+) -> None:
+    await new_agent(client, admin, "bolt")
+    body = {"slug": "diagrams", "name": "Diagrams", "files": FILES}
+    await client.post("/api/v1/skills", headers=admin.headers, json=body)
+    url = "/api/v1/skills/diagrams"
+    for step in ("submit", "approve"):
+        await client.post(f"{url}/versions/1/{step}", headers=admin.headers)
+    await client.put(f"{url}/agents/bolt", headers=admin.headers)
+
+    async def loads() -> bool:
+        r = await client.get("/api/v1/agents/bolt/folder", headers=admin.headers)
+        return any(f["path"].startswith("skills/diagrams/") for f in r.json()["files"])
+
+    assert await loads()
+    r = await client.put(f"{url}/allowed", headers=admin.headers, json={"allowed": False})
+    assert r.status_code == 200 and r.json()["allowed"] is False
+    assert r.json()["agents"] == ["bolt"] and not await loads()
+    await client.put(f"{url}/allowed", headers=admin.headers, json={"allowed": True})
+    assert await loads()
+
+    r = await client.put("/api/v1/skills/nope/allowed", headers=admin.headers, json=body)
+    assert r.status_code == 422
+    r = await client.put(
+        "/api/v1/skills/nope/allowed", headers=admin.headers, json={"allowed": True}
+    )
+    assert r.status_code == 404 and r.json()["type"].endswith("/skill_not_found")
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.put(f"{url}/allowed", headers=mona.headers, json={"allowed": False})
+    assert r.status_code == 403

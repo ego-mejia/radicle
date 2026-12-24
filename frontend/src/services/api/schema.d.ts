@@ -5547,6 +5547,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skills/{slug}/allowed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Allow Skill
+         * @description Turn a skill on or off for every agent, without changing who has it assigned.
+         */
+        put: operations["allow_skill_api_v1_skills__slug__allowed_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills/{slug}/bundle": {
         parameters: {
             query?: never;
@@ -13906,6 +13926,11 @@ export interface components {
             /** Views */
             views: number;
         };
+        /** SkillAllowed */
+        SkillAllowed: {
+            /** Allowed */
+            allowed: boolean;
+        };
         /** SkillCreate */
         SkillCreate: {
             /**
@@ -13942,6 +13967,11 @@ export interface components {
              */
             agents: string[];
             /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
              * Approved Version
              * @description The version agents load
              */
@@ -13950,9 +13980,19 @@ export interface components {
             created_by: string | null;
             /** Description */
             description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
             latest: components["schemas"]["SkillVersionOut"] | null;
             /** Name */
             name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
             /**
              * Project
              * @description Project key it is labeled with
@@ -14003,6 +14043,11 @@ export interface components {
              */
             agents: string[];
             /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
              * Approved Version
              * @description The version agents load
              */
@@ -14011,9 +14056,19 @@ export interface components {
             created_by: string | null;
             /** Description */
             description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
             latest: components["schemas"]["SkillVersionOut"] | null;
             /** Name */
             name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
             /**
              * Project
              * @description Project key it is labeled with
@@ -28230,6 +28285,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allow_skill_api_v1_skills__slug__allowed_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillAllowed"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -3,7 +3,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Integer, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    Text,
+    UniqueConstraint,
+    func,
+    true,
+)
 from sqlalchemy.dialects.postgresql import CITEXT, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -17,6 +27,29 @@ class SkillStatus(enum.StrEnum):
     in_review = "in_review"
     approved = "approved"
     rejected = "rejected"
+
+
+class SkillPack(Base):
+    """A package of skills installed from its public repository (ADR 0066). The id is the
+    catalog's; removing the package removes its skills."""
+
+    __tablename__ = "skill_packs"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    repo: Mapped[str] = mapped_column(Text)
+    # The commit its newest versions come from; agents load the approved ones.
+    commit: Mapped[str] = mapped_column(Text)
+    installed_by_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    installed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now(), onupdate=utcnow
+    )
+
+    installed_by: Mapped[User | None] = relationship(lazy="joined")
 
 
 class Skill(Base):
@@ -43,6 +76,15 @@ class Skill(Base):
         DateTime(timezone=True), default=utcnow, server_default=func.now(), onupdate=utcnow
     )
 
+    # Where it came from: the package and the skill's name there. None for the ones made here.
+    pack_id: Mapped[str | None] = mapped_column(
+        ForeignKey("skill_packs.id", ondelete="CASCADE"), index=True
+    )
+    pack_slug: Mapped[str | None] = mapped_column(Text)
+    kind: Mapped[str | None] = mapped_column(Text)
+    # Off, no agent loads it, whoever it is assigned to.
+    allowed: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+
     project: Mapped[Project | None] = relationship(lazy="joined")
     created_by: Mapped[User | None] = relationship(lazy="joined")
 
@@ -59,6 +101,8 @@ class SkillVersion(Base):
     # [{"path": "SKILL.md", "content": "..."}, ...]
     files: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # The package's commit these files come from; None when someone wrote them here.
+    commit: Mapped[str | None] = mapped_column(Text)
     status: Mapped[SkillStatus] = mapped_column(
         Enum(SkillStatus, name="skill_version_status"), default=SkillStatus.draft
     )
