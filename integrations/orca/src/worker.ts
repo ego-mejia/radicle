@@ -4,6 +4,7 @@ import type { OrcaWorkerApi } from 'orca/worker';
 import { answer, type Connection } from './worker/client';
 import { connect, connection, disconnect, getSession } from './worker/session';
 import { getTicket, listProjects, listTickets } from './worker/tickets';
+import { getWaves, listMilestones } from './worker/waves';
 
 export default function activate(orca: OrcaWorkerApi): void {
   const connected = <T>(work: (connection: Connection) => Promise<T>) =>
@@ -16,4 +17,10 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('projects.list', () => connected(listProjects));
   orca.panels.handle('tickets.list', (query) => connected((c) => listTickets(c, query)));
   orca.panels.handle('ticket.get', ({ key }) => connected((c) => getTicket(c, key)));
+  orca.panels.handle('milestones.list', ({ project }) =>
+    connected((c) => listMilestones(c, project)),
+  );
+  orca.panels.handle('milestone.waves', ({ project, name }) =>
+    connected((c) => getWaves(c, project, name)),
+  );
 }
