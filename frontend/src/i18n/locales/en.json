@@ -4589,7 +4589,20 @@
       "permissions": "Permissions",
       "tasks": "Tasks",
       "work": "What it does",
-      "tickets": "Tickets"
+      "tickets": "Tickets",
+      "skills": "Skills"
+    },
+    "skills": {
+      "loads_one": "{{name}} loads {{count}} skill.",
+      "loads_other": "{{name}} loads {{count}} skills.",
+      "how": "Click a card to give it or take it away. Your Claude reads them when it works as this agent.",
+      "onlyAdmins": "An admin chooses them.",
+      "which": "Which skills",
+      "loaded": "Loaded ({{count}})",
+      "noKind": "No kind",
+      "off": "Turned off",
+      "notApproved": "Not approved yet",
+      "more": "See skill packages to install"
     },
     "prompt": {
       "body": "Prompt text",

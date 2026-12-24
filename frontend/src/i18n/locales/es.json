@@ -4589,7 +4589,20 @@
       "permissions": "Permisos",
       "tasks": "Tareas",
       "work": "Lo que hace",
-      "tickets": "Tickets"
+      "tickets": "Tickets",
+      "skills": "Skills"
+    },
+    "skills": {
+      "loads_one": "{{name}} carga {{count}} skill.",
+      "loads_other": "{{name}} carga {{count}} skills.",
+      "how": "Haz clic en una tarjeta para dársela o quitársela. Tu Claude las lee cuando trabaja como este agente.",
+      "onlyAdmins": "Las elige un admin.",
+      "which": "Qué skills",
+      "loaded": "Las que carga ({{count}})",
+      "noKind": "Sin tipo",
+      "off": "Apagada",
+      "notApproved": "Sin aprobar todavía",
+      "more": "Ver paquetes de skills para instalar"
     },
     "prompt": {
       "body": "Texto del prompt",
