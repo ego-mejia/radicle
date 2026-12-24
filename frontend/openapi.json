@@ -8006,6 +8006,59 @@
         "title": "FlowRunDetail",
         "type": "object"
       },
+      "FlowRunNow": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a new ticket",
+            "title": "Area"
+          },
+          "changes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StageChange"
+            },
+            "description": "By stage key: another agent, skills or instructions",
+            "title": "Changes",
+            "type": "object"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A ticket's key; without it, a new one",
+            "title": "Ticket"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a new ticket: what there is to do",
+            "title": "Title"
+          }
+        },
+        "title": "FlowRunNow",
+        "type": "object"
+      },
       "FlowRunOut": {
         "properties": {
           "brief": {
@@ -8665,6 +8718,271 @@
           "max_loops"
         ],
         "title": "FlowTransitionOut",
+        "type": "object"
+      },
+      "FlowTriggerIn": {
+        "additionalProperties": false,
+        "description": "What starts the flow in the project: a person (manual), a time, or something that\nhappens on GitHub in a connected repo.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the tickets it creates go",
+            "title": "Area"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule: 09:00",
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For github.push; leave out for any branch",
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "weekday",
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule; weekday is Mon to Fri",
+            "title": "Every"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "schedule",
+              "github.push",
+              "github.pr_opened",
+              "github.pr_closed",
+              "github.issue_opened"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For GitHub: owner/repo, connected here",
+            "title": "Repo"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule: whose clock, America/Mexico_City",
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "FlowTriggerIn",
+        "type": "object"
+      },
+      "FlowTriggerOut": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "weekday",
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "schedule",
+              "github.push",
+              "github.pr_opened",
+              "github.pr_closed",
+              "github.issue_opened"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code of why it didn't start the last time; null when it did",
+            "title": "Problem"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo"
+          },
+          "set_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It acts with this person's permissions",
+            "title": "Set By"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "at",
+          "timezone",
+          "repo",
+          "branch",
+          "area",
+          "set_by",
+          "next_run_at",
+          "last_run_at",
+          "problem"
+        ],
+        "title": "FlowTriggerOut",
         "type": "object"
       },
       "FlowVersionDetail": {
@@ -34517,6 +34835,186 @@
           }
         },
         "summary": "Get Flow Prompt",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/run": {
+      "post": {
+        "description": "Start the flow by hand, on a ticket or on a new one. Its first stage waits for its\nagent, who takes it over MCP.",
+        "operationId": "run_flow_now_api_v1_flows__slug__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowRunNow"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Flow Now",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/trigger": {
+      "get": {
+        "description": "What starts the flow in the project: a person, a time or something on GitHub.",
+        "operationId": "get_flow_trigger_api_v1_flows__slug__trigger_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowTriggerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Trigger",
+        "tags": [
+          "flows"
+        ]
+      },
+      "put": {
+        "description": "Say what starts the flow. A project admin does it, and what it starts, it starts with\ntheir permissions: a ticket with the flow running, for its agent to take.",
+        "operationId": "set_flow_trigger_api_v1_flows__slug__trigger_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowTriggerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowTriggerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Flow Trigger",
         "tags": [
           "flows"
         ]

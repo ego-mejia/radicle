@@ -1435,6 +1435,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flows/{slug}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Flow Now
+         * @description Start the flow by hand, on a ticket or on a new one. Its first stage waits for its
+         *     agent, who takes it over MCP.
+         */
+        post: operations["run_flow_now_api_v1_flows__slug__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Trigger
+         * @description What starts the flow in the project: a person, a time or something on GitHub.
+         */
+        get: operations["get_flow_trigger_api_v1_flows__slug__trigger_get"];
+        /**
+         * Set Flow Trigger
+         * @description Say what starts the flow. A project admin does it, and what it starts, it starts with
+         *     their permissions: a ticket with the flow running, for its agent to take.
+         */
+        put: operations["set_flow_trigger_api_v1_flows__slug__trigger_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows/{slug}/versions": {
         parameters: {
             query?: never;
@@ -10631,6 +10677,31 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** FlowRunNow */
+        FlowRunNow: {
+            /**
+             * Area
+             * @description For a new ticket
+             */
+            area?: string | null;
+            /**
+             * Changes
+             * @description By stage key: another agent, skills or instructions
+             */
+            changes?: {
+                [key: string]: components["schemas"]["StageChange"];
+            };
+            /**
+             * Ticket
+             * @description A ticket's key; without it, a new one
+             */
+            ticket?: string | null;
+            /**
+             * Title
+             * @description For a new ticket: what there is to do
+             */
+            title?: string | null;
+        };
         /** FlowRunOut */
         FlowRunOut: {
             /** @description The current stage; null once it ends */
@@ -10852,6 +10923,82 @@ export interface components {
             ref: string;
             /** To Status */
             to_status: string;
+        };
+        /**
+         * FlowTriggerIn
+         * @description What starts the flow in the project: a person (manual), a time, or something that
+         *     happens on GitHub in a connected repo.
+         */
+        FlowTriggerIn: {
+            /**
+             * Area
+             * @description Where the tickets it creates go
+             */
+            area?: string | null;
+            /**
+             * At
+             * @description For schedule: 09:00
+             */
+            at?: string | null;
+            /**
+             * Branch
+             * @description For github.push; leave out for any branch
+             */
+            branch?: string | null;
+            /**
+             * Every
+             * @description For schedule; weekday is Mon to Fri
+             */
+            every?: ("day" | "weekday" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun") | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "schedule" | "github.push" | "github.pr_opened" | "github.pr_closed" | "github.issue_opened";
+            /**
+             * Repo
+             * @description For GitHub: owner/repo, connected here
+             */
+            repo?: string | null;
+            /**
+             * Timezone
+             * @description For schedule: whose clock, America/Mexico_City
+             */
+            timezone?: string | null;
+        };
+        /** FlowTriggerOut */
+        FlowTriggerOut: {
+            /** Area */
+            area: string | null;
+            /** At */
+            at: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Every */
+            every: ("day" | "weekday" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun") | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "manual" | "schedule" | "github.push" | "github.pr_opened" | "github.pr_closed" | "github.issue_opened";
+            /** Last Run At */
+            last_run_at: string | null;
+            /** Next Run At */
+            next_run_at: string | null;
+            /**
+             * Problem
+             * @description Code of why it didn't start the last time; null when it did
+             */
+            problem: string | null;
+            /** Repo */
+            repo: string | null;
+            /**
+             * Set By
+             * @description It acts with this person's permissions
+             */
+            set_by: string | null;
+            /** Timezone */
+            timezone: string | null;
         };
         /** FlowVersionDetail */
         FlowVersionDetail: {
@@ -21737,6 +21884,116 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowPromptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_flow_now_api_v1_flows__slug__run_post: {
+        parameters: {
+            query: {
+                /** @description The project it runs in */
+                project: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowRunNow"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_trigger_api_v1_flows__slug__trigger_get: {
+        parameters: {
+            query: {
+                /** @description The project it runs in */
+                project: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowTriggerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_flow_trigger_api_v1_flows__slug__trigger_put: {
+        parameters: {
+            query: {
+                /** @description The project it runs in */
+                project: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowTriggerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowTriggerOut"];
                 };
             };
             /** @description Validation Error */
