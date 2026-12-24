@@ -191,6 +191,8 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/tickets/{key}/voters": ["/tickets/PA-1/voters"],
     "/api/v1/tickets/{key}/worklogs": ["/tickets/PA-1/worklogs"],
     "/api/v1/tickets/{key}/flow-runs": ["/tickets/PA-1/flow-runs"],
+    # With a ticket you can't see, 404 too: test_flow_prompt.py.
+    "/api/v1/flow-runs/{run_id}": [],
     "/api/v1/flow-approvals": ["/flow-approvals"],
     "/api/v1/attachments/{attachment_id}/content": [],  # 404 check below
     "/api/v1/boards/{board_id}": ["/boards/{main}"],

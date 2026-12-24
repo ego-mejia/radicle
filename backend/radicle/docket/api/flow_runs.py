@@ -2,6 +2,8 @@
 agent reports progress (start, finish, ask a person) and people decide on human gates.
 Radicle never runs an agent (ADR 0052)."""
 
+from uuid import UUID
+
 from fastapi import APIRouter
 
 from radicle.docket.api.schemas.flow_runs import (
@@ -10,6 +12,7 @@ from radicle.docket.api.schemas.flow_runs import (
     DecideStep,
     FinishStep,
     FlowApprovalOut,
+    FlowRunDetail,
     FlowRunOut,
     FlowRunStart,
 )
@@ -30,8 +33,17 @@ async def list_flow_runs(key: str, principal: CurrentPrincipal, db: Db) -> list[
 async def start_flow_run(
     key: str, body: FlowRunStart, principal: CurrentPrincipal, db: Db
 ) -> FlowRunOut:
-    """Run a flow's published version on the ticket; its first stage goes to its agent."""
-    return FlowRunOut.build(await flow_runs.start_run(db, principal.user, key, body.flow))
+    """Run a flow's published version on the ticket; its first stage goes to its agent.
+    `changes` picks another agent or skills in some stages, for this ticket only."""
+    changes = {stage: change.patch() for stage, change in body.changes.items()}
+    return FlowRunOut.build(await flow_runs.start_run(db, principal.user, key, body.flow, changes))
+
+
+@router.get("/flow-runs/{run_id}", response_model=FlowRunDetail)
+async def get_flow_run(run_id: UUID, principal: CurrentPrincipal, db: Db) -> FlowRunDetail:
+    """One run with its steps and the flow it follows, to draw it."""
+    view, title = await flow_runs.get_run(db, principal.user, run_id)
+    return FlowRunDetail.detail(view, title)
 
 
 @router.post(f"{RUN}/start-step", response_model=FlowRunOut)
@@ -70,7 +82,14 @@ async def decide_flow_step(
     key: str, body: DecideStep, principal: CurrentPrincipal, db: Db
 ) -> FlowRunOut:
     """Pass a delivered stage through its gate or send it back."""
-    view = await flow_runs.decide(db, principal.user, key, approve=body.approve, note=body.note)
+    view = await flow_runs.decide(
+        db,
+        principal.user,
+        key,
+        approve=body.approve,
+        note=body.note,
+        in_app=principal.via == "session",
+    )
     return FlowRunOut.build(view)
 
 
@@ -82,4 +101,5 @@ async def cancel_flow_run(key: str, principal: CurrentPrincipal, db: Db) -> Flow
 @router.get("/flow-approvals", response_model=list[FlowApprovalOut])
 async def list_flow_approvals(principal: CurrentPrincipal, db: Db) -> list[FlowApprovalOut]:
     """Flow stages that wait for you, newest first: reviews, approvals and questions."""
-    return [FlowApprovalOut.build(w) for w in await flow_runs.waiting_for(db, principal.user)]
+    waiting = await flow_runs.waiting_for(db, principal.user, in_app=principal.via == "session")
+    return [FlowApprovalOut.build(w) for w in waiting]

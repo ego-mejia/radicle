@@ -1,6 +1,6 @@
 # 0055. Corridas de flujos: qué se guarda y cómo avanzan
 
-Fecha: 2026-12-23 · Estado: aceptada · RAD-114 · sigue a la ADR 0052 (D5) y a RAD-113
+Fecha: 2026-12-23 · Estado: aceptada · RAD-114 · sigue a la ADR 0052 (D5) y a RAD-113 · D2 cambia con la ADR 0072: una persona aprueba en la app lo que entregó su Claude
 
 ## Contexto
 
