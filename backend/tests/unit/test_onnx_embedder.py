@@ -63,6 +63,7 @@ def _spec() -> embedder.ModelSpec:
         repo="example/tiny",
         revision="0" * 40,
         license="MIT",
+        languages=1,
         dims=3,
         max_tokens=8,
         query_prefix="query: ",
