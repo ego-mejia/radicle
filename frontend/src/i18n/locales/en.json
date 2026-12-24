@@ -4041,7 +4041,15 @@
         "day": "Day",
         "week": "Week",
         "month": "Month"
-      }
+      },
+      "save": "Save as a view",
+      "saveAsk": "It goes to Views in Radicle as {{title}}, with {{count}} blocks. It keeps up with your tickets, and you can paste it in a Docs page. Save it?",
+      "saveYes": "Yes, save it",
+      "saved": "Saved in Views. Ask for it any time: show me {{title}}.",
+      "update": "Save changes",
+      "updateAsk": "{{title}} changes for everyone who can open it. Save the changes?",
+      "updated": "{{title}} is up to date in Radicle.",
+      "failed": "Radicle didn't answer. Try again."
     },
     "app": {
       "waiting": "Waiting for the block kit…"
