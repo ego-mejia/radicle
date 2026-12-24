@@ -3,7 +3,7 @@ from typing import Any
 from pydantic import Field
 
 from radicle.docket.api.schemas.tickets import StatusRef, UserRef
-from radicle.docket.db.models import TicketType
+from radicle.docket.db.models import FlowRunStatus, FlowStepStatus, TicketType
 from radicle.platform.api.schemas import Output
 
 
@@ -19,6 +19,18 @@ class LoadOut(Output):
     without_minutes: int = Field(description="Tickets with no minutes with agents yet")
 
 
+class TicketFlowOut(Output):
+    run: str
+    slug: str
+    name: str
+    status: FlowRunStatus
+    step: str | None = Field(description="The step it is at; null once it ended")
+    step_status: FlowStepStatus | None
+    done: int = Field(description="Steps done; going back to one undoes the ones after it")
+    count: int
+    waiting: bool = Field(description="It stopped until a person approves or answers")
+
+
 class WaveTicketOut(Output):
     key: str
     title: str
@@ -31,6 +43,7 @@ class WaveTicketOut(Output):
     moved: bool = Field(description="Someone moved it to this wave; its links did not")
     blocked_by: list[str] = Field(description="Tickets of the milestone that block it")
     early: list[str] = Field(description="Blockers that are not in an earlier wave")
+    flow: TicketFlowOut | None = Field(description="The last run of the flow that solves it")
     version: int = Field(description="Send it when you move the ticket")
 
 
@@ -41,10 +54,17 @@ class WaveOut(Output):
     tickets: list[WaveTicketOut]
 
 
+class WaveLinkOut(Output):
+    id: str = Field(description="Its link: delete it to take the dependency away")
+    source: str = Field(description="The ticket that blocks")
+    target: str = Field(description="The ticket that waits")
+
+
 class MilestoneWavesOut(Output):
     project: str
     milestone: str
     current: int | None = Field(description="The first wave with work left; null when done")
     total: LoadOut
     waves: list[WaveOut]
+    links: list[WaveLinkOut] = Field(description="Which ticket blocks which, inside the milestone")
     blocks: list[dict[str, Any]] = Field(description="The same, as blocks of the UI kit")
