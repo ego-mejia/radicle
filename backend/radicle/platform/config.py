@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # Working days for burndowns, e.g. "mon,tue,wed,thu,fri".
     workdays: str = "mon,tue,wed,thu,fri"
     audit_retention_days: int = 730
+    # Where NVIDIA's SkillSpector is, to review skills pasted from GitHub (ADR 0081). Empty looks
+    # for it on this computer.
+    skillspector: str = ""
     # None means auto: Secure cookies when base_url is https.
     cookie_secure: bool | None = None
     session_days: int = 14
