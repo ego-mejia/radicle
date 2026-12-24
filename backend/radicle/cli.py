@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> None:
     folio = commands.add_parser("folio", help="Docs maintenance")
     folio_commands = folio.add_subparsers(dest="folio_command", required=True)
     folio_commands.add_parser(
-        "reembed", help="Embed search chunks that have no vector yet (after setting a provider)"
+        "reembed", help="Embed search chunks without a vector from the current search model"
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=get_settings().log_level.upper())

@@ -1,5 +1,5 @@
 """The RAG index (Folio 1.6): the chunks of each node's published version, with flat
-metadata for filters and an embedding when an AI provider is configured.
+metadata for filters and an embedding when a search model or an AI provider is set.
 
 `folio_reindex_node` is idempotent: it deletes the node's chunks and writes them again from
 what is published now, so the index always mirrors the last published, live version.
@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import delete, exists, select, text
+from sqlalchemy import delete, exists, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import (
@@ -25,13 +25,14 @@ from radicle.folio.db.models import (
     RestrictionMode,
 )
 from radicle.folio.db.whiteboards import FolioWhiteboard
-from radicle.folio.services import chunking
+from radicle.folio.services import chunking, vectors
 from radicle.platform.db.models import User, utcnow
-from radicle.platform.services import ai, queue
+from radicle.platform.services import ai, embeddings, queue
 
 log = logging.getLogger("radicle.folio.rag")
 
 REINDEX_JOB = "folio_reindex_node"
+REEMBED_JOB = "folio_reembed"
 BATCH = 64
 
 
@@ -70,22 +71,6 @@ async def _restricted(db: AsyncSession, chain: list[FolioNode]) -> bool:
         )
     )
     return bool(found)
-
-
-async def _embeddings(texts: list[str], db: AsyncSession) -> list[list[float]] | None:
-    """Vectors for the texts, or None without a provider or when it fails (search then
-    falls back to full text; `radicle folio reembed` fills them in later)."""
-    cfg = await ai.load(db)
-    if not cfg.enabled or not cfg.embedding_model:
-        return None
-    vectors: list[list[float]] = []
-    try:
-        for start in range(0, len(texts), BATCH):
-            vectors += await ai.embed_many(cfg, texts[start : start + BATCH])
-    except ai.AiUnavailable as exc:
-        log.warning("Folio embeddings skipped: %s", exc.detail)
-        return None
-    return vectors
 
 
 async def ensure_index(db: AsyncSession, dims: int) -> None:
@@ -161,6 +146,7 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
         "audiences": meta.get("audiences", []),
         "language": meta.get("language"),
         "owner": meta.get("owner"),
+        "project": meta.get("docket_project"),
         "author": author.handle if author else None,
         "version": source.number,
         "published_at": node.published_at.isoformat() if node.published_at else None,
@@ -171,10 +157,10 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
     }
     chunks = chunking.chunk(source.content_json)
     inputs = [chunking.embedding_input(source.title, base["description"], c) for c in chunks]
-    vectors = await _embeddings(inputs, db) if chunks else None
+    found = await vectors.passages(db, inputs) if chunks else None
     url = f"/folio/p/{node.id}-{node.slug}"
     for i, c in enumerate(chunks):
-        vector = vectors[i] if vectors else None
+        vector = found.vectors[i] if found else None
         db.add(
             FolioChunk(
                 node_id=node.id,
@@ -191,12 +177,13 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
                 },
                 embedding=vector,
                 embedding_dims=len(vector) if vector else None,
+                embedding_model=found.model if found else None,
                 embedded_at=utcnow() if vector else None,
             )
         )
     await db.flush()
-    if vectors:
-        await ensure_index(db, len(vectors[0]))
+    if found and found.vectors:
+        await ensure_index(db, len(found.vectors[0]))
     return len(chunks)
 
 
@@ -205,12 +192,15 @@ async def reindex_node(db: AsyncSession, node_id: str, **_: Any) -> None:
     await index_node(db, uuid.UUID(node_id))
 
 
-async def reembed_missing(db: AsyncSession) -> int:
-    """Embed the chunks that don't have a vector of the current model's dimension yet."""
-    cfg = await ai.load(db)
-    if not cfg.enabled or not cfg.embedding_model:
+async def reembed_missing(db: AsyncSession, *, commit: bool = False) -> int:
+    """Embed the chunks without a vector from the current model: new ones, and all of them
+    after the admin switches models. Rows are updated by id, so a node reindexed meanwhile
+    is simply skipped. With `commit`, each batch is committed as it is done."""
+    model = await vectors.current(db)
+    if model is None:
         return 0
-    rows = list(await db.scalars(select(FolioChunk).where(FolioChunk.embedding.is_(None))))
+    stale = or_(FolioChunk.embedding.is_(None), FolioChunk.embedding_model.is_distinct_from(model))
+    rows = list(await db.scalars(select(FolioChunk).where(stale).order_by(FolioChunk.id)))
     done = 0
     for start in range(0, len(rows), BATCH):
         batch = rows[start : start + BATCH]
@@ -221,10 +211,44 @@ async def reembed_missing(db: AsyncSession) -> int:
             inputs.append(
                 chunking.embedding_input(meta.get("title", ""), meta.get("description", ""), piece)
             )
-        vectors = await ai.embed_many(cfg, inputs)
-        for c, vector in zip(batch, vectors, strict=True):
-            c.embedding, c.embedding_dims, c.embedded_at = vector, len(vector), utcnow()
+        found = await vectors.passages(db, inputs)
+        if found is None or found.model != model:
+            break
+        for c, vector in zip(batch, found.vectors, strict=True):
+            await db.execute(
+                update(FolioChunk)
+                .where(FolioChunk.id == c.id)
+                .execution_options(synchronize_session=False)
+                .values(
+                    embedding=vector,
+                    embedding_dims=len(vector),
+                    embedding_model=model,
+                    embedded_at=utcnow(),
+                )
+            )
             done += 1
-        await db.flush()
-        await ensure_index(db, len(vectors[0]))
+        await ensure_index(db, len(found.vectors[0]))
+        if commit:
+            await db.commit()
     return done
+
+
+@queue.handler(REEMBED_JOB)
+async def reembed(db: AsyncSession, **_: Any) -> None:
+    await reembed_missing(db, commit=True)
+
+
+async def _model_switched(db: AsyncSession, model_id: str | None) -> None:
+    """Docs re-embed with the new search model, in the worker."""
+    await queue.enqueue(db, REEMBED_JOB, queueing_lock="folio-reembed")
+
+
+async def _coverage(db: AsyncSession, model_id: str) -> tuple[int, int]:
+    """Docs chunks this model has embedded, out of all of them."""
+    made = func.count().filter(FolioChunk.embedding_model == model_id)
+    row = (await db.execute(select(made, func.count()).select_from(FolioChunk))).one()
+    return int(row[0]), int(row[1])
+
+
+embeddings.on_switch.append(_model_switched)
+embeddings.coverage.append(_coverage)

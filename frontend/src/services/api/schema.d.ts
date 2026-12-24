@@ -3205,7 +3205,7 @@ export interface paths {
         /**
          * Search
          * @description Pages you can see, one result per page at its best section. Hybrid fuses text and
-         *     semantic search; without an AI provider it is text only.
+         *     semantic search; without a search model or an AI provider it is text only.
          */
         get: operations["search_api_v1_folio_search_get"];
         put?: never;
@@ -20827,6 +20827,8 @@ export interface operations {
                 label?: string | null;
                 author?: string | null;
                 owner?: string | null;
+                /** @description A Docket project key, e.g. PA */
+                project?: string | null;
                 audience?: string | null;
                 language?: string | null;
                 from?: string | null;
