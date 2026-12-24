@@ -27,6 +27,7 @@ Los documentos de Folio se guardan como JSON de TipTap (`backend/radicle/folio/s
 | Whiteboard | `::whiteboard{id=<uuid>}`: el whiteboard tal como está, solo para ver. Quien no puede verlo ve que no tiene acceso |
 | Avance de tickets | `::progress{title="Avance"}` (o `::progress{}`): en un build spec, el estado en vivo de los tickets de sus entregables |
 | Olas de un milestone | `::waves{project=PA milestone="V1"}`: sus tickets en olas, en vivo; con `view=load`, la carga de cada uno. Cada quien ve solo los tickets que Docket le muestra (ADR 0061) |
+| Vista guardada | `::view{id=<uuid> range=month title="Mi avance"}`: una vista que armó tu Claude y guardaste (ADR 0075), con los datos de quien lee. Sin `range`, el que tiene la vista. Quien no puede verla ve que no tiene acceso |
 | Tabla de tickets | `::tickets{rql="project = PA AND status != Done" title="Pendientes" limit=25}`: tickets de Docket por RQL; cada quien ve solo los que Docket le muestra |
 | Vista de una database | `::database{id=<uuid> view=board}`: las filas de esa vista; sin `view`, la primera. Quien no puede ver la database ve que no tiene acceso |
 

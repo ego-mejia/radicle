@@ -16,6 +16,7 @@ LIVE = {
     "ticketTable",
     "ticketProgress",
     "milestoneWaves",
+    "customView",
     "databaseView",
     "whiteboard",
     "calendar",

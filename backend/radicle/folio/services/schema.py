@@ -306,6 +306,15 @@ NODES: dict[str, NodeSpec] = {
             "view": Attr((str, type(None)), choices=("waves", "load", None)),
         },
     ),
+    # A saved view (RAD-178), with the data of each reader; the title is for search and exports.
+    "customView": NodeSpec(
+        BLOCK,
+        attrs={
+            "customView": Attr(str, required=True, max_length=40),
+            "range": Attr((str, type(None)), choices=("week", "month", None)),
+            "title": Attr((str, type(None)), max_length=200),
+        },
+    ),
     # A database's view inside a page (Folio 3.6); the reader without access to the
     # database sees a placeholder, not its rows.
     "databaseView": NodeSpec(

@@ -59,6 +59,7 @@ const NODE_ATTRS: Record<string, string[]> = {
   ticketTable: ['rql', 'title', 'limit'],
   ticketProgress: ['title'],
   milestoneWaves: ['project', 'milestone', 'view'],
+  customView: ['customView', 'range', 'title'],
   text: [],
   hardBreak: [],
   mention: ['handle'],
@@ -116,6 +117,8 @@ export function incomplete(node: JSONContent): string | null {
       return blank(a.rql) ? 'rql' : null;
     case 'milestoneWaves':
       return blank(a.project) || blank(a.milestone) ? 'milestone' : null;
+    case 'customView':
+      return blank(a.customView) ? 'view' : null;
     default:
       return null;
   }
