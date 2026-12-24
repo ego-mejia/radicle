@@ -10,7 +10,7 @@ Tu Radicle junto a tus agentes: proyectos, tickets, olas, ramas y aprobaciones e
 
 - **Pizarrón.** Un botón lo arma con lo que está en curso: las olas del milestone, el ticket que más desbloquea, las ramas, la carga y tus proyectos. Guarda también cualquier otra vista, cámbiales el nombre, fíjalas y ponlas en orden. El Pizarrón también se abre como pestaña en el centro: arrastra cada vista a donde la quieras, o ábrela en grande.
 - **Tickets.** Encuéntralos por texto, proyecto o estado, y lee a quién esperan y qué destraban. **Copiar para el chat** copia "Trabaja en PA-9 de Radicle", listo para pegarlo a tu agente.
-- **Olas.** Qué corre al mismo tiempo en un milestone, qué espera y cuánto toma con agentes.
+- **Olas.** Qué corre al mismo tiempo en un milestone, qué espera y cuánto toma con agentes. Antes de Radicle 0.2.0, un tag como `ola-3` pone el ticket en esa ola; desde la 0.2.0 lo mueves en el milestone.
 - **Ramas.** Qué está integrado, qué está listo y qué se está escribiendo en el proyecto que tienes en pantalla, por ticket. Sale de git en tu computadora, así que no pide cuenta de GitHub.
 - **Por aprobar.** Di que sí o que no a prompts, skills y etapas de flujos. La barra de estado dice cuántos te esperan.
 

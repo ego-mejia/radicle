@@ -3,16 +3,26 @@ import { call, type Connection } from './client';
 import { everything, statusOf, type DetailOut } from './tickets';
 
 /** The waves of a milestone in a Radicle older than 0.2.0, which does not tell them. They follow
- * the same rules (ADR 0061), from what that Radicle does have: which ticket blocks which. */
+ * the same rules (ADR 0061), from what that Radicle does have: which ticket blocks which, and a
+ * tag like `wave-3` or `ola-3` where someone planned the wave by hand. */
 
 const AT_ONCE = 8;
 
 type Placed = WaveTicket & { wave: number };
 
-/** One wave after the last ticket of the milestone it waits for. Links that go around in a
- * circle are cut where they close. */
-export function place(waiting: Map<string, string[]>): Map<string, number> {
-  const waves = new Map<string, number>();
+/** The wave someone gave it with a tag. */
+export function plannedWave(tags: string[]): number | null {
+  const [found] = tags.flatMap((tag) => /^(?:wave|ola)-([1-9]\d?)$/i.exec(tag)?.[1] ?? []);
+  return found ? Number(found) : null;
+}
+
+/** The wave it was put in; the rest go one wave after the last ticket of the milestone they wait
+ * for. Links that go around in a circle are cut where they close. */
+export function place(
+  waiting: Map<string, string[]>,
+  planned: Map<string, number> = new Map(),
+): Map<string, number> {
+  const waves = new Map(planned);
   const waveOf = (key: string, path: string[]): number => {
     const known = waves.get(key);
     if (known) return known;
@@ -72,6 +82,12 @@ async function details(connection: Connection, keys: string[]): Promise<DetailOu
   return out;
 }
 
+/** The furthest wave with something under way; if nobody works on any, the first with work left. */
+function currentWave(groups: { number: number; load: Load; tickets: WaveTicket[] }[]) {
+  const started = groups.filter((g) => g.tickets.some((t) => t.status.category === 'in_progress'));
+  return started.at(-1) ?? groups.find(({ load }) => load.done < load.tickets);
+}
+
 const numberOf = (key: string) => Number(key.split('-').at(-1));
 
 export async function wavesFromTickets(
@@ -96,7 +112,11 @@ export async function wavesFromTickets(
       ),
     ]),
   );
-  const waves = place(waiting);
+  const planned = tickets.flatMap(({ key, tags }): [string, number][] => {
+    const wave = plannedWave(tags ?? []);
+    return wave ? [[key, wave]] : [];
+  });
+  const waves = place(waiting, new Map(planned));
   const placed = tickets.map((t): Placed => {
     const [minutes, minutesMax] = minutesIn(t.description_md) ?? [null, null];
     return {
@@ -116,7 +136,7 @@ export async function wavesFromTickets(
     const mine = placed.filter((t) => t.wave === number).map(({ wave: _, ...ticket }) => ticket);
     return { number, load: loadOf(mine), tickets: mine };
   });
-  const current = groups.find(({ load }) => load.done < load.tickets)?.number;
+  const current = currentWave(groups)?.number;
   return {
     project,
     milestone,
