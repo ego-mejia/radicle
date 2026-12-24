@@ -1264,6 +1264,26 @@ export interface paths {
         patch: operations["patch_filter_api_v1_filters__filter_id__patch"];
         trace?: never;
     };
+    "/api/v1/flow-approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flow Approvals
+         * @description Flow stages that wait for you, newest first: reviews, approvals and questions.
+         */
+        get: operations["list_flow_approvals_api_v1_flow_approvals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows": {
         parameters: {
             query?: never;
@@ -5921,6 +5941,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/flow-run/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer Human
+         * @description A person answers the agent's question and the stage goes on.
+         */
+        post: operations["answer_human_api_v1_tickets__key__flow_run_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Human
+         * @description The agent asks a person; the stage waits in To approve for the answer.
+         */
+        post: operations["ask_human_api_v1_tickets__key__flow_run_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Flow Run */
+        post: operations["cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Flow Step
+         * @description Pass a delivered stage through its gate or send it back.
+         */
+        post: operations["decide_flow_step_api_v1_tickets__key__flow_run_decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/finish-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Flow Step
+         * @description Deliver the current stage; its gate decides whether the next one opens now.
+         */
+        post: operations["finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-run/start-step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Flow Step
+         * @description The agent starts the current stage. Agents take their own or unassigned stages.
+         */
+        post: operations["start_flow_step_api_v1_tickets__key__flow_run_start_step_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/flow-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flow Runs
+         * @description The ticket's flow runs with their steps, newest first.
+         */
+        get: operations["list_flow_runs_api_v1_tickets__key__flow_runs_get"];
+        put?: never;
+        /**
+         * Start Flow Run
+         * @description Run a flow's published version on the ticket; its first stage goes to its agent.
+         */
+        post: operations["start_flow_run_api_v1_tickets__key__flow_runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/history": {
         parameters: {
             query?: never;
@@ -6724,6 +6885,11 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** AnswerHuman */
+        AnswerHuman: {
+            /** Answer */
+            answer: string;
+        };
         /** AppendIn */
         AppendIn: {
             /**
@@ -6822,6 +6988,11 @@ export interface components {
             name?: string | null;
             /** Position */
             position?: number | null;
+        };
+        /** AskHuman */
+        AskHuman: {
+            /** Question */
+            question: string;
         };
         /** AssetOut */
         AssetOut: {
@@ -8545,6 +8716,19 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** DecideStep */
+        DecideStep: {
+            /**
+             * Approve
+             * @description True passes the gate; false sends the stage back
+             */
+            approve: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+        };
         /** DecisionIn */
         DecisionIn: {
             /**
@@ -9187,6 +9371,40 @@ export interface components {
          * @enum {string}
          */
         FilterVisibility: "private" | "project" | "instance";
+        /** FinishStep */
+        FinishStep: {
+            /**
+             * Outcome
+             * @description The way out: its condition (when) or port. Needed when the stage has several ways out without a default
+             */
+            outcome?: string | null;
+            /**
+             * Summary
+             * @description What was delivered
+             * @default
+             */
+            summary?: string;
+        };
+        /**
+         * FlowApprovalOut
+         * @description A step that waits for the caller: a review, an approval or an answer.
+         */
+        FlowApprovalOut: {
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /**
+             * Question
+             * @description The open question, when it waits for an answer
+             */
+            question: string | null;
+            step: components["schemas"]["FlowStepOut"];
+            /** Ticket */
+            ticket: string;
+            /** Title */
+            title: string;
+        };
         /** FlowCreate */
         FlowCreate: {
             /**
@@ -9332,6 +9550,87 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
+        /** FlowQuestionOut */
+        FlowQuestionOut: {
+            /** Answer */
+            answer: string | null;
+            /** Answered At */
+            answered_at: string | null;
+            /** Answered By */
+            answered_by: string | null;
+            /** Asked At */
+            asked_at: string;
+            /** Question */
+            question: string;
+        };
+        /** FlowRunOut */
+        FlowRunOut: {
+            /** @description The current stage; null once it ends */
+            brief: components["schemas"]["FlowStageBrief"] | null;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Outcomes
+             * @description What finish_step accepts as outcome now
+             */
+            outcomes: string[];
+            /**
+             * Stage
+             * @description The current stage's key; null once the run ends
+             */
+            stage: string | null;
+            /** Started By */
+            started_by: string | null;
+            status: components["schemas"]["FlowRunStatus"];
+            /** Steps */
+            steps: components["schemas"]["FlowStepOut"][];
+            /** Ticket */
+            ticket: string;
+            /** Version */
+            version: number;
+        };
+        /** FlowRunStart */
+        FlowRunStart: {
+            /**
+             * Flow
+             * @description Slug of a flow with a published version, e.g. ship-a-feature
+             */
+            flow: string;
+        };
+        /**
+         * FlowRunStatus
+         * @enum {string}
+         */
+        FlowRunStatus: "active" | "done" | "cancelled";
+        /**
+         * FlowStageBrief
+         * @description What the current stage asks for, from the run's flow version.
+         */
+        FlowStageBrief: {
+            /** Agent */
+            agent: string | null;
+            /** Deliverable */
+            deliverable: string;
+            gate: components["schemas"]["Gate"];
+            /** Instructions */
+            instructions: string;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Role */
+            role: string | null;
+            /** Skills */
+            skills: string[];
+        };
         /** FlowStatusOut */
         FlowStatusOut: {
             category: components["schemas"]["StatusCategory"];
@@ -9348,6 +9647,47 @@ export interface components {
              */
             stage: string | null;
         };
+        /** FlowStepOut */
+        FlowStepOut: {
+            /** Assignee */
+            assignee: string | null;
+            /** Created At */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decision Note */
+            decision_note: string;
+            /** Finished At */
+            finished_at: string | null;
+            gate: components["schemas"]["Gate"];
+            /**
+             * Notice
+             * @description Why nobody is assigned, if so
+             */
+            notice: string;
+            /** Number */
+            number: number;
+            /** Outcome */
+            outcome: string | null;
+            /** Questions */
+            questions: components["schemas"]["FlowQuestionOut"][];
+            /** Stage */
+            stage: string;
+            /** Stage Name */
+            stage_name: string;
+            /** Started At */
+            started_at: string | null;
+            status: components["schemas"]["FlowStepStatus"];
+            /** Summary */
+            summary: string;
+        };
+        /**
+         * FlowStepStatus
+         * @enum {string}
+         */
+        FlowStepStatus: "ready" | "running" | "asking" | "review" | "approval" | "done" | "returned" | "cancelled";
         /** FlowTransitionOut */
         FlowTransitionOut: {
             /** Allowed Resolutions */
@@ -18303,6 +18643,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_flow_approvals_api_v1_flow_approvals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowApprovalOut"][];
                 };
             };
         };
@@ -28020,6 +28380,274 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_human_api_v1_tickets__key__flow_run_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerHuman"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_human_api_v1_tickets__key__flow_run_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskHuman"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_flow_step_api_v1_tickets__key__flow_run_decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishStep"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_flow_step_api_v1_tickets__key__flow_run_start_step_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_flow_runs_api_v1_tickets__key__flow_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_flow_run_api_v1_tickets__key__flow_runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowRunStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunOut"];
                 };
             };
             /** @description Validation Error */

@@ -621,6 +621,22 @@
         "title": "AiTestOut",
         "type": "object"
       },
+      "AnswerHuman": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer"
+        ],
+        "title": "AnswerHuman",
+        "type": "object"
+      },
       "AppendIn": {
         "additionalProperties": false,
         "properties": {
@@ -936,6 +952,22 @@
           }
         },
         "title": "AreaPatch",
+        "type": "object"
+      },
+      "AskHuman": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AskHuman",
         "type": "object"
       },
       "AssetOut": {
@@ -5384,6 +5416,27 @@
         "title": "DbRowsOut",
         "type": "object"
       },
+      "DecideStep": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "description": "True passes the gate; false sends the stage back",
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "DecideStep",
+        "type": "object"
+      },
       "DecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -7106,6 +7159,79 @@
         "title": "FilterVisibility",
         "type": "string"
       },
+      "FinishStep": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The way out: its condition (when) or port. Needed when the stage has several ways out without a default",
+            "title": "Outcome"
+          },
+          "summary": {
+            "default": "",
+            "description": "What was delivered",
+            "maxLength": 4000,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "title": "FinishStep",
+        "type": "object"
+      },
+      "FlowApprovalOut": {
+        "description": "A step that waits for the caller: a review, an approval or an answer.",
+        "properties": {
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The open question, when it waits for an answer",
+            "title": "Question"
+          },
+          "step": {
+            "$ref": "#/components/schemas/FlowStepOut"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket",
+          "title",
+          "flow",
+          "flow_name",
+          "step",
+          "question"
+        ],
+        "title": "FlowApprovalOut",
+        "type": "object"
+      },
       "FlowCreate": {
         "additionalProperties": false,
         "properties": {
@@ -7458,6 +7584,257 @@
         "title": "FlowOut",
         "type": "object"
       },
+      "FlowQuestionOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          },
+          "asked_at": {
+            "title": "Asked At",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "asked_at",
+          "answer",
+          "answered_by",
+          "answered_at"
+        ],
+        "title": "FlowQuestionOut",
+        "type": "object"
+      },
+      "FlowRunOut": {
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStageBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage; null once it ends"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outcomes": {
+            "description": "What finish_step accepts as outcome now",
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "flow",
+          "flow_name",
+          "version",
+          "status",
+          "stage",
+          "outcomes",
+          "brief",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "steps"
+        ],
+        "title": "FlowRunOut",
+        "type": "object"
+      },
+      "FlowRunStart": {
+        "additionalProperties": false,
+        "properties": {
+          "flow": {
+            "description": "Slug of a flow with a published version, e.g. ship-a-feature",
+            "title": "Flow",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flow"
+        ],
+        "title": "FlowRunStart",
+        "type": "object"
+      },
+      "FlowRunStatus": {
+        "enum": [
+          "active",
+          "done",
+          "cancelled"
+        ],
+        "title": "FlowRunStatus",
+        "type": "string"
+      },
+      "FlowStageBrief": {
+        "description": "What the current stage asks for, from the run's flow version.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent"
+          },
+          "deliverable": {
+            "title": "Deliverable",
+            "type": "string"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "role",
+          "agent",
+          "gate",
+          "deliverable",
+          "instructions",
+          "skills"
+        ],
+        "title": "FlowStageBrief",
+        "type": "object"
+      },
       "FlowStatusOut": {
         "properties": {
           "category": {
@@ -7508,6 +7885,152 @@
         ],
         "title": "FlowStatusOut",
         "type": "object"
+      },
+      "FlowStepOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "decision_note": {
+            "title": "Decision Note",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Gate"
+          },
+          "notice": {
+            "description": "Why nobody is assigned, if so",
+            "title": "Notice",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/FlowQuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "stage_name": {
+            "title": "Stage Name",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowStepStatus"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "stage",
+          "stage_name",
+          "gate",
+          "status",
+          "assignee",
+          "notice",
+          "outcome",
+          "summary",
+          "questions",
+          "decided_by",
+          "decision_note",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "decided_at"
+        ],
+        "title": "FlowStepOut",
+        "type": "object"
+      },
+      "FlowStepStatus": {
+        "enum": [
+          "ready",
+          "running",
+          "asking",
+          "review",
+          "approval",
+          "done",
+          "returned",
+          "cancelled"
+        ],
+        "title": "FlowStepStatus",
+        "type": "string"
       },
       "FlowTransitionOut": {
         "properties": {
@@ -28487,6 +29010,32 @@
         ]
       }
     },
+    "/api/v1/flow-approvals": {
+      "get": {
+        "description": "Flow stages that wait for you, newest first: reviews, approvals and questions.",
+        "operationId": "list_flow_approvals_api_v1_flow_approvals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlowApprovalOut"
+                  },
+                  "title": "Response List Flow Approvals Api V1 Flow Approvals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Flow Approvals",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
     "/api/v1/flows": {
       "get": {
         "description": "The project's flows and the templates it has not overridden, by name.",
@@ -43810,6 +44359,401 @@
         "summary": "Create Comment",
         "tags": [
           "links and comments"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/answer": {
+      "post": {
+        "description": "A person answers the agent's question and the stage goes on.",
+        "operationId": "answer_human_api_v1_tickets__key__flow_run_answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerHuman"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Human",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/ask": {
+      "post": {
+        "description": "The agent asks a person; the stage waits in To approve for the answer.",
+        "operationId": "ask_human_api_v1_tickets__key__flow_run_ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskHuman"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ask Human",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/cancel": {
+      "post": {
+        "operationId": "cancel_flow_run_api_v1_tickets__key__flow_run_cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Flow Run",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/decide": {
+      "post": {
+        "description": "Pass a delivered stage through its gate or send it back.",
+        "operationId": "decide_flow_step_api_v1_tickets__key__flow_run_decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/finish-step": {
+      "post": {
+        "description": "Deliver the current stage; its gate decides whether the next one opens now.",
+        "operationId": "finish_flow_step_api_v1_tickets__key__flow_run_finish_step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Finish Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-run/start-step": {
+      "post": {
+        "description": "The agent starts the current stage. Agents take their own or unassigned stages.",
+        "operationId": "start_flow_step_api_v1_tickets__key__flow_run_start_step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Flow Step",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/flow-runs": {
+      "get": {
+        "description": "The ticket's flow runs with their steps, newest first.",
+        "operationId": "list_flow_runs_api_v1_tickets__key__flow_runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlowRunOut"
+                  },
+                  "title": "Response List Flow Runs Api V1 Tickets  Key  Flow Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Flow Runs",
+        "tags": [
+          "flow runs"
+        ]
+      },
+      "post": {
+        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.",
+        "operationId": "start_flow_run_api_v1_tickets__key__flow_runs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowRunStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Flow Run",
+        "tags": [
+          "flow runs"
         ]
       }
     },
