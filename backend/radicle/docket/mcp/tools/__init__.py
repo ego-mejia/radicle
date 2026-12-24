@@ -8,6 +8,7 @@ from radicle.docket.mcp.tools import (
     bundles,
     context,
     core,
+    custom_tours,
     custom_views,
     estimates,
     files,
@@ -54,6 +55,7 @@ def register(server: MCPServer) -> None:
         github,
         notebook,
         views,
+        custom_tours,
         custom_views,
     ):
         module.register(server)

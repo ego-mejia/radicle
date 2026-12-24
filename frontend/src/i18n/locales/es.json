@@ -789,7 +789,8 @@
         "flows": "Flujos",
         "github": "GitHub",
         "notebook": "Libreta",
-        "views": "Vistas en el chat"
+        "views": "Vistas en el chat",
+        "help": "Recorridos de Ayuda"
       }
     },
     "kinds": {
