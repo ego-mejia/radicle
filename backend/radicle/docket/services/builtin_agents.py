@@ -6,21 +6,45 @@ folder. Radicle never runs them: the owner's Claude or Codex works as them over 
 """
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select, text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from radicle import __version__
+from radicle.docket.db.models import (
+    AgentProfile,
+    AgentTask,
+    PromptEvalCase,
+    PromptStatus,
+    PromptVersion,
+    Skill,
+    SkillAssignment,
+    SkillStatus,
+    SkillVersion,
+    User,
+    UserKind,
+    utcnow,
+)
 from radicle.docket.services import agents, prompts, skills
 from radicle.docket.services.prompt_evals import MAX_CASES
 from radicle.platform import mcp_tools
+from radicle.platform.db.session import get_sessionmaker
 from radicle.platform.errors import ProblemError
 from radicle.platform.services.validation import normalize_display_name, normalize_handle
+
+log = logging.getLogger(__name__)
 
 CATALOG_DIR = Path(__file__).resolve().parent.parent / "builtin_agents"
 FORMAT, FORMAT_VERSION = "radicle-agent", 1
 _KEY = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 _FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
+# Two app processes starting at once add each agent only once.
+_LOCK_KEY = 0x5AD1A6E
 
 # Besides every tool that only reads: commenting, and the tools whose result waits for a
 # person in To approve (ADR 0056, D5). A new kind of proposal adds its tool here.
@@ -227,3 +251,117 @@ def load_catalog(root: Path = CATALOG_DIR) -> list[AgentDefinition]:
     if dupes := sorted({h for h in handles if handles.count(h) > 1}):
         raise CatalogError(f"Two built-in agents share the handle {', '.join(dupes)}")
     return catalog
+
+
+@dataclass(frozen=True)
+class SyncReport:
+    added: list[str]
+    skipped: list[str]  # their handle already belongs to someone
+
+
+def _note() -> str:
+    return f"Comes with Radicle {__version__}"
+
+
+async def _skill_for(db: AsyncSession, s: BuiltinSkill) -> Skill:
+    """The instance's skill with this slug, or a new one, approved. Agents may share one."""
+    skill = await db.scalar(select(Skill).where(Skill.slug == s.slug))
+    if skill is not None:
+        return skill
+    skill = Skill(slug=s.slug, name=s.name, description=s.description, when_to_use=s.when_to_use)
+    db.add(skill)
+    await db.flush()
+    db.add(
+        SkillVersion(
+            skill_id=skill.id,
+            number=1,
+            files=list(s.files),
+            note=_note(),
+            status=SkillStatus.approved,
+            decided_at=utcnow(),
+        )
+    )
+    return skill
+
+
+async def _install(db: AsyncSession, d: AgentDefinition) -> None:
+    """The agent, off, with its first prompt and skills approved: they ship reviewed (D6)."""
+    user = User(
+        handle=d.handle,
+        display_name=d.display_name,
+        kind=UserKind.agent,
+        is_active=False,
+        mcp_tools=list(d.mcp_tools),
+    )
+    db.add(user)
+    await db.flush()
+    db.add(
+        AgentProfile(
+            user_id=user.id,
+            builtin=d.key,
+            department=d.department,
+            role=d.role,
+            color=d.color,
+            sprout=d.sprout,
+        )
+    )
+    db.add(
+        PromptVersion(
+            agent_id=user.id,
+            number=1,
+            body=d.prompt,
+            note=_note(),
+            status=PromptStatus.approved,
+            decided_at=utcnow(),
+        )
+    )
+    for position, t in enumerate(d.tasks):
+        db.add(
+            AgentTask(
+                agent_id=user.id,
+                trigger=t.trigger,
+                action=t.action,
+                enabled=t.enabled,
+                position=position,
+            )
+        )
+    for c in d.eval_cases:
+        db.add(PromptEvalCase(agent_id=user.id, name=c.name, input=c.input, expected=c.expected))
+    for s in d.skills:
+        skill = await _skill_for(db, s)
+        db.add(SkillAssignment(skill_id=skill.id, agent_id=user.id))
+    await db.flush()
+
+
+async def sync(db: AsyncSession, catalog: list[AgentDefinition]) -> SyncReport:
+    """Add the catalog's agents this instance lacks, turned off (ADR 0056, D3)."""
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _LOCK_KEY})
+    have = set(
+        await db.scalars(select(AgentProfile.builtin).where(AgentProfile.builtin.is_not(None)))
+    )
+    added: list[str] = []
+    skipped: list[str] = []
+    for d in catalog:
+        if d.key in have:
+            continue
+        if await db.scalar(select(User.id).where(User.handle == d.handle)):
+            log.warning("Built-in agent %s not added: @%s is someone else's", d.key, d.handle)
+            skipped.append(d.key)
+            continue
+        await _install(db, d)
+        added.append(d.key)
+    return SyncReport(added, skipped)
+
+
+async def sync_on_startup() -> None:
+    """At every start. A failure never stops the app: it is logged and the next start retries."""
+    try:
+        catalog = load_catalog()
+        async with get_sessionmaker()() as db:
+            report = await sync(db, catalog)
+            await db.commit()
+    except Exception:
+        log.exception("Could not add the agents that come with Radicle; the next start retries")
+        return
+    if report.added:
+        log.info("Added the agents that come with Radicle, off: %s", ", ".join(report.added))

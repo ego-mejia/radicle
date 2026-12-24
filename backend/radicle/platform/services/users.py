@@ -50,8 +50,9 @@ def check_mcp_tools(names: list[str] | None) -> list[str] | None:
 
 
 async def needs_setup(db: AsyncSession) -> bool:
+    """True until the first person exists. Agents can come first: some ship with Radicle."""
     count = await db.scalar(
-        select(func.count()).select_from(User).where(User.kind != UserKind.system)
+        select(func.count()).select_from(User).where(User.kind == UserKind.human)
     )
     return count == 0
 
@@ -100,7 +101,7 @@ async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> 
             code="no_owner",
         )
     user = User(
-        handle=normalize_handle(handle),
+        handle=await _free_handle(db, normalize_handle(handle)),
         display_name=normalize_display_name(display_name),
         email=None,
         kind=UserKind.human,
@@ -108,6 +109,15 @@ async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> 
         is_instance_admin=True,
     )
     return await _insert(db, user), True
+
+
+async def _free_handle(db: AsyncSession, handle: str) -> str:
+    """The handle, or the first free one with a number, e.g. when an agent already has it."""
+    candidate, n = handle, 1
+    while await db.scalar(select(User.id).where(User.handle == candidate)):
+        n += 1
+        candidate = f"{handle[: 31 - len(str(n))]}-{n}"
+    return candidate
 
 
 async def create_human(
