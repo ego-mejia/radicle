@@ -1,8 +1,9 @@
 import { CalendarDays, CircleSlash, Clock, ListChecks, ListTree } from 'lucide-react';
-import { forwardRef } from 'react';
+import { forwardRef, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PriorityIcon } from '../../../../components/icons/PriorityIcon';
 import { TypeIcon } from '../../../../components/icons/TypeIcon';
+import { TagTitlesContext } from '../../../../contexts/tagTitles';
 import { Avatar } from '../../../../components/ui/Avatar';
 import { formatHours } from '../../../../lib/duration';
 import { formatDate, isOverdue } from '../../../../lib/format';
@@ -45,6 +46,7 @@ export const TicketCard = forwardRef<HTMLDivElement, Props>(function TicketCard(
   ref,
 ) {
   const { t } = useTranslation();
+  const tagTitles = useContext(TagTitlesContext);
   const show = (name: string) => fields.includes(name);
   const custom = fields.filter((f) => f.startsWith('cf.'));
   return (
@@ -68,7 +70,12 @@ export const TicketCard = forwardRef<HTMLDivElement, Props>(function TicketCard(
       />
       {(show('tags') && ticket.tags.length > 0) || custom.length > 0 ? (
         <S.Labels>
-          {show('tags') && ticket.tags.slice(0, 3).map((tag) => <S.Tag key={tag}>{tag}</S.Tag>)}
+          {show('tags') &&
+            ticket.tags.slice(0, 3).map((tag) => (
+              <S.Tag key={tag} title={tagTitles[tag]}>
+                {tag}
+              </S.Tag>
+            ))}
           {custom.map((name) => {
             const value = ticket.custom_fields?.[name.slice(3)];
             return value === undefined || value === null ? null : (

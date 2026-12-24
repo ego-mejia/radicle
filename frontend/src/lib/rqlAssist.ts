@@ -38,6 +38,14 @@ export function suggest(
       .filter((s) => s.label.toLowerCase().startsWith(lower) && s.label.toLowerCase() !== lower)
       .slice(0, 12);
 
+  if (word.startsWith('#')) {
+    const tags = meta.values?.tags ?? [];
+    const described = meta.values?.tag_descriptions ?? {};
+    return {
+      from,
+      items: match(tags.map((x) => ({ label: `#${x}`, insert: `#${x} `, detail: described[x] }))),
+    };
+  }
   if (/^order$/i.test(prev2) && /^by$/i.test(prev)) {
     return { from, items: match(meta.sort_fields.map((f) => ({ label: f, insert: `${f} ` }))) };
   }
@@ -73,7 +81,8 @@ export function suggest(
 
 function valuesFor(field: string, enumValues: string[], meta: SearchFields): Suggestion[] {
   const v = meta.values;
-  const list = (items: string[]) => items.map((x) => ({ label: x, insert: `${quote(x)} ` }));
+  const list = (items: string[], details: Record<string, string> = {}) =>
+    items.map((x) => ({ label: x, insert: `${quote(x)} `, detail: details[x] }));
   switch (field) {
     case 'status':
       return list(v?.statuses ?? []);
@@ -86,7 +95,7 @@ function valuesFor(field: string, enumValues: string[], meta: SearchFields): Sug
     case 'collaborator':
       return [{ label: 'currentUser()', insert: 'currentUser() ' }, ...list(v?.handles ?? [])];
     case 'tag':
-      return list(v?.tags ?? []);
+      return list(v?.tags ?? [], v?.tag_descriptions);
     case 'project':
       return v ? list([v.project]) : [];
     case 'due':
