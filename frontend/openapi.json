@@ -9292,6 +9292,25 @@
         "title": "GitHubTicketOut",
         "type": "object"
       },
+      "GitHubWebhookOut": {
+        "properties": {
+          "secret": {
+            "description": "Shown only this once",
+            "title": "Secret",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "secret"
+        ],
+        "title": "GitHubWebhookOut",
+        "type": "object"
+      },
       "GlossarySource": {
         "properties": {
           "id": {
@@ -39784,6 +39803,58 @@
         ]
       }
     },
+    "/api/v1/hooks/github/{connection_id}": {
+      "post": {
+        "description": "Where GitHub calls when something changes. No session: it checks GitHub's signature\nwith the webhook's secret, and then reads the repo.",
+        "operationId": "github_webhook_api_v1_hooks_github__connection_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-hub-signature-256",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Hub-Signature-256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Github Webhook",
+        "tags": [
+          "github"
+        ]
+      }
+    },
     "/api/v1/integrations": {
       "get": {
         "operationId": "list_integrations_api_v1_integrations_get",
@@ -44199,6 +44270,58 @@
           }
         },
         "summary": "Sync Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/repos/{name}/github/webhook": {
+      "post": {
+        "description": "The URL and the secret to paste in the repo's webhooks on GitHub, so it tells Radicle at\nonce. A new secret replaces the one before.",
+        "operationId": "new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubWebhookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Github Webhook",
         "tags": [
           "github"
         ]
