@@ -2827,11 +2827,8 @@
     "glossary": {
       "source": "Fuente: {{title}}",
       "title": "Glosario",
-      "suggestions": "Sugeridos por la IA",
-      "suggestionsHelp": "Términos que la IA encontró en docs Verified. Apruébalos para mostrar su definición a quienes leen.",
-      "suggest": "Sugerir desde docs Verified",
-      "suggested_one": "{{count}} sugerencia nueva",
-      "suggested_other": "{{count}} sugerencias nuevas",
+      "suggestions": "Términos sugeridos",
+      "suggestionsHelp": "Términos que tu Claude, o cualquier cliente MCP, encontró en docs Verified con el prompt build_glossary. Apruébalos para mostrar su definición a quienes leen.",
       "approve": "Aprobar {{term}}",
       "reject": "Rechazar {{term}}",
       "noSuggestions": "No hay sugerencias pendientes.",

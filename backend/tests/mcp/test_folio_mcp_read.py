@@ -66,6 +66,7 @@ VISUAL_CALLS = {
 
 # Tools that take or return docs, each checked below; the rest never touch a page.
 COVERED = {
+    "suggest_glossary_terms",
     "get_space_tree",
     "search_docs",
     "query_docs",
@@ -133,6 +134,8 @@ async def test_restricted_pages_never_show_up(
         json={"body": "Solo para admins"},
     )
     hidden_thread = r.json()["id"]
+    grant = {"grantee_type": "user", "grantee": team.agent.handle, "role": "creator"}
+    await client.post(f"{API}/admin/grants", headers=team.instance.headers, json=grant)
     async with folio_mcp(client, team.agent) as folio:
         tree = payload(await folio.call_tool("get_space_tree", {"space": "docs"}))
         assert ids["secret"] not in str(tree)
@@ -165,6 +168,9 @@ async def test_restricted_pages_never_show_up(
             assert "not found" in text.lower(), (tool, text)
         args = {"thread_id": hidden_thread}
         text = error_text(await folio.call_tool("resolve_comment", args))
+        assert "not found" in text.lower()
+        term = {"term": "Secreto", "definition": "x", "source": ids["secret"]}
+        text = error_text(await folio.call_tool("suggest_glossary_terms", {"terms": [term]}))
         assert "not found" in text.lower()
 
 
@@ -227,6 +233,7 @@ async def test_every_tool_explains_missing_access(
             "start_at": "2026-12-01T10:00:00Z",
             "end_at": "2026-12-01T11:00:00Z",
         },
+        "suggest_glossary_terms": {"terms": [{"term": "x", "definition": "y"}]},
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:

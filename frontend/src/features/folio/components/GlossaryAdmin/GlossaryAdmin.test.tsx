@@ -15,7 +15,7 @@ const term = (id: string, name: string, status: string) => ({
 });
 
 describe('GlossaryAdmin', () => {
-  it('approves suggestions, asks the AI for more and adds a term by hand', async () => {
+  it('approves suggestions and adds a term by hand', async () => {
     let suggested = [term('s1', 'Docket', 'suggested')];
     const calls = mockFetch({
       'GET /api/v1/folio/glossary': (req) =>
@@ -25,10 +25,6 @@ describe('GlossaryAdmin', () => {
       'PATCH /api/v1/folio/glossary/s1': () => {
         suggested = [];
         return { status: 200, body: term('s1', 'Docket', 'approved') };
-      },
-      'POST /api/v1/folio/glossary/suggestions': {
-        status: 201,
-        body: { items: [term('s2', 'RQL', 'suggested')] },
       },
       'POST /api/v1/folio/glossary': (_r, body) => ({
         status: 201,
@@ -40,9 +36,7 @@ describe('GlossaryAdmin', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Approve Docket' }));
     await waitFor(() => expect(screen.getByText('No suggestions waiting.')).toBeInTheDocument());
     expect(calls.find((c) => c.method === 'PATCH')?.body).toEqual({ status: 'approved' });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Suggest from Verified docs' }));
-    expect(await screen.findByText('1 new suggestion')).toBeInTheDocument();
+    expect(screen.getByText(/with the build_glossary prompt/)).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Term'), 'MCP');
     await userEvent.type(screen.getByLabelText(/^Aliases/), 'protocolo, model context');
@@ -58,18 +52,19 @@ describe('GlossaryAdmin', () => {
     });
   });
 
-  it('shows the API error when suggesting fails', async () => {
+  it('shows the API error when approving fails', async () => {
     mockFetch({
-      'GET /api/v1/folio/glossary': { status: 200, body: { items: [] } },
-      'POST /api/v1/folio/glossary/suggestions': {
-        status: 422,
-        body: { status: 422, detail: 'There are no Verified docs yet', errors: [] },
+      'GET /api/v1/folio/glossary': (req) =>
+        new URL(req.url).searchParams.get('status') === 'suggested'
+          ? { status: 200, body: { items: [term('s1', 'Docket', 'suggested')] } }
+          : { status: 200, body: { items: [] } },
+      'PATCH /api/v1/folio/glossary/s1': {
+        status: 403,
+        body: { status: 403, detail: 'Only Docs admins approve terms', errors: [] },
       },
     });
     renderWithProviders(<GlossaryAdmin />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Suggest from Verified docs' }),
-    );
-    expect(await screen.findByText('There are no Verified docs yet')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Approve Docket' }));
+    expect(await screen.findByText('Only Docs admins approve terms')).toBeInTheDocument();
   });
 });

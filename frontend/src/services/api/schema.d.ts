@@ -2270,7 +2270,8 @@ export interface paths {
         put?: never;
         /**
          * Suggest Glossary Terms
-         * @description Ask the AI for new terms from the newest Verified docs; they wait for approval.
+         * @description Terms an MCP client wrote from the docs (prompt build_glossary). New ones wait for a
+         *     Folio admin's approval; those already in the glossary come back in `skipped`.
          */
         post: operations["suggest_glossary_terms_api_v1_folio_glossary_suggestions_post"];
         delete?: never;
@@ -10232,6 +10233,21 @@ export interface components {
             slug: string;
             /** Title */
             title: string;
+        };
+        /** GlossarySuggestionsIn */
+        GlossarySuggestionsIn: {
+            /** Terms */
+            terms: components["schemas"]["GlossaryTermIn"][];
+        };
+        /** GlossarySuggestionsOut */
+        GlossarySuggestionsOut: {
+            /** Items */
+            items: components["schemas"]["GlossaryTermOut"][];
+            /**
+             * Skipped
+             * @description Terms already in the glossary, in any status
+             */
+            skipped: string[];
         };
         /** GlossaryTermIn */
         GlossaryTermIn: {
@@ -20664,7 +20680,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GlossarySuggestionsIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {
@@ -20672,7 +20692,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GlossaryTermsOut"];
+                    "application/json": components["schemas"]["GlossarySuggestionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
