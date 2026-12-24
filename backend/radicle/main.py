@@ -46,6 +46,7 @@ from radicle.docket.core import mcp_catalog
 from radicle.docket.core.authz import DocketAuthz
 from radicle.docket.mcp import server as mcp_server
 from radicle.docket.public.router import router as public_router
+from radicle.docket.services import builtin_agents
 from radicle.folio.api import ical as folio_ical
 from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
@@ -76,6 +77,7 @@ API_PREFIX = "/api/v1"
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    await builtin_agents.sync_on_startup()  # ADR 0056: the agents that come with Radicle
     async with (
         mcp_server.server.session_manager.run(),
         folio_mcp.server.session_manager.run(),
