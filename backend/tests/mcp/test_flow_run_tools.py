@@ -19,8 +19,14 @@ async def test_an_agent_works_its_stage_and_hands_it_on(
         assert "no flow running" in error_text(await mcp.call_tool("start_step", {"key": key}))
         missing = await mcp.call_tool("start_flow", {"key": key, "flow": "nope"})
         assert "No flow 'nope'" in error_text(missing)
-        run = payload(await mcp.call_tool("start_flow", {"key": key, "flow": FLOW}))
+        wrong = {"key": key, "flow": FLOW, "changes": {"deploy": {"skills": []}}}
+        assert "no stage 'deploy'" in error_text(await mcp.call_tool("start_flow", wrong))
+        asked = {"build": {"instructions": "Small steps"}}
+        run = payload(
+            await mcp.call_tool("start_flow", {"key": key, "flow": FLOW, "changes": asked})
+        )
         assert run["brief"]["name"] == "Build" and run["next"].startswith("Call start_step")
+        assert run["brief"]["instructions"] == "Small steps"
         run = payload(await mcp.call_tool("start_step", {"key": key}))
         assert run["steps"][0]["status"] == "running"
         run = payload(await mcp.call_tool("ask_human", {"key": key, "question": "Postgres?"}))

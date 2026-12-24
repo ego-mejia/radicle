@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from mcp.server.mcpserver import Context, MCPServer
 from pydantic import Field
 
+from radicle.docket.api.schemas.flow_runs import StageChange
 from radicle.docket.mcp.tools.common import Key
 from radicle.platform.mcp.api import api
 
@@ -45,12 +46,20 @@ def _run(r: dict[str, Any]) -> dict[str, Any]:
 def register(server: MCPServer) -> None:
     @server.tool()
     async def start_flow(
-        ctx: Context, key: Key, flow: Annotated[str, Field(description="Flow slug")]
+        ctx: Context,
+        key: Key,
+        flow: Annotated[str, Field(description="Flow slug")],
+        changes: Annotated[
+            dict[str, StageChange] | None,
+            Field(description="By stage key: agent, skills or instructions, for this ticket only"),
+        ] = None,
     ) -> dict[str, Any]:
         """Run a flow's published version on a ticket. Its first stage goes to that stage's
         agent (or the agent with its role); the brief says what the stage asks for."""
+        said = {k: c.model_dump(exclude_unset=True) for k, c in (changes or {}).items()}
         async with api(ctx) as client:
-            return _run(await client.call("POST", f"/tickets/{key}/flow-runs", json={"flow": flow}))
+            body = {"flow": flow, "changes": said}
+            return _run(await client.call("POST", f"/tickets/{key}/flow-runs", json=body))
 
     @server.tool()
     async def get_flow_run(ctx: Context, key: Key) -> dict[str, Any] | None:

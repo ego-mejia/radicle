@@ -1289,6 +1289,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flow-runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Run
+         * @description One run with its steps and the flow it follows, to draw it.
+         */
+        get: operations["get_flow_run_api_v1_flow_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows": {
         parameters: {
             query?: never;
@@ -6825,6 +6845,7 @@ export interface paths {
         /**
          * Start Flow Run
          * @description Run a flow's published version on the ticket; its first stage goes to its agent.
+         *     `changes` picks another agent or skills in some stages, for this ticket only.
          */
         post: operations["start_flow_run_api_v1_tickets__key__flow_runs_post"];
         delete?: never;
@@ -10378,6 +10399,52 @@ export interface components {
             /** Question */
             question: string;
         };
+        /**
+         * FlowRunDetail
+         * @description A run with the steps as this ticket follows them, to draw it.
+         */
+        FlowRunDetail: {
+            /** @description The current stage; null once it ends */
+            brief: components["schemas"]["FlowStageBrief"] | null;
+            /** Created At */
+            created_at: string;
+            /** Definition */
+            definition: {
+                [key: string]: unknown;
+            };
+            /** Finished At */
+            finished_at: string | null;
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Outcomes
+             * @description What finish_step accepts as outcome now
+             */
+            outcomes: string[];
+            /**
+             * Stage
+             * @description The current stage's key; null once the run ends
+             */
+            stage: string | null;
+            /** Started By */
+            started_by: string | null;
+            status: components["schemas"]["FlowRunStatus"];
+            /** Steps */
+            steps: components["schemas"]["FlowStepOut"][];
+            /** Ticket */
+            ticket: string;
+            /**
+             * Title
+             * @description The ticket's title
+             */
+            title: string;
+            /** Version */
+            version: number;
+        };
         /** FlowRunOut */
         FlowRunOut: {
             /** @description The current stage; null once it ends */
@@ -10414,6 +10481,13 @@ export interface components {
         };
         /** FlowRunStart */
         FlowRunStart: {
+            /**
+             * Changes
+             * @description By stage key: another agent, skills or instructions
+             */
+            changes?: {
+                [key: string]: components["schemas"]["StageChange"];
+            };
             /**
              * Flow
              * @description Slug of a flow with a published version, e.g. ship-a-feature
@@ -15927,6 +16001,21 @@ export interface components {
          * @enum {string}
          */
         SprintState: "future" | "active" | "closed";
+        /**
+         * StageChange
+         * @description What changes in one stage, for this ticket only. What you leave out stays.
+         */
+        StageChange: {
+            /**
+             * Agent
+             * @description Handle of an agent
+             */
+            agent?: string | null;
+            /** Instructions */
+            instructions?: string | null;
+            /** Skills */
+            skills?: string[] | null;
+        };
         /** StarterIn */
         StarterIn: {
             /**
@@ -21118,6 +21207,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowApprovalOut"][];
+                };
+            };
+        };
+    };
+    get_flow_run_api_v1_flow_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowRunDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -8,8 +8,24 @@ from radicle.docket.services.flow_runs import RunView, Waiting
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
+class StageChange(Input):
+    """What changes in one stage, for this ticket only. What you leave out stays."""
+
+    agent: str | None = Field(default=None, max_length=60, description="Handle of an agent")
+    skills: list[str] | None = Field(default=None, max_length=20)
+    instructions: str | None = Field(default=None, max_length=4000)
+
+    def patch(self) -> dict[str, Any]:
+        sent = self.model_dump(exclude_unset=True)
+        # Only the agent may be taken away; the role still says who does it.
+        return {k: v for k, v in sent.items() if v is not None or k == "agent"}
+
+
 class FlowRunStart(Input):
     flow: str = Field(description="Slug of a flow with a published version, e.g. ship-a-feature")
+    changes: dict[str, StageChange] = Field(
+        default_factory=dict, description="By stage key: another agent, skills or instructions"
+    )
 
 
 class FinishStep(Input):
@@ -132,6 +148,19 @@ class FlowRunOut(Output):
             created_at=run.created_at,
             finished_at=run.finished_at,
             steps=[FlowStepOut.build(view, s) for s in run.steps],
+        )
+
+
+class FlowRunDetail(FlowRunOut):
+    """A run with the steps as this ticket follows them, to draw it."""
+
+    title: str = Field(description="The ticket's title")
+    definition: dict[str, Any]
+
+    @classmethod
+    def detail(cls, view: RunView, title: str) -> "FlowRunDetail":
+        return cls(
+            **FlowRunOut.build(view).model_dump(), title=title, definition=view.definition.dump()
         )
 
 
