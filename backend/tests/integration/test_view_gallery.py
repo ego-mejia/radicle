@@ -38,11 +38,16 @@ async def test_every_block_comes_with_the_projects_data(client: AsyncClient, wor
     r = await patch_ticket(client, work.member, "PA-6", description_md=CHECKLIST)
     assert r.status_code == 200, r.text
 
+    repo = {"name": "shop", "url": "https://github.com/monica/shop"}
+    await client.post(f"{API}/projects/PA/repos", headers=work.admin.headers, json=repo)
+    told = {"branches": [{"branch": "feat/build", "title": "Build it"}]}
+    r = await client.put(f"{API}/tickets/PA-6/branches", headers=work.member.headers, json=told)
+    assert r.status_code == 200, r.text
+
     blocks = await kit(client, work.member)
     assert list(blocks) == list(view_blocks.IDS)
     # Docs fills that one, with the visuals of its pages: test_folio_visual_search.py
-    # Nobody has told of a branch.
-    assert [i for i, b in blocks.items() if not b["live"]] == ["visuals", "branches"]
+    assert [i for i, b in blocks.items() if not b["live"]] == ["visuals"]
     for i, b in blocks.items():
         assert b["example"]["type"] == i and b["schema"]["properties"]["type"]["const"] == i
         view_blocks.validate(b["example"])
@@ -64,6 +69,7 @@ async def test_every_block_comes_with_the_projects_data(client: AsyncClient, wor
     assert data["pipeline"]["input"] == "A ticket" and data["pipeline"]["steps"]
     assert data["waves"]["title"] == "PA · V1"
     assert data["confirm"]["action"] == "save_view"
+    assert data["branches"]["bases"][0]["rows"][0]["key"] == "PA-6"
 
     assert "V1" in blocks["waves"]["prompt"] and "PA-6" in blocks["stepper"]["prompt"]
     assert data["pipeline"]["title"] in blocks["pipeline"]["prompt"]
