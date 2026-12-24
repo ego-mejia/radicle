@@ -11,11 +11,16 @@ import {
 } from '../../../../../../services/api/folio';
 import * as S from './style';
 
-type Props = { value: Filters; onChange: (filters: Filters) => void };
+type Props = {
+  value: Filters;
+  onChange: (filters: Filters) => void;
+  /** Visuals: only where they are and of which project; their kind is above them. */
+  visuals?: boolean;
+};
 
 /** Narrow a search by space, kind, document type, project, label, language and the date
  * it was published (RAD-203). */
-export function SearchFilters({ value, onChange }: Props) {
+export function SearchFilters({ value, onChange, visuals }: Props) {
   const { t } = useTranslation();
   const { data: spaces = [] } = useQuery({ queryKey: folioKeys.spaces, queryFn: fetchSpaces });
   const { data: schema } = useQuery({ queryKey: folioKeys.schema, queryFn: fetchMetadataSchema });
@@ -40,23 +45,6 @@ export function SearchFilters({ value, onChange }: Props) {
           ))}
         </Select>
       </Field>
-      <Field label={t('folio.searchPage.kind')}>
-        <Select value={value.kind ?? ''} onChange={(e) => set('kind', e.target.value)}>
-          <option value="">{any}</option>
-          <option value="page">{t('folio.home.kinds.page')}</option>
-          <option value="blog_post">{t('folio.home.kinds.blog_post')}</option>
-        </Select>
-      </Field>
-      <Field label={t('folio.searchPage.docType')}>
-        <Select value={value.doc_type ?? ''} onChange={(e) => set('doc_type', e.target.value)}>
-          <option value="">{any}</option>
-          {schema?.doc_types.map((d) => (
-            <option key={d.key} value={d.key}>
-              {d.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
       <Field label={t('folio.searchPage.project')}>
         <Select value={value.project ?? ''} onChange={(e) => set('project', e.target.value)}>
           <option value="">{any}</option>
@@ -67,29 +55,54 @@ export function SearchFilters({ value, onChange }: Props) {
           ))}
         </Select>
       </Field>
-      <Field label={t('folio.searchPage.from')}>
-        <Input type="date" value={value.from ?? ''} onChange={(e) => set('from', e.target.value)} />
-      </Field>
-      <Field label={t('folio.searchPage.to')}>
-        <Input type="date" value={value.to ?? ''} onChange={(e) => set('to', e.target.value)} />
-      </Field>
-      <Field label={t('folio.searchPage.language')}>
-        <Select value={value.language ?? ''} onChange={(e) => set('language', e.target.value)}>
-          <option value="">{any}</option>
-          {schema?.languages.map((l) => (
-            <option key={l.key} value={l.key}>
-              {l.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label={t('folio.searchPage.label')}>
-        <Input
-          value={value.label ?? ''}
-          placeholder="onboarding"
-          onChange={(e) => set('label', e.target.value)}
-        />
-      </Field>
+      {!visuals && (
+        <>
+          <Field label={t('folio.searchPage.kind')}>
+            <Select value={value.kind ?? ''} onChange={(e) => set('kind', e.target.value)}>
+              <option value="">{any}</option>
+              <option value="page">{t('folio.home.kinds.page')}</option>
+              <option value="blog_post">{t('folio.home.kinds.blog_post')}</option>
+            </Select>
+          </Field>
+          <Field label={t('folio.searchPage.docType')}>
+            <Select value={value.doc_type ?? ''} onChange={(e) => set('doc_type', e.target.value)}>
+              <option value="">{any}</option>
+              {schema?.doc_types.map((d) => (
+                <option key={d.key} value={d.key}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('folio.searchPage.from')}>
+            <Input
+              type="date"
+              value={value.from ?? ''}
+              onChange={(e) => set('from', e.target.value)}
+            />
+          </Field>
+          <Field label={t('folio.searchPage.to')}>
+            <Input type="date" value={value.to ?? ''} onChange={(e) => set('to', e.target.value)} />
+          </Field>
+          <Field label={t('folio.searchPage.language')}>
+            <Select value={value.language ?? ''} onChange={(e) => set('language', e.target.value)}>
+              <option value="">{any}</option>
+              {schema?.languages.map((l) => (
+                <option key={l.key} value={l.key}>
+                  {l.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('folio.searchPage.label')}>
+            <Input
+              value={value.label ?? ''}
+              placeholder="onboarding"
+              onChange={(e) => set('label', e.target.value)}
+            />
+          </Field>
+        </>
+      )}
     </S.Filters>
   );
 }

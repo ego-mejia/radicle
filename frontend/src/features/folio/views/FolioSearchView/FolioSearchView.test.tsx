@@ -108,4 +108,21 @@ describe('FolioSearchView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Search' }));
     expect(await screen.findByText('Semantic search needs a search model.')).toBeInTheDocument();
   });
+
+  it('finds visuals instead of documents', async () => {
+    const calls = mockFetch({
+      'GET /api/v1/folio/spaces': { status: 200, body: { items: [{ key: 'docs', name: 'Docs' }] } },
+      'GET /api/v1/folio/metadata-schema': SCHEMA,
+      'GET /api/v1/projects': { status: 200, body: { items: [{ key: 'PA', name: 'ProyectoA' }] } },
+      'GET /api/v1/folio/visuals': { status: 200, body: { items: [], kinds: [] } },
+    });
+    renderWithProviders(<FolioSearchView />, undefined, '/?q=ports&show=visuals');
+    expect(await screen.findByText('No visual matches “ports”')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Visuals' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByLabelText('Document type')).not.toBeInTheDocument();
+    await screen.findByRole('option', { name: 'PA · ProyectoA' });
+    await userEvent.selectOptions(screen.getByLabelText('Project'), 'PA');
+    await waitFor(() => expect(calls.at(-1)?.path).toContain('project=PA'));
+    expect(calls.some((c) => c.path.startsWith('/api/v1/folio/search'))).toBe(false);
+  });
 });

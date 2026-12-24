@@ -124,6 +124,8 @@ export type FolioSearchParams = {
   mode?: 'hybrid' | 'text' | 'semantic';
   rql?: string;
   space?: string;
+  /** What to look for; documents without it. */
+  show?: 'visuals';
 };
 
 const folioSearchRoute = createRoute({
@@ -138,6 +140,7 @@ const folioSearchRoute = createRoute({
         : undefined,
     rql: str(search.rql),
     space: str(search.space),
+    show: search.show === 'visuals' ? 'visuals' : undefined,
   }),
 });
 
