@@ -15,7 +15,8 @@ View = Annotated[str, Field(description="Name or id of a saved view, from list_p
 
 
 class TableRow(BaseModel):
-    """What you type for a project, over the calculated dates and lead."""
+    """What you type for a project, over its calculated dates. Leave a field out to keep it;
+    null goes back to the calculated date, or to no lead."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -48,7 +49,7 @@ def _rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _table(view: dict[str, Any]) -> dict[str, Any]:
-    kept = {k: view[k] for k in ("columns", "states")}
+    kept = {k: view[k] for k in ("projects", "columns", "states")}
     return _summary(view) | kept | {"rows": _rows(view["rows"])}
 
 
@@ -111,16 +112,18 @@ def register(server: MCPServer) -> None:
         ] = None,
         rows: Annotated[
             dict[str, TableRow] | None,
-            Field(description="Dates and lead by project key. It replaces every typed one"),
+            Field(description="Dates and lead by project key; the other projects stay"),
         ] = None,
     ) -> dict[str, Any]:
         """Save the projects table with a name, or change a saved one. What you leave out
-        stays as it was. Dates and lead come from the milestones and the project until typed."""
+        stays as it was. Dates come from the open milestones until someone types them."""
         body: dict[str, Any] = {"name": name}
         given = {"projects": projects, "columns": columns, "states": states}
         body |= {k: v for k, v in given.items() if v is not None}
         if rows is not None:
-            body["rows"] = {k: r.model_dump(mode="json") for k, r in rows.items()}
+            body["rows"] = {
+                k: r.model_dump(mode="json", exclude_unset=True) for k, r in rows.items()
+            }
         async with api(ctx) as client:
             if view:
                 found = await _find(client, view)

@@ -38,6 +38,7 @@ class PlanViewsOut(Output):
 
 
 class PlanViewOut(PlanViewSummary):
+    projects: list[str] = Field(description="Its project keys, in order; only ones you can see")
     columns: list[Column]
     states: list[State] = Field(description="Only rows in these states; empty for all")
     rows: list[PlanRowOut] = Field(description="Only of projects you can see")
@@ -45,6 +46,8 @@ class PlanViewOut(PlanViewSummary):
 
 
 class PlanRowIn(Input):
+    """Leave a field out to keep it; null goes back to the calculated date, or to no lead."""
+
     start: date | None = None
     end: date | None = None
     lead: str | None = Field(default=None, description="Handle of who leads it")
@@ -63,6 +66,6 @@ class PlanViewIn(Input):
 
 
 class PlanViewPatch(PlanViewIn):
-    """Leave a field out to keep it. `rows` replaces every typed date and lead."""
+    """Leave a field out to keep it. `rows` changes only the projects and fields it has."""
 
     name: str | None = Field(default=None, min_length=1, max_length=120)  # type: ignore[assignment]

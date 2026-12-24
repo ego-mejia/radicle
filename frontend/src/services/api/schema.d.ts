@@ -4407,6 +4407,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Known People
+         * @description Who you can pick to lead a project or to share a view with: the people, agents and
+         *     groups of your projects, and your own groups.
+         */
+        get: operations["known_people_api_v1_planning_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planning/pub/{token}": {
         parameters: {
             query?: never;
@@ -12315,6 +12336,7 @@ export interface components {
             display_name: string;
             /** Handle */
             handle: string;
+            kind: components["schemas"]["UserKind"];
         };
         /** PlanLinkOut */
         PlanLinkOut: {
@@ -12334,7 +12356,10 @@ export interface components {
              */
             url: string;
         };
-        /** PlanRowIn */
+        /**
+         * PlanRowIn
+         * @description Leave a field out to keep it; null goes back to the calculated date, or to no lead.
+         */
         PlanRowIn: {
             /** End */
             end?: string | null;
@@ -12473,6 +12498,11 @@ export interface components {
             /** Name */
             name: string;
             owner: components["schemas"]["PersonOut"];
+            /**
+             * Projects
+             * @description Its project keys, in order; only ones you can see
+             */
+            projects: string[];
             /** @description Only its owner sees it */
             public_link: components["schemas"]["PlanLinkOut"] | null;
             /**
@@ -12495,7 +12525,7 @@ export interface components {
         };
         /**
          * PlanViewPatch
-         * @description Leave a field out to keep it. `rows` replaces every typed date and lead.
+         * @description Leave a field out to keep it. `rows` changes only the projects and fields it has.
          */
         PlanViewPatch: {
             /** Columns */
@@ -25605,6 +25635,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    known_people_api_v1_planning_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberCandidates"];
                 };
             };
         };

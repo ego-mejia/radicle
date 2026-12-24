@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date
+from typing import cast
 
 from fastapi import APIRouter, Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -61,6 +62,7 @@ async def open_view(db: AsyncSession, user: User, view_id: uuid.UUID, today: dat
         )
     return PlanViewOut(
         **_summary(view, user, found.can_edit).model_dump(),
+        projects=found.projects,
         columns=planning_views.columns(view),
         states=planning_views.states(view),
         rows=[row_out(r) for r in found.rows],
@@ -71,7 +73,8 @@ async def open_view(db: AsyncSession, user: User, view_id: uuid.UUID, today: dat
 def _table(body: PlanViewIn) -> planning_views.Table:
     typed = None
     if body.rows is not None:
-        typed = {k: planning_views.Typed(**v.model_dump()) for k, v in body.rows.items()}
+        sent = {k: v.model_dump(exclude_unset=True) for k, v in body.rows.items()}
+        typed = {k: cast(planning_views.Typed, v) for k, v in sent.items()}
     return planning_views.Table(
         projects=body.projects, columns=body.columns, states=body.states, typed=typed
     )
