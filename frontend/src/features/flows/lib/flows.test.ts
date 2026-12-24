@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { FlowStep } from '../../../services/api/flowRuns';
-import { runStep } from '../test/fixtures';
+import { line as drawn, runStep } from '../test/fixtures';
 import { addAfter, dropBlock, duplicate, extend, type Words } from './blocks';
+import { changesOf } from './changes';
 import { check } from './check';
 import {
   addPort,
@@ -193,5 +194,13 @@ describe('a run on the board', () => {
     // Sent back by a person: the same step, once more.
     const again = steps(['a', 'done'], ['b', 'returned'], ['b', 'ready']);
     expect(progressOf(again).looks).toEqual({ a: 'done', b: 'ready' });
+  });
+
+  it('sends only what changed for the ticket', () => {
+    const { stages } = drawn('Build', 'Test');
+    expect(changesOf(stages, { build: { agent: 'agent-qa', role: 'QA', skills: [] } })).toEqual({
+      build: { agent: 'agent-qa' },
+    });
+    expect(changesOf(stages, { build: { agent: 'agent-backend' } })).toEqual({});
   });
 });

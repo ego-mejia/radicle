@@ -4763,12 +4763,14 @@
       "agent": "Agente"
     },
     "try": {
-      "button": "Probar con un ticket",
-      "publishFirst": "Publica una versión para probarla.",
-      "title": "Probar {{name}}",
+      "button": "Usar con un ticket",
+      "publishFirst": "Publica una versión para usarla.",
+      "title": "Usar {{name}}",
       "ticket": "Ticket",
       "start": "Empezar",
-      "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP."
+      "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP.",
+      "changes": "Solo para este ticket",
+      "changed": "Cambiado"
     },
     "prompt": {
       "button": "Copiar como prompt",
@@ -4829,6 +4831,7 @@
       "templatesHelp": "Sirven en cualquier proyecto. Cópialas para cambiarlas.",
       "noTemplates": "Todavía no hay plantillas. La administración de la instancia las crea.",
       "own": "Flujos de {{project}}",
+      "use": "Usar",
       "none": "{{project}} todavía no tiene flujos",
       "noneHelp": "Empieza con uno ya armado o en blanco.",
       "failed": "No se pudieron cargar los flujos.",
