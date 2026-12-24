@@ -6,7 +6,6 @@ import { isApiError } from '../../services/api/client';
 import { fetchFolioMe, folioKeys } from '../../services/api/folio';
 import { FolioAdminView } from './views/FolioAdminView';
 import { FolioApprovalsView } from './views/FolioApprovalsView';
-import { FolioBlockKitView } from './views/FolioBlockKitView';
 import { FolioCalendarView } from './views/FolioCalendarView';
 import { FolioEditView } from './views/FolioEditView';
 import { FolioFavoritesView } from './views/FolioFavoritesView';
@@ -161,7 +160,10 @@ const folioFavoritesRoute = createRoute({
 const folioBlockKitRoute = createRoute({
   getParentRoute: () => folioLayout,
   path: '/folio/kit',
-  component: FolioBlockKitView,
+  // The kit moved out of Docs to UI components (RAD-202).
+  beforeLoad: () => {
+    throw redirect({ to: '/components' });
+  },
 });
 
 const folioTasksRoute = createRoute({

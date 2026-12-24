@@ -51,6 +51,10 @@ export function Topbar({ project, onMenu }: Props) {
     <Link to="/flows" search={{}}>
       {t('nav.flows')}
     </Link>
+  ) : first === 'components' ? (
+    <Link to="/components" search={{}}>
+      {t('uiKit.title')}
+    </Link>
   ) : first === 'approvals' ? (
     <Link to="/approvals">{t('approvals.title')}</Link>
   ) : first === 'notebook' ? (
