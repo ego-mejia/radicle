@@ -241,6 +241,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/projects/PZ/repos", headers=i, json=repo)
     await client.patch(f"{API}/projects/PZ/repos/app", headers=i, json={"note": "Web app"})
     await client.delete(f"{API}/projects/PZ/repos/app", headers=i)
+    tags = {"entries": [{"tag": "quick-fix"}]}
+    await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)
     r = await client.post(f"{API}/tickets/PA-1/move", headers=i, json={"target_project": "PZ"})
     assert r.status_code == 200, r.text
 
