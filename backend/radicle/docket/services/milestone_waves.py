@@ -53,13 +53,26 @@ class Wave:
 
 @dataclass(frozen=True)
 class Waves:
-    current: int | None  # the first one with work left; None when all is done
+    # The furthest one under way, or the first with work left; None when all is done.
+    current: int | None
     total: Load
     waves: list[Wave]
 
 
 def is_done(ticket: Ticket) -> bool:
     return ticket.status.category is StatusCategory.done
+
+
+def current_wave(waves: list[Wave]) -> int | None:
+    """Work that waits for its review, or for another ticket, stays open in earlier waves: the
+    one people are in is the furthest with something under way."""
+    started = [
+        w.number
+        for w in waves
+        if any(t.ticket.status.category is StatusCategory.in_progress for t in w.tickets)
+    ]
+    left = [w.number for w in waves if w.load.done < w.load.tickets]
+    return started[-1] if started else next(iter(left), None)
 
 
 def place(
@@ -148,5 +161,4 @@ async def milestone_waves(
             )
         )
     ordered = [waves[n] for n in sorted(waves)]
-    current = next((w.number for w in ordered if w.load.done < w.load.tickets), None)
-    return Waves(current=current, total=_total(ordered), waves=ordered)
+    return Waves(current=current_wave(ordered), total=_total(ordered), waves=ordered)
