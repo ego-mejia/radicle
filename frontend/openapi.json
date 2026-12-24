@@ -11908,6 +11908,15 @@
       },
       "MilestoneWavesOut": {
         "properties": {
+          "blocks": {
+            "description": "The same, as blocks of the UI kit",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
           "current": {
             "anyOf": [
               {
@@ -11944,7 +11953,8 @@
           "milestone",
           "current",
           "total",
-          "waves"
+          "waves",
+          "blocks"
         ],
         "title": "MilestoneWavesOut",
         "type": "object"
@@ -41025,6 +41035,20 @@
             "required": true,
             "schema": {
               "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
               "type": "string"
             }
           }
