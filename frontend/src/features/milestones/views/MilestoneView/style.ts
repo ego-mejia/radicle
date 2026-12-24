@@ -42,5 +42,8 @@ export const Title = styled.div`
 `;
 
 export const Body = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: ${({ theme }) => theme.space.lg};
   margin-top: ${({ theme }) => theme.space.lg};
 `;

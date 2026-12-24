@@ -128,7 +128,10 @@
       "collaborator": "Collaborator",
       "votes": "Votes",
       "start": "Start date",
-      "sprint": "Sprint"
+      "sprint": "Sprint",
+      "agentMinutes": "With agents (min)",
+      "agentMinutesMax": "With agents, at most (min)",
+      "wave": "Wave"
     },
     "unassigned": "Unassigned",
     "noArea": "No area",
@@ -225,7 +228,8 @@
         "returned": "Sent back",
         "cancelled": "Cancelled"
       }
-    }
+    },
+    "waveByLinks": "Automatic"
   },
   "create": {
     "title": "Create ticket",
@@ -543,7 +547,20 @@
       "byHand": "Moved by hand",
       "dropNew": "Drop here for wave {{wave}}",
       "moved": "{{key}} is now in wave {{wave}}.",
-      "followed": "{{key}} follows its links again."
+      "followed": "{{key}} follows its links again.",
+      "tabs": "Milestone views",
+      "tab": "Waves",
+      "load": "Load",
+      "showTable": "See as a table",
+      "showChart": "See as bars",
+      "loadHint": "The bar is the likely time with agents; the line reaches the most it should take. Hours by hand are in the table.",
+      "likely": "Likely (min)",
+      "most": "At most (min)",
+      "hours": "By hand (h)",
+      "ticket": "Ticket",
+      "type": "Type",
+      "title": "Title",
+      "empty": "Wave {{wave}}, empty"
     }
   },
   "myTickets": {

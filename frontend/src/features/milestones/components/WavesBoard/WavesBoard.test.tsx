@@ -32,6 +32,14 @@ describe('WavesBoard', () => {
     expect(await screen.findByText('Reload it.')).toBeInTheDocument();
   });
 
+  it('keeps a wave a move left empty, so the numbers do not jump', async () => {
+    const [first, second] = PLAN.waves;
+    const plan = { ...PLAN, waves: [first!, { ...second!, wave: 3 }] };
+    renderWithProviders(<WavesBoard plan={plan} block={wavesView(PLAN).waves!} canMove />);
+    expect(await screen.findByText('Wave 2, empty')).toBeInTheDocument();
+    expect(screen.getByText('Drop here for wave 4')).toBeInTheDocument();
+  });
+
   it('only reads without permission to edit', async () => {
     renderWithProviders(<WavesBoard plan={PLAN} block={wavesView(PLAN).waves!} canMove={false} />);
     const second = within(await screen.findByRole('list', { name: 'Wave 2' }));
