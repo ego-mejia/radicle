@@ -7,6 +7,7 @@ export type SkillPack = S['SkillPackOut'];
 export type PackSkill = S['PackSkillOut'];
 export type SkillPackDetail = S['SkillPackDetail'];
 export type InstalledSkill = S['InstalledSkill'];
+export type PackChanges = S['PackChanges'];
 
 /** Under `skills`, so whatever changes a skill refreshes the packages too. No skill can be
  * called `/packs`, so it never takes the place of one's detail. */
@@ -30,6 +31,20 @@ export async function installSkillPack(id: string, skills?: string[]): Promise<S
   return unwrap(
     await api.POST('/api/v1/skill-packs/{pack_id}/install', { ...at(id), body: { skills } }),
   );
+}
+
+export async function fetchPackChanges(id: string): Promise<PackChanges> {
+  return unwrap(await api.GET('/api/v1/skill-packs/{pack_id}/changes', at(id)));
+}
+
+export async function updateSkillPack(id: string, commit: string): Promise<PackChanges> {
+  return unwrap(
+    await api.POST('/api/v1/skill-packs/{pack_id}/update', { ...at(id), body: { commit } }),
+  );
+}
+
+export async function uninstallSkillPack(id: string): Promise<string[]> {
+  return unwrap(await api.DELETE('/api/v1/skill-packs/{pack_id}', at(id))).skills;
 }
 
 export async function allowSkill(slug: string, allowed: boolean) {
