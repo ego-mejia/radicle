@@ -29,6 +29,7 @@ READ = (
     "get_ui_catalog",
     "get_ui_element",
     "list_rules",
+    "scan_space",
 )
 
 WRITE = (
@@ -57,10 +58,18 @@ WRITE = (
     "set_cover",
     "save_ui_element",
     "save_rule",
+    "propose_cleanup",
 )
 
-# Also on /mcp, where most chats connect: main.py puts them there (RAD-204).
-ON_BOTH = ("search_visuals", "get_visual", "save_visual")
+# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195).
+ON_BOTH = (
+    "search_visuals",
+    "get_visual",
+    "save_visual",
+    "scan_space",
+    "get_page",
+    "propose_cleanup",
+)
 
 CATALOG: tuple[Tool, ...] = (
     Tool("whoami", "context", read_only=True),

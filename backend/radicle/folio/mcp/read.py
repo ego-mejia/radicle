@@ -19,7 +19,51 @@ def _tree(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def register_page(server: MCPServer) -> None:
+    """Reading a page. On /mcp too, for what is tidied from there (RAD-195)."""
+
+    @server.tool()
+    async def get_page(
+        ctx: Context,
+        id: NodeId,
+        version: Annotated[int | None, Field(description="Default: the published one")] = None,
+        draft: Annotated[
+            bool, Field(description="Your draft instead, with changes not yet published")
+        ] = False,
+    ) -> dict[str, Any]:
+        """A page in Markdown with its metadata. Without a published version, or with
+        draft=true, you get its draft (`draft: true`), if you can edit it. Read the draft
+        before update_draft, so you keep changes that are not published yet."""
+        async with api(ctx) as client:
+            node = await client.call("GET", f"/folio/nodes/{id}")
+            number = version or node["version"]
+            page = {
+                "id": node["id"],
+                "kind": node["kind"],
+                "title": node["title"],
+                "space": node["space"],
+                "path": [b["title"] for b in node["breadcrumbs"]],
+            }
+            if draft or number is None:
+                saved = await client.call("GET", f"/folio/nodes/{id}/draft")
+                return page | {
+                    "draft": True,
+                    "metadata": saved["metadata"],
+                    "content_md": saved["content_md"],
+                }
+            v = await client.call("GET", f"/folio/nodes/{id}/versions/{number}")
+        return page | {
+            "draft": False,
+            "version": v["number"],
+            "title": v["title"],
+            "metadata": v["metadata"],
+            "content_md": v["content_md"],
+        }
+
+
 def register(server: MCPServer) -> None:
+    register_page(server)
+
     @server.tool()
     async def list_spaces(ctx: Context) -> list[dict[str, Any]]:
         """Spaces you can see, with what you may do in each (create means you can write)."""
@@ -114,44 +158,6 @@ def register(server: MCPServer) -> None:
                 }
             )
         return out
-
-    @server.tool()
-    async def get_page(
-        ctx: Context,
-        id: NodeId,
-        version: Annotated[int | None, Field(description="Default: the published one")] = None,
-        draft: Annotated[
-            bool, Field(description="Your draft instead, with changes not yet published")
-        ] = False,
-    ) -> dict[str, Any]:
-        """A page in Markdown with its metadata. Without a published version, or with
-        draft=true, you get its draft (`draft: true`), if you can edit it. Read the draft
-        before update_draft, so you keep changes that are not published yet."""
-        async with api(ctx) as client:
-            node = await client.call("GET", f"/folio/nodes/{id}")
-            number = version or node["version"]
-            page = {
-                "id": node["id"],
-                "kind": node["kind"],
-                "title": node["title"],
-                "space": node["space"],
-                "path": [b["title"] for b in node["breadcrumbs"]],
-            }
-            if draft or number is None:
-                saved = await client.call("GET", f"/folio/nodes/{id}/draft")
-                return page | {
-                    "draft": True,
-                    "metadata": saved["metadata"],
-                    "content_md": saved["content_md"],
-                }
-            v = await client.call("GET", f"/folio/nodes/{id}/versions/{number}")
-        return page | {
-            "draft": False,
-            "version": v["number"],
-            "title": v["title"],
-            "metadata": v["metadata"],
-            "content_md": v["content_md"],
-        }
 
     @server.tool()
     async def get_metadata_schema(ctx: Context) -> dict[str, Any]:

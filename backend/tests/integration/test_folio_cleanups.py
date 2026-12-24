@@ -12,6 +12,7 @@ from radicle.folio.db.models import FolioDraft, FolioNode
 from radicle.platform.db.models import Notification, utcnow
 from tests.conftest import Actor, Team, run_jobs
 from tests.integration.folio_helpers import API, agent_can_write, publish
+from tests.mcp.conftest import error_text, folio_mcp, payload
 
 LONG = " ".join(
     f"Paso {n}: levanta el contenedor número {n} y revisa su registro." for n in range(9)
@@ -299,3 +300,20 @@ async def test_a_plan_keeps_what_you_cannot_see(client: AsyncClient, eng: Space)
     )
     assert [c["state"] for c in r.json()["changes"]] == ["failed", "applied"], r.text
     assert "notas" not in r.text
+
+
+async def test_an_agent_proposes_over_mcp(client: AsyncClient, eng: Space) -> None:
+    ids = eng.ids
+    async with folio_mcp(client, eng.team.agent) as folio:
+        found = payload(await folio.call_tool("scan_space", {"space": "eng"}))
+        assert found["pages"] == 4 and f"{ids['notas mtg']} notas mtg" in found["rest"]
+        docker = next(p for p in found["stand_out"] if p["id"] == ids["Guía de Docker"])
+        assert docker["like"][0]["id"] == ids["Directivas de Docker"] and "reads" not in docker
+        change = {"action": "trash", "page": ids["Untitled (2)"], "reason": "Vacía"}
+        bad = await folio.call_tool("propose_cleanup", {"space": "eng", "changes": [change] * 2})
+        assert "already has another change" in error_text(bad)
+        plan = payload(
+            await folio.call_tool("propose_cleanup", {"space": "eng", "changes": [change]})
+        )
+    assert plan["changes"] == 1 and plan["waits_in"] == "/approvals"
+    assert (await eng.get(f"/cleanups/{plan['id']}"))["proposed_by"] == eng.team.agent.handle
