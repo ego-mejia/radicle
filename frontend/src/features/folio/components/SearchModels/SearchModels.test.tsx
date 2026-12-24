@@ -18,11 +18,14 @@ const model = (over: object) => ({
   error: null,
   active: false,
   downloaded_at: null,
+  runner: 'radicle',
+  command: null,
   ...over,
 });
-const list = (models: object[], embedded: object | null = null) => ({
+const off = { enabled: false, url: 'http://127.0.0.1:11434', answers: false, error: null };
+const list = (models: { id: string; active: boolean }[], embedded: object | null = null) => ({
   status: 200,
-  body: { models, active: null, embedded },
+  body: { models, active: models.find((m) => m.active)?.id ?? null, embedded, ollama: off },
 });
 
 describe('SearchModels', () => {
@@ -39,7 +42,7 @@ describe('SearchModels', () => {
       },
       'POST /api/v1/admin/embeddings/multilingual-e5-small/activate': {
         status: 200,
-        body: { models: [model({ state: 'ready', active: true })], active: 'x', embedded: null },
+        body: list([model({ state: 'ready', active: true })]).body,
       },
     });
     renderWithProviders(<SearchModels />);

@@ -1096,3 +1096,17 @@ Del 23 de diciembre de 2026, con la ADR 0061 y las maquetas T1 y T2.
 
 - `uv run pytest -k "waves or agent_minutes"` y `pnpm vitest run milestones Waves AgentTime`.
 - En el chat: "muéstrame las olas de V1".
+
+## Buscar por significado con tu Ollama (RAD-216)
+
+Del 23 de diciembre de 2026, con la ADR 0063.
+
+- **Folio › Admin › Modelos para buscar**, tarjeta Con tu Ollama: se prende con una casilla, apagada por defecto, y ofrece Qwen3 Embedding 4B y EmbeddingGemma.
+- Si Ollama está cerrado o falta el modelo, dice qué hacer y da el comando para copiar. Radicle no descarga ni enciende nada ahí.
+- Solo acepta direcciones de esta computadora, y un modelo de la nube de Ollama no cuenta.
+- Cambiar de modelo recalcula los docs en segundo plano; lo publicado con Ollama cerrado se pone al día solo.
+- Probado con los dos modelos en la instancia de prueba, desde Docker.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k ollama` y `pnpm vitest run SearchModels`.
