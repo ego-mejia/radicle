@@ -1477,6 +1477,37 @@
       "name": "Nombre",
       "placeholder": "Plan Q1 del equipo",
       "hint": "Guarda los proyectos elegidos ({{projects}}), los filtros, las columnas y las fechas."
+    },
+    "share": {
+      "button": "Compartir",
+      "title": "Compartir {{name}}",
+      "done": "Listo",
+      "who": "Persona o grupo",
+      "pick": "Agrega una persona o un grupo…",
+      "people": "Personas",
+      "groups": "Grupos",
+      "group": "grupo",
+      "owner": "la armó",
+      "level": "Qué puede hacer {{name}}",
+      "canSee": "Puede ver",
+      "canEdit": "Puede editar",
+      "remove": "Dejar de compartir con {{name}}",
+      "onlyOwner": "Solo {{name}}, que la armó, decide quién la ve.",
+      "link": "Link público de solo lectura",
+      "linkHelp": "Abre sin cuenta. Lo puedes revocar cuando quieras.",
+      "copy": "Copiar",
+      "copied": "Link copiado.",
+      "revoke": "Revocar",
+      "leftOut": "El link no muestra {{projects}}: solo un admin de cada proyecto lo puede publicar.",
+      "export": "Exportar",
+      "image": "Imagen",
+      "noImage": "No se pudo hacer la imagen. Prueba con el CSV.",
+      "note": "Quien no ve un proyecto no ve su fila, y el link muestra solo proyectos que administras."
+    },
+    "public": {
+      "badge": "Solo lectura",
+      "updated": "Último cambio: {{date}}",
+      "empty": "No hay proyectos que mostrar"
     }
   },
   "reports": {
