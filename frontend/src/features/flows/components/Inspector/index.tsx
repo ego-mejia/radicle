@@ -16,7 +16,7 @@ export type InspectorProps = {
 
 type Props = InspectorProps & {
   selection: Selection;
-  /** What shows with nothing chosen: the flow itself. */
+  /** What shows when neither is chosen: the flow itself, or what starts it. */
   children: React.ReactNode;
 };
 
