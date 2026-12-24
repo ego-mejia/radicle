@@ -165,6 +165,13 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "list_views",
         "share_view",
     ),
+    "help": (
+        "list_tour_targets",
+        "create_tour",
+        "list_tours",
+        "update_tour",
+        "delete_tour",
+    ),
 }
 
 TOOLS: tuple[str, ...] = tuple(name for names in GROUPS.values() for name in names)
@@ -227,6 +234,8 @@ READ_ONLY: frozenset[str] = frozenset(
         "compose_view",
         "show_view",
         "list_views",
+        "list_tour_targets",
+        "list_tours",
     }
 )
 
