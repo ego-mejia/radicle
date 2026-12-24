@@ -1,5 +1,5 @@
 import type { Tone } from '../../../components/ui/Badge/style';
-import type { FlowRun } from '../../../services/api/flowRuns';
+import type { FlowStep } from '../../../services/api/flowRuns';
 
 /** How a step shows on the board while a ticket runs the flow. */
 export type Look = 'ready' | 'running' | 'approval' | 'review' | 'asking' | 'done';
@@ -23,7 +23,7 @@ export const waits = (look: Look | undefined) =>
 
 /** The way the run took. Going back to a step undoes what came after it: that work is done
  * again, so it is not green anymore. */
-export function progressOf(run: Pick<FlowRun, 'steps'>): Progress {
+export function progressOf(run: { steps: Pick<FlowStep, 'stage' | 'status'>[] }): Progress {
   const path: { stage: string; look: Look }[] = [];
   for (const { stage, status } of run.steps) {
     if (status === 'returned' || status === 'cancelled') continue;

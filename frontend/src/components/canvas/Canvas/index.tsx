@@ -25,10 +25,13 @@ export type CanvasHandle = {
 const READABLE = 0.75;
 /** The room that tools leave free over the board's edges. */
 const EDGE = { x: 32, top: 84, bottom: 76 };
+/** On a phone the tools take two rows. */
+const NARROW = { x: 16, top: 124, bottom: 76 };
+const edgeOf = (width: number) => (width < 560 ? NARROW : EDGE);
 
 type Props = {
   label: string;
-  /** What is drawn, for "see everything" and the minimap. */
+  /** What is drawn, for "see everything" and the minimap; the first one is where it begins. */
   rects: (Rect & { id: string; active?: boolean })[];
   children: (zoom: number) => React.ReactNode;
   onBackground?: () => void;
@@ -58,7 +61,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   useImperativeHandle(ref, () => ({
     at: (e) => toWorld(view, local(e)),
     show: (rect) => {
-      if (opened.current) setView((v) => reveal(v, rect, size, EDGE));
+      if (opened.current) setView((v) => reveal(v, rect, size, edgeOf(size.w)));
       else first.current = rect;
     },
   }));
@@ -77,7 +80,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     if (opened.current || !size.w || !rects.length) return;
     opened.current = true;
     const all = fit(rects, size, READABLE);
-    setView(first.current ? reveal(all, first.current, size, EDGE) : all);
+    setView(reveal(all, first.current ?? rects[0]!, size, edgeOf(size.w)));
   }, [rects, size]);
 
   // React listens to the wheel passively, and this one has to stop the page from scrolling.

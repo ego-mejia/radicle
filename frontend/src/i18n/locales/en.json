@@ -4660,7 +4660,6 @@
       "humanHelp": "It stops and waits in To approve."
     },
     "node": {
-      "start": "Start",
       "end": "End",
       "noName": "No name",
       "nobody": "Choose who does it",
@@ -4763,6 +4762,31 @@
       "agent": "Agent"
     },
     "start": {
+      "title": "Start",
+      "way": {
+        "manual": "By hand",
+        "schedule": "On a schedule",
+        "github": "GitHub event"
+      },
+      "scheduled": "{{every}}, {{at}}",
+      "every": {
+        "day": "Every day",
+        "weekday": "Monday to Friday",
+        "mon": "Every Monday",
+        "tue": "Every Tuesday",
+        "wed": "Every Wednesday",
+        "thu": "Every Thursday",
+        "fri": "Every Friday",
+        "sat": "Every Saturday",
+        "sun": "Every Sunday"
+      },
+      "event": {
+        "push": "Push",
+        "pr_opened": "PR opened",
+        "pr_closed": "PR closed",
+        "issue_opened": "New issue"
+      },
+      "pushTo": "Push to {{branch}}",
       "pick": "Pick one"
     },
     "cost": {
@@ -4833,7 +4857,9 @@
       "side": "The run",
       "steps": "What each step delivered",
       "help": "Your Claude moves it over MCP. It refreshes by itself.",
-      "asked": "It asked: {{question}}"
+      "asked": "It asked: {{question}}",
+      "time": "{{time}} of work",
+      "tokens": "{{tokens}} tokens"
     },
     "ask": {
       "label": "Write to the flow",

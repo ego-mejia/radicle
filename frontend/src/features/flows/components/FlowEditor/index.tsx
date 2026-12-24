@@ -8,6 +8,7 @@ import { typingIn } from '../../../../hooks/useHotkey';
 import { useToast } from '../../../../hooks/useToast';
 import type { Agent } from '../../../../services/api/agents';
 import type { FlowDetail } from '../../../../services/api/flows';
+import type { FlowTrigger } from '../../../../services/api/flowTriggers';
 import type { Skill } from '../../../../services/api/skills';
 import { useFlowDraft } from '../../hooks/useFlowDraft';
 import { useWords } from '../../hooks/useWords';
@@ -37,6 +38,8 @@ type Props = {
   skills: Skill[];
   canEdit: boolean;
   canPublish: boolean;
+  /** What starts it in the project (RAD-197). */
+  trigger?: FlowTrigger;
   /** Makes the project's own copy of the template on screen. */
   onCopy?: () => void;
 };
@@ -167,6 +170,7 @@ export function FlowEditor(props: Props) {
             problems={problems}
             selection={chosen}
             readOnly={!canEdit}
+            cause={props.trigger}
             onSelect={setSelection}
             onChange={change}
             onConnect={(from, port, to) => change((d) => connect(d, from, port, to, words.option))}

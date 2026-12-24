@@ -4660,7 +4660,6 @@
       "humanHelp": "Se detiene y espera en Por aprobar."
     },
     "node": {
-      "start": "Inicio",
       "end": "Fin",
       "noName": "Sin nombre",
       "nobody": "Elige quién lo hace",
@@ -4763,6 +4762,31 @@
       "agent": "Agente"
     },
     "start": {
+      "title": "Inicio",
+      "way": {
+        "manual": "A mano",
+        "schedule": "Por horario",
+        "github": "Evento de GitHub"
+      },
+      "scheduled": "{{every}}, {{at}}",
+      "every": {
+        "day": "Cada día",
+        "weekday": "De lunes a viernes",
+        "mon": "Cada lunes",
+        "tue": "Cada martes",
+        "wed": "Cada miércoles",
+        "thu": "Cada jueves",
+        "fri": "Cada viernes",
+        "sat": "Cada sábado",
+        "sun": "Cada domingo"
+      },
+      "event": {
+        "push": "Push",
+        "pr_opened": "PR abierto",
+        "pr_closed": "PR cerrado",
+        "issue_opened": "Issue nuevo"
+      },
+      "pushTo": "Push a {{branch}}",
       "pick": "Elige"
     },
     "cost": {
@@ -4833,7 +4857,9 @@
       "side": "La corrida",
       "steps": "Lo que entregó cada paso",
       "help": "Tu Claude lo mueve por MCP. Se actualiza solo.",
-      "asked": "Preguntó: {{question}}"
+      "asked": "Preguntó: {{question}}",
+      "time": "{{time}} de trabajo",
+      "tokens": "{{tokens}} tokens"
     },
     "ask": {
       "label": "Escribirle al flujo",

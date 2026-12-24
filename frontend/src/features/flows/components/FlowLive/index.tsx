@@ -8,7 +8,7 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
-import { projectOf } from '../../../../lib/format';
+import { formatCount, projectOf } from '../../../../lib/format';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import {
   fetchFlowApprovals,
@@ -17,7 +17,9 @@ import {
   flowRunKeys,
 } from '../../../../services/api/flowRuns';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
+import { formatMinutes } from '../../../../lib/duration';
 import { FlowStepReview } from '../../../approvals/components/FlowStepReview';
+import { causeText } from '../../lib/causes';
 import { placed } from '../../lib/layout';
 import { progressOf } from '../../lib/progress';
 import { FlowBoard, type Selection } from '../FlowBoard';
@@ -29,11 +31,16 @@ import * as S from './style';
 const EVERY = 3000;
 const nothing = () => undefined;
 
-type Props = { slug: string; ticket: string };
+type Props = {
+  slug: string;
+  ticket: string;
+  /** One of its runs; without it, the last one. */
+  run?: string;
+};
 
 /** A ticket going through a flow (RAD-201): each step turns green as your Claude finishes it
  * over MCP, and what waits for you is decided right here. */
-export function FlowLive({ slug, ticket }: Props) {
+export function FlowLive({ slug, ticket, run: chosen }: Props) {
   const { t } = useTranslation();
   const [selection, setSelection] = useState<Selection>(null);
   const [copying, setCopying] = useState(false);
@@ -47,7 +54,7 @@ export function FlowLive({ slug, ticket }: Props) {
         ? false
         : EVERY,
   });
-  const last = runs.data?.find((r) => r.flow === slug);
+  const last = runs.data?.find((r) => (chosen ? r.id === chosen : r.flow === slug));
   const detail = useQuery({
     queryKey: flowRunKeys.detail(ticket, last?.id ?? ''),
     queryFn: () => fetchFlowRun(last!.id),
@@ -101,6 +108,12 @@ export function FlowLive({ slug, ticket }: Props) {
         {prompt}
       </>
     );
+  const manual = run.trigger.kind === 'manual' && run.started_by;
+  const about = [
+    causeText(t, run.trigger) + (manual ? ` · @${manual}` : ''),
+    run.minutes !== null && t('flows.live.time', { time: formatMinutes(run.minutes) }),
+    run.tokens !== null && t('flows.live.tokens', { tokens: formatCount(run.tokens) }),
+  ].filter(Boolean);
   const yours = live && waiting.data?.find((w) => w.ticket === ticket && w.flow === slug);
   const done = Object.values(progress.looks).filter((look) => look === 'done').length;
   return (
@@ -115,6 +128,7 @@ export function FlowLive({ slug, ticket }: Props) {
             <span role="status">
               {t('flows.live.progress', { done, count: definition.stages.length })}
             </span>
+            <span>{about.join(' · ')}</span>
             <span>{run.title}</span>
           </S.State>
         }
@@ -141,6 +155,7 @@ export function FlowLive({ slug, ticket }: Props) {
             problems={[]}
             selection={selection}
             progress={progress}
+            cause={run.trigger}
             readOnly
             onSelect={setSelection}
             onChange={nothing}
