@@ -20,6 +20,7 @@ from radicle.docket.db.models.boards import (
     Swimlane,
     WipMode,
 )
+from radicle.docket.db.models.branches import BranchStage, BranchState, RepoBranch
 from radicle.docket.db.models.custom_tours import CustomTour
 from radicle.docket.db.models.custom_views import CustomView, CustomViewShare
 from radicle.docket.db.models.dashboards import Dashboard, DashboardWidget
@@ -133,6 +134,8 @@ __all__ = [
     "Board",
     "BoardKind",
     "BoardQuickFilter",
+    "BranchStage",
+    "BranchState",
     "Captcha",
     "Classification",
     "Comment",
@@ -190,6 +193,7 @@ __all__ = [
     "PromptVersion",
     "ProposalStatus",
     "RemainingMode",
+    "RepoBranch",
     "Resolution",
     "RuleKind",
     "SavedFilter",

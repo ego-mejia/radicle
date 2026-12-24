@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import httpx
 
@@ -124,11 +124,60 @@ class GitHub:
         pages = self._pages("/branches")
         return {b["name"]: b["commit"]["sha"] async for page in pages for b in page}
 
-    async def create_issue(self, title: str, body: str) -> dict[str, Any]:
-        path = f"/repos/{self.full_name}/issues"
-        created = await self._call("POST", path, json={"title": title, "body": body})
-        found: dict[str, Any] = created.json()
+    async def compare(self, base: str, head: str) -> dict[str, Any]:
+        """What `head` has that `base` doesn't: up to 250 commits and 300 files."""
+        found: dict[str, Any] = await self.get(f"/compare/{quote(base)}...{quote(head)}")
         return found
+
+    async def reviews(self, number: int) -> list[dict[str, Any]]:
+        found: list[dict[str, Any]] = await self.get(f"/pulls/{number}/reviews", per_page=PER_PAGE)
+        return found
+
+    async def checks(self, sha: str) -> set[str]:
+        """How the tests of a commit went, as GitHub Actions and other services tell. Each needs
+        its own permission, and a token that doesn't have it knows nothing."""
+        found: set[str] = set()
+        try:
+            status = await self.get(f"/commits/{sha}/status")
+            found |= {s["state"] for s in status["statuses"]}
+        except GitHubProblem as exc:
+            _only_access(exc)
+        try:
+            runs = await self.get("/actions/runs", head_sha=sha, per_page=PER_PAGE)
+            found |= {r["conclusion"] or "pending" for r in runs["workflow_runs"]}
+        except GitHubProblem as exc:
+            _only_access(exc)
+        return found
+
+    async def _post(self, path: str, **body: Any) -> httpx.Response:
+        return await self._call("POST", f"/repos/{self.full_name}{path}", json=body)
+
+    async def create_issue(self, title: str, body: str) -> dict[str, Any]:
+        found: dict[str, Any] = (await self._post("/issues", title=title, body=body)).json()
+        return found
+
+    async def merge(self, *, into: str, branch: str) -> None:
+        """Brings the commits of `branch` into another one."""
+        await self._post("/merges", base=into, head=branch)
+
+    async def create_pull(self, **body: Any) -> dict[str, Any]:
+        found: dict[str, Any] = (await self._post("/pulls", **body)).json()
+        return found
+
+
+def _only_access(exc: GitHubProblem) -> None:
+    if exc.code != "github_access":
+        raise exc
+
+
+def _reason(response: httpx.Response) -> str:
+    """GitHub's own words, like "A pull request already exists for monica:feat/card."."""
+    try:
+        said = response.json()
+        texts = [e["message"] for e in said.get("errors", []) if e.get("message")]
+        return " ".join(texts or [said["message"]])[:300]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "it didn't say why."
 
 
 def _problem(response: httpx.Response, repo: str) -> GitHubProblem:
@@ -158,6 +207,14 @@ def _problem(response: httpx.Response, repo: str) -> GitHubProblem:
             "includes it, with Issues in read and write, and Pull requests and Contents in read.",
             code="github_access",
         )
+    if status == 409:
+        return GitHubProblem(
+            "GitHub can't do it by itself: the changes conflict. Resolve them in the branch and "
+            "push.",
+            code="github_conflict",
+        )
+    if status == 422:
+        return GitHubProblem(f"GitHub said no: {_reason(response)}", code="github_refused")
     if status == 410:
         return GitHubProblem(
             f"{repo} has its issues turned off on GitHub.", code="github_no_issues"
