@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Buscar skills por lo que hacen (RAD-209)
+
+**Qué se hizo**
+
+- **Parecidas a lo que buscas** en **Skills**, en **Paquetes** y en la pestaña **Skills** de un agente: las que hacen algo como lo que escribes, instaladas o no, con las palabras que coinciden marcadas y su aviso de riesgo. Desde ahí se instala esa sola skill y se le da al agente.
+- El catálogo de paquetes ya dice qué hace cada una de sus 212 skills (`docket/core/skill_about.json`), también al elegir qué instalar.
+- Búsqueda por significado con el modelo local y por palabras siempre (`docket/services/skill_search.py`), con un índice que se arregla solo (`skill_index.py`, migración 0103).
+- REST: `GET /skill-search`. MCP: `search_skills`, que dice por qué salió cada una y cómo cargarla (135 tools de Docket, 190 en total).
+- **Docs › Admin** se puede abrir en su pestaña de modelos con `?tab=models`.
+- ADR 0080, con las 40 preguntas con las que se midió.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_skill_search.py tests/integration/test_skill_search.py` y `pnpm vitest run src/features/skills`.
+- En la app: activa un modelo en **Docs › Admin › Modelos para buscar**, abre **Agentes › Rayo › Skills** y escribe "escribir las pruebas antes que el código". Sale `test-driven-development` sin estar instalada, y **Instalar y dársela a Rayo** hace las dos cosas.
+
 ## Elegir las skills de un agente (RAD-208)
 
 **Qué se hizo**
