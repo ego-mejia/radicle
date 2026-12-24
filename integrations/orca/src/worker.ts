@@ -1,6 +1,7 @@
 /** Orca runs this file in its own Node process. Pages have no network, so everything they know
  * about Radicle comes from here. */
 import type { OrcaWorkerApi } from 'orca/worker';
+import { decide, listApprovals } from './worker/approvals';
 import { answer, type Connection } from './worker/client';
 import { connect, connection, disconnect, getSession } from './worker/session';
 import { getTicket, listProjects, listTickets } from './worker/tickets';
@@ -23,4 +24,7 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('milestone.waves', ({ project, name }) =>
     connected((c) => getWaves(c, project, name)),
   );
+
+  orca.panels.handle('approvals.list', () => connected(listApprovals));
+  orca.panels.handle('approvals.decide', (decision) => connected((c) => decide(c, decision)));
 }
