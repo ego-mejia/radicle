@@ -46,6 +46,7 @@ from radicle.docket.db.models.inbox import (
 )
 from radicle.docket.db.models.metrics import DailyStatusCount, TicketStatusPeriod
 from radicle.docket.db.models.notebook import NotebookEntry
+from radicle.docket.db.models.planning_views import PlanningView, PlanningViewShare
 from radicle.docket.db.models.projects import (
     Area,
     BlockedPolicy,
@@ -148,6 +149,8 @@ __all__ = [
     "MilestoneStatus",
     "NotebookEntry",
     "Origin",
+    "PlanningView",
+    "PlanningViewShare",
     "Priority",
     "Project",
     "ProjectGroupRole",
