@@ -1716,35 +1716,6 @@
       "board": "How do I move cards on the board?",
       "agent": "How do I connect an AI agent?"
     },
-    "admin": {
-      "title": "Assistant (Radi)",
-      "help": "Radi answers from the usage guide. Connect an LLM so he writes the answers for you; without one he quotes the guide.",
-      "provider": "Provider",
-      "providers": {
-        "none": "None",
-        "anthropic": "Anthropic",
-        "openai": "OpenAI-compatible"
-      },
-      "providerHints": {
-        "none": "Radi quotes the usage guide.",
-        "anthropic": "Claude models.",
-        "openai": "OpenAI, Ollama, LM Studio and others."
-      },
-      "model": "Model",
-      "modelHint": "Empty uses the default: claude-haiku-5-5 or gpt-4o-mini.",
-      "baseUrl": "Base URL",
-      "baseUrlHint": {
-        "anthropic": "Empty uses https://api.anthropic.com.",
-        "openai": "Empty uses https://api.openai.com/v1. For Ollama: http://<host>:11434/v1."
-      },
-      "apiKey": "API key",
-      "keyHint": "Stored encrypted and never shown again. Local servers may not need one.",
-      "keySaved": "A key is saved. Type a new one to replace it.",
-      "removeKey": "Remove key",
-      "test": "Test connection",
-      "saved": "Assistant saved",
-      "managedByEnv": "Set by RADICLE_ASSISTANT_* environment variables on the server, so it is read-only here."
-    },
     "more": "Ask something else:",
     "tour": {
       "title": "Radi's tour",
@@ -1782,43 +1753,6 @@
     "copied": "Image copied: paste it into your LinkedIn post.",
     "downloaded": "Image downloaded: attach it to your LinkedIn post.",
     "post": "🎉 We just completed {{milestone}} in {{project}}! {{done}} tickets shipped, {{bugs}} bugs squashed and {{hours}} hours invested by {{team}}. Tracked with Radicle."
-  },
-  "aiProvider": {
-    "title": "AI provider",
-    "help": "One provider for chat and embeddings, shared by Tickets and Docs. Without one, everything else keeps working.",
-    "provider": "Provider",
-    "providers": {
-      "none": "None",
-      "openai": "OpenAI",
-      "openai_compatible": "OpenAI-compatible",
-      "ollama": "Ollama",
-      "anthropic": "Anthropic"
-    },
-    "providerHints": {
-      "none": "No AI features.",
-      "openai": "Chat and embeddings.",
-      "openai_compatible": "Voyage, vLLM, LM Studio and others.",
-      "ollama": "Local models on your server.",
-      "anthropic": "Claude for chat; it has no embeddings API."
-    },
-    "chatModel": "Chat model",
-    "embeddingModel": "Embedding model",
-    "embeddingHint": "For search and the RAG index, e.g. text-embedding-3-small or nomic-embed-text.",
-    "dimensions": "Embedding dimensions",
-    "dimensionsHint": "Empty uses the model's own.",
-    "baseUrl": "Base URL",
-    "baseUrlHint": {
-      "openai": "Empty uses https://api.openai.com/v1.",
-      "openai_compatible": "Required, e.g. https://api.voyageai.com/v1.",
-      "ollama": "Empty uses http://localhost:11434.",
-      "anthropic": "Empty uses https://api.anthropic.com."
-    },
-    "apiKey": "API key",
-    "keyHint": "Stored encrypted and never shown again. Ollama does not need one.",
-    "keySaved": "A key is saved. Type a new one to replace it.",
-    "removeKey": "Remove key",
-    "test": "Test connection",
-    "saved": "AI provider saved"
   },
   "folio": {
     "search": "Search the docs",
@@ -1955,7 +1889,6 @@
         "spaces": "Spaces",
         "text": "Text",
         "search": "Search",
-        "chat": "Chat",
         "calendar": "Calendar"
       }
     },
@@ -2770,32 +2703,6 @@
       "noTicket": "No ticket yet",
       "checklist": "Checklist of {{key}}"
     },
-    "chat": {
-      "title": "Ask the docs",
-      "open": "Ask",
-      "shortcut": "Ask the docs (A)",
-      "close": "Close the chat",
-      "hint": "Ask anything about the docs. Answers cite the section they come from.",
-      "placeholder": "How do I connect an agent?",
-      "question": "Your question",
-      "send": "Ask",
-      "thinking": "Looking in the docs…",
-      "sources": "Sources",
-      "outdated": "Some of these docs are marked Outdated: check them before relying on the answer.",
-      "helpful": "Helpful",
-      "notHelpful": "Not helpful",
-      "note": "What was missing?",
-      "notePlaceholder": "What was missing or wrong?",
-      "sendNote": "Send",
-      "unanswered": {
-        "tab": "Chat",
-        "title": "Questions the docs didn't answer",
-        "help": "Questions answered without a source, or whose answer someone rated not helpful. Each one is a doc worth writing.",
-        "empty": "Every question so far found its answer in the docs.",
-        "down": "Rated not helpful",
-        "noSource": "No source in the docs"
-      }
-    },
     "glossary": {
       "source": "Source: {{title}}",
       "title": "Glossary",
@@ -2848,7 +2755,6 @@
         "noGaps": "Every search found something.",
         "times_one": "{{count}} time",
         "times_other": "{{count}} times",
-        "unanswered": "Chat questions without an answer",
         "tab": "Analytics"
       }
     },
@@ -3216,14 +3122,6 @@
       "categories": "Categories"
     },
     "radi": {
-      "name": "Radi",
-      "subtitle": "Help with Docs",
-      "tools": "What Radi did",
-      "writeDraft": "Write a draft with this",
-      "draft": "draft",
-      "draftReady": "Draft ready:",
-      "draftTitle": "Draft from Radi",
-      "openDraft": "Open the draft",
       "suggestion": "Suggestion from Radi",
       "dismiss": "Dismiss",
       "staleTitle": "This page went stale.",
