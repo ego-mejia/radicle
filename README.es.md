@@ -352,9 +352,11 @@ Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.
 
 **Tu libreta.** Dile a tu Claude lo que tienes pendiente ("apunta que mañana reviso PA-4, te paso el link y una captura") y, cuando confirmas, queda en **Libreta** con su fecha. "¿Dónde me quedé?" trae el resumen del día al chat. Lo que validas pasa a **Cerrado**, y al empezar algo puedes crear su ticket. Tu libreta solo la ves tú.
 
+**GitHub.** Conecta un repo del Contexto en la pestaña **GitHub** del proyecto y ve sus issues y PRs junto a tus tickets. El que nombra un ticket en su título o su rama (`PA-7`, `feat/pa-7-tarjeta`) se liga solo; los demás, con un clic. Abre un issue desde un ticket después de leer qué se va a publicar, y deja que los issues nuevos entren al Buzón como borradores. La pestaña te lleva paso a paso para sacar un token que solo abre ese repo y no puede cambiar tu código; Radicle lo guarda cifrado, no lo vuelve a mostrar y lo borra al desconectar. Lee GitHub cada dos minutos, o al momento con un webhook si tu Radicle tiene dirección pública. Los push, los PRs y los issues nuevos también son eventos para las automatizaciones, los chats y los webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
+
 **Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
 
-Hay 111 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 115 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 
@@ -536,6 +538,7 @@ Todo se configura con variables de entorno (ve [`.env.example`](.env.example)).
 | `RADICLE_MAX_UPLOAD_MB` | `25` | Tamaño máximo por archivo. |
 | `RADICLE_IMAGE_DEFAULT_RESIZE` | `large` | Tamaño default de imágenes: `original`, `large` (2048 px), `medium` o `small`. |
 | `RADICLE_AUDIT_RETENTION_DAYS` | `730` | Días que se guarda el audit log. |
+| `RADICLE_GITHUB_API_URL` | `https://api.github.com` | La API de tu GitHub Enterprise, como `https://git.example.com/api/v3`. |
 | `RADICLE_SESSION_DAYS` | `14` | Duración de la sesión (se renueva con el uso). |
 | `RADICLE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_TLS` | sin definir, `587` | Avisos por email. Sin host, los avisos son solo en la app. El puerto 465 usa TLS implícito. |
 | `RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Intentos de inicio de sesión por IP por minuto. |
