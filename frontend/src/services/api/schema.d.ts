@@ -4926,6 +4926,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/tag-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Tag Catalog
+         * @description The template's entries plus the project's own, with how many tickets use each.
+         */
+        get: operations["get_tag_catalog_api_v1_projects__key__tag_catalog_get"];
+        /**
+         * Put Tag Catalog
+         * @description Replace the project's own entries, or merge an imported JSON into them. An own
+         *     entry with a template tag replaces the template's in this project.
+         */
+        put: operations["put_tag_catalog_api_v1_projects__key__tag_catalog_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/tickets": {
         parameters: {
             query?: never;
@@ -13638,6 +13663,85 @@ export interface components {
          * @enum {string}
          */
         SyncStatus: "pending" | "running" | "succeeded" | "failed";
+        /** TagCatalogEntryOut */
+        TagCatalogEntryOut: {
+            /** Description */
+            description: string;
+            /**
+             * Rules
+             * @description When a ticket takes the tag
+             */
+            rules: string[];
+            /**
+             * Source
+             * @description template: it comes from the template and is edited there
+             * @enum {string}
+             */
+            source: "template" | "project";
+            /** Tag */
+            tag: string;
+            /**
+             * Tickets
+             * @description Live tickets with this tag that you can see
+             */
+            tickets: number;
+        };
+        /** TagCatalogOut */
+        TagCatalogOut: {
+            /**
+             * Entries
+             * @description The template's and the project's
+             */
+            entries: components["schemas"]["TagCatalogEntryOut"][];
+            /**
+             * Own
+             * @description Only the project's entries, as PUT takes them
+             */
+            own: components["schemas"]["TagEntry"][];
+            /** Project */
+            project: string;
+            /**
+             * Template
+             * @description Template the catalog inherits from, if linked
+             */
+            template: string | null;
+        };
+        /** TagCatalogPut */
+        TagCatalogPut: {
+            /**
+             * Entries
+             * @description [{"tag", "description", "rules"}]
+             */
+            entries: components["schemas"]["TagEntry"][];
+            /**
+             * Mode
+             * @description replace the project's entries, or merge: same tag updates, new ones add
+             * @default replace
+             * @enum {string}
+             */
+            mode?: "replace" | "merge";
+        };
+        /**
+         * TagEntry
+         * @description One catalog entry, exactly as it is imported and exported.
+         */
+        TagEntry: {
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Rules
+             * @description When a ticket takes the tag
+             */
+            rules?: string[];
+            /**
+             * Tag
+             * @description Like a ticket tag: lowercase letters, digits, - or _
+             */
+            tag: string;
+        };
         /** TemplateConfig */
         TemplateConfig: {
             /** Areas */
@@ -13647,6 +13751,11 @@ export interface components {
             /** Screens */
             screens?: components["schemas"]["ScreenConf"][];
             settings?: components["schemas"]["SettingsConf"];
+            /**
+             * Tag Catalog
+             * @description What each tag means and when it goes (RAD-200)
+             */
+            tag_catalog?: components["schemas"]["TagEntry"][];
             /** Tags */
             tags?: string[];
             /** Workflows */
@@ -25547,6 +25656,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tag_catalog_api_v1_projects__key__tag_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_tag_catalog_api_v1_projects__key__tag_catalog_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagCatalogPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCatalogOut"];
                 };
             };
             /** @description Validation Error */

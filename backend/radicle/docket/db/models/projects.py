@@ -111,6 +111,10 @@ class Project(Base):
     suggested_tags: Mapped[list[str]] = mapped_column(
         ARRAY(Text), default=list, server_default="{}"
     )
+    # The project's own tag catalog entries; it also reads its template's (RAD-200).
+    tag_catalog: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
 
 
 class ProjectMember(Base):
