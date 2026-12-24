@@ -23,6 +23,7 @@ ACTIONS = (
     "user.login_failed",
     "user.invite",
     "user.invite_accept",
+    "desktop.network",
     "token.create",
     "token.revoke",
     "agent.create",

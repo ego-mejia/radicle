@@ -11,7 +11,7 @@ from radicle.docket.api.schemas.planning_links import PublicPlanOut, PublicPlanR
 from radicle.docket.api.schemas.planning_views import PlanViewOut
 from radicle.docket.services import planning_links, planning_table, planning_views
 from radicle.platform.api import public_html
-from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
+from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db, LinkBase
 
 router = APIRouter(prefix="/planning", tags=["planning"])
 pages = APIRouter(include_in_schema=False)
@@ -19,21 +19,21 @@ pages = APIRouter(include_in_schema=False)
 
 @router.post("/views/{view_id}/link", response_model=PlanViewOut, status_code=201)
 async def publish_view(
-    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings, base: LinkBase
 ) -> PlanViewOut:
     """A read-only link that opens without an account. It shows only the projects you
     administer, with the view's columns."""
     await planning_links.publish(db, principal.user, view_id)
-    return await open_view(db, principal.user, view_id, today_in(settings))
+    return await open_view(db, principal.user, view_id, today_in(settings), base)
 
 
 @router.delete("/views/{view_id}/link", response_model=PlanViewOut)
 async def revoke_link(
-    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings, base: LinkBase
 ) -> PlanViewOut:
     """The link stops opening now. A new one will have another address."""
     await planning_links.unpublish(db, principal.user, view_id)
-    return await open_view(db, principal.user, view_id, today_in(settings))
+    return await open_view(db, principal.user, view_id, today_in(settings), base)
 
 
 @router.get("/pub/{token}", response_model=PublicPlanOut)

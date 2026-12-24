@@ -295,7 +295,8 @@ async def test_every_action_of_the_catalog_is_logged(
         cursor = r.json()["next_cursor"]
         if not cursor:
             break
-    assert set(audit.ACTIONS) - {e["action"] for e in entries} == set()
+    # Only the Mac app has a door to its network: test_local_network.py.
+    assert set(audit.ACTIONS) - {e["action"] for e in entries} == {"desktop.network"}
     by_action = {e["action"]: e for e in entries}
     change = by_action["project.update"]
     assert change["details"]["before"]["name"] == "ProyectoA"
