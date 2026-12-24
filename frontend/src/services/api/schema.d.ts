@@ -4082,6 +4082,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/notebook/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description Where you left off: what you closed yesterday, what is due today and late, what
+         *     matters most and the week. Counted from your dates, in your time zone; no model.
+         */
+        get: operations["get_summary_api_v1_me_notebook_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notebook/{entry_id}": {
         parameters: {
             query?: never;
@@ -11397,6 +11418,16 @@ export interface components {
             /** Pending */
             pending: number;
         };
+        /** NotebookDayOut */
+        NotebookDayOut: {
+            /** Closed */
+            closed: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
         /** NotebookPageOut */
         NotebookPageOut: {
             counts: components["schemas"]["NotebookCounts"];
@@ -11404,6 +11435,51 @@ export interface components {
             items: components["schemas"]["NoteOut"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /**
+         * NotebookSummaryOut
+         * @description Where you left off, counted from your notebook's dates in your time zone.
+         */
+        NotebookSummaryOut: {
+            /**
+             * Blocks
+             * @description The same, as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Closed By Day
+             * @description The last 7 days, today last
+             */
+            closed_by_day: components["schemas"]["NotebookDayOut"][];
+            /** Closed Yesterday */
+            closed_yesterday: number;
+            /**
+             * Date
+             * Format: date
+             * @description Today, in your time zone
+             */
+            date: string;
+            /** Due Today */
+            due_today: components["schemas"]["NoteOut"][];
+            /**
+             * Focus
+             * @description What matters most: started, late, due soonest
+             */
+            focus: components["schemas"]["NoteOut"][];
+            /**
+             * Late
+             * @description Pending with a due date before today
+             */
+            late: components["schemas"]["NoteOut"][];
+            /**
+             * Left Yesterday
+             * @description Written yesterday, still pending
+             */
+            left_yesterday: components["schemas"]["NoteOut"][];
+            /** Pending */
+            pending: number;
         };
         /** NotesCreate */
         NotesCreate: {
@@ -24137,6 +24213,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_me_notebook_summary_get: {
+        parameters: {
+            query?: {
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookSummaryOut"];
                 };
             };
             /** @description Validation Error */
