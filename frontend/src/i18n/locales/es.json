@@ -816,7 +816,7 @@
   },
   "context": {
     "title": "Contexto de {{key}}",
-    "help": "Lo que leen los agentes al trabajar en este proyecto. Radicle guarda dónde vive cada repo, nunca credenciales.",
+    "help": "Lo que leen los agentes al trabajar en este proyecto. Aquí va dónde vive cada repo, nunca sus claves.",
     "empty": "Todavía no hay repos ligados. Liga el repo donde vive el código de este proyecto.",
     "add": "+ Ligar un repo",
     "addTitle": "Ligar un repo",
@@ -838,7 +838,14 @@
     "noReads": "Ninguno todavía"
   },
   "github": {
+    "none": "Este proyecto todavía no tiene un repo de {{host}}",
+    "noneText": "Agrega la dirección del repo en Contexto y después conéctalo aquí.",
+    "toContext": "Ir a Contexto",
     "connectTitle": "Conecta un repo de GitHub",
+    "connectText": "Verás sus issues y PRs aquí, podrás ligarlos a tickets y abrir issues desde un ticket. Lo que pase en el repo puede avisar a tus automatizaciones.",
+    "onlyAdmins": "Un admin del proyecto lo conecta desde aquí.",
+    "connectRepo": "Conectar con GitHub",
+    "seeItems": "Ver sus issues y PRs",
     "repo": "Repo",
     "how": "Cómo sacar el token",
     "step1": "Abre GitHub. El nombre, los permisos y los días que dura ya van escogidos.",
@@ -855,6 +862,7 @@
     "connected": "Conectado",
     "withProblem": "Con un problema",
     "connectedToast": "{{repo}} quedó conectado.",
+    "another": "Conectar otro repo",
     "whose": "con el token de {{login}}",
     "read": "leído {{when}}",
     "readNow": "Leer ahora",
@@ -875,8 +883,10 @@
       "github_failed": "GitHub contestó con un error.",
       "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
     },
+    "search": "Busca por título o número",
     "items": "Issues y PRs",
     "item": "Issue o PR",
+    "kind": "Tipo",
     "state": "Estado",
     "ticket": "Ticket",
     "noItems": "No hay issues ni PRs con estos filtros.",
@@ -893,6 +903,19 @@
         "closed": "Cerrado sin fusionar",
         "merged": "Fusionado"
       }
+    },
+    "filters": {
+      "allRepos": "Todos los repos",
+      "both": "Issues y PRs",
+      "issue": "Solo issues",
+      "pr": "Solo PRs",
+      "anyState": "Cualquier estado",
+      "open": "Abiertos",
+      "closed": "Cerrados",
+      "merged": "Fusionados",
+      "anyTicket": "Con o sin ticket",
+      "linked": "Con ticket",
+      "unlinked": "Sin ticket"
     },
     "link": "Ligar",
     "linkOne": "Ligar #{{number}} a un ticket",
