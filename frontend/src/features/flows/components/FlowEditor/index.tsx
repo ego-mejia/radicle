@@ -28,6 +28,7 @@ import { FlowBoard, type Selection } from '../FlowBoard';
 import { Inspector } from '../Inspector';
 import { FlowPanel } from '../Inspector/components/FlowPanel';
 import { Palette } from '../Palette';
+import { StartPanel } from '../StartPanel';
 import { EditorHead } from './components/EditorHead';
 import * as S from './style';
 
@@ -38,8 +39,9 @@ type Props = {
   skills: Skill[];
   canEdit: boolean;
   canPublish: boolean;
-  /** What starts it in the project (RAD-197). */
+  /** What starts it in the project, and whether this person says so (RAD-197). */
   trigger?: FlowTrigger;
+  canStart: boolean;
   /** Makes the project's own copy of the template on screen. */
   onCopy?: () => void;
 };
@@ -91,7 +93,9 @@ export function FlowEditor(props: Props) {
 
   // An undo or a change from outside may take away what was chosen.
   const chosen: Selection =
-    selection && ('stage' in selection ? stageOf(now, selection.stage) : now.edges[selection.edge])
+    selection &&
+    ('start' in selection ||
+      ('stage' in selection ? stageOf(now, selection.stage) : now.edges[selection.edge]))
       ? selection
       : null;
   const put = (added: { definition: Definition; key: string }) => {
@@ -104,7 +108,7 @@ export function FlowEditor(props: Props) {
     put(addAfter(now, block, words, after));
   };
   const remove = (what: Selection) => {
-    if (!what) return;
+    if (!what || 'start' in what) return;
     change((d) => ('stage' in what ? removeStage(d, what.stage) : disconnect(d, what.edge)));
     setSelection(null);
   };
@@ -193,7 +197,11 @@ export function FlowEditor(props: Props) {
           onDuplicate={(key) => put(duplicate(now, key))}
           onExtend={grow}
         >
-          <FlowPanel flow={flow} definition={now} problems={problems} onSelect={setSelection} />
+          {chosen ? (
+            <StartPanel flow={flow} project={project} canSet={props.canStart} />
+          ) : (
+            <FlowPanel flow={flow} definition={now} problems={problems} onSelect={setSelection} />
+          )}
         </Inspector>
       </S.Frame>
       <ConfirmDialog

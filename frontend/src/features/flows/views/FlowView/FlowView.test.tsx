@@ -259,6 +259,15 @@ describe('the flow editor', () => {
     });
   });
 
+  it('opens its start on the board', async () => {
+    setup(detail(line('Build')));
+    const start = await screen.findByRole('button', { name: /^Start/ });
+    fireEvent.click(start);
+    expect(await screen.findByRole('radio', { name: 'By hand' })).toBeChecked();
+    fireEvent.click(start);
+    expect(screen.queryByRole('radio', { name: 'By hand' })).toBeNull();
+  });
+
   it('is only to look at without permission, and a template offers its copy', async () => {
     const { calls } = setup(detail(line('Build'), { project: null, scope: 'global' }), 'member');
     expect(await screen.findByText(/This is everyone's template/)).toBeInTheDocument();

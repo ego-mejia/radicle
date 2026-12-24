@@ -4763,11 +4763,19 @@
     },
     "start": {
       "title": "Inicio",
+      "about": "Qué lo arranca en {{project}}.",
+      "what": "Qué lo arranca",
+      "help": "Radicle no corre el flujo: deja un ticket con el primer paso asignado, y tu Claude conectado lo toma.",
+      "noProject": "Una plantilla arranca a mano. Ábrela desde un proyecto para ponerle un horario o un evento de GitHub.",
       "way": {
         "manual": "A mano",
         "schedule": "Por horario",
         "github": "Evento de GitHub"
       },
+      "when": "Cuándo",
+      "days": "Días",
+      "time": "Hora",
+      "zone": "Hora de {{place}}",
       "scheduled": "{{every}}, {{at}}",
       "every": {
         "day": "Cada día",
@@ -4787,7 +4795,22 @@
         "issue_opened": "Issue nuevo"
       },
       "pushTo": "Push a {{branch}}",
-      "pick": "Elige"
+      "pick": "Elige",
+      "area": "Cada vez crea un ticket ahí.",
+      "saved": "Listo: el flujo ya arranca solo.",
+      "savedManual": "El flujo arranca a mano.",
+      "next": "Sigue: {{when}}",
+      "last": "La última: {{when}}",
+      "by": "Corre con los permisos de @{{who}}",
+      "who": "Lo cambia una persona que administra el proyecto.",
+      "problem": {
+        "flow_untaken": "No arrancó otra vez: nadie había tomado la corrida anterior.",
+        "flow_too_many": "No arrancó: había demasiadas corridas sin terminar.",
+        "flow_trigger_owner": "No arrancó: quien lo configuró ya no está. Guárdalo de nuevo para que corra con tus permisos.",
+        "insufficient_role": "No arrancó: quien lo configuró ya no administra el proyecto. Guárdalo de nuevo para que corra con tus permisos.",
+        "flow_not_published": "No arrancó: el flujo no tenía una versión publicada.",
+        "other": "No arrancó la última vez. Revisa el área y los campos obligatorios de los tickets nuevos."
+      }
     },
     "cost": {
       "time": "~{{likely}} de tu Claude, hasta {{most}}",
