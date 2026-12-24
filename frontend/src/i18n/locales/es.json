@@ -3204,6 +3204,20 @@
     },
     "tree": {
       "label": "Árbol"
+    },
+    "diff": {
+      "label": "Cambios"
+    },
+    "pipeline": {
+      "label": "Flujo",
+      "input": "Entra",
+      "output": "Sale"
+    },
+    "confirm": {
+      "yes": "Sí",
+      "no": "Ahora no",
+      "sent": "Confirmado.",
+      "dropped": "No se cambió nada."
     }
   },
   "notifications": {

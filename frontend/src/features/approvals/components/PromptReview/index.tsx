@@ -11,7 +11,7 @@ import {
   fetchPromptVersions,
 } from '../../../../services/api/agents';
 import { Decide } from '../Decide';
-import { DiffView } from '../DiffView';
+import { Diff } from '../../../../components/blocks/Diff';
 import * as S from './style';
 
 type Props = { handle: string; number: number; name: string };
@@ -58,7 +58,7 @@ export function PromptReview({ handle, number, name }: Props) {
         />
       </S.Head>
       <h3>{inUse ? t('approvals.against', { n: inUse.number }) : t('approvals.first')}</h3>
-      <DiffView before={inUse?.body ?? ''} after={proposed.body} />
+      <Diff label={t('approvals.changes')} before={inUse?.body ?? ''} after={proposed.body} />
       <Link to="/agents/$handle" params={{ handle }} search={{ tab: 'prompt' }}>
         {t('approvals.openAgent', { name })}
       </Link>
