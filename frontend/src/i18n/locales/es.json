@@ -2800,6 +2800,11 @@
       "hint": "La búsqueda encuentra la sección que te responde, en español e inglés.",
       "semanticHint": "Compara lo que escribes con el título, la descripción y el texto de cada doc, no solo las palabras. Tu Claude busca igual con la tool search_docs.",
       "none": "Nada coincide con “{{q}}”.",
+      "show": {
+        "what": "Qué buscar",
+        "pages": "Documentos",
+        "visuals": "Visuales"
+      },
       "results": "Resultados",
       "mode": "Cómo buscar",
       "modes": {
