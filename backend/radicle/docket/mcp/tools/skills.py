@@ -46,12 +46,15 @@ def register(server: MCPServer) -> None:
     async def get_skill(
         ctx: Context,
         slug: Slug,
-        version: Annotated[int | None, Field(ge=1, description="Defaults to the newest")] = None,
+        version: Annotated[
+            int | None,
+            Field(ge=1, description="Defaults to the approved one, or the newest if there is none"),
+        ] = None,
     ) -> dict[str, Any]:
         """A skill and the files of one version (SKILL.md, scripts, references, tests)."""
         async with api(ctx) as client:
             skill = await client.call("GET", f"/skills/{slug}")
-            n, files = await _files(client, slug, version)
+            n, files = await _files(client, slug, version or skill["approved_version"])
         when = skill["when_to_use"]
         return {**_summary(skill), "when_to_use": when, "version": n, "files": files}
 

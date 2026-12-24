@@ -140,6 +140,12 @@ async def test_skill_tools(client: AsyncClient, admin: Actor, mcp_for: McpFor) -
         assert skills[0]["approved_version"] == 1 and skills[0]["agents"] == ["bolt"]
         skill = payload(await mcp.call_tool("get_skill", {"slug": "import-jira"}))
         assert skill["version"] == 1 and len(skill["files"]) == 2
+        # A newer version nobody approved is not the one agents load, unless they ask for it.
+        payload(await mcp.call_tool("update_skill_file", edit | {"content": "[3]"}))
+        skill = payload(await mcp.call_tool("get_skill", {"slug": "import-jira"}))
+        assert skill["version"] == 1 and skill["latest"]["number"] == 2
+        newest = payload(await mcp.call_tool("get_skill", {"slug": "import-jira", "version": 2}))
+        assert [f["content"] for f in newest["files"] if f["path"] == edit["path"]] == ["[3]"]
         assert "no skill" in error_text(await mcp.call_tool("get_skill", {"slug": "x"})).lower()
 
 
