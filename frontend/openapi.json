@@ -19565,6 +19565,9 @@
       },
       "PlanningProject": {
         "properties": {
+          "color": {
+            "$ref": "#/components/schemas/ProjectColor"
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -19576,7 +19579,8 @@
         },
         "required": [
           "key",
-          "name"
+          "name",
+          "color"
         ],
         "title": "PlanningProject",
         "type": "object"
@@ -20170,6 +20174,22 @@
         "title": "ProjectBlocksOut",
         "type": "object"
       },
+      "ProjectColor": {
+        "description": "The palette of the projects, in the order new ones take it: each one far from the\nnext. The app has a tone of each for its light screens and another for the dark ones.",
+        "enum": [
+          "lime",
+          "blue",
+          "orange",
+          "violet",
+          "teal",
+          "magenta",
+          "amber",
+          "red",
+          "gray"
+        ],
+        "title": "ProjectColor",
+        "type": "string"
+      },
       "ProjectContextOut": {
         "description": "What an agent needs before working on the project's code.",
         "properties": {
@@ -20213,6 +20233,17 @@
             "maxItems": 30,
             "title": "Areas",
             "type": "array"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectColor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By default, the one the fewest projects have"
           },
           "description_md": {
             "default": "",
@@ -20269,6 +20300,10 @@
           },
           "blocked_policy": {
             "$ref": "#/components/schemas/BlockedPolicy"
+          },
+          "color": {
+            "$ref": "#/components/schemas/ProjectColor",
+            "description": "A name of the palette, not a hex"
           },
           "created_at": {
             "title": "Created At",
@@ -20365,6 +20400,7 @@
           "key",
           "name",
           "description_md",
+          "color",
           "role",
           "archived",
           "open_tickets",
@@ -20418,6 +20454,10 @@
             "title": "Archived",
             "type": "boolean"
           },
+          "color": {
+            "$ref": "#/components/schemas/ProjectColor",
+            "description": "A name of the palette, not a hex"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -20452,6 +20492,7 @@
           "key",
           "name",
           "description_md",
+          "color",
           "role",
           "archived",
           "open_tickets",
@@ -20464,6 +20505,16 @@
       "ProjectPatch": {
         "additionalProperties": false,
         "properties": {
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description_md": {
             "anyOf": [
               {
@@ -21366,6 +21417,9 @@
             ],
             "title": "Percent"
           },
+          "project_color": {
+            "$ref": "#/components/schemas/ProjectColor"
+          },
           "project_key": {
             "title": "Project Key",
             "type": "string"
@@ -21408,6 +21462,7 @@
         "required": [
           "project_key",
           "project_name",
+          "project_color",
           "lead",
           "start",
           "end",

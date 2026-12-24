@@ -106,6 +106,7 @@ def project_schema(p: dict[str, Any]) -> dict[str, Any]:
     return {
         "key": p["key"],
         "name": p["name"],
+        "color": p["color"],
         "your_role": p["role"],
         "archived": p["archived"],
         "template": (
