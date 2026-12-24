@@ -26,6 +26,11 @@ export async function deleteSearchModel(id: string) {
   unwrap(await api.DELETE('/api/v1/admin/embeddings/{model_id}', on(id)));
 }
 
+/** Let this computer's Ollama run search models, or stop (RAD-216). */
+export async function setOllama(body: components['schemas']['OllamaIn']) {
+  return unwrap(await api.PUT('/api/v1/admin/embeddings/ollama', { body }));
+}
+
 /** Rank the docs by description with a downloaded model, before switching to it. */
 export async function trySearchModel(model: string, q: string, limit = 5) {
   return unwrap(await api.POST('/api/v1/folio/search/try', { body: { model, q, limit } }));
