@@ -5481,6 +5481,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/milestones/{name}/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Plan
+         * @description Several tickets of a milestone at once, all or none. Each one waits for the ones before
+         *     it, except the ones marked `parallel`, which go together.
+         */
+        post: operations["create_plan_api_v1_projects__key__milestones__name__tickets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/milestones/{name}/waves": {
         parameters: {
             query?: never;
@@ -14009,6 +14030,19 @@ export interface components {
             handle: string;
             kind: components["schemas"]["UserKind"];
         };
+        /** PlanIn */
+        PlanIn: {
+            /**
+             * First Wave
+             * @description Where the first ones go when the milestone already has waves; null is 1
+             */
+            first_wave?: number | null;
+            /**
+             * Tickets
+             * @description In order, up to 50
+             */
+            tickets: components["schemas"]["PlanTicketIn"][];
+        };
         /** PlanLinkOut */
         PlanLinkOut: {
             /**
@@ -14026,6 +14060,18 @@ export interface components {
              * @description Opens without an account until it is revoked
              */
             url: string;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Tickets */
+            tickets: components["schemas"]["WaveTicketOut"][];
+            /**
+             * Waves
+             * @description The wave of each new ticket, by key
+             */
+            waves: {
+                [key: string]: number;
+            };
         };
         /**
          * PlanRowIn
@@ -14131,6 +14177,43 @@ export interface components {
         PlanTableOut: {
             /** Rows */
             rows: components["schemas"]["PlanRowOut"][];
+        };
+        /** PlanTicketIn */
+        PlanTicketIn: {
+            /**
+             * Agent Minutes
+             * @description Likely minutes with agents
+             */
+            agent_minutes?: number | null;
+            /** Agent Minutes Max */
+            agent_minutes_max?: number | null;
+            /**
+             * Area
+             * @description Area name; tasks and bugs need one
+             */
+            area?: string | null;
+            /**
+             * Description Md
+             * @default
+             */
+            description_md?: string;
+            /** Estimate Hours */
+            estimate_hours?: number | null;
+            /**
+             * Parallel
+             * @description It goes at the same time as the ticket before it; otherwise it waits for it
+             * @default false
+             */
+            parallel?: boolean;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+            /**
+             * @description task or bug
+             * @default task
+             */
+            type?: components["schemas"]["TicketType"];
         };
         /** PlanViewIn */
         PlanViewIn: {
@@ -30250,6 +30333,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MilestoneRecapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_plan_api_v1_projects__key__milestones__name__tickets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
                 };
             };
             /** @description Validation Error */

@@ -17,6 +17,25 @@ Project = Annotated[str, Field(description="Project key, e.g. PA")]
 ICON = "Icon name in kebab case, like rocket or shield"
 
 
+class PlannedTicket(BaseModel):
+    """A ticket of the plan."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: str
+    type: Literal["task", "bug"] = "task"
+    description: str = Field(default="", description="Markdown; `- [ ]` lines are its checklist")
+    area: str | None = Field(default=None, description="Area name, from get_project; required")
+    estimate_hours: float | None = Field(default=None, description="By hand")
+    agent_minutes: int | None = Field(default=None, description="Likely minutes with agents")
+    agent_minutes_max: int | None = None
+    tags: list[str] = Field(default_factory=list)
+    parallel: bool = Field(
+        default=False,
+        description="true: at the same time as the one before; false: it waits for it",
+    )
+
+
 class AreaChanges(BaseModel):
     """Fields to change. Omit a field to keep it; send null to clear color or icon."""
 
@@ -272,6 +291,45 @@ def register(server: MCPServer) -> None:
                 }
                 for w in found["waves"]
             ],
+        }
+
+    @server.tool()
+    async def plan_tickets(
+        ctx: Context,
+        project: Project,
+        milestone: Annotated[str, Field(description="Milestone name, e.g. V1")],
+        tickets: Annotated[
+            list[PlannedTicket], Field(description="In the order they are done, up to 50")
+        ],
+        first_wave: Annotated[
+            int | None,
+            Field(description="Where the first ones go if the milestone has waves; null is 1"),
+        ] = None,
+    ) -> dict[str, Any]:
+        """Create the tickets of a plan at once, all or none, in a milestone's waves. Each one
+        waits for the ones before it, except the ones marked `parallel`, which go together.
+        Show the person the list and which ones go in parallel before you create them. Then
+        start_flow makes each one follow the steps of a flow."""
+        rows = [
+            {"description_md": t.description, **t.model_dump(exclude={"description"})}
+            for t in tickets
+        ]
+        async with api(ctx) as client:
+            made = await client.call(
+                "POST",
+                f"/projects/{project}/milestones/{quote(milestone, safe='')}/tickets",
+                json={"tickets": rows, "first_wave": first_wave},
+            )
+        return {
+            "tickets": [
+                {
+                    "key": t["key"],
+                    "title": t["title"],
+                    "wave": made["waves"][t["key"]],
+                    "blocked_by": t["blocked_by"],
+                }
+                for t in made["tickets"]
+            ]
         }
 
     @server.tool()
