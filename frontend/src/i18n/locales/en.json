@@ -3410,7 +3410,24 @@
       "needs": {
         "preview": "Its preview is missing: edit the block under Preview and paste its HTML or SVG.",
         "code": "Its code is missing: paste under Code what people should copy."
-      }
+      },
+      "preview": "Preview",
+      "mode": "Day or night",
+      "light": "Day",
+      "dark": "Night",
+      "state": "State",
+      "states": {
+        "normal": "Normal",
+        "hover": "Hover",
+        "focus": "Focus",
+        "active": "Pressed",
+        "disabled": "Disabled",
+        "selected": "Selected",
+        "loading": "Loading",
+        "error": "Error"
+      },
+      "code": "Code",
+      "variants": "Variants"
     },
     "sectionDocs": {
       "error": "The pages of this section didn't load",
