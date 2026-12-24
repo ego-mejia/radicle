@@ -1,7 +1,7 @@
 """Local embedding models
 
 Revision ID: 0077
-Revises: 0074
+Revises: 0075
 Create Date: 2026-12-23
 
 RAD-203: Docs search embeds on this machine with a model the admin downloads. Each model
@@ -17,7 +17,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "0077"
-down_revision: str | None = "0074"
+down_revision: str | None = "0075"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
