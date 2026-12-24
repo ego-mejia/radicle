@@ -2338,6 +2338,9 @@
   },
   "folio": {
     "search": "Search the docs",
+    "pageSearch": {
+      "none": "No page like that."
+    },
     "searchPlaceholder": "Search the docs",
     "searchEnter": "Press Enter for every result, with filters and RQL.",
     "roles": {
