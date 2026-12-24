@@ -55,3 +55,16 @@ export async function reopenNote(id: string) {
 export async function deleteNote(id: string) {
   unwrap(await api.DELETE('/api/v1/me/notebook/{entry_id}', path(id)));
 }
+
+/** Add a screenshot or a photo to an entry. */
+export async function addNoteImage(id: string, file: File) {
+  const body = new FormData();
+  body.append('file', file);
+  return unwrap(
+    await api.POST('/api/v1/me/notebook/{entry_id}/images', {
+      ...path(id),
+      // openapi-fetch sends FormData as is.
+      body: body as never,
+    }),
+  );
+}

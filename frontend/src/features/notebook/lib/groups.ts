@@ -23,6 +23,11 @@ function untilSunday(day: string): number {
   return weekday === 0 ? 0 : 7 - weekday;
 }
 
+/** The Monday after `day`. */
+export function nextMonday(day: string): string {
+  return addDays(day, untilSunday(day) + 1);
+}
+
 export function dueKey(due: string | null, today: string): DueKey {
   if (!due) return 'none';
   if (due < today) return 'late';
