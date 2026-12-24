@@ -43,7 +43,7 @@ export function FlowPrompt({ flow, project, ticket, onClose }: Props) {
       toast(t('flows.prompt.copied'));
       onClose();
     } catch {
-      toast(t('flows.ask.notCopied'), 'error');
+      toast(t('blocks.ask.notCopied'), 'error');
     }
   };
   return (
