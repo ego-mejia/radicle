@@ -44,7 +44,7 @@ A mano, con `docker compose up`:
 
 ```bash
 curl -c jar -H 'Content-Type: application/json' localhost:8000/api/v1/setup \
-  -d '{"handle":"fernando","display_name":"Fernando","email":"f@example.com","password":"cambia-esto"}'
+  -d '{"handle":"monica","display_name":"Mónica","email":"monica@example.com","password":"cambia-esto"}'
 CSRF=$(awk '$6=="radicle_csrf"{print $7}' jar)
 curl -b jar -H "X-CSRF-Token: $CSRF" -H 'Content-Type: application/json' \
   localhost:8000/api/v1/agents -d '{"handle":"agent-backend","display_name":"Backend agent"}'
