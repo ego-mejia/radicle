@@ -1,4 +1,4 @@
-"""GitHub in a project (RAD-198, ADR 0067). Members see; a project admin connects a
+"""GitHub in a project (RAD-198, ADR 0067). Members see and link; a project admin connects a
 repo. The token goes in and never comes out."""
 
 import uuid
@@ -9,14 +9,18 @@ from fastapi import APIRouter, Header, Query, Request, Response
 from radicle.docket.api.schemas.github import (
     GitHubConnect,
     GitHubConnectionOut,
+    GitHubIssueIn,
     GitHubItemOut,
+    GitHubLinkIn,
     GitHubPatch,
     GitHubWebhookOut,
     ProjectGitHubOut,
+    TicketGitHubOut,
 )
 from radicle.docket.db.models import GitHubKind, GitHubState
-from radicle.docket.services import github
+from radicle.docket.services import github, github_links
 from radicle.docket.services.access import ProjectAccess, project_access
+from radicle.docket.services.tickets import load_ticket
 from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser
 from radicle.platform.api.pagination import Limit
 from radicle.platform.api.schemas import Page
@@ -130,6 +134,59 @@ async def list_github_items(
         items=[GitHubItemOut.build(v) for v in found],
         next_cursor=str(offset + limit) if more else None,
     )
+
+
+@router.get("/tickets/{key}/github", response_model=TicketGitHubOut)
+async def get_ticket_github(key: str, principal: CurrentPrincipal, db: Db) -> TicketGitHubOut:
+    """The ticket's issues and pull requests, and where an issue can be opened from it."""
+    access, ticket = await load_ticket(db, principal.user, key)
+    found = await github_links.of_ticket(db, principal.user, access.project, ticket)
+    return TicketGitHubOut.build(found)
+
+
+@router.post("/tickets/{key}/github", response_model=TicketGitHubOut)
+async def link_github_item(
+    key: str, body: GitHubLinkIn, principal: CurrentPrincipal, db: Db
+) -> TicketGitHubOut:
+    """Links an issue or a pull request that Radicle already read."""
+    user = principal.user
+    access, ticket = await load_ticket(db, user, key, write=True, permission="ticket.edit")
+    await github_links.link(db, access, ticket, body.repo, body.number)
+    found = await github_links.of_ticket(db, user, access.project, ticket)
+    return TicketGitHubOut.build(found)
+
+
+@router.delete("/tickets/{key}/github/{repo}/{number}", status_code=204)
+async def unlink_github_item(
+    key: str, repo: str, number: int, principal: CurrentPrincipal, db: Db
+) -> Response:
+    _, ticket = await load_ticket(db, principal.user, key, write=True, permission="ticket.edit")
+    await github_links.unlink(db, ticket, repo, number)
+    return Response(status_code=204)
+
+
+@router.post("/tickets/{key}/github/issues", response_model=TicketGitHubOut, status_code=201)
+async def open_github_issue(
+    key: str, body: GitHubIssueIn, principal: CurrentPrincipal, db: Db
+) -> TicketGitHubOut:
+    """Opens an issue on GitHub with the connected token and links it. On a public repo
+    anyone reads it."""
+    user = principal.user
+    access, ticket = await load_ticket(db, user, key, write=True, permission="ticket.edit")
+    item = await github_links.open_issue(
+        db, access, ticket, repo=body.repo, title=body.title, body=body.body
+    )
+    audit.record(
+        db,
+        user,
+        "ticket.github_issue",
+        target_type="ticket",
+        target_id=key,
+        project_id=access.project.id,
+        url=item.url,
+    )
+    found = await github_links.of_ticket(db, user, access.project, ticket)
+    return TicketGitHubOut.build(found)
 
 
 @router.post("/hooks/github/{connection_id}", status_code=202)
