@@ -7595,6 +7595,127 @@
         "title": "FlowQuestionOut",
         "type": "object"
       },
+      "FlowRunDetail": {
+        "description": "A run with the steps as this ticket follows them, to draw it.",
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStageBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage; null once it ends"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "title": "Definition",
+            "type": "object"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "outcomes": {
+            "description": "What finish_step accepts as outcome now",
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "description": "The ticket's title",
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "flow",
+          "flow_name",
+          "version",
+          "status",
+          "stage",
+          "outcomes",
+          "brief",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "steps",
+          "title",
+          "definition"
+        ],
+        "title": "FlowRunDetail",
+        "type": "object"
+      },
       "FlowRunOut": {
         "properties": {
           "brief": {
@@ -7706,6 +7827,14 @@
       "FlowRunStart": {
         "additionalProperties": false,
         "properties": {
+          "changes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StageChange"
+            },
+            "description": "By stage key: another agent, skills or instructions",
+            "title": "Changes",
+            "type": "object"
+          },
           "flow": {
             "description": "Slug of a flow with a published version, e.g. ship-a-feature",
             "title": "Flow",
@@ -22453,6 +22582,54 @@
         "title": "SprintState",
         "type": "string"
       },
+      "StageChange": {
+        "additionalProperties": false,
+        "description": "What changes in one stage, for this ticket only. What you leave out stays.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of an agent",
+            "title": "Agent"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills"
+          }
+        },
+        "title": "StageChange",
+        "type": "object"
+      },
       "StarterIn": {
         "additionalProperties": false,
         "properties": {
@@ -33305,6 +33482,50 @@
           }
         },
         "summary": "List Flow Approvals",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/flow-runs/{run_id}": {
+      "get": {
+        "description": "One run with its steps and the flow it follows, to draw it.",
+        "operationId": "get_flow_run_api_v1_flow_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Run",
         "tags": [
           "flow runs"
         ]
@@ -51532,7 +51753,7 @@
         ]
       },
       "post": {
-        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.",
+        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.\n`changes` picks another agent or skills in some stages, for this ticket only.",
         "operationId": "start_flow_run_api_v1_tickets__key__flow_runs_post",
         "parameters": [
           {
