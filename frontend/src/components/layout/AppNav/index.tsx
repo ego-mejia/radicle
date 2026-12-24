@@ -8,6 +8,7 @@ import {
   FlaskConical,
   Inbox,
   LayoutDashboard,
+  NotebookPen,
   Plug,
   Plus,
   Puzzle,
@@ -71,6 +72,10 @@ export function AppNav({ open, onClose }: Props) {
             <CircleCheckBig />
             <span>{t('nav.approvals')}</span>
             {count(approvals.length)}
+          </NavLink>
+          <NavLink to="/notebook">
+            <NotebookPen />
+            <span>{t('nav.notebook')}</span>
           </NavLink>
           <NavLink to="/planning">
             <CalendarRange />

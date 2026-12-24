@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-110%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-145%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -365,8 +365,10 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) as a bridge: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
+**Your notebook.** Tell your Claude what is on your plate ("note that tomorrow I review PA-4, here is the link and a screenshot") and, once you confirm, it lands in **Notebook** with its date. "Where did I leave off?" brings the day's summary into the chat. Validated entries move to **Closed**, and starting one can create its ticket. Only you see your notebook.
+
 <details>
-<summary><b>All 88 tools</b></summary>
+<summary><b>All 101 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
@@ -375,11 +377,12 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 | Tickets | `get_ticket`, `create_ticket`, `update_ticket`, `get_transitions`, `transition_ticket`, `change_ticket_type`, `set_checklist_item`, `clone_ticket`, `move_ticket`, `bulk_update`, `rank_ticket`, `get_history` |
 | Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator` |
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
-| Planning | `create_area`, `update_area`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_planning`, `get_report` |
+| Planning | `create_area`, `update_area`, `get_tag_catalog`, `set_tag_catalog`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_planning`, `get_report` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
 | Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent`, `export_bundle`, `import_bundle` |
 | Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill` |
 | Flows | `list_flows`, `get_flow`, `create_flow`, `update_flow`, `publish_flow_version`, `flow_workflow`, `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
+| Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
 | Views | `list_view_blocks` |
 
 Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents follow the same permission matrix and security levels as people, and can be limited to some of these tools. `GET /api/v1/mcp/tools` lists them with their group and whether they only read.
