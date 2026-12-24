@@ -953,7 +953,9 @@
     "create": "Crear el token en GitHub",
     "step2": "En <0>Repository access</0> escoge <1>Only select repositories</1> y marca <2>{{repo}}</2>.",
     "step3": "Da clic en <0>Generate token</0>, cópialo y pégalo aquí abajo.",
-    "permissions": "Con él, Radicle lee los issues, los PRs y las ramas, y puede abrir issues. No puede cambiar tu código.",
+    "writes": "También abrir PRs y actualizar ramas desde Radicle",
+    "permissions": "Con él, Radicle lee los issues, los PRs, las ramas y sus pruebas, y puede abrir issues. No puede cambiar tu código.",
+    "permissionsWrite": "Con él, Radicle también abre PRs y pone una rama al día con su base, siempre cuando alguien lo pide y lo confirma. GitHub da ese permiso para todo el código del repo.",
     "org": "Si el repo es de una organización, quizá alguien que la administra tenga que aprobar el token.",
     "token": "Token",
     "tokenHint": "Se guarda cifrado y Radicle no lo vuelve a mostrar.",
@@ -982,7 +984,11 @@
       "github_unavailable": "GitHub no contestó.",
       "github_no_issues": "El repo tiene los issues apagados en GitHub.",
       "github_failed": "GitHub contestó con un error.",
-      "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
+      "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas.",
+      "github_read_only": "El token conectado solo lee. Para hacer esto desde Radicle, quien administra el proyecto lo cambia en la pestaña GitHub por uno que también escriba.",
+      "github_conflict": "GitHub no pudo solo: los cambios chocan. Resuélvelos en la rama y súbela.",
+      "pull_open": "Esta rama ya tiene un PR.",
+      "branch_not_pushed": "Esta rama todavía no está en GitHub. Súbela primero."
     },
     "search": "Busca por título o número",
     "items": "Issues y PRs",
