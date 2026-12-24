@@ -1598,6 +1598,26 @@
         "add": "Agregar {{key}} al mapa",
         "none": "Ninguno con ese texto.",
         "all": "Ya están todos en un milestone."
+      },
+      "plan": {
+        "button": "Crear tickets desde tu planeación",
+        "title": "Crear tickets desde tu planeación",
+        "help": "Escribe un ticket por renglón o pega tu lista completa en el primero. Marca los que van al mismo tiempo que el de arriba.",
+        "ticket": "Ticket",
+        "parallel": "En paralelo",
+        "together": "Con el de arriba",
+        "name": "Ticket {{number}}",
+        "areaOf": "Área del ticket {{number}}",
+        "placeholder": "Qué hay que hacer",
+        "checklist_one": "Con {{count}} punto en su checklist",
+        "checklist_other": "Con {{count}} puntos en su checklist",
+        "remove": "Quitar el ticket {{number}}",
+        "add": "Agregar otro",
+        "first": "Los primeros van en",
+        "create_one": "Crear {{count}} ticket",
+        "create_other": "Crear {{count}} tickets",
+        "done_one": "Se creó {{keys}}.",
+        "done_other": "Se crearon {{count}} tickets: {{keys}}."
       }
     },
     "project": "Proyecto",
