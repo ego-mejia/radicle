@@ -30,8 +30,9 @@ export const Head = styled.header`
   gap: ${({ theme }) => theme.space.lg};
   flex-wrap: wrap;
 
+  /* On a phone the switch and Share go under the text instead of squeezing it. */
   > div {
-    flex: 1;
+    flex: 1 1 240px;
     min-width: 0;
   }
 
