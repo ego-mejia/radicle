@@ -13,7 +13,7 @@ import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
 import { approvalsSection } from './approvals';
 import { addable, boardSection, openingBox, reorder, type Opening } from './board';
-import { connectView, DEFAULT_ADDRESS, offlineView } from './connect';
+import { connectView, DEFAULT_ADDRESS, offlineView, opensInBrowser } from './connect';
 import { keep, restore, SECTIONS, type Section } from './state';
 import { ticketView } from './ticket';
 import { ticketList, ticketTools } from './tickets';
@@ -303,7 +303,12 @@ listen({
 
 let typing: ReturnType<typeof setTimeout> | undefined;
 document.addEventListener('input', ({ target }) => {
-  if (!(target instanceof HTMLInputElement) || target.id !== 'q') return;
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.id === 'url') {
+    const button = find('[data-a=profile]');
+    if (button) button.hidden = !opensInBrowser(target.value);
+  }
+  if (target.id !== 'q') return;
   clearTimeout(typing);
   typing = setTimeout(() => show({ text: target.value }), TYPING_MS);
 });

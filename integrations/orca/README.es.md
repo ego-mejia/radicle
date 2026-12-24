@@ -29,7 +29,7 @@ Necesitas Orca 1.4.274 o más nuevo y una copia de este repositorio en tu comput
    Orca dice qué puede hacer el plugin y escribe el mismo comando con `--approve` y un código. Corre ese para aceptar.
 
 3. Presiona el brote de Radicle en la barra derecha.
-4. En Radicle, abre tu perfil, crea un token personal y pégalo en el panel. La app de Mac responde en `http://127.0.0.1:47800`; si usas un servidor, escribe su dirección con `https://`.
+4. En Radicle, baja hasta el final de la barra lateral, haz clic en tu nombre y elige **Perfil**. En **Tokens personales** escribe `orca`, haz clic en **Nuevo token**, copia el cuadro **Token** y pégalo en el panel, que también trae estos pasos. La app de Mac responde en `http://127.0.0.1:47800`; si usas un servidor, escribe su dirección con `https://`.
 
 Para actualizarlo, baja lo nuevo de este repositorio y corre el mismo comando. Para quitarlo, usa **Settings › Plugins**.
 
