@@ -14,14 +14,8 @@ import {
   type SearchModel,
   searchModelKeys,
 } from '../../../../../../services/api/embeddings';
+import { modelSize } from '../../size';
 import * as S from './style';
-
-/** 470 MB, 1.1 GB: what a model takes on disk. */
-function size(bytes: number, locale: string): string {
-  const gb = bytes >= 1e9;
-  const value = new Intl.NumberFormat(locale, { maximumFractionDigits: gb ? 1 : 0 });
-  return `${value.format(gb ? bytes / 1e9 : bytes / 1e6)} ${gb ? 'GB' : 'MB'}`;
-}
 
 type Props = { model: SearchModel; onTry: () => void };
 
@@ -74,7 +68,7 @@ export function ModelRow({ model: m, onTry }: Props) {
         )}
         {m.state === 'failed' && m.error && <S.Error>{m.error}</S.Error>}
       </S.Name>
-      <td>{size(m.size_bytes, i18n.language)}</td>
+      <td>{modelSize(m.size_bytes, i18n.language)}</td>
       <td>{t('folio.searchModels.languages', { count: m.languages })}</td>
       <td>
         <Badge>{m.license}</Badge>

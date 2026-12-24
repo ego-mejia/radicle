@@ -10,8 +10,9 @@ import {
   searchModelKeys,
 } from '../../../../services/api/embeddings';
 import { ModelRow } from './components/ModelRow';
-import { Bar } from './components/ModelRow/style';
+import { ModelTable } from './components/ModelTable';
 import { ModelTrial } from './components/ModelTrial';
+import { Reembedding } from './components/Reembedding';
 import * as S from './style';
 
 /** Still moving: a download running, or the active model re-embedding the docs. */
@@ -41,36 +42,13 @@ export function SearchModels() {
   const tried = models.data.models.find((m) => m.id === trying && m.state === 'ready');
   return (
     <SettingsCard title={t('folio.searchModels.title')} help={t('folio.searchModels.help')}>
-      <S.Table>
-        <thead>
-          <tr>
-            <th>{t('folio.searchModels.columns.model')}</th>
-            <th>{t('folio.searchModels.columns.size')}</th>
-            <th>{t('folio.searchModels.columns.languages')}</th>
-            <th>{t('folio.searchModels.columns.license')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {models.data.models.map((m) => (
-            <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
-          ))}
-        </tbody>
-      </S.Table>
+      <ModelTable>
+        {models.data.models.map((m) => (
+          <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
+        ))}
+      </ModelTable>
       {tried && <ModelTrial model={tried} onClose={() => setTrying(null)} />}
-      {embedded && (
-        <S.Progress aria-live="polite">
-          <div>
-            <b>
-              {embedded.done < embedded.total
-                ? t('folio.searchModels.reembedding')
-                : t('folio.searchModels.upToDate')}
-            </b>
-            <small>{t('folio.searchModels.progress', embedded)}</small>
-          </div>
-          <Bar $percent={embedded.total ? (embedded.done / embedded.total) * 100 : 100} />
-        </S.Progress>
-      )}
+      {embedded && <Reembedding embedded={embedded} />}
       <S.Note>{t('folio.searchModels.switchNote')}</S.Note>
     </SettingsCard>
   );
