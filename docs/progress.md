@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Atlas ordena tus docs (RAD-195)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0077.
+
+- **Docs › un espacio › Revisar mis docs** enseña cuántas páginas hay, cuántas llaman la atención, los minutos y los tokens, y copia el prompt para tu Claude. Radicle no lo corre.
+- **Por aprobar** recibe un plan con una casilla y una razón por cambio: a la papelera, archivar, juntar, mover o renombrar. Al juntar se puede ver antes cómo queda el texto.
+- **Al aplicar** se hace solo lo marcado, con los permisos de quien aprueba. **Deshacer el plan**, en la página de Atlas, lo regresa.
+- **La papelera** de cada espacio se ve en Administrar, con Restaurar. Antes solo existía por dentro.
+- **Probado** con Haiku y Sonnet en un espacio de prueba con 16 páginas de basura y 4 carpetas: cada uno tardó unos 30 segundos y propuso 9 cambios con sentido. Los dos dejaron en paz la guía para restaurar un respaldo, que nadie lee.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "cleanup"` y `cd frontend && pnpm vitest run src/features/approvals src/features/agents src/features/folio/components/CleanupChanges`.
+- En la app: Docs › un espacio › Revisar mis docs, pegar el prompt en tu Claude y abrir Por aprobar.
+
 ## Ayuda con recorridos (RAD-184)
 
 Del 24 de diciembre de 2026, con la maqueta S.
