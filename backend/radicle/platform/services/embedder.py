@@ -1,7 +1,8 @@
 """Local embedding models (RAD-203): the catalog the admin picks from and the ONNX runner.
-Each model is pinned to a commit of its authors' own repository, with every file's size and
-SHA-256, so a download is checked before it is used. Vectors are computed on the CPU, offline;
-Radicle never calls an LLM for this."""
+Each model Radicle downloads is pinned to a commit of its authors' own repository, with every
+file's size and SHA-256, so it is checked before it is used. Vectors are computed on the CPU,
+offline; Radicle never calls an LLM for this. Two more run in the computer's own Ollama
+(RAD-216, `ollama.py`)."""
 
 import asyncio
 import platform
@@ -30,14 +31,16 @@ class ModelSpec:
     id: str
     name: str
     repo: str
-    revision: str  # pinned commit, so a file never changes under us
     license: str
     languages: int  # how many languages it was trained on, per its model card
     dims: int
     max_tokens: int
     query_prefix: str
     passage_prefix: str
-    files: tuple[ModelFile, ...]
+    revision: str = ""  # pinned commit, so a file never changes under us
+    files: tuple[ModelFile, ...] = ()
+    ollama: str | None = None  # its name there, when Ollama keeps it and runs it
+    ollama_size: int = 0
 
     def files_here(self) -> list[ModelFile]:
         machine = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
@@ -45,7 +48,7 @@ class ModelSpec:
 
     @property
     def size(self) -> int:
-        return sum(f.size for f in self.files_here())
+        return self.ollama_size or sum(f.size for f in self.files_here())
 
 
 def _e5(
