@@ -19483,6 +19483,153 @@
         "title": "SyncStatus",
         "type": "string"
       },
+      "TagCatalogEntryOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "description": "When a ticket takes the tag",
+            "items": {
+              "type": "string"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "source": {
+            "description": "template: it comes from the template and is edited there",
+            "enum": [
+              "template",
+              "project"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "tickets": {
+            "description": "Live tickets with this tag that you can see",
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tag",
+          "description",
+          "rules",
+          "source",
+          "tickets"
+        ],
+        "title": "TagCatalogEntryOut",
+        "type": "object"
+      },
+      "TagCatalogOut": {
+        "properties": {
+          "entries": {
+            "description": "The template's and the project's",
+            "items": {
+              "$ref": "#/components/schemas/TagCatalogEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "own": {
+            "description": "Only the project's entries, as PUT takes them",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Own",
+            "type": "array"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Template the catalog inherits from, if linked",
+            "title": "Template"
+          }
+        },
+        "required": [
+          "project",
+          "template",
+          "entries",
+          "own"
+        ],
+        "title": "TagCatalogOut",
+        "type": "object"
+      },
+      "TagCatalogPut": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "description": "[{\"tag\", \"description\", \"rules\"}]",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "mode": {
+            "default": "replace",
+            "description": "replace the project's entries, or merge: same tag updates, new ones add",
+            "enum": [
+              "replace",
+              "merge"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "TagCatalogPut",
+        "type": "object"
+      },
+      "TagEntry": {
+        "additionalProperties": false,
+        "description": "One catalog entry, exactly as it is imported and exported.",
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "description": "When a ticket takes the tag",
+            "items": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Rules",
+            "type": "array"
+          },
+          "tag": {
+            "description": "Like a ticket tag: lowercase letters, digits, - or _",
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag"
+        ],
+        "title": "TagEntry",
+        "type": "object"
+      },
       "TemplateConfig": {
         "additionalProperties": false,
         "properties": {
@@ -19509,6 +19656,14 @@
           },
           "settings": {
             "$ref": "#/components/schemas/SettingsConf"
+          },
+          "tag_catalog": {
+            "description": "What each tag means and when it goes (RAD-200)",
+            "items": {
+              "$ref": "#/components/schemas/TagEntry"
+            },
+            "title": "Tag Catalog",
+            "type": "array"
           },
           "tags": {
             "items": {
@@ -39813,6 +39968,100 @@
         "summary": "Put Settings",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/tag-catalog": {
+      "get": {
+        "description": "The template's entries plus the project's own, with how many tickets use each.",
+        "operationId": "get_tag_catalog_api_v1_projects__key__tag_catalog_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Tag Catalog",
+        "tags": [
+          "tag catalog"
+        ]
+      },
+      "put": {
+        "description": "Replace the project's own entries, or merge an imported JSON into them. An own\nentry with a template tag replaces the template's in this project.",
+        "operationId": "put_tag_catalog_api_v1_projects__key__tag_catalog_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagCatalogPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Tag Catalog",
+        "tags": [
+          "tag catalog"
         ]
       }
     },
