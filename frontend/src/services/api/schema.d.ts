@@ -86,6 +86,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/embeddings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Models */
+        get: operations["list_models_api_v1_admin_embeddings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Model
+         * @description Delete its files. Deleting the active model turns semantic search off.
+         */
+        delete: operations["delete_model_api_v1_admin_embeddings__model_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Model
+         * @description Docs search embeds with this model from now on; documents are re-embedded.
+         */
+        post: operations["activate_model_api_v1_admin_embeddings__model_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download Model
+         * @description The worker downloads the files and checks them; poll the list for progress.
+         */
+        post: operations["download_model_api_v1_admin_embeddings__model_id__download_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/embeddings/{model_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Model
+         * @description Embed two phrases on this machine and say how close they are.
+         */
+        post: operations["try_model_api_v1_admin_embeddings__model_id__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/plugins": {
         parameters: {
             query?: never;
@@ -8081,6 +8178,69 @@ export interface components {
              */
             original: string;
         };
+        /** EmbeddedOut */
+        EmbeddedOut: {
+            /**
+             * Done
+             * @description Vectors the active model has made
+             */
+            done: number;
+            /**
+             * Total
+             * @description Vectors there are to make
+             */
+            total: number;
+        };
+        /** EmbeddingModelOut */
+        EmbeddingModelOut: {
+            /** Active */
+            active: boolean;
+            /** Default */
+            default: boolean;
+            /** Dims */
+            dims: number;
+            /** Downloaded At */
+            downloaded_at: string | null;
+            /** Downloaded Bytes */
+            downloaded_bytes: number;
+            /** Error */
+            error: string | null;
+            /** Id */
+            id: string;
+            /** Languages */
+            languages: number;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Repo
+             * @description Where the files come from, on Hugging Face
+             */
+            repo: string;
+            /**
+             * Size Bytes
+             * @description What it takes on disk once downloaded
+             */
+            size_bytes: number;
+            /**
+             * State
+             * @description available, queued, downloading, ready or failed
+             */
+            state: string;
+        };
+        /** EmbeddingModelsOut */
+        EmbeddingModelsOut: {
+            /**
+             * Active
+             * @description The model Docs search uses; null: search by words
+             */
+            active: string | null;
+            /** @description Re-embedding progress of the active model */
+            embedded: components["schemas"]["EmbeddedOut"] | null;
+            /** Models */
+            models: components["schemas"]["EmbeddingModelOut"][];
+        };
         /** EntryIn */
         EntryIn: {
             /**
@@ -11804,6 +11964,23 @@ export interface components {
              */
             notified: string[];
         };
+        /** SimilarityIn */
+        SimilarityIn: {
+            /** Passage */
+            passage: string;
+            /** Query */
+            query: string;
+        };
+        /** SimilarityOut */
+        SimilarityOut: {
+            /** Latency Ms */
+            latency_ms: number;
+            /**
+             * Similarity
+             * @description From -1 to 1; closer to 1 means closer meaning
+             */
+            similarity: number;
+        };
         /** SiteAnalyticsOut */
         SiteAnalyticsOut: {
             /**
@@ -14269,6 +14446,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssistantTestOut"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_admin_embeddings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+        };
+    };
+    delete_model_api_v1_admin_embeddings__model_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_model_api_v1_admin_embeddings__model_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_model_api_v1_admin_embeddings__model_id__download_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_model_api_v1_admin_embeddings__model_id__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimilarityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimilarityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
