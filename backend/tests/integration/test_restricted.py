@@ -245,6 +245,10 @@ EXEMPT = {
     "/api/v1/agents/{handle}/eval-cases",
     "/api/v1/agents/{handle}/folder",
     "/api/v1/agents/{handle}/folder.zip",
+    # .radicle files (ADR 0054): agents, prompts and skills, never ticket content.
+    "/api/v1/agents/{handle}/bundle",
+    "/api/v1/agents/{handle}/prompt/bundle",
+    "/api/v1/skills/{slug}/bundle",
     # Flows are a project's process (stages, gates, edges), never ticket content.
     "/api/v1/flows",
     "/api/v1/flows/{slug}",

@@ -373,6 +373,27 @@ export interface paths {
         patch: operations["patch_agent_api_v1_agents__handle__patch"];
         trace?: never;
     };
+    "/api/v1/agents/{handle}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Agent Bundle
+         * @description The agent as a .radicle file: its folder (prompt in use, approved skills, permissions,
+         *     tasks and evals) and manifest.json. Never a token.
+         */
+        get: operations["export_agent_bundle_api_v1_agents__handle__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/eval-cases": {
         parameters: {
             query?: never;
@@ -535,6 +556,26 @@ export interface paths {
         put?: never;
         /** Reject Prompt Version */
         post: operations["reject_prompt_version_api_v1_agents__handle__prompt_versions__number__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/prompt/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Prompt Bundle
+         * @description The agent's prompt as a .radicle file: the version in use, or the newest one.
+         */
+        get: operations["export_prompt_bundle_api_v1_agents__handle__prompt_bundle_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5268,6 +5309,26 @@ export interface paths {
         post?: never;
         /** Unassign Skill */
         delete: operations["unassign_skill_api_v1_skills__slug__agents__handle__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skills/{slug}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Skill Bundle
+         * @description The skill as a .radicle file: its newest approved version, or the newest one.
+         */
+        get: operations["export_skill_bundle_api_v1_skills__slug__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -16102,6 +16163,37 @@ export interface operations {
             };
         };
     };
+    export_agent_bundle_api_v1_agents__handle__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_eval_cases_api_v1_agents__handle__eval_cases_get: {
         parameters: {
             query?: never;
@@ -16413,6 +16505,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PromptVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_prompt_bundle_api_v1_agents__handle__prompt_bundle_get: {
+        parameters: {
+            query?: {
+                /** @description Another version than the default */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
@@ -26449,6 +26575,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_skill_bundle_api_v1_skills__slug__bundle_get: {
+        parameters: {
+            query?: {
+                /** @description Another version than the default */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
