@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import {
@@ -81,6 +81,11 @@ describe('FolioAdminView', () => {
     client.setQueryData(folioKeys.me, admin);
     renderWithProviders(<FolioAdminView />, client);
     await userEvent.click(await screen.findByRole('tab', { name: 'Search models' }));
+    const shown = await screen.findByRole('tab', { selected: true });
+    expect(shown).toHaveTextContent('Search models');
+    cleanup();
+    renderWithProviders(<FolioAdminView />, client, '/folio/admin?tab=models');
+    expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent('Search models');
     expect(await screen.findByText('Model to search by meaning')).toBeInTheDocument();
   });
 
