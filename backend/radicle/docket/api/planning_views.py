@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.planning_table import person_out, row_out, today_in
 from radicle.docket.api.schemas.planning_views import (
+    PlanLinkOut,
     PlanShareOut,
     PlanViewIn,
     PlanViewOut,
@@ -18,6 +19,7 @@ from radicle.docket.api.schemas.planning_views import (
 from radicle.docket.db.models import PlanningView, User
 from radicle.docket.services import planning_views
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
+from radicle.platform.config import get_settings
 
 router = APIRouter(prefix="/planning", tags=["planning"])
 
@@ -50,12 +52,19 @@ def _summary(view: PlanningView, user: User, can_edit: bool) -> PlanViewSummary:
 
 async def open_view(db: AsyncSession, user: User, view_id: uuid.UUID, today: date) -> PlanViewOut:
     found = await planning_views.open_view(db, user, view_id, today=today)
-    view = found.view
+    view, link = found.view, None
+    if view.public_token and view.public_at and view.owner_id == user.id:
+        link = PlanLinkOut(
+            url=f"{get_settings().base_url.rstrip('/')}/plan/{view.public_token}",
+            left_out=await planning_views.left_out(db, user, view),
+            created_at=view.public_at,
+        )
     return PlanViewOut(
         **_summary(view, user, found.can_edit).model_dump(),
         columns=planning_views.columns(view),
         states=planning_views.states(view),
         rows=[row_out(r) for r in found.rows],
+        public_link=link,
     )
 
 
