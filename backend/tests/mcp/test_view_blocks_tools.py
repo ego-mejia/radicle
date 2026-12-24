@@ -22,6 +22,15 @@ async def test_agent_reads_the_kit(mcp_for: McpFor, board: Team) -> None:
         assert found["tabs"]["properties"]["type"]["const"] == "tabs"
 
 
+async def test_agent_reads_the_kit_with_a_projects_data(mcp_for: McpFor, board: Team) -> None:
+    async with mcp_for(board.agent) as mcp:
+        kit = payload(await mcp.call_tool("list_view_blocks", {"project": "PA", "group": "flows"}))
+        assert [b["id"] for b in kit["items"]] == ["stepper", "tree", "diff", "pipeline", "waves"]
+        assert all(b["prompt"] and b["tool"] for b in kit["items"])
+        refused = await mcp.call_tool("list_view_blocks", {"project": "NOPE"})
+        assert "NOPE" in error_text(refused)
+
+
 async def test_unknown_block_is_an_error(mcp_for: McpFor, board: Team) -> None:
     async with mcp_for(board.agent) as mcp:
         refused = await mcp.call_tool("list_view_blocks", {"block": "chart"})
