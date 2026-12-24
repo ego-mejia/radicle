@@ -7,6 +7,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Query, Response
 from pydantic import Field
 
+from radicle.folio.api.covers import CoverIn, CoverOut, cover_out
 from radicle.folio.db.models import (
     FolioDraft,
     FolioNode,
@@ -14,7 +15,7 @@ from radicle.folio.db.models import (
     NodeKind,
     SpacePermission,
 )
-from radicle.folio.services import access, copying, nodes, publishing, social, spaces
+from radicle.folio.services import access, copying, covers, nodes, publishing, social, spaces
 from radicle.platform import authz
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Input, Output, Page, UtcDatetime
@@ -33,6 +34,7 @@ class SpaceOut(Output):
     kind: Literal["team", "personal"]
     icon: str | None
     cover_asset_id: uuid.UUID | None
+    cover: CoverOut | None = Field(description="Shown on the Start here card; null for none")
     created_at: UtcDatetime
     permissions: list[str] = Field(description="What you may do here: view, create, ...")
     verify_days: int = Field(description="Days a Verified page stays verified")
@@ -56,6 +58,7 @@ class SpacePatch(Input):
     show_readers: bool | None = Field(
         default=None, description="Let page analytics name readers, not only count them"
     )
+    cover: CoverIn | None = Field(default=None, description="Space admins; null removes it")
 
 
 class NodeRef(Output):
@@ -78,6 +81,7 @@ class NodeOut(NodeRef):
     space: str
     parent_id: uuid.UUID | None
     cover_asset_id: uuid.UUID | None
+    cover: CoverOut | None = Field(description="Null for none")
     published_at: UtcDatetime | None
     created_at: UtcDatetime
     updated_at: UtcDatetime
@@ -102,6 +106,9 @@ class NodePatch(Input):
     title: str | None = None
     icon: str | None = Field(default=None, description="null removes it")
     cover_asset_id: uuid.UUID | None = Field(default=None, description="null removes it")
+    cover: CoverIn | None = Field(
+        default=None, description="A preset or an image of this page; null removes it"
+    )
 
 
 class NodeMoveIn(Input):
@@ -122,6 +129,7 @@ async def _space(db: Db, user: User, s: FolioSpace) -> SpaceOut:
         kind=s.kind.value,
         icon=s.icon,
         cover_asset_id=s.cover_asset_id,
+        cover=cover_out(s),
         created_at=s.created_at,
         verify_days=s.verify_days,
         show_readers=s.show_readers,
@@ -167,6 +175,7 @@ async def _node(db: Db, user: User, node: FolioNode) -> NodeOut:
         space=space.key if space else "",
         parent_id=node.parent_id,
         cover_asset_id=node.cover_asset_id,
+        cover=cover_out(node),
         published_at=node.published_at,
         created_at=node.created_at,
         updated_at=node.updated_at,
@@ -236,9 +245,11 @@ async def patch_space(key: str, body: SpacePatch, principal: CurrentPrincipal, d
         verify_days=body.verify_days,
         show_readers=body.show_readers,
     )
-    return await _space(
-        db, principal.user, await spaces.update_space(db, principal.user, space, changes)
-    )
+    space = await spaces.update_space(db, principal.user, space, changes)
+    if "cover" in body.model_fields_set:
+        choice = body.cover.choice() if body.cover else covers.Choice()
+        space = await covers.set_space_cover(db, principal.user, space, choice)
+    return await _space(db, principal.user, space)
 
 
 @router.delete("/spaces/{key}", status_code=204)
@@ -311,9 +322,11 @@ async def patch_node(
         cover_asset_id=body.cover_asset_id,
         clear_cover="cover_asset_id" in sent and body.cover_asset_id is None,
     )
-    return await _node(
-        db, principal.user, await nodes.update_node(db, principal.user, node, changes)
-    )
+    node = await nodes.update_node(db, principal.user, node, changes)
+    if "cover" in sent:
+        choice = body.cover.choice() if body.cover else covers.Choice()
+        node = await covers.set_node_cover(db, principal.user, node, choice)
+    return await _node(db, principal.user, node)
 
 
 @router.post("/nodes/{node_id}/move", response_model=NodeOut)

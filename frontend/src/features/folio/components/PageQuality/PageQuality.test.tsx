@@ -14,6 +14,7 @@ const NODE = {
   space: 'docs',
   parent_id: null,
   cover_asset_id: null,
+  cover: null,
   published_at: '2026-10-20T10:00:00Z',
   created_at: '2026-10-19T10:00:00Z',
   updated_at: '2026-10-20T10:00:00Z',
