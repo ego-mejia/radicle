@@ -203,6 +203,20 @@
   font-weight: 650;
   letter-spacing: -0.01em;
 }
+.connect h2 {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.connect ol {
+  margin: 0;
+  display: grid;
+  gap: 5px;
+  padding-left: 18px;
+}
+.connect li::marker {
+  color: var(--mut);
+}
 .connect p,
 .connect small {
   color: var(--mut);

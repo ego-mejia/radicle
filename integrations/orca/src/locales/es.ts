@@ -3,13 +3,18 @@ import type { Messages } from '../ui/i18n';
 const es: Messages = {
   connect: {
     title: 'Conecta tu Radicle',
-    help: 'En Radicle, abre tu perfil, crea un token personal y pégalo aquí. Este panel ve lo mismo que tú.',
+    help: 'Este panel ve lo mismo que tú. Para entrar te pide un token personal.',
+    how: 'Cómo sacar tu token',
+    step1: 'Abre la app de Radicle, o tu servidor en el navegador.',
+    step2: 'Baja hasta el final de la barra lateral, haz clic en tu nombre y elige Perfil.',
+    step3: 'En Tokens personales escribe orca y haz clic en Nuevo token.',
+    step4: 'Copia el cuadro Token y pégalo aquí. Solo se muestra esa vez.',
     address: 'Dirección',
     addressHint: 'La app de Mac responde en http://127.0.0.1:47800',
     token: 'Token personal',
     submit: 'Conectar',
     busy: 'Conectando',
-    profile: 'Abrir mi perfil en Radicle',
+    profile: 'Abrir mi perfil en el navegador',
     kept: 'El token se queda en esta computadora, cifrado por el sistema.',
   },
   problem: {
