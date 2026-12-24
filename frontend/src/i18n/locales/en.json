@@ -4079,6 +4079,7 @@
     "label": "Block",
     "ask": {
       "copy": "Copy prompt",
+      "text": "The prompt",
       "copied": "Copied. Paste it in your Claude.",
       "notCopied": "It couldn't be copied. Try again."
     },
@@ -5552,7 +5553,6 @@
       "button": "Copy as prompt",
       "title": "{{name}} as a prompt",
       "help": "Paste it in Claude, Codex or your agent. It says what the ticket asks, the steps, who does each and where to stop. While it works, the canvas turns green.",
-      "text": "The prompt",
       "copied": "Copied. Paste it in your Claude and watch it move here."
     },
     "copy": {
