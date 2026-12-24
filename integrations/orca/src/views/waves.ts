@@ -111,29 +111,35 @@ export function blocks({ total, waves, milestone }: Waves, rows = NONE): Html {
   const block = (ticket: WaveTicket) => {
     const { key, title, status } = ticket;
     const row = status.category === 'in_progress' ? rows.get(key) : undefined;
-    const height = Math.round((weight(ticket) / tallest) * 74);
+    const height = Math.floor(weight(ticket) * unit);
     return html`<i
       class="${row ? 'some' : status.category}"
       style="height:${height}px"
-      title="${key} ${title}"
+      title="${key} ${title} · ${status.name}"
       >${row && html`<b style="width:${Math.round(ready(row) * 100)}%"></b>`}</i
     >`;
   };
   const weight = (ticket: WaveTicket) => ticket.minutes ?? ticket.hours ?? 10;
-  const tallest = Math.max(
-    1,
-    ...waves.map((wave) => wave.tickets.reduce((sum, ticket) => sum + weight(ticket), 0)),
+  // Pixels for each unit of work: the fullest wave fits with the gaps between its blocks.
+  const unit = Math.min(
+    ...waves.map(({ tickets }) => {
+      const work = tickets.reduce((sum, ticket) => sum + weight(ticket), 0);
+      return Math.max(20, 76 - 2 * tickets.length) / Math.max(1, work);
+    }),
   );
+  const current = waves.find((wave) => wave.current);
   return html`<p class="line">
       <span
         ><b>${t('waves.done', { done: total.done, total: total.tickets })}</b>
         ${t('waves.doneTickets')}</span
-      ><span class="cut">${milestone}</span>
+      ><span class="cut" title="${milestone}"
+        >${current ? t('waves.now', { wave: current.number }) : milestone}</span
+      >
     </p>
     <div class="blocks">
       ${waves.map(
         (wave) =>
-          html`<div>
+          html`<div class="${wave.current ? 'current' : ''}">
             ${wave.tickets.map(block)}
             <small
               >${waves.length > NAMED ? wave.number : t('waves.wave', { wave: wave.number })}</small

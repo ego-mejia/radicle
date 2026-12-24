@@ -161,6 +161,10 @@
   font-size: 11px;
   white-space: nowrap;
 }
+.blocks .current small {
+  color: var(--fg);
+  font-weight: 650;
+}
 .wave-ticket .parts {
   grid-column: 2;
   margin: 3px 0 1px;

@@ -90,6 +90,7 @@ const es: Messages = {
   },
   waves: {
     wave: 'Ola {wave}',
+    now: 'Va en la ola {wave}',
     done: '{done} de {total}',
     doneTickets: 'tickets hechos',
     full: 'Hecha',

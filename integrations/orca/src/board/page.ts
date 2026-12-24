@@ -117,9 +117,10 @@ function render(): void {
   );
 }
 
-/** Everything that can be kept without going to look for it. */
+/** Everything that can be kept without going to look for it: the busiest milestone goes first. */
 function choices(milestones: Milestone[]): Source[] {
-  const of = milestones.flatMap(({ project, name: milestone }): Source[] => [
+  const busiest = [...milestones].sort((a, b) => b.active - a.active);
+  const of = busiest.flatMap(({ project, name: milestone }): Source[] => [
     { kind: 'waves', project, milestone },
     { kind: 'load', project, milestone },
   ]);

@@ -43,6 +43,7 @@ export type DetailOut = TicketOut & {
   agent_minutes?: number | null;
   agent_minutes_max?: number | null;
   description_md: string;
+  tags?: string[];
   checklist: { text: string; checked: boolean }[];
   links: LinkOut[];
 };
