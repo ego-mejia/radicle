@@ -3187,6 +3187,23 @@
       "done": "Done",
       "in_progress": "In progress",
       "planned": "Planned"
+    },
+    "table": {
+      "sortBy": "Sort by {{column}}"
+    },
+    "list": {
+      "label": "Tickets",
+      "empty": "No tickets."
+    },
+    "stepper": {
+      "label": "Steps",
+      "done": "Done",
+      "current": "In progress",
+      "next": "Next",
+      "blocked": "Blocked"
+    },
+    "tree": {
+      "label": "Tree"
     }
   },
   "notifications": {
