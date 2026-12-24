@@ -12105,7 +12105,7 @@ export interface components {
             created_at: string;
             /**
              * Desktop
-             * @description This is the Mac app: the owner enters without a password (ADR 0051)
+             * @description The owner in the Mac app: they enter without a password (ADR 0051)
              * @default false
              */
             desktop: boolean;
