@@ -1,17 +1,13 @@
 """The RAG index (Folio 1.6): publishing indexes, deleting and restricting update it,
-reindexing is idempotent, and embeddings come from the configured provider."""
+reindexing is idempotent. test_folio_local_search.py covers the embeddings."""
 
-import json
-
-import httpx
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import func, select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioChunk
 from radicle.folio.services import rag
-from radicle.platform.services import ai
 from tests.conftest import Team, run_jobs
 from tests.integration.folio_helpers import API, publish
 
@@ -55,7 +51,7 @@ async def test_publishing_indexes_sections_with_metadata(
     assert meta["url"].endswith("#crea-el-agente") and meta["author"] == "fernando"
     assert meta["section"] == "Conecta un agente > Crea el agente"
     assert "| handle | bot |" in rows[2].text
-    assert all(c.embedding is None for c in rows)  # no provider configured
+    assert all(c.embedding is None for c in rows)  # no search model picked
 
 
 async def test_reindexing_twice_gives_the_same_index(
@@ -85,62 +81,3 @@ async def test_deleting_and_restricting_update_the_index(
     await client.delete(f"{API}/nodes/{page['id']}", headers=i)
     await run_jobs(db)
     assert await chunks(db, page["id"]) == []
-
-
-async def test_embeddings_from_the_provider(
-    client: AsyncClient, db: AsyncSession, team: Team, page: dict, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def handler(request: httpx.Request) -> httpx.Response:
-        inputs = json.loads(request.content)["input"]
-        return httpx.Response(
-            200,
-            json={
-                "data": [
-                    {"index": n, "embedding": [0.1 * n, 1.0, 0.5]} for n, _ in enumerate(inputs)
-                ]
-            },
-        )
-
-    monkeypatch.setattr(ai, "transport", httpx.MockTransport(handler))
-    await client.put(
-        "/api/v1/admin/ai",
-        headers=team.instance.headers,
-        json={"provider": "openai", "embedding_model": "m", "api_key": "k"},
-    )
-    await publish(client, team, page["id"], md=GUIDE)
-    await run_jobs(db)
-    rows = await chunks(db, page["id"])
-    assert all(c.embedding_dims == 3 and c.embedded_at for c in rows)
-    assert list(rows[1].embedding) == pytest.approx([0.1, 1.0, 0.5])
-    index = await db.scalar(
-        text("SELECT count(*) FROM pg_indexes WHERE indexname = 'ix_folio_chunks_embedding_3'")
-    )
-    assert index == 1
-
-
-async def test_reembed_fills_in_missing_vectors(
-    client: AsyncClient, db: AsyncSession, team: Team, page: dict, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    await publish(client, team, page["id"], md=GUIDE)
-    await run_jobs(db)
-    assert await rag.reembed_missing(db) == 0  # no provider yet
-    monkeypatch.setattr(
-        ai,
-        "transport",
-        httpx.MockTransport(
-            lambda r: httpx.Response(
-                200,
-                json={"embeddings": [[1.0, 0.0] for _ in json.loads(r.content)["input"]]},
-            )
-        ),
-    )
-    await client.put(
-        "/api/v1/admin/ai",
-        headers=team.instance.headers,
-        json={"provider": "ollama", "embedding_model": "nomic"},
-    )
-    assert await rag.reembed_missing(db) == 3
-    missing = await db.scalar(
-        select(func.count()).select_from(FolioChunk).where(FolioChunk.embedding.is_(None))
-    )
-    assert missing == 0
