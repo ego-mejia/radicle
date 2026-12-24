@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { Facts } from '../../../../components/ui/Facts';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { useToast } from '../../../../hooks/useToast';
+import { correctionKeys, fetchVersionCorrections } from '../../../../services/api/corrections';
 import {
   fetchSkill,
   fetchSkillVersion,
@@ -12,6 +14,7 @@ import {
   skillKeys,
   type SkillVersionDetail,
 } from '../../../../services/api/skills';
+import { CorrectionList } from '../../../agents/components/CorrectionList';
 import { SkillTests } from '../../../skills/components/SkillTests';
 import { Decide } from '../Decide';
 import { Diff } from '../../../../components/blocks/Diff';
@@ -22,7 +25,7 @@ type Props = { slug: string; number: number; name: string };
 /** The files that change, SKILL.md first: what each one says now and what it would say. */
 function changed(from: SkillVersionDetail | undefined, to: SkillVersionDetail) {
   const text = (v: SkillVersionDetail | undefined, path: string) =>
-    v?.files.find((f) => f.path === path)?.content ?? '';
+    v?.files.find((f) => f.path === path)?.content.trimEnd() ?? '';
   const paths = [...new Set([...to.files, ...(from?.files ?? [])].map((f) => f.path))].sort(
     (a, b) => Number(b === 'SKILL.md') - Number(a === 'SKILL.md') || a.localeCompare(b),
   );
@@ -52,6 +55,12 @@ export function SkillReview({ slug, number, name }: Props) {
     queryFn: () => fetchSkillVersion(slug, approved!),
     enabled: !!approved,
   });
+  const learned = proposed?.corrections ?? 0;
+  const { data: corrections } = useQuery({
+    queryKey: correctionKeys.of(slug, number),
+    queryFn: () => fetchVersionCorrections(slug, number),
+    enabled: learned > 0,
+  });
   const decide = useMutation({
     mutationFn: (step: 'approve' | 'reject') => moveSkillVersion(slug, number, step),
     onSuccess: (v) => {
@@ -61,6 +70,15 @@ export function SkillReview({ slug, number, name }: Props) {
     onError: (e) => toast(errorMessage(e), 'error'),
   });
   if (!skill || !proposed || (approved && !inUse)) return <PageSpinner />;
+
+  const passes = proposed.tests_passed !== null && {
+    // Both ran the same cases, so the two numbers say what the new rules are worth.
+    value:
+      inUse?.tests_total === proposed.tests_total
+        ? `${inUse.tests_passed} → ${proposed.tests_passed}`
+        : proposed.tests_passed,
+    label: t('approvals.learned.tests', { total: proposed.tests_total }),
+  };
 
   return (
     <S.Detail aria-label={t('approvals.detail')}>
@@ -82,6 +100,15 @@ export function SkillReview({ slug, number, name }: Props) {
           onReject={() => decide.mutate('reject')}
         />
       </S.Head>
+      {learned > 0 && (
+        <Facts
+          items={[
+            { value: learned, label: t('approvals.learned.from', { count: learned }) },
+            ...(passes ? [passes] : []),
+            { value: approved ? `v${approved} → v${number}` : `v${number}`, label: name },
+          ]}
+        />
+      )}
       <SkillTests slug={slug} version={proposed} />
       <h3>{approved ? t('approvals.against', { n: approved }) : t('approvals.first')}</h3>
       {changed(inUse, proposed).map((f, i) => (
@@ -95,6 +122,15 @@ export function SkillReview({ slug, number, name }: Props) {
           />
         </S.File>
       ))}
+      {corrections && (
+        <>
+          <h3>{t('approvals.learned.title')}</h3>
+          <CorrectionList items={corrections} />
+          {learned > corrections.length && (
+            <p>{t('approvals.learned.hidden', { count: learned - corrections.length })}</p>
+          )}
+        </>
+      )}
       <Link to="/skills/$slug" params={{ slug }}>
         {t('approvals.openSkill', { name })}
       </Link>
