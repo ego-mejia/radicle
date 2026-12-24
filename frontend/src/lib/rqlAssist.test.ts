@@ -14,6 +14,7 @@ const META: SearchFields = {
     milestones: [],
     handles: ['luis'],
     tags: [],
+    tag_descriptions: {},
     custom_fields: [
       {
         name: 'cf.environment',

@@ -207,3 +207,13 @@ async def test_suggest_tags_from_checked_rules(client: AsyncClient, team: Team) 
     assert r.status_code == 422 and r.json()["errors"][0]["field"] == "priority"
     r = await client.post(url, headers=team.outsider.headers, json={})
     assert r.status_code in (403, 404)
+
+
+async def test_rql_values_carry_tag_descriptions(client: AsyncClient, board: Team) -> None:
+    body = {"entries": [QUICK, {"tag": "infra"}]}
+    await client.put(f"{API}/projects/PA/tag-catalog", headers=board.admin.headers, json=body)
+    await new_ticket(client, board.member, tags=["legacy", "infra"])
+    r = await client.get(f"{API}/search/fields?project=PA", headers=board.viewer.headers)
+    values = r.json()["values"]
+    assert values["tags"] == ["quick-fix", "infra", "legacy"]
+    assert values["tag_descriptions"] == {"quick-fix": "Arreglo chico y puntual"}

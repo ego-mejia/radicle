@@ -553,6 +553,7 @@ READ_TOOLS = {
     "list_projects": {},
     "get_project": {"project": "PA"},
     "get_project_context": {"project": "PA"},
+    "get_tag_catalog": {"project": "PA", "ticket": "PA-1"},
     "whoami": {},
     "list_filters": {},
     "run_filter": {"name": "Todo"},
