@@ -582,6 +582,7 @@ READ_TOOLS = {
     "list_skills": {},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
+    "get_flow_run": {"key": "PA-1"},
     "list_view_blocks": {},
     "get_skill": {"slug": "nope"},
     "run_skill_test": {"slug": "nope"},
