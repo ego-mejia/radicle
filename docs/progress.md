@@ -1081,3 +1081,18 @@ Del 23 de diciembre de 2026, con la ADR 0058 y la maqueta R5.
 
 - `uv run pytest -k notebook` y `pnpm vitest run notebook`.
 - En el chat: "apunta que mañana reviso PA-4", confirma y abre Libreta.
+
+## Olas y carga de un milestone (RAD-214)
+
+Del 23 de diciembre de 2026, con la ADR 0061 y las maquetas T1 y T2.
+
+- **Página del milestone** (`/p/PA/milestones/V1`, desde Milestones o desde el ticket): cifras, pestaña Olas y pestaña Carga.
+- **Olas:** una columna por ola con el estado, el tamaño y el aviso de cada ticket. Se mueve arrastrando la agarradera, con el teclado o con el menú, y queda en el historial.
+- **Carga:** lo probable como barra y lo máximo como línea, por ticket y por tipo, y como tabla.
+- **Minutos con agentes** en el panel del ticket y por MCP (`create_ticket`, `update_ticket`). Migración 0087.
+- **En el chat** con `get_milestone_waves`, y **en Docs** con el bloque Olas de un milestone.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "waves or agent_minutes"` y `pnpm vitest run milestones Waves AgentTime`.
+- En el chat: "muéstrame las olas de V1".
