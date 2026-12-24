@@ -28,6 +28,7 @@ from radicle.docket.db.models.discussion import (
     LinkType,
     TicketLink,
 )
+from radicle.docket.db.models.estimates import EstimateProposal, ProposalStatus
 from radicle.docket.db.models.fields import CustomFieldDefinition, CustomFieldType
 from radicle.docket.db.models.filters import FilterVisibility, SavedFilter, UserPreferences
 from radicle.docket.db.models.flow_runs import (
@@ -135,6 +136,7 @@ __all__ = [
     "DailyStatusCount",
     "Dashboard",
     "DashboardWidget",
+    "EstimateProposal",
     "EventType",
     "FilterVisibility",
     "Flow",
@@ -175,6 +177,7 @@ __all__ = [
     "PromptEvalResult",
     "PromptStatus",
     "PromptVersion",
+    "ProposalStatus",
     "RemainingMode",
     "Resolution",
     "RuleKind",
