@@ -126,6 +126,12 @@ EVERY_BLOCK: dict[str, Any] = {
         block("ticketTable", rql="project = PA AND status != Done", title="Pendientes", limit=10),
         block("ticketProgress", title="Avance de la fase"),
         block("milestoneWaves", project="PA", milestone="V1", view="load"),
+        block(
+            "customView",
+            customView="7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            range="month",
+            title="Mi avance",
+        ),
         block("embed", url="https://www.youtube.com/watch?v=dQw4w9WgXcQ", title="La demo"),
         block("horizontalRule"),
         p(t("Fin")),

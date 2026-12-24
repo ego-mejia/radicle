@@ -3,6 +3,7 @@
 // Lists (a chart's rows, a timeline's items) travel as JSON in their data attribute.
 
 import { mergeAttributes, Node } from '@tiptap/core';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ReactNodeViewRenderer } from '@tiptap/react';
 import { ComparisonSideView } from '../components/ComparisonSideView';
 import { SuiteNodeView } from '../components/SuiteNodeView';
@@ -92,6 +93,38 @@ export const MilestoneWaves = suiteAtom('milestoneWaves', {
   view: attr('view'),
 });
 
+/** What "Copy for Docs" gives on a saved view, as the attributes of its block. */
+export function customViewIn(text: string) {
+  const found = /^::view\{id=([\w-]{36})(?: range=(week|month))?(?: title="([^"]*)")?\}$/.exec(
+    text.trim(),
+  );
+  return found && { customView: found[1], range: found[2] ?? null, title: found[3] || null };
+}
+
+/** A saved view (RAD-178). Pasting its text puts the view itself. */
+export const CustomView = suiteAtom('customView', {
+  customView: attr('customView', 'text', ''),
+  range: attr('range'),
+  title: attr('title'),
+}).extend({
+  addProseMirrorPlugins() {
+    const type = this.type;
+    return [
+      new Plugin({
+        key: new PluginKey('folioViewPaste'),
+        props: {
+          handlePaste: (view, event) => {
+            const attrs = customViewIn(event.clipboardData?.getData('text/plain') ?? '');
+            if (!attrs || view.state.selection.$from.parent.type.spec.code) return false;
+            view.dispatch(view.state.tr.replaceSelectionWith(type.create(attrs), false));
+            return true;
+          },
+        },
+      }),
+    ];
+  },
+});
+
 export const InlineFormula = Node.create({
   name: 'inlineFormula',
   group: 'inline',
@@ -146,6 +179,7 @@ export const VISUAL_NODES = [
   TicketTable,
   TicketProgress,
   MilestoneWaves,
+  CustomView,
   InlineFormula,
   Comparison,
   ComparisonSide,

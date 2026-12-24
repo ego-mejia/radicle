@@ -245,6 +245,10 @@ def block(node: Node, depth: int = 0) -> str:
         return "::waves" + _attrs(
             project=attrs["project"], milestone=attrs["milestone"], view=attrs.get("view")
         )
+    if kind == "customView":
+        return "::view" + _attrs(
+            id=attrs["customView"], range=attrs.get("range"), title=attrs.get("title")
+        )
     if kind == "databaseView":
         return "::database" + _attrs(id=attrs["database"], view=attrs.get("view"))
     if kind == "whiteboard":
@@ -303,7 +307,7 @@ def _text_of(node: Node, out: list[str]) -> None:
         out.append(attrs["latex"])
     elif kind == "ticket":
         out.append(attrs["key"])
-    elif kind in ("ticketTable", "ticketProgress") and attrs.get("title"):
+    elif kind in ("ticketTable", "ticketProgress", "customView") and attrs.get("title"):
         out.append(attrs["title"] + "\n")
     elif kind == "milestoneWaves":
         out.append(f"{attrs['project']} {attrs['milestone']}\n")

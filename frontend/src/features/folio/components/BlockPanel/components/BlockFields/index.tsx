@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select } from '../../../../../../components/ui/Input';
 import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
+import { ViewFields } from './components/ViewFields';
 import { WavesFields } from './components/WavesFields';
 import { chartToText, textToChart, textToTimeline, timelineToText } from './text';
 import * as S from './style';
@@ -143,6 +144,8 @@ export function BlockFields({ type, attrs, onChange }: Props) {
       );
     case 'milestoneWaves':
       return <WavesFields attrs={attrs} onChange={onChange} />;
+    case 'customView':
+      return <ViewFields attrs={attrs} onChange={onChange} />;
     case 'ticketTable':
       return (
         <>
