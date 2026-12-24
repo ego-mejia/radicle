@@ -1909,6 +1909,8 @@
   "customViews": {
     "title": "Vistas",
     "intro": "Armadas con bloques, siempre con los datos de hoy",
+    "new": "Nueva vista",
+    "newHelp": "Empieza con esta y cambia sus bloques",
     "none": "Todavía no tienes vistas",
     "noneHelp": "Pídele una a tu Claude, como tu semana o cómo va un proyecto, y guárdala. O empieza una nueva aquí.",
     "notFound": "Esta vista no existe o no la compartieron contigo.",
@@ -1930,6 +1932,11 @@
     "unsaved": "Tienes cambios sin guardar.",
     "drop": "Descartar",
     "save": "Guardar cambios",
+    "saveNew": "Guardar vista",
+    "starter": {
+      "title": "Mi progreso",
+      "late": "Atrasados"
+    },
     "details": {
       "name": "Nombre",
       "nameHint": "Tu Claude la abre con este nombre: muéstrame mi progreso.",
@@ -4326,11 +4333,12 @@
       },
       "open": "Importar .radicle",
       "drop": "Suelta el archivo .radicle para importarlo",
-      "openHint": "Importa un agente, un skill o un prompt de otro Radicle. También puedes soltar el archivo en la app.",
+      "openHint": "Importa un agente, un skill, un prompt o una vista de otro Radicle. También puedes soltar el archivo en la app.",
       "title": "Importar {{file}}",
       "kind": {
         "agent": "Agente",
         "skill": "Skill",
+        "view": "Vista",
         "prompt": "Prompt"
       },
       "from": "hecho con Radicle {{version}}",
@@ -4352,6 +4360,7 @@
         "permissions_kept": "El agente ya existe: sus permisos del MCP aquí no cambian. Cámbialos en su página.",
         "too_many_tasks": "{{items}} tareas fijas no caben (máximo 30) y se quedan fuera."
       },
+      "viewNote": "Llega como tuya y solo tú la ves. Sus cifras salen de este Radicle.",
       "note": "Todo lo que trae espera en Por aprobar: importar no aprueba nada.",
       "files_one": "{{count}} archivo",
       "files_other": "{{count}} archivos",
@@ -4360,6 +4369,7 @@
       "pick": "Elige un agente",
       "import": "Importar",
       "nothing": "Nada nuevo",
+      "importedView": "{{name}} ya está en Vistas",
       "imported": "{{name}} ya está en Por aprobar"
     },
     "tabs": {
