@@ -14828,6 +14828,35 @@
         "title": "PersonOut",
         "type": "object"
       },
+      "PlanLinkOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Keys of the view's projects it doesn't show: you don't administer them",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "url": {
+            "description": "Opens without an account until it is revoked",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "left_out",
+          "created_at"
+        ],
+        "title": "PlanLinkOut",
+        "type": "object"
+      },
       "PlanRowIn": {
         "additionalProperties": false,
         "properties": {
@@ -15214,6 +15243,17 @@
           "owner": {
             "$ref": "#/components/schemas/PersonOut"
           },
+          "public_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only its owner sees it"
+          },
           "rows": {
             "description": "Only of projects you can see",
             "items": {
@@ -15260,7 +15300,8 @@
           "updated_at",
           "columns",
           "states",
-          "rows"
+          "rows",
+          "public_link"
         ],
         "title": "PlanViewOut",
         "type": "object"
@@ -17136,6 +17177,162 @@
           "children"
         ],
         "title": "PublicPageOut",
+        "type": "object"
+      },
+      "PublicPlanOut": {
+        "properties": {
+          "columns": {
+            "items": {
+              "enum": [
+                "lead",
+                "start",
+                "end",
+                "progress",
+                "state",
+                "next"
+              ],
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPlanRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "columns",
+          "rows",
+          "updated_at"
+        ],
+        "title": "PublicPlanOut",
+        "type": "object"
+      },
+      "PublicPlanRow": {
+        "description": "A row for a stranger: only the view's columns, and names without handles.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Milestone"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "on_track",
+                  "at_risk",
+                  "no_forecast",
+                  "done",
+                  "no_milestones"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "project_key",
+          "project_name",
+          "lead",
+          "start",
+          "end",
+          "percent",
+          "state",
+          "next_milestone",
+          "next_date"
+        ],
+        "title": "PublicPlanRow",
         "type": "object"
       },
       "PublicSpaceOut": {
@@ -40109,6 +40306,49 @@
         ]
       }
     },
+    "/api/v1/planning/pub/{token}": {
+      "get": {
+        "description": "A view by its public link, without an account.",
+        "operationId": "open_public_api_v1_planning_pub__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Public",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
     "/api/v1/planning/table": {
       "get": {
         "description": "One row per project with its dates, progress, state and next milestone, before saving\nit as a view. Projects you cannot see never show.",
@@ -40349,6 +40589,92 @@
           }
         },
         "summary": "Update View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}/link": {
+      "delete": {
+        "description": "The link stops opening now. A new one will have another address.",
+        "operationId": "revoke_link_api_v1_planning_views__view_id__link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "description": "A read-only link that opens without an account. It shows only the projects you\nadminister, with the view's columns.",
+        "operationId": "publish_view_api_v1_planning_views__view_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish View",
         "tags": [
           "planning"
         ]

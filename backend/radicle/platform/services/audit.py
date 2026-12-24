@@ -76,6 +76,8 @@ ACTIONS = (
     "sso.create",
     "sso.update",
     "settings.change",
+    "planning.link_create",
+    "planning.link_revoke",
     "ticket.delete",
     "ticket.restore",
     "ticket.move",

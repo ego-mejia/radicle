@@ -4407,6 +4407,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/pub/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Public
+         * @description A view by its public link, without an account.
+         */
+        get: operations["open_public_api_v1_planning_pub__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/planning/table": {
         parameters: {
             query?: never;
@@ -4480,6 +4500,31 @@ export interface paths {
          *     can't see stay as they were.
          */
         patch: operations["update_view_api_v1_planning_views__view_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/planning/views/{view_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish View
+         * @description A read-only link that opens without an account. It shows only the projects you
+         *     administer, with the view's columns.
+         */
+        post: operations["publish_view_api_v1_planning_views__view_id__link_post"];
+        /**
+         * Revoke Link
+         * @description The link stops opening now. A new one will have another address.
+         */
+        delete: operations["revoke_link_api_v1_planning_views__view_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/planning/views/{view_id}/shares": {
@@ -12271,6 +12316,24 @@ export interface components {
             /** Handle */
             handle: string;
         };
+        /** PlanLinkOut */
+        PlanLinkOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Left Out
+             * @description Keys of the view's projects it doesn't show: you don't administer them
+             */
+            left_out: string[];
+            /**
+             * Url
+             * @description Opens without an account until it is revoked
+             */
+            url: string;
+        };
         /** PlanRowIn */
         PlanRowIn: {
             /** End */
@@ -12410,6 +12473,8 @@ export interface components {
             /** Name */
             name: string;
             owner: components["schemas"]["PersonOut"];
+            /** @description Only its owner sees it */
+            public_link: components["schemas"]["PlanLinkOut"] | null;
             /**
              * Rows
              * @description Only of projects you can see
@@ -13160,6 +13225,44 @@ export interface components {
             title: string;
             /** Version */
             version: number;
+        };
+        /** PublicPlanOut */
+        PublicPlanOut: {
+            /** Columns */
+            columns: ("lead" | "start" | "end" | "progress" | "state" | "next")[];
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: components["schemas"]["PublicPlanRow"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PublicPlanRow
+         * @description A row for a stranger: only the view's columns, and names without handles.
+         */
+        PublicPlanRow: {
+            /** End */
+            end: string | null;
+            /** Lead */
+            lead: string | null;
+            /** Next Date */
+            next_date: string | null;
+            /** Next Milestone */
+            next_milestone: string | null;
+            /** Percent */
+            percent: number | null;
+            /** Project Key */
+            project_key: string;
+            /** Project Name */
+            project_name: string;
+            /** Start */
+            start: string | null;
+            /** State */
+            state: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones") | null;
         };
         /** PublicSpaceOut */
         PublicSpaceOut: {
@@ -25506,6 +25609,37 @@ export interface operations {
             };
         };
     };
+    open_public_api_v1_planning_pub__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_table_api_v1_planning_table_get: {
         parameters: {
             query?: {
@@ -25665,6 +25799,68 @@ export interface operations {
                 "application/json": components["schemas"]["PlanViewPatch"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_view_api_v1_planning_views__view_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_link_api_v1_planning_views__view_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
