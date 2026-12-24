@@ -88,3 +88,25 @@ export type LeafBlock =
 export type TabsBlock = { type: 'tabs'; tabs: { label: string; blocks: LeafBlock[] }[] };
 export type Block = LeafBlock | TabsBlock;
 export type BlockType = Block['type'];
+
+/** A JSON Schema as the server sends it; only the parts the catalog reads are typed. */
+export type JsonSchema = {
+  type?: string;
+  const?: unknown;
+  enum?: unknown[];
+  $ref?: string;
+  items?: JsonSchema;
+  anyOf?: JsonSchema[];
+  properties?: Record<string, JsonSchema>;
+  required?: string[];
+  $defs?: Record<string, JsonSchema>;
+};
+export type BlockGroup = 'numbers' | 'charts' | 'lists' | 'flows' | 'actions';
+/** One block of the kit as list_view_blocks returns it. */
+export type KitEntry = {
+  id: BlockType;
+  group: BlockGroup;
+  description: string;
+  schema: JsonSchema;
+  example: Block;
+};
