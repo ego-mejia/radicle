@@ -24,6 +24,7 @@ JOB_MODULES: tuple[str, ...] = (
     "radicle.docket.services.flow_events",
     "radicle.docket.services.flow_triggers",
     "radicle.docket.services.github_sync",
+    "radicle.docket.services.skill_index",
     "radicle.platform.services.audit",
     "radicle.folio.services.rag",
     "radicle.folio.services.quality",
