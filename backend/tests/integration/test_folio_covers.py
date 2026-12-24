@@ -8,6 +8,8 @@ from tests.conftest import Team
 from tests.integration.folio_helpers import API, publish
 from tests.integration.test_attachments import png
 
+NO_PHOTO = {"color": None, "description": None, "credit": None}
+
 
 @pytest.fixture
 async def page(client: AsyncClient, team: Team) -> dict:
@@ -45,11 +47,16 @@ async def test_a_page_takes_a_preset_or_its_own_image(
     assert page["cover"] is None
     r = await client.patch(url, headers=i, json={"cover": {"preset": "gradient-lime"}})
     assert r.status_code == 200, r.text
-    assert r.json()["cover"] == {"kind": "preset", "preset": "gradient-lime", "url": None}
+    assert r.json()["cover"] == {
+        **NO_PHOTO,
+        "kind": "preset",
+        "preset": "gradient-lime",
+        "url": None,
+    }
 
     image = await _upload(client, team, f"{url}/assets", "portada.png", png(40, 20))
     r = await client.patch(url, headers=i, json={"cover": {"asset_id": image["id"]}})
-    assert r.json()["cover"] == {"kind": "image", "preset": None, "url": image["url"]}
+    assert r.json()["cover"] == {**NO_PHOTO, "kind": "image", "preset": None, "url": image["url"]}
     assert r.json()["cover_asset_id"] == image["id"]
 
     await publish(client, team, page["id"])
@@ -74,7 +81,7 @@ async def test_a_page_cover_says_what_to_fix(client: AsyncClient, team: Team, pa
     r = await client.patch(
         url, headers=i, json={"cover": {"preset": "color-ink", "asset_id": pdf["id"]}}
     )
-    assert r.status_code == 422 and "not both" in r.json()["detail"]
+    assert r.status_code == 422 and "Choose one" in r.json()["detail"]
     other = await client.post(
         f"{API}/nodes", headers=i, json={"space": "docs", "kind": "page", "title": "Otra"}
     )
@@ -103,7 +110,7 @@ async def test_the_space_cover_is_a_preset_its_readers_see(
     i, url = team.instance.headers, f"{API}/spaces/docs"
     r = await client.patch(url, headers=i, json={"cover": {"preset": "gallery-sea"}})
     assert r.status_code == 200, r.text
-    assert r.json()["cover"] == {"kind": "preset", "preset": "gallery-sea", "url": None}
+    assert r.json()["cover"] == {**NO_PHOTO, "kind": "preset", "preset": "gallery-sea", "url": None}
     seen = await client.get(url, headers=team.member.headers)
     assert seen.json()["cover"]["preset"] == "gallery-sea"
     r = await client.patch(url, headers=i, json={"name": "Docs y guías"})
@@ -132,7 +139,7 @@ async def test_a_space_cover_can_be_an_image_uploaded_to_the_space(
     assert image["width"] <= 2048
     r = await client.patch(url, headers=i, json={"cover": {"asset_id": image["id"]}})
     assert r.status_code == 200, r.text
-    assert r.json()["cover"] == {"kind": "image", "preset": None, "url": image["url"]}
+    assert r.json()["cover"] == {**NO_PHOTO, "kind": "image", "preset": None, "url": image["url"]}
     seen = await client.get(url, headers=team.member.headers)
     assert seen.json()["cover"]["url"] == image["url"]
     shown = await client.get(image["url"], headers=team.member.headers)
@@ -171,3 +178,21 @@ async def test_a_private_space_image_stays_private(client: AsyncClient, team: Te
     image = await _upload(client, team, f"{API}/spaces/{mine['key']}/assets", "yo.png", png(12, 12))
     assert (await client.get(image["url"], headers=team.instance.headers)).status_code == 200
     assert (await client.get(image["url"], headers=team.member.headers)).status_code == 404
+
+
+async def test_home_cards_and_public_links_carry_the_cover(
+    client: AsyncClient, team: Team, page: dict
+) -> None:
+    i = team.instance.headers
+    await client.patch(
+        f"{API}/nodes/{page['id']}", headers=i, json={"cover": {"preset": "gallery-hills"}}
+    )
+    await client.patch(f"{API}/spaces/docs", headers=i, json={"cover": {"preset": "color-teal"}})
+    await publish(client, team, page["id"])
+    home = (await client.get(f"{API}/home", headers=team.member.headers)).json()
+    assert home["featured"]["cover"]["preset"] == "gallery-hills"
+    link = await client.post(f"{API}/public-links", headers=i, json={"node": page["id"]})
+    token = link.json()["url"].rsplit("/", 1)[1]
+    shown = (await client.get(f"{API}/pub/{token}")).json()
+    assert shown["page"]["cover"]["preset"] == "gallery-hills"
+    assert shown["space"]["cover"]["preset"] == "color-teal"

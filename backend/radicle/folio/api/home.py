@@ -1,11 +1,13 @@
 """Folio's home over REST (Folio 1.8): GET /api/v1/folio/home."""
 
 import uuid
+from dataclasses import asdict
 from typing import Literal
 
 from fastapi import APIRouter, Query
 from pydantic import Field
 
+from radicle.folio.api.covers import CoverOut, cover_out
 from radicle.folio.services import feed as feed_service
 from radicle.folio.services import home as home_service
 from radicle.folio.services import home_blocks
@@ -23,6 +25,7 @@ class CardOut(Output):
     slug: str
     icon: str | None
     cover_asset_id: uuid.UUID | None
+    cover: CoverOut | None
     space: str
     space_name: str
     description: str
@@ -75,7 +78,7 @@ HomeOut.model_rebuild()
 
 
 def _card(c: home_service.Card) -> CardOut:
-    return CardOut.model_validate(c, from_attributes=True)
+    return CardOut.model_validate({**asdict(c), "cover": cover_out(c)})
 
 
 def block_out(b: home_blocks.Block) -> HomeBlockOut:

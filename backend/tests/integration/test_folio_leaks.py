@@ -158,6 +158,7 @@ EXEMPT = {
     "/api/v1/folio/print/{token}/assets/{asset_id}",
     "/api/v1/folio/plugin-blocks",  # plugins' editor blocks (ADR 0043); no page data
     "/api/v1/folio/covers",  # the catalog of covers; no page data
+    "/api/v1/folio/covers/unsplash",  # photos of Unsplash; no page data
 }
 
 
