@@ -191,6 +191,66 @@ def examples(lang: Literal["en", "es"]) -> dict[str, dict[str, Any]]:
                 },
             ],
         },
+        "branches": {
+            "type": "branches",
+            "trunk": "main",
+            "bases": [
+                {
+                    "branch": "feat/v1-wave-2",
+                    "detail": t("V1 · Wave 2", "V1 · Ola 2"),
+                    "done": 1,
+                    "total": 3,
+                    "rows": [
+                        {
+                            "key": "WEB-3",
+                            "title": t("Import the data", "Importar los datos"),
+                            "state": "working",
+                            "stage": "dev",
+                            "added": 840,
+                            "removed": 25,
+                            "parts": [
+                                {
+                                    "branch": "feat/import-api",
+                                    "base": "feat/v1-wave-2",
+                                    "title": t("Read the file", "Leer el archivo"),
+                                    "state": "ready",
+                                    "stage": "ready",
+                                    "ahead": 2,
+                                    "behind": 0,
+                                },
+                                {
+                                    "branch": "feat/import-form",
+                                    "base": "feat/import-api",
+                                    "title": t("The form", "El formulario"),
+                                    "state": "working",
+                                    "stage": "dev",
+                                    "active": True,
+                                    "ahead": 1,
+                                    "behind": 0,
+                                },
+                            ],
+                        },
+                        {
+                            "key": "WEB-2",
+                            "title": t("New theme", "Tema nuevo"),
+                            "state": "merged",
+                            "added": 310,
+                            "removed": 42,
+                            "parts": [
+                                {
+                                    "branch": "feat/theme",
+                                    "base": "feat/v1-wave-2",
+                                    "title": t("New theme", "Tema nuevo"),
+                                    "state": "merged",
+                                    "pull": 41,
+                                }
+                            ],
+                        },
+                    ],
+                    "waiting": ["WEB-4"],
+                }
+            ],
+        },
         "visuals": {
             "type": "visuals",
             "items": [

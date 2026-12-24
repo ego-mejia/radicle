@@ -229,6 +229,55 @@ class Waves(_Data):
     waves: Annotated[list[WaveColumn], Field(min_length=1, max_length=20)]
 
 
+TicketKey = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9]*-\d+$")]
+Lines = Annotated[int, Field(ge=0)]
+
+
+class BranchPart(_Data):
+    """One deliverable of a ticket: its branch, or its pull request."""
+
+    branch: Text
+    base: Annotated[Text, Field(description="The branch it comes from")]
+    title: Text
+    state: Literal["merged", "ready", "working"]
+    stage: Literal["plan", "dev", "review", "tests", "ready"] | None = None
+    active: Annotated[bool, Field(description="Someone is on it now")] = False
+    pull: Annotated[int | None, Field(description="Number of its pull request")] = None
+    ahead: Lines | None = None
+    behind: Lines | None = None
+    checks: Literal["passing", "running", "failing"] | None = None
+    url: str | None = None
+
+
+class BranchRow(_Data):
+    key: TicketKey | None = None
+    title: Text
+    state: Literal["merged", "ready", "working"]
+    stage: Literal["plan", "dev", "review", "tests", "ready"] | None = None
+    added: Annotated[Lines, Field(description="Lines")] = 0
+    removed: Annotated[Lines, Field(description="Lines")] = 0
+    parts: Annotated[list[BranchPart], Field(min_length=1, max_length=40)]
+
+
+class BranchBase(_Data):
+    branch: Annotated[Text, Field(description="What the rows go into, like a wave's branch")]
+    detail: Annotated[str | None, Field(max_length=200)] = None
+    merged: Annotated[bool, Field(description="All of it is in the main branch")] = False
+    done: Lines | None = None
+    total: Annotated[Lines | None, Field(description="Tickets; `done` of them are in")] = None
+    rows: Annotated[list[BranchRow], Field(max_length=60)]
+    waiting: Annotated[
+        list[TicketKey], Field(max_length=60, description="Tickets without a branch yet")
+    ] = []
+
+
+class Branches(_Data):
+    type: Literal["branches"]
+    title: Title = None
+    trunk: Annotated[Text, Field(description="The main branch")]
+    bases: Annotated[list[BranchBase], Field(min_length=1, max_length=12)]
+
+
 class VisualCard(_Data):
     id: Text
     title: Text
@@ -272,6 +321,7 @@ Leaf = Annotated[
     | Diff
     | Pipeline
     | Waves
+    | Branches
     | Visuals
     | Note
     | Confirm,
@@ -353,6 +403,12 @@ SPECS: tuple[Spec, ...] = (
         group="flows",
         model=Waves,
         description="Tickets in waves: what goes at the same time and what waits",
+    ),
+    Spec(
+        id="branches",
+        group="flows",
+        model=Branches,
+        description="Branches of a repo: which one each comes from, how far it is and what is in",
     ),
     Spec(id="note", group="actions", model=Note, description="A short note: info, ok or warning"),
     Spec(id="confirm", group="actions", model=Confirm, description="Ask before an MCP tool runs"),

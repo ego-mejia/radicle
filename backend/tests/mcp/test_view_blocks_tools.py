@@ -25,7 +25,8 @@ async def test_agent_reads_the_kit(mcp_for: McpFor, board: Team) -> None:
 async def test_agent_reads_the_kit_with_a_projects_data(mcp_for: McpFor, board: Team) -> None:
     async with mcp_for(board.agent) as mcp:
         kit = payload(await mcp.call_tool("list_view_blocks", {"project": "PA", "group": "flows"}))
-        assert [b["id"] for b in kit["items"]] == ["stepper", "tree", "diff", "pipeline", "waves"]
+        ids = ["stepper", "tree", "diff", "pipeline", "waves", "branches"]
+        assert [b["id"] for b in kit["items"]] == ids
         assert all(b["prompt"] and b["tool"] for b in kit["items"])
         refused = await mcp.call_tool("list_view_blocks", {"project": "NOPE"})
         assert "NOPE" in error_text(refused)

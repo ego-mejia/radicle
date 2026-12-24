@@ -33,7 +33,7 @@ def register(server: MCPServer) -> None:
         project: ProjectArg = None,
         lang: LangArg = "en",
     ) -> dict[str, Any]:
-        """The 16 blocks of Radicle's UI kit, the same ones Docs pages use: id, group, what
+        """The 17 blocks of Radicle's UI kit, the same ones Docs pages use: id, group, what
         it shows, its JSON Schema and an example. Build a view only from these blocks, as
         data that passes the schema; never send HTML or code. With a project, each block
         comes drawn with its data, the tool that makes it and a prompt to ask for it."""

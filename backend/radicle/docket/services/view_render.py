@@ -13,7 +13,15 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import Project, Ticket, User
-from radicle.docket.services import milestone_waves, planning, search, wave_blocks
+from radicle.docket.services import (
+    branch_blocks,
+    branch_tree,
+    milestone_waves,
+    planning,
+    project_context,
+    search,
+    wave_blocks,
+)
 from radicle.docket.services import view_spec as spec
 from radicle.docket.services.access import project_access
 from radicle.docket.services.view_facts import Fact, Facts, Key, Span, load
@@ -348,6 +356,14 @@ class _Reader:
         block: Block = waves[0] if b.show == "waves" else load_[0]
         return block if block["type"] == "note" else block | {"title": title}
 
+    async def branches(self, b: spec.BranchesSpec) -> Block:
+        access = await project_access(self.db, self.o.user, b.project)
+        found = await branch_tree.trees(self.db, self.o.user, access.project, b.repo)
+        block = branch_blocks.branches(found[0], self.o.lang) if found else None
+        if block is None:
+            return branch_blocks.nothing(self.o.lang)
+        return block | {"title": b.title or f"{access.project.key} · {found[0].repo.name}"}
+
     async def tabs(self, b: spec.TabsSpec) -> Block:
         shown = []
         for t in b.tabs:
@@ -414,6 +430,16 @@ async def check(db: AsyncSession, o: Opened, query: str | None, blocks: list[Any
                     raise ValidationFailed(
                         f"blocks.{i}: {exc.detail}",
                         errors=[{"field": f"blocks.{i}.milestone", "message": exc.detail}],
+                    ) from None
+            if leaf.type == "branches":
+                try:
+                    access = await project_access(db, o.user, leaf.project)
+                    if leaf.repo:
+                        await project_context.get_repo(db, access.project, leaf.repo)
+                except NotFound as exc:
+                    raise ValidationFailed(
+                        f"blocks.{i}: {exc.detail}",
+                        errors=[{"field": f"blocks.{i}.repo", "message": exc.detail}],
                     ) from None
 
 
