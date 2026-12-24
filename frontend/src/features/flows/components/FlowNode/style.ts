@@ -1,24 +1,90 @@
-import styled from 'styled-components';
+import styled, { css, keyframes } from 'styled-components';
 import { HEAD, NODE_W, PORT_ROW } from '../../lib/layout';
+import { waits, type Look } from '../../lib/progress';
 
-type Look = { $selected: boolean; $target: boolean; $wrong: boolean };
+type State = { $selected: boolean; $target: boolean; $wrong: boolean; $look?: Look };
 
-export const Node = styled.div<Look>`
+const breathe = keyframes`
+  50% { opacity: 0.25; }
+`;
+
+export const Node = styled.div<State>`
   position: absolute;
   z-index: ${({ $selected }) => ($selected ? 3 : 1)};
   width: ${NODE_W}px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.color.surface};
+  background: ${({ theme, $look }) =>
+    $look === 'done' ? theme.color.accentSoft : theme.color.surface};
   cursor: default;
   /* A ring, not a border, so the ways in and out stay where the lines expect them. */
   box-shadow:
     0 0 0
-      ${({ theme, $selected, $target, $wrong }) =>
-        $selected || $target
-          ? `2px ${theme.color.accent}`
-          : `1px ${$wrong ? theme.color.warning : theme.color.border}`},
+      ${({ theme, $selected, $target, $wrong, $look }) =>
+        waits($look)
+          ? `2px ${theme.color.warning}`
+          : $selected || $target || $look
+            ? `2px ${theme.color.accent}`
+            : `1px ${$wrong ? theme.color.warning : theme.color.border}`},
     0 ${({ $selected }) => ($selected ? '10px 28px' : '1px 3px')}
       ${({ theme }) => (theme.mode === 'dark' ? 'rgb(0 0 0 / 0.5)' : 'rgb(22 23 26 / 0.12)')};
+`;
+
+/** The check of a step that is done, on its corner. */
+export const Done = styled.span`
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid ${({ theme }) => theme.color.surface};
+  border-radius: 50%;
+  background: ${({ theme }) => theme.color.accentFill};
+  color: ${({ theme }) => theme.color.onAccent};
+  pointer-events: none;
+
+  svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 3;
+  }
+`;
+
+/** What the current step is doing, under its node. */
+export const Now = styled.span<{ $look: Look }>`
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: ${({ theme, $look }) => (waits($look) ? theme.color.warning : theme.color.text)};
+  font-size: ${({ theme }) => theme.fontSize.sm};
+  font-weight: 650;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border: 1px solid ${({ theme }) => theme.color.text};
+    border-radius: 50%;
+    background: ${({ theme, $look }) =>
+      waits($look) ? theme.color.warning : theme.color.accentFill};
+    ${({ $look }) =>
+      $look === 'running' &&
+      css`
+        animation: ${breathe} 1.6s ease-in-out infinite;
+      `}
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
 `;
 
 export const Tag = styled.span<{ $right?: boolean }>`

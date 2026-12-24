@@ -51,14 +51,19 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }, []);
   const seeAll = () => setView(fit(rects, size));
+  const opened = useRef(false);
+  /** What was asked to show before the board knew its size. */
+  const first = useRef<Rect | null>(null);
 
   useImperativeHandle(ref, () => ({
     at: (e) => toWorld(view, local(e)),
-    show: (rect) => setView((v) => reveal(v, rect, size, EDGE)),
+    show: (rect) => {
+      if (opened.current) setView((v) => reveal(v, rect, size, EDGE));
+      else first.current = rect;
+    },
   }));
 
   // Measured before the first paint, so it opens already fitted.
-  const opened = useRef(false);
   useLayoutEffect(() => {
     const el = box.current!;
     const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
@@ -71,7 +76,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   useLayoutEffect(() => {
     if (opened.current || !size.w || !rects.length) return;
     opened.current = true;
-    setView(fit(rects, size, READABLE));
+    const all = fit(rects, size, READABLE);
+    setView(first.current ? reveal(all, first.current, size, EDGE) : all);
   }, [rects, size]);
 
   // React listens to the wheel passively, and this one has to stop the page from scrolling.

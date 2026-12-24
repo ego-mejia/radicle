@@ -8,6 +8,7 @@ import { isBlock, type Block } from '../../lib/blocks';
 import type { Problem } from '../../lib/check';
 import { patchStage, stageOf, waysOut, type Definition, type Stage } from '../../lib/definition';
 import { HEAD, NODE_W, nodeHeight, nodeRect } from '../../lib/layout';
+import type { Progress } from '../../lib/progress';
 import { FlowNode } from '../FlowNode';
 import { BLOCK_TYPE } from '../Palette';
 import { Wires } from './components/Wires';
@@ -21,6 +22,8 @@ type Props = {
   problems: Problem[];
   selection: Selection;
   readOnly: boolean;
+  /** Where a ticket is in it (RAD-201). */
+  progress?: Progress;
   onSelect: (s: Selection) => void;
   onChange: (change: (d: Definition) => Definition, typing?: string) => void;
   onConnect: (from: string, port: string, to: string) => void;
@@ -74,6 +77,12 @@ export function FlowBoard(props: Props) {
     const stage = stageOf(latest.current, selected);
     if (stage) canvas.current?.show({ ...nodeRect(stage), h: nodeHeight(stage) + FIELDS });
   }, [selected]);
+  // Nor may the step a ticket has just reached.
+  const now = Object.entries(props.progress?.looks ?? {}).find(([, look]) => look !== 'done')?.[0];
+  useEffect(() => {
+    const stage = stageOf(latest.current, now ?? null);
+    if (stage) canvas.current?.show(nodeRect(stage));
+  }, [now]);
 
   const grab = (s: Stage, e: React.PointerEvent) => {
     dragged.current = false;
@@ -142,7 +151,11 @@ export function FlowBoard(props: Props) {
     <Canvas
       ref={canvas}
       label={t('flows.board')}
-      rects={shown.stages.map((s) => ({ ...nodeRect(s), id: s.key, active: s.key === selected }))}
+      rects={shown.stages.map((s) => ({
+        ...nodeRect(s),
+        id: s.key,
+        active: s.key === selected || props.progress?.looks[s.key] === 'done',
+      }))}
       onBackground={() => onSelect(null)}
       onDrop={(e, at) => {
         const block = e.dataTransfer.getData(BLOCK_TYPE);
@@ -166,6 +179,7 @@ export function FlowBoard(props: Props) {
             definition={shown}
             selected={selection && 'edge' in selection ? selection.edge : null}
             drawing={wire?.moved ? wire : null}
+            passed={props.progress?.passed}
             onSelect={(edge) => onSelect({ edge })}
             onRemove={(edge) => !readOnly && props.onRemove({ edge })}
           />
@@ -182,6 +196,7 @@ export function FlowBoard(props: Props) {
               wrong={problems.some((p) => p.stage === s.key)}
               used={waysOut(definition, s.key).map((e) => e.port)}
               readOnly={readOnly}
+              look={props.progress?.looks[s.key]}
               onSelect={() => {
                 if (!dragged.current) onSelect(s.key === selected ? null : { stage: s.key });
                 dragged.current = false;
