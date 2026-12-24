@@ -3848,7 +3848,7 @@ export interface paths {
         put?: never;
         /**
          * Chat Command
-         * @description Slack slash commands (`/radicle search …`, `/radicle ask …`) and Teams
+         * @description Slack slash commands (`/radicle search …`) and Teams
          *     outgoing webhooks. The answer uses the permissions of the Radicle user behind the
          *     sender.
          */

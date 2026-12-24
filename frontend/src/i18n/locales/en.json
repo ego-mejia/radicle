@@ -3609,7 +3609,7 @@
       "skipped": "Skipped"
     },
     "chat": "Slack and Teams",
-    "chatHelp": "Post events on channels, and answer /radicle search and /radicle ask with the permissions of whoever asks. Paste the command URL in Slack (slash command) or Teams (outgoing webhook); in Slack, paste the events URL too for link previews.",
+    "chatHelp": "Post events on channels, and answer /radicle search with the permissions of whoever asks. Paste the command URL in Slack (slash command) or Teams (outgoing webhook); in Slack, paste the events URL too for link previews.",
     "newChat": "Connect Slack or Teams",
     "kind": "Kind",
     "slack": "Slack",

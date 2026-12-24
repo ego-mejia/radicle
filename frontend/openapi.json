@@ -37788,7 +37788,7 @@
     },
     "/api/v1/hooks/chat/{integration_id}/command": {
       "post": {
-        "description": "Slack slash commands (`/radicle search \u2026`, `/radicle ask \u2026`) and Teams\noutgoing webhooks. The answer uses the permissions of the Radicle user behind the\nsender.",
+        "description": "Slack slash commands (`/radicle search \u2026`) and Teams\noutgoing webhooks. The answer uses the permissions of the Radicle user behind the\nsender.",
         "operationId": "chat_command_api_v1_hooks_chat__integration_id__command_post",
         "parameters": [
           {
