@@ -4,6 +4,11 @@ import type { components } from './schema';
 
 export type MilestoneWaves = components['schemas']['MilestoneWavesOut'];
 export type PlannedTicket = components['schemas']['WaveTicketOut'];
+/** How far a ticket got in the flow that solves it. */
+export type TicketFlow = components['schemas']['TicketFlowOut'];
+/** One ticket blocks another. */
+export type WaveLink = components['schemas']['WaveLinkOut'];
+export type NewPlan = components['schemas']['PlanIn'];
 
 export const waveKeys = {
   // Under the tickets prefix so ticket changes anywhere refresh the waves.
@@ -16,6 +21,17 @@ export async function fetchMilestoneWaves(project: string, name: string, languag
   return unwrap(
     await api.GET('/api/v1/projects/{key}/milestones/{name}/waves', {
       params: { path: { key: project, name }, query: { lang } },
+    }),
+  );
+}
+
+/** Several tickets at once, all or none: each waits for the ones before it, except the ones
+ * marked `parallel` (RAD-199). */
+export async function createPlan(project: string, name: string, body: NewPlan) {
+  return unwrap(
+    await api.POST('/api/v1/projects/{key}/milestones/{name}/tickets', {
+      params: { path: { key: project, name } },
+      body,
     }),
   );
 }
