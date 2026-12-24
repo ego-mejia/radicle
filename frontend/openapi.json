@@ -23158,6 +23158,426 @@
         "title": "TagSuggestOut",
         "type": "object"
       },
+      "TeamRuleCaseOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when you can't see the ticket",
+            "title": "Title"
+          },
+          "what": {
+            "description": "What broke in that ticket",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "what",
+          "title",
+          "status"
+        ],
+        "title": "TeamRuleCaseOut",
+        "type": "object"
+      },
+      "TeamRuleDraftOut": {
+        "properties": {
+          "missing": {
+            "description": "Metadata and sections it still needs to be published",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          }
+        },
+        "required": [
+          "node",
+          "missing"
+        ],
+        "title": "TeamRuleDraftOut",
+        "type": "object"
+      },
+      "TeamRuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to check it",
+            "title": "Check"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the rule itself if left out",
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose rule it is",
+            "title": "Project"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "tickets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One per ticket: \"PA-4: what broke there\"",
+            "title": "Tickets"
+          },
+          "title": {
+            "description": "What kept breaking",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "TeamRuleIn",
+        "type": "object"
+      },
+      "TeamRuleOut": {
+        "properties": {
+          "cases": {
+            "description": "The tickets where it happened",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleCaseOut"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "check": {
+            "description": "How to check it",
+            "title": "Check",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while it waits in To approve",
+            "title": "Submission Id"
+          },
+          "title": {
+            "description": "What kept breaking",
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "space",
+          "project",
+          "title",
+          "rule",
+          "why",
+          "check",
+          "cases",
+          "submission_id",
+          "updated_at"
+        ],
+        "title": "TeamRuleOut",
+        "type": "object"
+      },
+      "TeamRulePatch": {
+        "additionalProperties": false,
+        "description": "The sections to change; what is left out stays as it was written.",
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to check it",
+            "title": "Check"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the rule itself if left out",
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose rule it is",
+            "title": "Project"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "tickets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One per ticket: \"PA-4: what broke there\"",
+            "title": "Tickets"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "title": "TeamRulePatch",
+        "type": "object"
+      },
+      "TeamRulesOut": {
+        "properties": {
+          "items": {
+            "description": "Published: the ones that happened most go first",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "waiting": {
+            "description": "Sent to To approve, for who decides or sent them",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleOut"
+            },
+            "title": "Waiting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "waiting"
+        ],
+        "title": "TeamRulesOut",
+        "type": "object"
+      },
       "TemplateConfig": {
         "additionalProperties": false,
         "properties": {
@@ -37054,6 +37474,61 @@
         ]
       }
     },
+    "/api/v1/folio/nodes/{node_id}/rule": {
+      "patch": {
+        "description": "Changes only the sections you send, in the rule's draft.",
+        "operationId": "update_rule_api_v1_folio_nodes__node_id__rule_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamRulePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRuleDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Rule",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/nodes/{node_id}/share": {
       "post": {
         "description": "Send a page to people or groups with a message. Those who can't see it are left\nout, unless `grant_view` adds them to the page's own view restriction.",
@@ -38619,6 +39094,78 @@
         ]
       }
     },
+    "/api/v1/folio/rules": {
+      "get": {
+        "description": "The published rules you can read, and the ones that wait for you.",
+        "operationId": "list_rules_api_v1_folio_rules_get",
+        "parameters": [
+          {
+            "description": "Project key; every one if not",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; every one if not",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "In its text or its tickets",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In its text or its tickets",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rules",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/search": {
       "get": {
         "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model it is text only.",
@@ -39610,6 +40157,60 @@
           }
         },
         "summary": "List Posts",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/rules": {
+      "post": {
+        "description": "A new rule as a draft page of the space, to finish in the editor or publish.",
+        "operationId": "create_rule_api_v1_folio_spaces__key__rules_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamRuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRuleDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Rule",
         "tags": [
           "folio",
           "folio"
