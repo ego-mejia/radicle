@@ -6,7 +6,7 @@ import pytest
 from httpx import AsyncClient
 
 from tests.conftest import Actor, bearer_for_new_human, new_agent
-from tests.fake_github import FIRST, FakeGitHub
+from tests.fake_github import FIRST, SECOND, FakeGitHub, skill
 
 URL = "/api/v1/skill-packs"
 
@@ -21,6 +21,13 @@ async def install(client: AsyncClient, admin: Actor, **body: Any) -> dict[str, A
     assert r.status_code == 201, r.text
     found: dict[str, Any] = r.json()
     return found
+
+
+async def moved(github: FakeGitHub, **files: str) -> None:
+    """The repository moves on: a new commit with these files over the first one."""
+    kept = {p: c for p, c in github.commits[FIRST].items() if p != "skills/scan/SKILL.md"}
+    github.commits[SECOND] = {**kept, **files}
+    github.head = SECOND
 
 
 async def test_lists_packages_without_asking_github(
@@ -54,6 +61,17 @@ async def test_installs_approved_and_turns_off_what_came_out_high(
     assert [f["path"] for f in v.json()["files"]] == ["SKILL.md", "references/red.md"]
     r = await client.post(f"{URL}/tools/install", headers=admin.headers, json={})
     assert r.status_code == 409 and r.json()["type"].endswith("/skill_pack_installed")
+
+
+async def test_adds_the_skills_that_were_left_out(
+    client: AsyncClient, admin: Actor, github: FakeGitHub
+) -> None:
+    pack = await install(client, admin, skills=["tdd"])
+    assert [s["pack_slug"] for s in pack["here"]] == ["tdd"]
+    github.asked.clear()
+    pack = await install(client, admin)
+    assert sorted(s["pack_slug"] for s in pack["here"]) == ["scan", "tdd"]
+    assert len(github.asked) == 1  # only what wasn't here
 
 
 async def test_agents_load_only_what_is_allowed(
@@ -105,8 +123,68 @@ async def test_says_what_can_not_be_installed(
     # Nothing was left half installed.
     r = await client.get(f"{URL}/tools", headers=admin.headers)
     assert r.json()["installed"] is None and r.json()["here"] == []
-    r = await client.delete(f"{URL}/tools", headers=admin.headers)
-    assert r.status_code == 409 and r.json()["type"].endswith("/skill_pack_not_installed")
+    for r in (
+        await client.delete(f"{URL}/tools", headers=admin.headers),
+        await client.get(f"{URL}/tools/changes", headers=admin.headers),
+    ):
+        assert r.status_code == 409 and r.json()["type"].endswith("/skill_pack_not_installed")
+
+
+async def test_an_update_waits_in_to_approve(
+    client: AsyncClient, admin: Actor, github: FakeGitHub
+) -> None:
+    await install(client, admin)
+    r = await client.get(f"{URL}/tools/changes", headers=admin.headers)
+    assert r.json() == {"commit": FIRST, "since": FIRST, "skills": []}
+
+    better = {"skills/tdd/SKILL.md": skill("tdd", "Red, then green.")}
+    await moved(github, **better, **{"skills/ship/SKILL.md": skill("ship")})
+    found = (await client.get(f"{URL}/tools/changes", headers=admin.headers)).json()
+    assert found["commit"] == SECOND and found["since"] == FIRST
+    assert {c["slug"]: (c["action"], c["files"]) for c in found["skills"]} == {
+        "ship": ("new", ["SKILL.md"]),
+        "tdd": ("changed", ["SKILL.md"]),
+        "scan": ("gone", []),
+    }
+    r = await client.post(f"{URL}/tools/update", headers=admin.headers, json={"commit": SECOND})
+    assert r.status_code == 200, r.text
+    pack = (await client.get(f"{URL}/tools", headers=admin.headers)).json()
+    assert pack["installed"]["commit"] == SECOND and pack["installed"]["waiting"] == 2
+    here = {s["pack_slug"]: s for s in pack["here"]}
+    # Agents keep v1, the new one is off, and the one that is gone stays.
+    assert here["tdd"]["approved_version"] == 1 and here["tdd"]["latest"]["number"] == 2
+    assert here["tdd"]["latest"]["status"] == "in_review"
+    assert not here["ship"]["allowed"] and here["scan"]["approved_version"] == 1
+    r = await client.get(f"{URL}/tools/changes", headers=admin.headers)
+    assert r.json()["skills"] == []
+
+
+async def test_an_update_never_writes_over_what_someone_is_writing(
+    client: AsyncClient, admin: Actor, github: FakeGitHub
+) -> None:
+    await install(client, admin)
+    mine = {"files": [{"path": "SKILL.md", "content": "# My way"}], "note": "Mine"}
+    await client.post("/api/v1/skills/tdd/versions", headers=admin.headers, json=mine)
+    await moved(github, **{"skills/tdd/SKILL.md": skill("tdd", "Second.")})
+    await client.post(f"{URL}/tools/update", headers=admin.headers, json={"commit": SECOND})
+    r = await client.get("/api/v1/skills/tdd", headers=admin.headers)
+    assert [(v["number"], v["status"]) for v in r.json()["versions"]] == [
+        (3, "in_review"),
+        (2, "draft"),
+        (1, "approved"),
+    ]
+    # A newer commit takes the place of the one that waits.
+    third = "c" * 40
+    github.commits[third] = {
+        **github.commits[SECOND],
+        "skills/tdd/SKILL.md": skill("tdd", "Third."),
+    }
+    github.head = third
+    r = await client.post(f"{URL}/tools/update", headers=admin.headers, json={"commit": SECOND})
+    assert r.status_code == 409 and r.json()["type"].endswith("/skill_pack_moved")
+    await client.post(f"{URL}/tools/update", headers=admin.headers, json={"commit": third})
+    r = await client.get("/api/v1/skills/tdd/versions/3", headers=admin.headers)
+    assert "Third." in r.json()["files"][0]["content"] and r.json()["note"] == "commit ccccccc"
 
 
 async def test_only_admins_change_packages(
@@ -116,6 +194,8 @@ async def test_only_admins_change_packages(
     mona = await bearer_for_new_human(client, admin, "monica")
     for r in (
         await client.post(f"{URL}/tools/install", headers=mona.headers, json={}),
+        await client.get(f"{URL}/tools/changes", headers=mona.headers),
+        await client.post(f"{URL}/tools/update", headers=mona.headers, json={"commit": SECOND}),
         await client.delete(f"{URL}/tools", headers=mona.headers),
     ):
         assert r.status_code == 403, r.text

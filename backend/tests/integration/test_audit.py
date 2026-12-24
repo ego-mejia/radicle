@@ -17,7 +17,7 @@ from tests.conftest import (
     patch_ticket,
     run_jobs,
 )
-from tests.fake_github import FakeGitHub
+from tests.fake_github import FIRST, FakeGitHub
 from tests.folio_import_fixtures import zipped
 from tests.integration.folio_helpers import agent_can_write, agent_submits, publish
 from tests.integration.plugin_helpers import manifest, test_hook
@@ -98,6 +98,7 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": False})
     await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": True})
     await client.post(f"{API}/skill-packs/tools/install", headers=i, json={})
+    await client.post(f"{API}/skill-packs/tools/update", headers=i, json={"commit": FIRST})
     await client.delete(f"{API}/skill-packs/tools", headers=i)
     shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
     await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})

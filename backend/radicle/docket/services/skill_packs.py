@@ -1,20 +1,24 @@
-"""Packages of skills: installed from their public repository at one commit, and
-removed whole (ADR 0066)."""
+"""Packages of skills: installed from their public repository at one commit, updated through
+To approve, and removed whole (ADR 0066)."""
 
+import hashlib
 import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.core import skill_packs as catalog
 from radicle.docket.core.skill_packs import Files, Pack
-from radicle.docket.db.models import Skill, SkillPack, SkillVersion, User, UserKind
+from radicle.docket.db.models import Skill, SkillPack, SkillStatus, SkillVersion, User, UserKind
 from radicle.docket.services import pack_source, skills
 from radicle.docket.services.skills import SkillView
 from radicle.platform.errors import Conflict, NotFound, ValidationFailed
+
+Action = Literal["new", "changed", "gone"]
 
 
 @dataclass(frozen=True)
@@ -22,6 +26,20 @@ class PackView:
     pack: Pack
     installed: SkillPack | None
     skills: list[SkillView] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Change:
+    slug: str  # the skill's name in the repository
+    action: Action
+    files: list[str]  # the ones that are new, different or gone
+
+
+@dataclass(frozen=True)
+class Changes:
+    commit: str
+    since: str
+    skills: list[Change]
 
 
 def _pack(pack_id: str) -> Pack:
@@ -175,6 +193,73 @@ async def install(
         if by.kind is UserKind.human:
             await skills.decide(db, version, by, approve=True)
     return await get_pack(db, pack.id)
+
+
+def _hash(content: str) -> str:
+    data = content.encode()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324
+
+
+def _from_pack(view: SkillView) -> Files:
+    """The files the skill has from the package, without what someone wrote here on top."""
+    kept = (v for v in view.versions if v.commit and v.status is not SkillStatus.rejected)
+    version = next(kept, None)
+    return {str(f["path"]): _hash(str(f["content"])) for f in version.files} if version else {}
+
+
+def _compare(view: PackView, picked: dict[str, tuple[str, Files]]) -> list[Change]:
+    mine = {v.skill.pack_slug: _from_pack(v) for v in view.skills}
+    offered = {s.slug for s in view.pack.skills}
+    out: list[Change] = []
+    for slug, (_, files) in picked.items():
+        if slug in mine:
+            had = mine[slug]
+            paths = sorted(p for p in had.keys() | files.keys() if had.get(p) != files.get(p))
+            if paths:
+                out.append(Change(slug, "changed", paths))
+        elif slug not in offered:  # one of the catalog that isn't here was left out on purpose
+            out.append(Change(slug, "new", sorted(files)))
+    out += [Change(s, "gone", []) for s in sorted(str(m) for m in mine) if s not in picked]
+    return out
+
+
+async def _look(
+    db: AsyncSession, pack_id: str
+) -> tuple[PackView, SkillPack, Changes, dict[str, tuple[str, Files]]]:
+    view, installed = await _installed(db, pack_id)
+    commit = await pack_source.latest(view.pack.repo)
+    if commit == installed.commit:
+        return view, installed, Changes(commit, installed.commit, []), {}
+    picked = catalog.pick(view.pack, await pack_source.tree(view.pack.repo, commit))
+    return view, installed, Changes(commit, installed.commit, _compare(view, picked)), picked
+
+
+async def changes(db: AsyncSession, pack_id: str) -> Changes:
+    """What the repository has now that the installed package doesn't. Writes nothing."""
+    return (await _look(db, pack_id))[2]
+
+
+async def update(db: AsyncSession, by: User, pack_id: str, commit: str) -> Changes:
+    """Sends what changed to To approve; agents keep the approved versions until then. A skill
+    that is new in the package arrives turned off, and one that is gone stays here."""
+    view, installed, found, picked = await _look(db, pack_id)
+    if commit != found.commit:
+        raise Conflict(
+            "The repository changed again. Look at its changes once more before updating.",
+            code="skill_pack_moved",
+        )
+    todo = {c.slug: picked[c.slug] for c in found.skills if c.action != "gone"}
+    texts = await _texts(view.pack, commit, todo) if todo else {}
+    mine = {v.skill.pack_slug: v for v in view.skills}
+    for slug, (folder, files) in todo.items():
+        rows = _rows(sorted(files), folder, texts)
+        if slug in mine:
+            await skills.propose_commit(db, mine[slug], by, rows, commit)
+        else:
+            await _add(db, by, view.pack, commit, slug, rows, allowed=False)
+    installed.commit = commit
+    await db.flush()
+    return found
 
 
 async def uninstall(db: AsyncSession, pack_id: str) -> list[str]:
