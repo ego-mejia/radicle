@@ -17,7 +17,6 @@ function setup(role: 'admin' | 'creator' | 'reader', theme = 'system') {
     'GET /api/v1/folio/spaces': { status: 200, body: { items: [] } },
     'GET /api/v1/folio/submissions': { status: 200, body: { items: [] } },
     'GET /api/v1/folio/me/tasks': { status: 200, body: { items: [] } },
-    'GET /api/v1/folio/chat/availability': { status: 200, body: { available: true } },
   });
   const client = makeClient();
   client.setQueryData(folioKeys.me, folio);
