@@ -5485,6 +5485,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skill-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Skill Packs
+         * @description The packages Radicle offers, with their review, and which ones are installed.
+         */
+        get: operations["list_skill_packs_api_v1_skill_packs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill Pack */
+        get: operations["get_skill_pack_api_v1_skill_packs__pack_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Uninstall Skill Pack
+         * @description Removes the package's skills, their versions and who loads them.
+         */
+        delete: operations["uninstall_skill_pack_api_v1_skill_packs__pack_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install Skill Pack
+         * @description Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are
+         *     approved; what the review marks high arrives turned off.
+         */
+        post: operations["install_skill_pack_api_v1_skill_packs__pack_id__install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills": {
         parameters: {
             query?: never;
@@ -10837,6 +10899,57 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** InstalledSkill */
+        InstalledSkill: {
+            /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
+            /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
+            latest: components["schemas"]["SkillVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
+            /**
+             * Pack Slug
+             * @description Its name in the package
+             */
+            pack_slug: string;
+            /**
+             * Project
+             * @description Project key it is labeled with
+             */
+            project: string | null;
+            /** Slug */
+            slug: string;
+            /** Updated At */
+            updated_at: string;
+            /** When To Use */
+            when_to_use: string;
+        };
         /** InstanceSettingsIn */
         InstanceSettingsIn: {
             /** Password Login Enabled */
@@ -12003,6 +12116,60 @@ export interface components {
              * @description Handle of the new owner, e.g. @ana
              */
             owner: string;
+        };
+        /** PackInstall */
+        PackInstall: {
+            /**
+             * Skills
+             * @description Only these, by their name in the package
+             */
+            skills?: string[] | null;
+        };
+        /** PackInstalled */
+        PackInstalled: {
+            /** At */
+            at: string;
+            /** By */
+            by: string | null;
+            /** Commit */
+            commit: string;
+            /** Skills */
+            skills: number;
+            /**
+             * Waiting
+             * @description Versions of its skills in To approve
+             */
+            waiting: number;
+        };
+        /** PackRemoved */
+        PackRemoved: {
+            /** Skills */
+            skills: string[];
+        };
+        /** PackSkillOut */
+        PackSkillOut: {
+            /** Files */
+            files: number;
+            /**
+             * Found
+             * @description The kinds of finding, most severe first
+             */
+            found: string[];
+            /**
+             * Kind
+             * @description code, write, visual, security, data or plan
+             */
+            kind: string;
+            /**
+             * Risk
+             * @description What SkillSpector said: low, medium, high or critical
+             */
+            risk: string;
+            /**
+             * Slug
+             * @description Its name in the package
+             */
+            slug: string;
         };
         /** PageAnalyticsOut */
         PageAnalyticsOut: {
@@ -14080,6 +14247,101 @@ export interface components {
             updated_at: string;
             /** When To Use */
             when_to_use: string;
+        };
+        /** SkillPackDetail */
+        SkillPackDetail: {
+            /**
+             * About
+             * @description What it is for, by language
+             */
+            about: {
+                [key: string]: string;
+            };
+            /**
+             * Commit
+             * @description The reviewed commit that gets installed
+             */
+            commit: string;
+            /**
+             * Here
+             * @description Its skills in this instance
+             */
+            here: components["schemas"]["InstalledSkill"][];
+            /** Id */
+            id: string;
+            installed: components["schemas"]["PackInstalled"] | null;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What has to be installed apart
+             */
+            needs: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Off
+             * @description Installed with every skill turned off
+             */
+            off: boolean;
+            /**
+             * Repo
+             * @description owner/name on GitHub
+             */
+            repo: string;
+            /** Reviewed At */
+            reviewed_at: string;
+            /** Reviewer */
+            reviewer: string;
+            /** Skills */
+            skills: components["schemas"]["PackSkillOut"][];
+        };
+        /** SkillPackOut */
+        SkillPackOut: {
+            /**
+             * About
+             * @description What it is for, by language
+             */
+            about: {
+                [key: string]: string;
+            };
+            /**
+             * Commit
+             * @description The reviewed commit that gets installed
+             */
+            commit: string;
+            /** Id */
+            id: string;
+            installed: components["schemas"]["PackInstalled"] | null;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What has to be installed apart
+             */
+            needs: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Off
+             * @description Installed with every skill turned off
+             */
+            off: boolean;
+            /**
+             * Repo
+             * @description owner/name on GitHub
+             */
+            repo: string;
+            /** Reviewed At */
+            reviewed_at: string;
+            /** Reviewer */
+            reviewer: string;
+            /** Skills */
+            skills: components["schemas"]["PackSkillOut"][];
         };
         /**
          * SkillStatus
@@ -28154,6 +28416,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupStatus"];
+                };
+            };
+        };
+    };
+    list_skill_packs_api_v1_skill_packs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackOut"][];
+                };
+            };
+        };
+    };
+    get_skill_pack_api_v1_skill_packs__pack_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uninstall_skill_pack_api_v1_skill_packs__pack_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackRemoved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    install_skill_pack_api_v1_skill_packs__pack_id__install_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackInstall"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

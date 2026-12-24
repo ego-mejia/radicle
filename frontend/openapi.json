@@ -10536,6 +10536,135 @@
         "title": "InboxSettingsOut",
         "type": "object"
       },
+      "InstalledSkill": {
+        "properties": {
+          "agents": {
+            "description": "Handles of the agents that load it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "approved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version agents load",
+            "title": "Approved Version"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillVersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
+          },
+          "pack_slug": {
+            "description": "Its name in the package",
+            "title": "Pack Slug",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key it is labeled with",
+            "title": "Project"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "when_to_use": {
+            "title": "When To Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "when_to_use",
+          "project",
+          "created_by",
+          "approved_version",
+          "agents",
+          "allowed",
+          "kind",
+          "pack",
+          "latest",
+          "updated_at",
+          "pack_slug"
+        ],
+        "title": "InstalledSkill",
+        "type": "object"
+      },
       "InstanceSettingsIn": {
         "additionalProperties": false,
         "properties": {
@@ -13525,6 +13654,126 @@
           "owner"
         ],
         "title": "OwnerIn",
+        "type": "object"
+      },
+      "PackInstall": {
+        "additionalProperties": false,
+        "properties": {
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only these, by their name in the package",
+            "title": "Skills"
+          }
+        },
+        "title": "PackInstall",
+        "type": "object"
+      },
+      "PackInstalled": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
+          "skills": {
+            "title": "Skills",
+            "type": "integer"
+          },
+          "waiting": {
+            "description": "Versions of its skills in To approve",
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commit",
+          "by",
+          "at",
+          "skills",
+          "waiting"
+        ],
+        "title": "PackInstalled",
+        "type": "object"
+      },
+      "PackRemoved": {
+        "properties": {
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "title": "PackRemoved",
+        "type": "object"
+      },
+      "PackSkillOut": {
+        "properties": {
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "found": {
+            "description": "The kinds of finding, most severe first",
+            "items": {
+              "type": "string"
+            },
+            "title": "Found",
+            "type": "array"
+          },
+          "kind": {
+            "description": "code, write, visual, security, data or plan",
+            "title": "Kind",
+            "type": "string"
+          },
+          "risk": {
+            "description": "What SkillSpector said: low, medium, high or critical",
+            "title": "Risk",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Its name in the package",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "files",
+          "risk",
+          "found"
+        ],
+        "title": "PackSkillOut",
         "type": "object"
       },
       "PageAnalyticsOut": {
@@ -19284,6 +19533,205 @@
           "updated_at"
         ],
         "title": "SkillOut",
+        "type": "object"
+      },
+      "SkillPackDetail": {
+        "properties": {
+          "about": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What it is for, by language",
+            "title": "About",
+            "type": "object"
+          },
+          "commit": {
+            "description": "The reviewed commit that gets installed",
+            "title": "Commit",
+            "type": "string"
+          },
+          "here": {
+            "description": "Its skills in this instance",
+            "items": {
+              "$ref": "#/components/schemas/InstalledSkill"
+            },
+            "title": "Here",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackInstalled"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What has to be installed apart",
+            "title": "Needs"
+          },
+          "off": {
+            "description": "Installed with every skill turned off",
+            "title": "Off",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "owner/name on GitHub",
+            "title": "Repo",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "commit",
+          "license",
+          "about",
+          "needs",
+          "off",
+          "reviewed_at",
+          "reviewer",
+          "skills",
+          "installed",
+          "here"
+        ],
+        "title": "SkillPackDetail",
+        "type": "object"
+      },
+      "SkillPackOut": {
+        "properties": {
+          "about": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What it is for, by language",
+            "title": "About",
+            "type": "object"
+          },
+          "commit": {
+            "description": "The reviewed commit that gets installed",
+            "title": "Commit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackInstalled"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What has to be installed apart",
+            "title": "Needs"
+          },
+          "off": {
+            "description": "Installed with every skill turned off",
+            "title": "Off",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "owner/name on GitHub",
+            "title": "Repo",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "commit",
+          "license",
+          "about",
+          "needs",
+          "off",
+          "reviewed_at",
+          "reviewer",
+          "skills",
+          "installed"
+        ],
+        "title": "SkillPackOut",
         "type": "object"
       },
       "SkillStatus": {
@@ -44431,6 +44879,168 @@
         "summary": "Setup Status",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/skill-packs": {
+      "get": {
+        "description": "The packages Radicle offers, with their review, and which ones are installed.",
+        "operationId": "list_skill_packs_api_v1_skill_packs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillPackOut"
+                  },
+                  "title": "Response List Skill Packs Api V1 Skill Packs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Skill Packs",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}": {
+      "delete": {
+        "description": "Removes the package's skills, their versions and who loads them.",
+        "operationId": "uninstall_skill_pack_api_v1_skill_packs__pack_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRemoved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Uninstall Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      },
+      "get": {
+        "operationId": "get_skill_pack_api_v1_skill_packs__pack_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillPackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/install": {
+      "post": {
+        "description": "Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are\napproved; what the review marks high arrives turned off.",
+        "operationId": "install_skill_pack_api_v1_skill_packs__pack_id__install_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackInstall"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillPackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install Skill Pack",
+        "tags": [
+          "skills"
         ]
       }
     },

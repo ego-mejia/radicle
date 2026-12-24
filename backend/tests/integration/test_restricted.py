@@ -276,6 +276,9 @@ EXEMPT = {
     "/api/v1/skills",
     "/api/v1/skills/{slug}",
     "/api/v1/skills/{slug}/versions/{number}",
+    # Packages of skills from public repositories, never ticket content.
+    "/api/v1/skill-packs",
+    "/api/v1/skill-packs/{pack_id}",
     "/api/v1/groups",
     "/api/v1/groups/{name}",
     "/api/v1/jobs/{job_id}",

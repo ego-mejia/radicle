@@ -1,6 +1,7 @@
 import re
 
 from radicle.docket.core.skill_packs import KINDS, RISKS, catalog, find, pick
+from radicle.docket.services.skill_packs import frontmatter
 from radicle.docket.services.skills import MAX_FILES
 
 HASH = re.compile(r"^[0-9a-f]{40}$")
@@ -52,3 +53,14 @@ def test_picks_skills_and_leaves_out_what_agents_do_not_read() -> None:
         "tests/b/SKILL.md": "7",
     }
     assert pick(pack, tree) == {"a": ("skills/a", {"SKILL.md": "3", "refs/x.md": "4"})}
+
+
+def test_reads_the_top_of_a_skill() -> None:
+    text = (
+        '---\nname: tdd\ndescription: "Red, \\"green\\": refactor"\nabout: |\n'
+        "  Line one.\n  Line two.\ntools:\n  - Bash\nlicense: 'MIT'\n---\n# T\n"
+    )
+    head = frontmatter(text)
+    assert head["description"] == 'Red, "green": refactor'
+    assert head["about"] == "Line one. Line two." and head["license"] == "MIT"
+    assert frontmatter("# No top") == {} and frontmatter("---\nname: x") == {}
