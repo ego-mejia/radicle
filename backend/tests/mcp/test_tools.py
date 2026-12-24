@@ -36,6 +36,7 @@ TOOLS = {
     "link_tickets",
     "unlink_tickets",
     "add_collaborator",
+    "invite_person",
     "remove_collaborator",
     "get_history",
     "upload_attachment",
