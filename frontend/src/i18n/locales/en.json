@@ -1566,6 +1566,20 @@
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
+    "canvas": {
+      "steps": "{{done}} of {{count}} steps",
+      "noSteps_one": "{{count}} step",
+      "noSteps_other": "{{count}} steps",
+      "waits": "Waits for you",
+      "more": "More of {{key}}",
+      "draw": "Drag it to the ticket that has to wait",
+      "arrow": {
+        "done": "{{source}} no longer stops {{target}}.",
+        "waiting": "{{target}} waits for {{source}}.",
+        "early": "{{target}} waits for {{source}}, which does not go before it.",
+        "remove": "Remove the arrow"
+      }
+    },
     "project": "Project",
     "milestone": "Milestone",
     "sprint": "Sprint",
