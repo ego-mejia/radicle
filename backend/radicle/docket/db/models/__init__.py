@@ -38,6 +38,7 @@ from radicle.docket.db.models.flow_runs import (
     FlowStep,
     FlowStepStatus,
 )
+from radicle.docket.db.models.flow_triggers import FlowTrigger
 from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
 from radicle.docket.db.models.github import (
     GitHubConnection,
@@ -144,6 +145,7 @@ __all__ = [
     "FlowRunStatus",
     "FlowStep",
     "FlowStepStatus",
+    "FlowTrigger",
     "FlowVersion",
     "FlowVersionStatus",
     "GitHubConnection",
