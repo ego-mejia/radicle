@@ -3218,6 +3218,9 @@
       "no": "Not now",
       "sent": "Confirmed.",
       "dropped": "Nothing was changed."
+    },
+    "tabs": {
+      "label": "Tabs"
     }
   },
   "notifications": {
