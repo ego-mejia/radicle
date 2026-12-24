@@ -3513,6 +3513,16 @@
     "working": "trabajando",
     "free": "Libre",
     "inactive": "Desactivado",
+    "builtin": "Viene con Radicle",
+    "builtinNote": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. Préndelo, agrégalo a los proyectos que debe leer y dale a tu Claude un token de Admin › Agentes: tu Claude hace el trabajo.",
+    "builtinTools": "Viene con Radicle, así que solo puede tener tools que leen, comentan o proponen.",
+    "switch": {
+      "label": "Prender o apagar a {{name}}",
+      "on": "Prendido",
+      "off": "Apagado",
+      "turnedOn": "{{name}} está prendido. Tu Claude trabaja como este agente por MCP, con un token de Admin › Agentes.",
+      "turnedOff": "{{name}} está apagado. Sus tokens dejan de servir hasta que lo prendas."
+    },
     "workingOn": "Trabajando en",
     "allTools": "Todas",
     "promptPending_one": "{{count}} versión por aprobar",
