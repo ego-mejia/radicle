@@ -78,25 +78,25 @@ class Chunk:
 
 
 @dataclass
-class _Section:
+class Section:
     path: list[str]
     anchor: str | None
     blocks: list[Node] = field(default_factory=list)
 
 
-def _sections(doc: Node) -> list[_Section]:
+def sections(doc: Node) -> list[Section]:
     taken: set[str] = set()
     stack: list[tuple[int, str]] = []
-    sections = [_Section([], None)]
+    out = [Section([], None)]
     for node in doc.get("content", []):
         if node["type"] == "heading":
             level = int((node.get("attrs") or {}).get("level", 1))
             title = heading_text(node)
             stack = [s for s in stack if s[0] < level] + [(level, title)]
-            sections.append(_Section([t for _, t in stack], anchor_for(title, taken)))
+            out.append(Section([t for _, t in stack], anchor_for(title, taken)))
         else:
-            sections[-1].blocks.append(node)
-    return [s for s in sections if s.blocks or s.anchor]
+            out[-1].blocks.append(node)
+    return [s for s in out if s.blocks or s.anchor]
 
 
 def _windows(text: str) -> list[str]:
@@ -139,7 +139,7 @@ def _split(texts: list[tuple[str, bool]]) -> list[str]:
 def chunk(doc: Node) -> list[Chunk]:
     """The document's chunks in reading order."""
     out: list[Chunk] = []
-    for section in _sections(doc):
+    for section in sections(doc):
         texts = [(_block_text(b), b["type"] in ATOMIC) for b in section.blocks]
         texts = [(t, a) for t, a in texts if t.strip()]
         body = "\n\n".join(t for t, _ in texts)

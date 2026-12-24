@@ -94,13 +94,14 @@ def _config(name: str) -> Any:
     return literal_column(f"'{name}'::regconfig")
 
 
-def _query(q: str) -> Any:
+def words(q: str) -> Any:
+    """What someone wrote as a query, in English and Spanish."""
     english = func.websearch_to_tsquery(_config("english"), q)
     spanish = func.websearch_to_tsquery(_config("spanish"), q)
     return english.op("||")(spanish)
 
 
-def _any_word(query: Any) -> Any:
+def any_word(query: Any) -> Any:
     """The same lexemes joined by OR: a question rarely has all its words in the answer
     ("cómo conecto un agente" against a page without "cómo"). The lexemes are already
     stemmed, so the 'simple' configuration keeps them as they are."""
@@ -108,7 +109,7 @@ def _any_word(query: Any) -> Any:
     return func.to_tsquery(_config("simple"), joined)
 
 
-def _plain(q: str) -> bool:
+def plain(q: str) -> bool:
     """No quotes or -exclusions, whose meaning OR would turn around."""
     return not re.search(r'"|(^|\s)-\S', q)
 
@@ -146,9 +147,9 @@ def _best_per_document(rows: list[tuple[FolioChunk, str, float]]) -> list[Hit]:
 async def _text(db: AsyncSession, visible: ColumnElement[bool], q: str, f: Filters) -> list[Hit]:
     """Pages with every word; when none has them all, pages with any, those with more words
     first (cover density ranks them higher)."""
-    hits = await _matching(db, visible, _query(q), f)
-    if not hits and _plain(q):
-        hits = await _matching(db, visible, _any_word(_query(q)), f)
+    hits = await _matching(db, visible, words(q), f)
+    if not hits and plain(q):
+        hits = await _matching(db, visible, any_word(words(q)), f)
     return hits
 
 
@@ -166,7 +167,8 @@ async def _matching(
     rows = await db.execute(
         select(FolioChunk, snippet, rank)
         .join(FolioNode, FolioNode.id == FolioChunk.node_id)
-        .where(visible, FolioChunk.search_vector.op("@@")(query), *_where(f))
+        .where(visible, FolioChunk.visual.is_(None))
+        .where(FolioChunk.search_vector.op("@@")(query), *_where(f))
         .order_by(rank.desc(), frequency.desc(), FolioChunk.id)
         .limit(CANDIDATES)
     )
@@ -188,7 +190,8 @@ async def _nearest(
     rows = await db.execute(
         select(FolioChunk, distance)
         .join(FolioNode, FolioNode.id == FolioChunk.node_id)
-        .where(visible, FolioChunk.embedding_dims == dims, *_where(f))
+        .where(visible, FolioChunk.visual.is_(None))
+        .where(FolioChunk.embedding_dims == dims, *_where(f))
         .where(FolioChunk.embedding_model == model)
         .order_by(distance, FolioChunk.id)
         .limit(SEMANTIC_TOP)
