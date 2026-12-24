@@ -10,15 +10,17 @@ from uuid import UUID
 from fastapi import APIRouter, Response
 
 from radicle.docket.api.schemas.agents import (
+    AgentFolderOut,
     AgentOut,
     AgentProfilePatch,
     AgentTaskCreate,
     AgentTaskOut,
     AgentTaskPatch,
+    FolderFileOut,
     PromptVersionCreate,
     PromptVersionOut,
 )
-from radicle.docket.services import agents, prompts
+from radicle.docket.services import agent_folder, agents, prompts
 from radicle.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
 from radicle.platform.services import audit
 
@@ -187,3 +189,31 @@ async def reject_prompt_version(
     handle: str, number: int, principal: CurrentPrincipal, db: Db
 ) -> PromptVersionOut:
     return await _decide(handle, number, principal, db, approve=False)
+
+
+@router.get("/agents/{handle}/folder", response_model=AgentFolderOut)
+async def get_agent_folder(handle: str, _: CurrentPrincipal, db: Db) -> AgentFolderOut:
+    """The agent as an ICM folder: prompt, approved skills, permissions, tasks and evals.
+
+    Claude, Codex or any MCP client opens it to work as the agent; Radicle never runs it.
+    """
+    folder = await agent_folder.export_folder(db, handle)
+    return AgentFolderOut(
+        root=folder.root,
+        files=[FolderFileOut(path=f.path, content=f.content) for f in folder.files],
+    )
+
+
+@router.get(
+    "/agents/{handle}/folder.zip",
+    response_class=Response,
+    responses={200: {"content": {"application/zip": {}}, "description": "The folder as a zip"}},
+)
+async def download_agent_folder(handle: str, _: CurrentPrincipal, db: Db) -> Response:
+    """The same folder as a zip whose entries sit under `<handle>/`."""
+    folder = await agent_folder.export_folder(db, handle)
+    return Response(
+        agent_folder.to_zip(folder),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{folder.root}.zip"'},
+    )

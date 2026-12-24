@@ -388,7 +388,7 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
 | Planning | `create_area`, `update_area`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_report` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
-| Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks` |
+| Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent` |
 | Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill` |
 
 Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents follow the same permission matrix and security levels as people, and can be limited to some of these tools. `GET /api/v1/mcp/tools` lists them with their group and whether they only read.
@@ -542,7 +542,8 @@ The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, 
 - **Agents.** Every agent in a row, with what it is working on, drawn like Radi in its own color and with its own sprout: two leaves, a bolt, pixels, a magnifier, a feather or a fan. Its role suggests one; an instance admin picks another on the agent's page. An agent's page has its tickets, its prompt, its MCP permissions and its standing tasks. **New agent** creates one with its token.
 - **Skills.** A skill is a `SKILL.md` with its files: instructions an agent loads to do one kind of work. The catalog filters by state and project. A skill's page shows its instructions, files, agents, versions and last test run. **Edit** saves a draft; **Send to approval** puts it in To approve, and an instance admin approves or rejects it. A switch per agent assigns it. **New skill** starts from a template.
 - **Prompts.** The prompt lab: pick an agent and compare its proposed prompt with the one in use, then approve or reject it. **Test cases** keep an eval set per agent (an input and what a good answer does) and show each version's score, case by case.
-- **Over MCP.** The **Agents and prompts** and **Skills** groups add 16 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
+- **Over MCP.** The **Agents and prompts** and **Skills** groups add 17 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
+- **An agent is a folder.** Radicle never calls a model or runs an agent: Claude, Codex or any MCP client does the work. `export_agent`, `GET /api/v1/agents/{handle}/folder` and `GET /api/v1/agents/{handle}/folder.zip` hand over the agent as an ICM folder: `AGENTS.md`, `CONTEXT.md`, the approved prompt and every version, approved skills, permissions, standing tasks, the eval set and `agent.json`. It never includes a token.
 
 ## ⚙️ Configuration
 

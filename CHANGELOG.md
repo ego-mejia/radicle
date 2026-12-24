@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Added
 
+- Un agente se exporta como carpeta ICM (ADR 0052: Radicle nunca llama a modelos ni corre agentes; Claude, Codex o cualquier cliente MCP hace el trabajo). `GET /api/v1/agents/{handle}/folder` la lista archivo por archivo, `GET /api/v1/agents/{handle}/folder.zip` la baja como zip y la tool del MCP `export_agent` la entrega: `AGENTS.md`, `CONTEXT.md`, el prompt aprobado con todas sus versiones, las skills aprobadas, permisos, tareas fijas, el set de evaluación y `agent.json`. Nunca incluye un token (RAD-205).
 - La app de Mac se descarga de GitHub: la versión v0.1.0 trae `Radicle_0.1.0_aarch64.dmg` y el README (inglés y español) explica cómo abrirla aunque todavía no esté firmada por Apple. El README estrena el logo nuevo y capturas de la UI actual, hechas con datos de prueba (RAD-180).
 - La app de Mac abre sin iniciar sesión (ADR 0051): cada arranque hace una llave que solo conoce la ventana, y `GET /api/v1/desktop/enter` abre la sesión del dueño. La primera vez crea al dueño con tu usuario de macOS, sin contraseña ni email. La contraseña es opcional: quien no tiene una la pone sin escribir una anterior, y la app de Mac nunca pide la actual. `/me` dice `has_password` y `desktop`, y el menú de perfil no muestra Cerrar sesión en la Mac.
 - `radicle reset-password <usuario o email>`: una contraseña nueva para quien olvidó la suya en un servidor; cierra sus sesiones.
