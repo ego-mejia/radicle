@@ -36,6 +36,10 @@ export const Chip = styled.button`
     font-weight: 600;
   }
 
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
   &:focus-visible {
     outline: 2px solid ${({ theme }) => theme.color.accentText};
     outline-offset: 2px;
