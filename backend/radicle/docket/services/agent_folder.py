@@ -1,7 +1,7 @@
 """An agent as an ICM folder (ADR 0052): the files its client opens to work as that agent.
 
 Radicle keeps the structure; Claude, Codex or any MCP client does the work. Export only, and
-never a secret: no tokens, no keys. Importing comes with the .radicle file (RAD-183).
+never a secret: no tokens, no keys. The .radicle file (ADR 0054) carries it to another instance.
 """
 
 import io
@@ -54,7 +54,8 @@ def _cell(text: str) -> str:
     return text.replace("\n", " ").replace("|", "\\|")
 
 
-def _prompt_file(v: PromptVersion) -> str:
+def prompt_file(v: PromptVersion) -> str:
+    """A prompt version as Markdown, with its data as frontmatter."""
     meta = {
         "version": v.number,
         "status": v.status.value,
@@ -172,13 +173,13 @@ async def export_folder(db: AsyncSession, handle: str) -> AgentFolder:
         FolderFile("CONTEXT.md", _context_md(agent, skills)),
         FolderFile(
             "prompt/PROMPT.md",
-            _prompt_file(in_use)
+            prompt_file(in_use)
             if in_use
             else "# No approved prompt yet\n\nPropose one with `propose_prompt_version`.\n",
         ),
     ]
     for pv in reversed(versions):  # oldest first
-        files.append(FolderFile(f"prompt/versions/v{pv.number:02d}.md", _prompt_file(pv)))
+        files.append(FolderFile(f"prompt/versions/v{pv.number:02d}.md", prompt_file(pv)))
     for s, v in skills:
         for f in sorted(v.files if v else [], key=lambda f: str(f["path"])):
             files.append(FolderFile(f"skills/{s.slug}/{f['path']}", str(f["content"])))
@@ -219,7 +220,14 @@ async def export_folder(db: AsyncSession, handle: str) -> AgentFolder:
             ],
         },
         "skills": [
-            {"slug": s.slug, "name": s.name, "version": v.number if v else None} for s, v in skills
+            {
+                "slug": s.slug,
+                "name": s.name,
+                "description": s.description,
+                "when_to_use": s.when_to_use,
+                "version": v.number if v else None,
+            }
+            for s, v in skills
         ],
         "tasks": [{"trigger": t.trigger, "action": t.action, "enabled": t.enabled} for t in tasks],
         "eval_cases": [{"name": c.name, "input": c.input, "expected": c.expected} for c in cases],
