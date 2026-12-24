@@ -16838,7 +16838,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "specs" | "decisions" | "guides" | "docs" | "ui";
+            key: "specs" | "decisions" | "guides" | "docs" | "ui" | "visuals";
             /**
              * Visible
              * @default true
@@ -16861,7 +16861,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "specs" | "decisions" | "guides" | "docs" | "ui";
+            key: "specs" | "decisions" | "guides" | "docs" | "ui" | "visuals";
             /** Visible */
             visible: boolean;
         };
