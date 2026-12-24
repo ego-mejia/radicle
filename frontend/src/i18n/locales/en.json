@@ -1905,6 +1905,30 @@
       "done": "Done"
     }
   },
+  "customViews": {
+    "details": {
+      "name": "Name",
+      "nameHint": "Your Claude opens it by this name: show me my progress.",
+      "about": "What it's for",
+      "range": "Opens in",
+      "query": "Tickets it looks at",
+      "queryHint": "RQL for the whole view, e.g. project = RAD. Empty: every ticket you can see."
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share {{name}}",
+      "done": "Done",
+      "who": "Project or person",
+      "pick": "Add a project or a person…",
+      "projects": "Everyone in a project",
+      "people": "People",
+      "seenBy": "Who can open it",
+      "owner": "made it",
+      "everyone": "everyone in {{key}}",
+      "remove": "Stop sharing with {{name}}",
+      "note": "Each person sees it with the tickets they can see, so its figures can be different from yours. Your titles, notes and queries show as you wrote them."
+    }
+  },
   "dashboards": {
     "title": "Dashboards",
     "all": "All dashboards",
