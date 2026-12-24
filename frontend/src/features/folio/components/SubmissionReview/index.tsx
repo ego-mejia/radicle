@@ -48,7 +48,7 @@ export function SubmissionReview({ id, canDecide }: Props) {
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const [rejecting, setRejecting] = useState(false);
-  const [view, setView] = useState<'changes' | 'preview'>('changes');
+  const [view, setView] = useState<'changes' | 'preview' | null>(null);
   const [comment, setComment] = useState('');
   const { data: s } = useQuery({
     queryKey: folioKeys.submission(id),
@@ -83,6 +83,8 @@ export function SubmissionReview({ id, canDecide }: Props) {
   if (!s) return <PageSpinner />;
   const date = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  // Of a new page there is nothing to compare: read it first.
+  const shown = view ?? (s.current_version ? 'changes' : 'preview');
   const page = (
     <>
       <S.Fields>
@@ -100,14 +102,14 @@ export function SubmissionReview({ id, canDecide }: Props) {
       </S.Meta>
       <Tabs
         label={t('folio.approvals.view')}
-        value={view}
+        value={shown}
         onChange={setView}
         tabs={[
           { id: 'changes', label: t('folio.approvals.changes') },
           { id: 'preview', label: t('folio.approvals.preview') },
         ]}
       />
-      {view === 'changes' ? (
+      {shown === 'changes' ? (
         <DiffView diff={asDiff(s)} />
       ) : (
         <DocContent doc={s.content_json as DocNode} />
