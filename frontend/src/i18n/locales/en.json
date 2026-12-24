@@ -3060,8 +3060,25 @@
         "failed": "Couldn't be done",
         "undone": "Undone"
       },
+      "status": {
+        "pending": "Waits for you",
+        "applied": "Applied",
+        "discarded": "Discarded",
+        "undone": "Undone",
+        "superseded": "Replaced"
+      },
       "hidden": "A page you can't see",
-      "rewrites": "See what {{title}} will say"
+      "rewrites": "See what {{title}} will say",
+      "space": "Space",
+      "count_one": "{{count}} change",
+      "count_other": "{{count}} changes",
+      "undo": "Undo the plan",
+      "undone": "Undone. Everything is back as it was.",
+      "undoneSome_one": "Undone, except {{count}} change that couldn't be put back. The table says why.",
+      "undoneSome_other": "Undone, except {{count}} changes that couldn't be put back. The table says why.",
+      "none": "No plans for {{space}} yet",
+      "noneText": "Ask for a review and paste the prompt in your Claude. The plan arrives in To approve and what came of it stays here.",
+      "noSpaces": "You need to be able to write in a Docs space to review it."
     },
     "shortcuts": {
       "favorites": "Favorites",
@@ -4477,6 +4494,7 @@
     "inactive": "Deactivated",
     "builtin": "Comes with Radicle",
     "builtinNote": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. Turn it on, add it to the projects it should read and give your Claude a token from Admin › Agents: your Claude does the work.",
+    "builtinNoteDocs": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. The Claude you already connected can work as Atlas. For it to sign with its own name, turn it on, give it access to the space and give your Claude its token from Admin › Agents.",
     "builtinTools": "It comes with Radicle, so it can only have tools that read, comment or propose.",
     "switch": {
       "label": "Turn {{name}} on or off",
@@ -4630,6 +4648,16 @@
         "department": {
           "shipped": "Quality",
           "name": "Quality"
+        }
+      },
+      "atlas": {
+        "role": {
+          "shipped": "Docs cleanup",
+          "name": "Docs cleanup"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
         }
       },
       "rayo": {
