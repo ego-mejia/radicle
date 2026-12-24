@@ -5,6 +5,7 @@ import { agentTab, type AgentTab } from './features/agents/lib/tabs';
 import { AgentView } from './features/agents/views/AgentView';
 import { AgentsView } from './features/agents/views/AgentsView';
 import { ApprovalsView } from './features/approvals/views/ApprovalsView';
+import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
 import { SkillView } from './features/skills/views/SkillView';
@@ -326,6 +327,15 @@ const approvalsRoute = createRoute({
   component: ApprovalsView,
 });
 
+const notebookRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/notebook',
+  component: NotebookView,
+  validateSearch: (search: Record<string, unknown>): { tab?: 'closed' } => ({
+    tab: search.tab === 'closed' ? 'closed' : undefined,
+  }),
+});
+
 const planningRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/planning',
@@ -423,6 +433,7 @@ const routeTree = rootRoute.addChildren([
     agentsRoute,
     agentRoute,
     approvalsRoute,
+    notebookRoute,
     planningRoute,
     promptsRoute,
     skillsRoute,

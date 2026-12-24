@@ -1067,3 +1067,17 @@ Del 23 de diciembre de 2026, con la ADR 0060 y la maqueta S.
 
 - `uv run pytest tests/integration/test_folio_covers.py tests/integration/test_folio_unsplash_covers.py tests/integration/test_unsplash.py tests/mcp/test_folio_mcp_covers.py`.
 - En la app: Docs, un espacio, Agregar portada en la tarjeta Empieza aquí.
+
+## Libreta del developer (RAD-166)
+
+Del 23 de diciembre de 2026, con la ADR 0058 y la maqueta R5.
+
+- **Libreta** en el sidebar (`/notebook`): Pendientes y Cerrado, solo para su dueño, con lo que cerraste ayer y lo que vence hoy arriba.
+- **Anotar** en una línea, con su día y sus links; validar, posponer, empezar (crea el ticket si eliges un proyecto), editar, agregar imagen, borrar y reabrir.
+- **Por MCP**, nueve tools: `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note` y `attach_note_image`. El resumen se dibuja en el chat.
+- Migración 0080.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k notebook` y `pnpm vitest run notebook`.
+- En el chat: "apunta que mañana reviso PA-4", confirma y abre Libreta.
