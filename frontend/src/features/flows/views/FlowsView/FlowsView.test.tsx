@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import type { Flow } from '../../../../services/api/flows';
@@ -36,6 +36,8 @@ describe('the flows page', () => {
     const card = own.closest('article')!;
     expect(card).toHaveTextContent('v1 published');
     expect(card).toHaveTextContent('Draft v2');
+    fireEvent.click(within(card).getByRole('button', { name: 'Use' }));
+    expect(await screen.findByRole('dialog', { name: 'Use Ship a feature' })).toBeInTheDocument();
   });
 
   it('starts one from a ready-made flow, without repeating a slug', async () => {

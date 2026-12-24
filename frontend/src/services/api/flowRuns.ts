@@ -7,6 +7,7 @@ type S = components['schemas'];
 export type FlowRun = S['FlowRunOut'];
 /** A run with the steps as its ticket follows them. */
 export type FlowRunDetail = Omit<S['FlowRunDetail'], 'definition'> & { definition: Definition };
+export type StageChange = S['StageChange'];
 export type FlowStep = S['FlowStepOut'];
 export type FlowApproval = S['FlowApprovalOut'];
 
@@ -49,12 +50,17 @@ export async function answerFlowQuestion(key: string, answer: string): Promise<F
   );
 }
 
-/** The ticket starts the flow's published version; its first step waits for its agent. */
-export async function startFlow(key: string, flow: string): Promise<FlowRun> {
+/** The ticket starts the flow's published version; its first step waits for its agent.
+ * `changes` are for this ticket only, by step. */
+export async function startFlow(
+  key: string,
+  flow: string,
+  changes: Record<string, StageChange> = {},
+): Promise<FlowRun> {
   return unwrap(
     await api.POST('/api/v1/tickets/{key}/flow-runs', {
       params: { path: { key } },
-      body: { flow },
+      body: { flow, changes },
     }),
   );
 }
