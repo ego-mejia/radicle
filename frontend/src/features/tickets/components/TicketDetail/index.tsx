@@ -17,6 +17,7 @@ import { Description } from '../Description';
 import { DocsPanel } from '../DocsPanel';
 import { FlowRunPanel } from '../FlowRunPanel';
 import { FieldsPanel } from '../FieldsPanel';
+import { GitHubPanel } from '../GitHubPanel';
 import { History } from '../History';
 import { Links } from '../Links';
 import { Subtickets } from '../Subtickets';
@@ -120,7 +121,10 @@ export function TicketDetail({ ticketKey }: { ticketKey: string }) {
           )}
         </S.Activity>
       </S.Main>
-      <FieldsPanel ticket={ticket} project={project} actions={actions} canEdit={canEdit} />
+      <S.Side>
+        <FieldsPanel ticket={ticket} project={project} actions={actions} canEdit={canEdit} />
+        <GitHubPanel ticket={ticket} canEdit={canEdit} />
+      </S.Side>
     </S.Layout>
   );
 }
