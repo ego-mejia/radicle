@@ -46,7 +46,7 @@ export const Grid = styled.div`
   }
 
   a > svg {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 
   span {

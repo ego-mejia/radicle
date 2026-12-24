@@ -70,4 +70,31 @@ describe('the theme you pick', () => {
     await act(async () => screen.getByRole('button', { name: 'dark' }).click());
     await waitFor(() => expect(screen.getByTestId('mode')).toHaveTextContent('light'));
   });
+
+  it('is not undone by saved preferences that arrive after it', async () => {
+    let answerLoad: (r: Response) => void = () => {};
+    globalThis.fetch = (async (input: Request) => {
+      if (input.method === 'GET') return new Promise<Response>((resolve) => (answerLoad = resolve));
+      const body = JSON.parse(await input.text()) as object;
+      return new Response(JSON.stringify({ ...SAVED, ...body }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+    renderWithProviders(<Probe />);
+    // The click lands while the saved preferences (day) are still loading.
+    const dark = await screen.findByRole('button', { name: 'dark' });
+    await act(async () => dark.click());
+    await act(async () =>
+      answerLoad(
+        new Response(JSON.stringify(SAVED), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+    await act(async () => screen.getByRole('button', { name: 'switch' }).click());
+    await act(async () => screen.getByRole('button', { name: 'switch' }).click());
+    expect(screen.getByTestId('mode')).toHaveTextContent('dark');
+  });
 });

@@ -47,7 +47,7 @@ export const Provider = styled.label<{ $active: boolean }>`
 
 export const Result = styled.p<{ $ok: boolean }>`
   margin: 0;
-  color: ${({ theme, $ok }) => ($ok ? theme.color.accent : theme.color.danger)};
+  color: ${({ theme, $ok }) => ($ok ? theme.color.green : theme.color.danger)};
   font-weight: 600;
 `;
 

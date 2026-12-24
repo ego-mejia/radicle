@@ -1,12 +1,11 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { OPEN_RADI } from '../../../features/assistant/lib/open';
 import { mockFetch, renderWithProviders } from '../../../test/renderWithProviders';
 import { MobileBar } from '.';
 
 describe('MobileBar', () => {
-  it('has To approve with its count, Radi, Planning, Tickets and More', async () => {
+  it('has To approve with its count, Planning, Tickets and More, and no Radi', async () => {
     mockFetch({
       'GET /api/v1/agents': { status: 200, body: [] },
       'GET /api/v1/skills': {
@@ -22,8 +21,6 @@ describe('MobileBar', () => {
       'GET /api/v1/folio/me': { status: 404, body: {} },
     });
     const onMore = vi.fn();
-    const radi = vi.fn();
-    window.addEventListener(OPEN_RADI, radi);
     renderWithProviders(<MobileBar onMore={onMore} />);
     // The bar only shows on phones; jsdom is wide, so its items are hidden.
     const bar = await screen.findByLabelText('Bottom navigation');
@@ -38,10 +35,11 @@ describe('MobileBar', () => {
       'href',
       '/tickets',
     );
-    await userEvent.click(within(bar).getByRole('button', { name: 'Radi', hidden: true }));
-    expect(radi).toHaveBeenCalled();
+    // Radi floats above the bar in its own button (RAD-185).
+    expect(
+      within(bar).queryByRole('button', { name: 'Radi', hidden: true }),
+    ).not.toBeInTheDocument();
     await userEvent.click(within(bar).getByRole('button', { name: 'More', hidden: true }));
     expect(onMore).toHaveBeenCalled();
-    window.removeEventListener(OPEN_RADI, radi);
   });
 });

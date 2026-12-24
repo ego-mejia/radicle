@@ -34,7 +34,7 @@ export const Choices = styled.div`
 
   button {
     font: inherit;
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     background: none;
     border: 0;
     cursor: pointer;

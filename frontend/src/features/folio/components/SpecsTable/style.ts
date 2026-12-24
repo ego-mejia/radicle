@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 import type { SpecStatus } from '../../../../services/api/folioSections';
 
 export const Wrap = styled.div`
@@ -20,7 +21,7 @@ export const Save = styled.button`
   padding: 0;
   border: 0;
   background: none;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font: inherit;
   font-size: ${({ theme }) => theme.fontSize.md};
   font-weight: 600;
@@ -108,7 +109,7 @@ const tones = {
   `,
   done: css`
     background: ${({ theme }) => theme.color.surface2};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   `,
   outdated: css`
     background: ${({ theme }) => theme.color.surface2};
@@ -146,7 +147,7 @@ export const More = styled.button`
   padding: 0;
   border: 0;
   background: none;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font: inherit;
   font-weight: 600;
   cursor: pointer;

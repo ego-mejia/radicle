@@ -14,12 +14,14 @@ from radicle.folio.services.exporting.pages import ExportPage, load_assets
 
 STYLE = """
 :root { color-scheme: light dark; --text: #1f2328; --muted: #6b7280; --line: #e5e7eb;
-  --soft: #f6f7f9; --accent: #4d7c0f; }
+  --soft: #f6f7f9; --accent: #1f2328; --mark: #c6f432; }
 @media (prefers-color-scheme: dark) { :root { --text: #e6e8eb; --muted: #9aa3ad;
-  --line: #2b3138; --soft: #161b21; --accent: #a3e635; } body { background: #0d1117; } }
+  --line: #2b3138; --soft: #161b21; --accent: #a3e635; --mark: #a3e635; }
+  body { background: #0d1117; } }
 body { margin: 0; font: 16px/1.65 system-ui, sans-serif; color: var(--text); }
 main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
-a { color: var(--accent); } img, video { max-width: 100%; }
+a { color: var(--accent); text-decoration-color: var(--mark); text-decoration-thickness: 2px; }
+img, video { max-width: 100%; }
 .back { font-size: 14px; } .lead { color: var(--muted); font-size: 19px; }
 pre { background: var(--soft); padding: 12px; overflow: auto; border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid var(--line);

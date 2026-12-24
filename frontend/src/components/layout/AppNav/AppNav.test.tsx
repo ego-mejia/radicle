@@ -58,14 +58,16 @@ function setup(role: Role, path = '/tickets', instanceAdmin = false, projects = 
 }
 
 describe('AppNav', () => {
-  it('leads with To approve, Radi and Planning and groups the agents with their counts', async () => {
+  it('leads with To approve and Planning, leaves Radi to its button and groups the agents', async () => {
     setup('reader');
     const main = await screen.findByRole('navigation', { name: 'Main navigation' });
     expect(within(main).getByRole('link', { name: 'Planning' })).toHaveAttribute(
       'href',
       '/planning',
     );
-    expect(within(main).getByRole('button', { name: 'Radi' })).toBeInTheDocument();
+    // Radi has its own floating button (RAD-185), so the sidebar has no Radi entry.
+    expect(within(main).queryByRole('button', { name: 'Radi' })).not.toBeInTheDocument();
+    expect(within(main).queryByRole('link', { name: 'Radi' })).not.toBeInTheDocument();
     expect(await within(main).findByRole('link', { name: 'To approve 2' })).toHaveAttribute(
       'href',
       '/approvals',

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select } from '../../../../../../components/ui/Input';
+import { fetchProjects, projectKeys } from '../../../../../../services/api/projects';
 import {
   fetchMetadataSchema,
   fetchSpaces,
@@ -12,11 +13,16 @@ import * as S from './style';
 
 type Props = { value: Filters; onChange: (filters: Filters) => void };
 
-/** Narrow a search by space, kind, document type, label and language. */
+/** Narrow a search by space, kind, document type, project, label, language and the date
+ * it was published (RAD-203). */
 export function SearchFilters({ value, onChange }: Props) {
   const { t } = useTranslation();
   const { data: spaces = [] } = useQuery({ queryKey: folioKeys.spaces, queryFn: fetchSpaces });
   const { data: schema } = useQuery({ queryKey: folioKeys.schema, queryFn: fetchMetadataSchema });
+  const { data: projects = [] } = useQuery({
+    queryKey: projectKeys.list(false),
+    queryFn: () => fetchProjects(),
+  });
   const set = (key: keyof Filters, next: string) =>
     onChange({ ...value, [key]: next || undefined });
   const any = t('folio.searchPage.any');
@@ -50,6 +56,22 @@ export function SearchFilters({ value, onChange }: Props) {
             </option>
           ))}
         </Select>
+      </Field>
+      <Field label={t('folio.searchPage.project')}>
+        <Select value={value.project ?? ''} onChange={(e) => set('project', e.target.value)}>
+          <option value="">{any}</option>
+          {projects.map((p) => (
+            <option key={p.key} value={p.key}>
+              {p.key} · {p.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label={t('folio.searchPage.from')}>
+        <Input type="date" value={value.from ?? ''} onChange={(e) => set('from', e.target.value)} />
+      </Field>
+      <Field label={t('folio.searchPage.to')}>
+        <Input type="date" value={value.to ?? ''} onChange={(e) => set('to', e.target.value)} />
       </Field>
       <Field label={t('folio.searchPage.language')}>
         <Select value={value.language ?? ''} onChange={(e) => set('language', e.target.value)}>

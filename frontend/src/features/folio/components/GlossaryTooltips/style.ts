@@ -24,7 +24,7 @@ export const Term = styled.strong`
   svg {
     width: 14px;
     height: 14px;
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
 
@@ -39,6 +39,6 @@ export const Source = styled.p`
   font-size: ${({ theme }) => theme.fontSize.sm};
 
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
