@@ -1186,6 +1186,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flows/{slug}/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Workflow
+         * @description The flow as a ticket workflow: To Do, a status per stage, Done, and a transition per
+         *     edge, with each stage's gate and each loop's limit.
+         */
+        get: operations["get_flow_workflow_api_v1_flows__slug__workflow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/action-items/{item_id}": {
         parameters: {
             query?: never;
@@ -8788,6 +8809,43 @@ export interface components {
             /** Updated At */
             updated_at: string;
         };
+        /** FlowStatusOut */
+        FlowStatusOut: {
+            category: components["schemas"]["StatusCategory"];
+            gate: components["schemas"]["Gate"] | null;
+            /** Is Initial */
+            is_initial: boolean;
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /**
+             * Stage
+             * @description Key of the stage it stands for
+             */
+            stage: string | null;
+        };
+        /** FlowTransitionOut */
+        FlowTransitionOut: {
+            /** Allowed Resolutions */
+            allowed_resolutions: components["schemas"]["Resolution"][] | null;
+            /**
+             * From Status
+             * @description Status ref; null means from any open status
+             */
+            from_status: string | null;
+            /**
+             * Max Loops
+             * @description How many times a ticket may take it
+             */
+            max_loops: number | null;
+            /** Name */
+            name: string;
+            /** Ref */
+            ref: string;
+            /** To Status */
+            to_status: string;
+        };
         /** FlowVersionDetail */
         FlowVersionDetail: {
             /** Created At */
@@ -8829,6 +8887,20 @@ export interface components {
          * @enum {string}
          */
         FlowVersionStatus: "draft" | "published";
+        /**
+         * FlowWorkflowOut
+         * @description The flow as the statuses and transitions a ticket moves through.
+         */
+        FlowWorkflowOut: {
+            /** Flow */
+            flow: string;
+            /** Statuses */
+            statuses: components["schemas"]["FlowStatusOut"][];
+            /** Transitions */
+            transitions: components["schemas"]["FlowTransitionOut"][];
+            /** Version */
+            version: number;
+        };
         /** FolderFileOut */
         FolderFileOut: {
             /** Content */
@@ -9281,6 +9353,11 @@ export interface components {
             transition: string | null;
             type: components["schemas"]["TicketType"];
         };
+        /**
+         * Gate
+         * @enum {string}
+         */
+        Gate: "automatic" | "agent" | "human";
         /** GlossarySource */
         GlossarySource: {
             /**
@@ -17179,6 +17256,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowVersionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_workflow_api_v1_flows__slug__workflow_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+                /** @description Defaults to the published one */
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowWorkflowOut"];
                 };
             };
             /** @description Validation Error */

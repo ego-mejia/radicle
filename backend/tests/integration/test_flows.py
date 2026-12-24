@@ -165,3 +165,30 @@ async def test_templates_are_changed_globally(client: AsyncClient, team: Team) -
     copy = {"slug": "ship-a-feature", "name": "Ship", "project": "PA", "based_on": "ship-a-feature"}
     r = await client.post(URL, headers=team.member.headers, json=copy)
     assert r.status_code == 201 and r.json()["definition"]["stages"][1]["deliverable"] == ""
+
+
+async def test_a_flow_as_a_workflow(client: AsyncClient, team: Team) -> None:
+    await client.post(URL, headers=team.member.headers, json=body(project="PA"))
+    base, pa = f"{URL}/ship-a-feature", {"project": "PA"}
+    r = await client.get(f"{base}/workflow", headers=team.viewer.headers, params=pa)
+    assert r.status_code == 200, r.text
+    wf = r.json()
+    assert wf["version"] == 1
+    assert [s["name"] for s in wf["statuses"]] == [
+        "To Do",
+        "Plan",
+        "Build",
+        "Review",
+        "Ship",
+        "Done",
+    ]
+    assert wf["statuses"][1]["gate"] == "human" and wf["statuses"][0]["stage"] is None
+    redo = next(t for t in wf["transitions"] if t["name"] == "Redo")
+    assert (redo["from_status"], redo["to_status"], redo["max_loops"]) == ("review", "build", 2)
+
+    r = await client.get(
+        f"{base}/workflow", headers=team.viewer.headers, params={**pa, "version": 9}
+    )
+    assert r.status_code == 404 and r.json()["type"].endswith("/flow_version_not_found")
+    r = await client.get(f"{base}/workflow", headers=team.outsider.headers, params=pa)
+    assert r.status_code == 404
