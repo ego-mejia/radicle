@@ -48,6 +48,7 @@
   - [14. Keyboard, command palette and themes](#14-keyboard-command-palette-and-themes)
   - [15. Folio: your team's docs](#15-folio-your-teams-docs)
   - [16. Agents, skills and prompts](#16-agents-skills-and-prompts)
+  - [17. Radicle in Orca](#17-radicle-in-orca)
 - [Configuration](#%EF%B8%8F-configuration)
 - [Architecture](#%EF%B8%8F-architecture)
 - [Development](#-development)
@@ -545,6 +546,14 @@ The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, 
 - **Share as a .radicle file.** **Share** on an agent, a skill or the Prompts page downloads a `.radicle` file: a zip with `manifest.json` and the files as they are (ADR 0054). Another Radicle imports it with **Import .radicle** on the Agents or Skills page, or by dropping the file anywhere in the app. It first shows what the file brings and what it will create, update or leave as it is; every prompt and skill version then waits in To approve, and importing the same file twice changes nothing. Over MCP: `export_bundle` and `import_bundle`. A file never carries tokens, keys, emails or ticket data, and the reader refuses zip bombs and paths that leave the file.
 - **Flow editor.** Build a flow on a board, like in n8n: add steps, reviews, approvals, conditions and repeats, connect them, and write the agent, skills and instructions inside each node. The draft saves by itself and says what it is missing; publish it and try it on a ticket. Ask your own Claude for a change with the prompt the page makes, and watch it appear on the board ([ADR 0065](docs/decisions/0065-editor-de-flujos.md)).
 - **Flow runs.** A ticket runs a flow's published version and Radicle records each step; it never runs an agent ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Your Claude moves it over MCP: `start_flow`, `start_step`, `finish_step` (with the outcome when a stage has several ways out), `ask_human`, `review_step`, `get_flow_run` and `cancel_flow_run`. Finishing a stage takes the matching edge, honors `max_loops` and applies the stage's gate: automatic hands the next stage to the agent with its role (never to a person), agent waits for another agent's review, human waits in **To approve**. An agent's questions wait there too. Each ready, waiting and finished stage goes through the outbox: a notification wakes the next agent or the project's admins, and webhooks, chat and rules get `flow.step_ready`, `flow.step_waiting` and `flow.run_finished`. The ticket shows its run, read only.
+
+### 17. Radicle in Orca
+
+If you run your agents in [Orca](https://github.com/stablyai/orca), a plugin brings Radicle beside them: your projects, tickets, waves, branches and To approve in the right sidebar, and a board for the views you want to keep at hand, which also opens as a tab in the center.
+
+![Radicle's tab in Orca's right sidebar and the board in the center](docs/images/orca-plugin.png)
+
+It uses your personal token and does what you can do in Radicle, and nothing more. Find it in Orca's **Settings › Plugins**, or run `orca plugin install ego-mejia/radicle-orca`; the [guide](integrations/orca/README.md) says what each permission is for.
 
 ## ⚙️ Configuration
 
