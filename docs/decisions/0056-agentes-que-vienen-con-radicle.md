@@ -29,14 +29,14 @@ Faltaba decidir cómo llegan esos agentes a cada instancia, cómo se prenden y q
 - **D5. Solo leen, comentan y proponen.** Sus `mcp_tools` son una lista, nunca todas (`NULL`), y solo pueden tener:
   - cualquier tool que solo lee (ADR 0031);
   - `add_comment`;
-  - las tools cuyo resultado espera a una persona: `propose_prompt_version`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `run_prompt_eval`, `create_page`, `update_draft` y `submit_for_publication`.
+  - las tools cuyo resultado espera a una persona: `propose_prompt_version`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `run_prompt_eval`, `create_page`, `update_draft`, `submit_for_publication` y `propose_estimate` (ADR 0069).
 
   Un admin les puede quitar tools pero no darles otras: `PATCH /users/{handle}` responde 422 `builtin_agent_tools` y dice cuáles sobran. Para un agente que cambie tickets, se crea uno propio.
 - **D6. Lo que proponen entra a Por aprobar.** Nunca cambian solos lo que ya está en uso:
   - Sus prompts propuestos, sus skills en revisión y sus páginas de Docs esperan a una persona, como los de cualquier agente.
   - La primera versión del prompt y de cada skill llega aprobada, porque viene revisada con la versión de Radicle.
   - Si una versión nueva de Radicle trae otro prompt o otra skill, llegan como versión propuesta o en revisión. Un texto que la instancia ya tuvo, aprobado o rechazado, no se vuelve a proponer.
-  - Los tipos de propuesta que todavía no existen (las estimaciones de Rayo, las reglas de Lupa, el plan de limpieza de Atlas) los agrega el ticket de cada agente, como elementos de Por aprobar con su propia tool de proponer, y esa tool se suma a la lista de D5.
+  - Los tipos de propuesta que todavía no existen (las reglas de Lupa, el plan de limpieza de Atlas) los agrega el ticket de cada agente, como elementos de Por aprobar con su propia tool de proponer, y esa tool se suma a la lista de D5.
 
 ## Consecuencias
 
