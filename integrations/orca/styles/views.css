@@ -176,3 +176,173 @@
 .columns .wave-ticket .name {
   white-space: normal;
 }
+/* How long each ticket takes: a bar for what is likely and a line up to the most. */
+.measure {
+  position: relative;
+  display: block;
+  height: 8px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+.measure b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--fg);
+}
+.measure u {
+  position: absolute;
+  top: 3px;
+  height: 2px;
+  background: var(--mut);
+}
+.measure u::after {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 2px;
+  height: 8px;
+  background: var(--mut);
+  content: '';
+}
+.load-row,
+.project-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+.project-row {
+  grid-template-columns: 96px minmax(0, 1fr) 32px;
+}
+.load-row > .mut:last-child,
+.project-row > .mut:last-child {
+  font-size: 11.5px;
+  text-align: right;
+  white-space: nowrap;
+}
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  color: var(--mut);
+}
+.load {
+  margin-bottom: 20px;
+}
+.load h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 0 8px 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.load h2 span {
+  color: var(--mut);
+  font-weight: 500;
+}
+.load-line,
+.project-line {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1.2fr) minmax(80px, 1fr) 92px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+.project-line {
+  grid-template-columns: 18px minmax(0, 1fr) minmax(80px, 1.6fr) 92px;
+}
+.load-line:hover,
+.project-line:hover {
+  background: var(--hov);
+}
+.load-line > .mut:last-child,
+.project-line > .mut:last-child {
+  text-align: right;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map rect {
+  fill: var(--field);
+  stroke: var(--line);
+}
+.map path {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 1.5;
+}
+.map path.ok {
+  stroke: var(--edge);
+}
+.map .ok rect {
+  fill: color-mix(in srgb, var(--lime) 32%, var(--bg));
+  stroke: var(--edge);
+}
+.map .me rect {
+  fill: var(--fg);
+  stroke: var(--fg);
+}
+.map text {
+  fill: var(--fg);
+}
+.map .key {
+  font: 11px var(--mono);
+}
+.map .name {
+  font: 600 12.5px var(--orca-font-sans, system-ui, sans-serif);
+}
+.map .me text {
+  fill: var(--bg);
+}
+.map [role='button'] {
+  cursor: pointer;
+}
+.map [role='button']:hover rect {
+  stroke: var(--fg);
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
