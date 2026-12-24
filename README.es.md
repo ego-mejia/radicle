@@ -510,11 +510,11 @@ El sidebar empieza con **Por aprobar**, **Planeación**, **Tickets** y **Docs**;
 
 ### 17. Radicle en Orca
 
-Si corres tus agentes en [Orca](https://github.com/stablyai/orca), un plugin pone Radicle junto a ellos: tus proyectos, tickets, olas y Por aprobar en la barra derecha, y un Pizarrón para las vistas que quieres tener a la mano, que también se abre como pestaña en el centro.
+Si corres tus agentes en [Orca](https://github.com/stablyai/orca), un plugin pone Radicle junto a ellos: tus proyectos, tickets, olas, ramas y Por aprobar en la barra derecha, y un Pizarrón para las vistas que quieres tener a la mano, que también se abre como pestaña en el centro.
 
 ![La pestaña de Radicle en la barra derecha de Orca y el Pizarrón en el centro](docs/images/orca-plugin-es.png)
 
-Usa tu token personal y hace lo mismo que tú puedes hacer en Radicle, nada más. Se instala desde una copia de este repositorio con `orca plugin install integrations/orca`; la [guía](integrations/orca/README.es.md) dice para qué es cada permiso.
+Usa tu token personal y hace lo mismo que tú puedes hacer en Radicle, nada más. Búscalo en **Settings › Plugins** de Orca, o corre `orca plugin install ego-mejia/radicle-orca`; la [guía](integrations/orca/README.es.md) dice para qué es cada permiso.
 
 ## ⚙️ Configuración
 
