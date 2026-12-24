@@ -3909,6 +3909,120 @@
         "title": "CommentOut",
         "type": "object"
       },
+      "ComposeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "description": "Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one",
+            "items": {},
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block: project = RAD",
+            "title": "Query"
+          },
+          "range": {
+            "default": "week",
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "blocks"
+        ],
+        "title": "ComposeIn",
+        "type": "object"
+      },
+      "ComposedViewOut": {
+        "properties": {
+          "blocks": {
+            "description": "As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block",
+            "title": "Query"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "spec": {
+            "description": "What each block asks for, as it is saved",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Spec",
+            "type": "array"
+          },
+          "subtitle": {
+            "description": "The days it covers, in the language you asked for",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "range",
+          "subtitle",
+          "query",
+          "spec",
+          "blocks"
+        ],
+        "title": "ComposedViewOut",
+        "type": "object"
+      },
       "CopyIn": {
         "additionalProperties": false,
         "properties": {
@@ -4408,6 +4522,282 @@
         ],
         "title": "CustomFieldType",
         "type": "string"
+      },
+      "CustomViewOut": {
+        "properties": {
+          "blocks": {
+            "description": "As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block",
+            "title": "Query"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "spec": {
+            "description": "What each block asks for, as it is saved",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Spec",
+            "type": "array"
+          },
+          "subtitle": {
+            "description": "The days it covers, in the language you asked for",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "view": {
+            "$ref": "#/components/schemas/CustomViewSummary"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "range",
+          "subtitle",
+          "query",
+          "spec",
+          "blocks",
+          "view"
+        ],
+        "title": "CustomViewOut",
+        "type": "object"
+      },
+      "CustomViewPatch": {
+        "additionalProperties": false,
+        "description": "Only what changes.",
+        "properties": {
+          "blocks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one",
+            "title": "Blocks"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: every ticket you can see",
+            "title": "Query"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "enum": [
+                  "week",
+                  "month"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CustomViewPatch",
+        "type": "object"
+      },
+      "CustomViewShareOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "user",
+              "project"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "How to show it",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "A handle or a project key",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label"
+        ],
+        "title": "CustomViewShareOut",
+        "type": "object"
+      },
+      "CustomViewSharesIn": {
+        "additionalProperties": false,
+        "description": "Everyone who may open it: whoever isn't here stops seeing it.",
+        "properties": {
+          "people": {
+            "description": "Handles",
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "projects": {
+            "description": "Project keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "title": "CustomViewSharesIn",
+        "type": "object"
+      },
+      "CustomViewSummary": {
+        "properties": {
+          "block_types": {
+            "description": "Its blocks in order, e.g. tiles, bars, list",
+            "items": {
+              "type": "string"
+            },
+            "title": "Block Types",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "description": "Only its owner changes, shares or deletes it",
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "shared_with": {
+            "description": "Only its owner sees the list",
+            "items": {
+              "$ref": "#/components/schemas/CustomViewShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "owner",
+          "mine",
+          "range",
+          "block_types",
+          "shared_with",
+          "updated_at"
+        ],
+        "title": "CustomViewSummary",
+        "type": "object"
+      },
+      "CustomViewsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomViewSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CustomViewsOut",
+        "type": "object"
       },
       "DashboardCreate": {
         "additionalProperties": false,
@@ -29119,6 +29509,47 @@
           "node_id"
         ],
         "title": "ViewIn",
+        "type": "object"
+      },
+      "ViewSpecOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of what it takes",
+            "title": "Schema",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "schema"
+        ],
+        "title": "ViewSpecOut",
+        "type": "object"
+      },
+      "ViewSpecsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ViewSpecOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ViewSpecsOut",
         "type": "object"
       },
       "VisualCheckIn": {
@@ -54990,6 +55421,451 @@
         "summary": "List View Blocks",
         "tags": [
           "view-blocks"
+        ]
+      }
+    },
+    "/api/v1/view-specs": {
+      "get": {
+        "description": "The blocks a custom view is made of and what each one takes. They are the UI kit's, but\nthe ones with figures say what to ask for instead of carrying the numbers.",
+        "operationId": "list_view_specs_api_v1_view_specs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewSpecsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List View Specs",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views": {
+      "get": {
+        "description": "The views you saved and the ones shared with you.",
+        "operationId": "list_custom_views_api_v1_views_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Custom Views",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "post": {
+        "description": "Save it with a title. Nobody else sees it until you share it.",
+        "operationId": "save_custom_view_api_v1_views_post",
+        "parameters": [
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/compose": {
+      "post": {
+        "description": "A view with your data, without saving it. A block or a property that doesn't exist says\nwhich ones do.",
+        "operationId": "compose_view_api_v1_views_compose_post",
+        "parameters": [
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComposedViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compose View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}": {
+      "delete": {
+        "description": "Its owner deletes it, for everyone.",
+        "operationId": "delete_custom_view_api_v1_views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "get": {
+        "description": "A saved view with your data: the same view shows each person their own tickets.",
+        "operationId": "get_custom_view_api_v1_views__view_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: the one it was saved with",
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "week",
+                    "month"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the one it was saved with",
+              "title": "Range"
+            }
+          },
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "patch": {
+        "description": "Its owner changes it; whoever it is shared with sees the change.",
+        "operationId": "update_custom_view_api_v1_views__view_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomViewPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/copy": {
+      "post": {
+        "description": "Your own copy of a view you can open, to change it as you like.",
+        "operationId": "copy_custom_view_api_v1_views__view_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copy Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/shares": {
+      "put": {
+        "description": "Say who may open it: people, or everyone in a project of yours. Each one sees it with\ntheir own data, so it never shows a ticket they can't see.",
+        "operationId": "share_custom_view_api_v1_views__view_id__shares_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomViewSharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Share Custom View",
+        "tags": [
+          "custom-views"
         ]
       }
     },
