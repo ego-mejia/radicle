@@ -361,7 +361,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) como puente: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
 
-Hay 68 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, y skills. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 73 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills y flujos. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo).
 

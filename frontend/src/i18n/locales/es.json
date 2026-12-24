@@ -598,7 +598,8 @@
         "planning": "Planeación",
         "inbox": "Buzón",
         "agents": "Agentes y prompts",
-        "skills": "Skills"
+        "skills": "Skills",
+        "flows": "Flujos"
       }
     },
     "kinds": {

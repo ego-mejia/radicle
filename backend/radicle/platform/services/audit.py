@@ -44,6 +44,8 @@ ACTIONS = (
     "skill.assign",
     "skill.unassign",
     "flow.create",
+    "flow.draft",
+    "flow.publish",
     "project.create",
     "project.update",
     "project.archive",

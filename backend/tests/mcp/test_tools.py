@@ -77,6 +77,11 @@ TOOLS = {
     "run_skill_test",
     "approve_skill_version",
     "assign_skill",
+    "list_flows",
+    "get_flow",
+    "create_flow",
+    "update_flow",
+    "publish_flow_version",
 }
 
 

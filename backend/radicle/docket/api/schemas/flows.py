@@ -35,6 +35,14 @@ class FlowVersionOut(Output):
         )
 
 
+class FlowVersionDetail(FlowVersionOut):
+    definition: dict[str, Any]
+
+    @classmethod
+    def build(cls, v: FlowVersion) -> "FlowVersionDetail":
+        return cls(**FlowVersionOut.build(v).model_dump(), definition=v.definition)
+
+
 class FlowOut(Output):
     slug: str
     name: str
@@ -90,3 +98,8 @@ class FlowCreate(Input):
     )
     definition: dict[str, Any] | None = Field(default=None, description=DEFINITION)
     note: str = Field(default="", max_length=200)
+
+
+class FlowDraft(Input):
+    definition: dict[str, Any] = Field(description=DEFINITION)
+    note: str = Field(default="", max_length=200, description="What changes in this version")
