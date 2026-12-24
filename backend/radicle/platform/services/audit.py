@@ -87,6 +87,7 @@ ACTIONS = (
     "settings.change",
     "planning.link_create",
     "planning.link_revoke",
+    "ticket.github_issue",
     "ticket.delete",
     "ticket.restore",
     "ticket.move",

@@ -270,6 +270,7 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     with pytest.MonkeyPatch.context() as reachable:
         reachable.setattr(get_settings(), "base_url", "https://radicle.example.com")
         await client.post(f"{on_github}/webhook", headers=a)
+    await client.post(f"{API}/tickets/PA-1/github/issues", headers=a, json={"repo": "shop"})
     await client.delete(on_github, headers=a)
     tags = {"entries": [{"tag": "quick-fix"}]}
     await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)

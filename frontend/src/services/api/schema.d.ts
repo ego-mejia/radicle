@@ -6503,6 +6503,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ticket Github
+         * @description The ticket's issues and pull requests, and where an issue can be opened from it.
+         */
+        get: operations["get_ticket_github_api_v1_tickets__key__github_get"];
+        put?: never;
+        /**
+         * Link Github Item
+         * @description Links an issue or a pull request that Radicle already read.
+         */
+        post: operations["link_github_item_api_v1_tickets__key__github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/github/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Github Issue
+         * @description Opens an issue on GitHub with the connected token and links it. On a public repo
+         *     anyone reads it.
+         */
+        post: operations["open_github_issue_api_v1_tickets__key__github_issues_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/github/{repo}/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink Github Item */
+        delete: operations["unlink_github_item_api_v1_tickets__key__github__repo___number__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/history": {
         parameters: {
             query?: never;
@@ -10524,6 +10586,31 @@ export interface components {
              */
             webhook: boolean;
         };
+        /** GitHubDraftOut */
+        GitHubDraftOut: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+        };
+        /** GitHubIssueIn */
+        GitHubIssueIn: {
+            /**
+             * Body
+             * @description Markdown. Default: the ticket's description and the way back to it
+             */
+            body?: string | null;
+            /**
+             * Repo
+             * @description The repo's name in the project's Context
+             */
+            repo: string;
+            /**
+             * Title
+             * @description Default: the ticket's title
+             */
+            title?: string | null;
+        };
         /** GitHubItemOut */
         GitHubItemOut: {
             /** Author */
@@ -10566,6 +10653,16 @@ export interface components {
          * @enum {string}
          */
         GitHubKind: "issue" | "pr";
+        /** GitHubLinkIn */
+        GitHubLinkIn: {
+            /** Number */
+            number: number;
+            /**
+             * Repo
+             * @description The repo's name in the project's Context
+             */
+            repo: string;
+        };
         /** GitHubPatch */
         GitHubPatch: {
             /**
@@ -10590,6 +10687,23 @@ export interface components {
          * @enum {string}
          */
         GitHubState: "open" | "closed" | "merged";
+        /** GitHubTargetOut */
+        GitHubTargetOut: {
+            /** Full Name */
+            full_name: string;
+            /**
+             * Login
+             * @description Whose token it is: GitHub shows them as the author
+             */
+            login: string;
+            /**
+             * Private
+             * @description False: anyone on the internet reads what you open there
+             */
+            private: boolean;
+            /** Repo */
+            repo: string;
+        };
         /** GitHubTicketOut */
         GitHubTicketOut: {
             /** Key */
@@ -15831,6 +15945,18 @@ export interface components {
              * @enum {string}
              */
             type?: "task" | "bug" | "draft";
+        };
+        /** TicketGitHubOut */
+        TicketGitHubOut: {
+            /** @description What an issue opened from here would say; null on a restricted ticket */
+            draft: components["schemas"]["GitHubDraftOut"] | null;
+            /** Items */
+            items: components["schemas"]["GitHubItemOut"][];
+            /**
+             * Repos
+             * @description Where an issue can be opened
+             */
+            repos: components["schemas"]["GitHubTargetOut"][];
         };
         /** TicketOut */
         TicketOut: {
@@ -30920,6 +31046,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FlowRunOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_github_api_v1_tickets__key__github_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_github_item_api_v1_tickets__key__github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_github_issue_api_v1_tickets__key__github_issues_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubIssueIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_github_item_api_v1_tickets__key__github__repo___number__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                repo: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
