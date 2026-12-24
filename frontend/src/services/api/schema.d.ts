@@ -4428,6 +4428,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Views
+         * @description The views you saved and the ones shared with you.
+         */
+        get: operations["list_views_api_v1_planning_views_get"];
+        put?: never;
+        /**
+         * Create View
+         * @description Save the table with a name. Its projects are fixed when you save it: a project made
+         *     later isn't added by itself.
+         */
+        post: operations["create_view_api_v1_planning_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get View
+         * @description A saved view with the rows of the projects you can see.
+         */
+        get: operations["get_view_api_v1_planning_views__view_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete View
+         * @description Its owner deletes it; its public link stops opening.
+         */
+        delete: operations["delete_view_api_v1_planning_views__view_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update View
+         * @description Change it: its owner, or someone it is shared with to change it. Rows of projects you
+         *     can't see stay as they were.
+         */
+        patch: operations["update_view_api_v1_planning_views__view_id__patch"];
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -12196,6 +12250,18 @@ export interface components {
             /** Handle */
             handle: string;
         };
+        /** PlanRowIn */
+        PlanRowIn: {
+            /** End */
+            end?: string | null;
+            /**
+             * Lead
+             * @description Handle of who leads it
+             */
+            lead?: string | null;
+            /** Start */
+            start?: string | null;
+        };
         /** PlanRowOut */
         PlanRowOut: {
             /** Done */
@@ -12242,6 +12308,108 @@ export interface components {
         PlanTableOut: {
             /** Rows */
             rows: components["schemas"]["PlanRowOut"][];
+        };
+        /** PlanViewIn */
+        PlanViewIn: {
+            /** Columns */
+            columns?: ("lead" | "start" | "end" | "progress" | "state" | "next")[] | null;
+            /** Name */
+            name: string;
+            /**
+             * Projects
+             * @description Keys in order; default: all yours today
+             */
+            projects?: string[] | null;
+            /**
+             * Rows
+             * @description Dates and lead by project key, over the calculated ones
+             */
+            rows?: {
+                [key: string]: components["schemas"]["PlanRowIn"];
+            } | null;
+            /** States */
+            states?: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[] | null;
+        };
+        /** PlanViewOut */
+        PlanViewOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Columns */
+            columns: ("lead" | "start" | "end" | "progress" | "state" | "next")[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Rows
+             * @description Only of projects you can see
+             */
+            rows: components["schemas"]["PlanRowOut"][];
+            /**
+             * States
+             * @description Only rows in these states; empty for all
+             */
+            states: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PlanViewPatch
+         * @description Leave a field out to keep it. `rows` replaces every typed date and lead.
+         */
+        PlanViewPatch: {
+            /** Columns */
+            columns?: ("lead" | "start" | "end" | "progress" | "state" | "next")[] | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Projects
+             * @description Keys in order; default: all yours today
+             */
+            projects?: string[] | null;
+            /**
+             * Rows
+             * @description Dates and lead by project key, over the calculated ones
+             */
+            rows?: {
+                [key: string]: components["schemas"]["PlanRowIn"];
+            } | null;
+            /** States */
+            states?: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[] | null;
+        };
+        /** PlanViewSummary */
+        PlanViewSummary: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PlanViewsOut */
+        PlanViewsOut: {
+            /** Items */
+            items: components["schemas"]["PlanViewSummary"][];
         };
         /** PlanningMilestone */
         PlanningMilestone: {
@@ -25289,6 +25457,154 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanTableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_views_api_v1_planning_views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewsOut"];
+                };
+            };
+        };
+    };
+    create_view_api_v1_planning_views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_view_api_v1_planning_views__view_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_view_api_v1_planning_views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_view_api_v1_planning_views__view_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanViewPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
                 };
             };
             /** @description Validation Error */
