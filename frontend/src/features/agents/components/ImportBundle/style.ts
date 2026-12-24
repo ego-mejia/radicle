@@ -43,7 +43,7 @@ export const Items = styled.ul`
     color: ${({ theme }) => theme.color.textMuted};
   }
 
-  span {
+  svg + span {
     display: flex;
     flex: 1;
     flex-direction: column;
