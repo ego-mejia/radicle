@@ -43,6 +43,7 @@ ACTIONS = (
     "skill.test",
     "skill.assign",
     "skill.unassign",
+    "flow.create",
     "project.create",
     "project.update",
     "project.archive",

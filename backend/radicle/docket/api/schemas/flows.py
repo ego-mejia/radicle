@@ -1,0 +1,92 @@
+from typing import Any, Literal
+
+from pydantic import Field
+
+from radicle.docket.db.models import FlowVersion, FlowVersionStatus
+from radicle.docket.services.flows import FlowView
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
+
+DEFINITION = (
+    "The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|"
+    "human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and "
+    "edges (from, to, port, when, max_loops). Radicle checks it; it never runs it."
+)
+
+
+class FlowVersionOut(Output):
+    number: int
+    status: FlowVersionStatus
+    note: str
+    created_by: str | None
+    published_by: str | None
+    created_at: UtcDatetime
+    published_at: UtcDatetime | None
+
+    @classmethod
+    def build(cls, v: FlowVersion) -> "FlowVersionOut":
+        return cls(
+            number=v.number,
+            status=v.status,
+            note=v.note,
+            created_by=v.created_by.handle if v.created_by else None,
+            published_by=v.published_by.handle if v.published_by else None,
+            created_at=v.created_at,
+            published_at=v.published_at,
+        )
+
+
+class FlowOut(Output):
+    slug: str
+    name: str
+    description: str
+    ticket_type: str | None = Field(description="The ticket type it is meant for, if any")
+    project: str | None = Field(description="Project key; null for a global template")
+    scope: Literal["global", "project"]
+    based_on: str | None = Field(description="Slug of the global template it overrides")
+    published_version: int | None = Field(description="The version tickets follow")
+    latest: FlowVersionOut | None
+    created_by: str | None
+    updated_at: UtcDatetime
+
+    @classmethod
+    def build(cls, view: FlowView) -> "FlowOut":
+        f = view.flow
+        return cls(
+            slug=f.slug,
+            name=f.name,
+            description=f.description,
+            ticket_type=f.ticket_type,
+            project=f.project.key if f.project else None,
+            scope="project" if f.project_id else "global",
+            based_on=view.based_on,
+            published_version=view.published.number if view.published else None,
+            latest=FlowVersionOut.build(view.latest) if view.latest else None,
+            created_by=f.created_by.handle if f.created_by else None,
+            updated_at=f.updated_at,
+        )
+
+
+class FlowDetail(FlowOut):
+    versions: list[FlowVersionOut]
+    definition: dict[str, Any] | None = Field(description="The newest version's definition")
+
+    @classmethod
+    def build(cls, view: FlowView) -> "FlowDetail":
+        return cls(
+            **FlowOut.build(view).model_dump(),
+            versions=[FlowVersionOut.build(v) for v in view.versions],
+            definition=view.latest.definition if view.latest else None,
+        )
+
+
+class FlowCreate(Input):
+    slug: str = Field(max_length=60, description="Lowercase with dashes, e.g. ship-a-feature")
+    name: str = Field(max_length=120)
+    description: str = Field(default="", max_length=1000)
+    ticket_type: str | None = Field(default=None, description="task, bug or draft")
+    project: str | None = Field(default=None, description="Project key; leave out for a template")
+    based_on: str | None = Field(
+        default=None, description="A global template's slug to copy into the project"
+    )
+    definition: dict[str, Any] | None = Field(default=None, description=DEFINITION)
+    note: str = Field(default="", max_length=200)
