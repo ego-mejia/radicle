@@ -92,6 +92,7 @@ TOOLS = {
     "run_prompt_eval",
     "update_agent_profile",
     "list_agent_tasks",
+    "get_agent_history",
     "export_agent",
     "export_bundle",
     "import_bundle",

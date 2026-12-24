@@ -441,6 +441,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/{handle}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agent History
+         * @description What changed in the agent and who did it, newest first: its skills, prompt, permissions,
+         *     look and tasks.
+         */
+        get: operations["get_agent_history_api_v1_agents__handle__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/prompt-versions": {
         parameters: {
             query?: never;
@@ -8273,6 +8294,46 @@ export interface components {
             events: components["schemas"]["CalendarEventOut"][];
             /** Milestones */
             milestones: components["schemas"]["CalendarMilestoneOut"][];
+        };
+        /**
+         * AgentChangeOut
+         * @description One change of the agent, from the audit log.
+         */
+        AgentChangeOut: {
+            /** At */
+            at: string;
+            /**
+             * By
+             * @description Handle of who did it; null is Radicle itself
+             */
+            by: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Parts
+             * @description With updated: display_name, department, role, color, sprout or mcp_tools
+             */
+            parts: string[];
+            /**
+             * Skill
+             * @description Slug of the skill it got or lost
+             */
+            skill: string | null;
+            /**
+             * Task
+             * @description What the task does
+             */
+            task: string | null;
+            /**
+             * Version
+             * @description Number of the prompt version
+             */
+            version: number | null;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "created" | "imported" | "updated" | "turned_on" | "turned_off" | "skill_added" | "skill_removed" | "prompt_proposed" | "prompt_approved" | "prompt_rejected" | "task_added" | "task_changed" | "task_removed";
         };
         /** AgentCreate */
         AgentCreate: {
@@ -21512,6 +21573,37 @@ export interface operations {
                 };
                 content: {
                     "application/zip": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_history_api_v1_agents__handle__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentChangeOut"][];
                 };
             };
             /** @description Validation Error */

@@ -39,6 +39,106 @@
         "title": "AgendaOut",
         "type": "object"
       },
+      "AgentChangeOut": {
+        "description": "One change of the agent, from the audit log.",
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who did it; null is Radicle itself",
+            "title": "By"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "parts": {
+            "description": "With updated: display_name, department, role, color, sprout or mcp_tools",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Slug of the skill it got or lost",
+            "title": "Skill"
+          },
+          "task": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the task does",
+            "title": "Task"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Number of the prompt version",
+            "title": "Version"
+          },
+          "what": {
+            "enum": [
+              "created",
+              "imported",
+              "updated",
+              "turned_on",
+              "turned_off",
+              "skill_added",
+              "skill_removed",
+              "prompt_proposed",
+              "prompt_approved",
+              "prompt_rejected",
+              "task_added",
+              "task_changed",
+              "task_removed"
+            ],
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "by",
+          "what",
+          "skill",
+          "version",
+          "task",
+          "parts"
+        ],
+        "title": "AgentChangeOut",
+        "type": "object"
+      },
       "AgentCreate": {
         "additionalProperties": false,
         "properties": {
@@ -34085,6 +34185,53 @@
           }
         },
         "summary": "Download Agent Folder",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/history": {
+      "get": {
+        "description": "What changed in the agent and who did it, newest first: its skills, prompt, permissions,\nlook and tasks.",
+        "operationId": "get_agent_history_api_v1_agents__handle__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AgentChangeOut"
+                  },
+                  "title": "Response Get Agent History Api V1 Agents  Handle  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent History",
         "tags": [
           "agents"
         ]

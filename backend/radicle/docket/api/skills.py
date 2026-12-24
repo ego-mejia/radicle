@@ -145,9 +145,9 @@ async def record_skill_tests(
 async def _assign(slug: str, handle: str, admin: InstanceAdmin, db: Db, *, on: bool) -> SkillOut:
     view = await skills.get_skill(db, slug)
     agent = await agents.get_agent(db, handle)
-    await skills.assign(db, view, agent.user, on=on)
-    action = "skill.assign" if on else "skill.unassign"
-    audit.record(db, admin, action, target_type="skill", target_id=slug, agent=agent.user.handle)
+    if await skills.assign(db, view, agent.user, on=on):
+        action, to = "skill.assign" if on else "skill.unassign", agent.user.handle
+        audit.record(db, admin, action, target_type="skill", target_id=view.skill.slug, agent=to)
     return SkillOut.build(await skills.get_skill(db, slug))
 
 
