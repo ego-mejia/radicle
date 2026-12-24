@@ -2972,7 +2972,7 @@
       "transfer": "Transferir dueño",
       "transferTitle": "Transferir la página",
       "newOwner": "Nuevo dueño",
-      "newOwnerHint": "Su handle, p. ej. @ana. Debe poder leer Docs.",
+      "newOwnerHint": "Su handle, p. ej. @monica. Debe poder leer Docs.",
       "transferred": "Ahora es de @{{handle}}",
       "done": {
         "verified": "Verificada",
