@@ -875,6 +875,36 @@
       "github_failed": "GitHub contestó con un error.",
       "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
     },
+    "draft": "Borrador",
+    "states": {
+      "issue": {
+        "open": "Abierto",
+        "closed": "Cerrado",
+        "merged": "Cerrado"
+      },
+      "pr": {
+        "open": "Abierto",
+        "closed": "Cerrado sin fusionar",
+        "merged": "Fusionado"
+      }
+    },
+    "nothingFound": "No encontré nada con eso.",
+    "newIssues": "Issues nuevos",
+    "toInbox": "Entran al Buzón del proyecto",
+    "toInboxHelp": "Llegan como borradores para que alguien los revise. Los que ya nombran un ticket solo se ligan.",
+    "events": "Eventos",
+    "eventNames": {
+      "push": "Push a una rama",
+      "pr": "PR abierto o cerrado",
+      "issue": "Issue nuevo"
+    },
+    "eventsHelp": "Avisan a las automatizaciones, los chats y los webhooks de Radicle.",
+    "useEvents": "Usarlos en Integraciones",
+    "howSoon": "Qué tan pronto se entera",
+    "everyTwo": "Radicle lee GitHub cada dos minutos.",
+    "everyTwoOrNow": "Radicle lee GitHub cada dos minutos. Con un webhook, GitHub le avisa al momento.",
+    "webhookNew": "Crear webhook",
+    "webhookAgain": "Cambiar el secreto del webhook",
     "webhookTitle": "Webhook de GitHub",
     "webhookHelp": "Pega estos dos datos en GitHub. En <0>Content type</0> escoge application/json, y en los eventos marca <1>Issues</1>, <2>Pull requests</2> y <3>Pushes</3>.",
     "webhookOpen": "Abrir los webhooks del repo",
