@@ -113,9 +113,53 @@ describe('PackDetail', () => {
     });
   });
 
+  it('shows what changed on GitHub and sends it to approval', async () => {
+    const commit = 'b'.repeat(40);
+    const calls = setup(installed, true, {
+      'GET /api/v1/skill-packs/gstack/changes': {
+        status: 200,
+        body: {
+          commit,
+          since: 'a'.repeat(40),
+          skills: [
+            { slug: 'review', action: 'changed', files: ['SKILL.md'] },
+            { slug: 'careful', action: 'gone', files: [] },
+          ],
+        },
+      },
+      'POST /api/v1/skill-packs/gstack/update': {
+        status: 200,
+        body: { commit, since: 'a'.repeat(40), skills: [] },
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Look for changes' }));
+    expect(await screen.findByText('No longer in the repository')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See the changes on GitHub' })).toHaveAttribute(
+      'href',
+      `https://github.com/garrytan/gstack/compare/${'a'.repeat(40)}...${commit}`,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Send for approval' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ commit }));
+    expect(await screen.findByText('1 skill went to approval.')).toBeInTheDocument();
+  });
+
+  it('asks before uninstalling', async () => {
+    const calls = setup(installed, true, {
+      'DELETE /api/v1/skill-packs/gstack': { status: 200, body: { skills: ['review', 'careful'] } },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Uninstall' }));
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/It deletes 2 skills/)).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Uninstall' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'DELETE')).toBe(true));
+  });
+
   it('lets anyone look, and only admins change it', async () => {
     setup(installed, false);
     expect(await screen.findByRole('switch', { name: 'Allow review' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Uninstall' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Look for changes' })).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });
