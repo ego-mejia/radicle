@@ -8,5 +8,5 @@ export const Svg = styled.svg<{ $category: Category }>`
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke: ${({ theme, $category }) =>
-    $category === 'todo' ? theme.color.textMuted : theme.color.accent};
+    $category === 'todo' ? theme.color.textMuted : theme.color.accentText};
 `;

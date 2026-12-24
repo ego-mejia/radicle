@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Row = styled.div`
   display: flex;
@@ -46,7 +47,7 @@ export const Clear = styled.button`
   padding: 0;
   border: 0;
   background: none;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font: inherit;
   font-size: ${({ theme }) => theme.fontSize.md};
   font-weight: 600;

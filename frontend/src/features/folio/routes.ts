@@ -6,6 +6,7 @@ import { isApiError } from '../../services/api/client';
 import { fetchFolioMe, folioKeys } from '../../services/api/folio';
 import { FolioAdminView } from './views/FolioAdminView';
 import { FolioApprovalsView } from './views/FolioApprovalsView';
+import { FolioBlockKitView } from './views/FolioBlockKitView';
 import { FolioCalendarView } from './views/FolioCalendarView';
 import { FolioEditView } from './views/FolioEditView';
 import { FolioFavoritesView } from './views/FolioFavoritesView';
@@ -156,6 +157,12 @@ const folioFavoritesRoute = createRoute({
   component: FolioFavoritesView,
 });
 
+const folioBlockKitRoute = createRoute({
+  getParentRoute: () => folioLayout,
+  path: '/folio/kit',
+  component: FolioBlockKitView,
+});
+
 const folioTasksRoute = createRoute({
   getParentRoute: () => folioLayout,
   path: '/folio/tasks',
@@ -179,6 +186,7 @@ export const folioRouteTree = folioLayout.addChildren([
   folioSearchRoute,
   folioApprovalsRoute,
   folioTasksRoute,
+  folioBlockKitRoute,
   folioForYouRoute,
   folioFavoritesRoute,
 ]);

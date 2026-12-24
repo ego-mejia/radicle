@@ -1,6 +1,7 @@
 from radicle.platform.db.models.ai import AiCall, AiProvider, AiSettings
 from radicle.platform.db.models.audit import AuditApp, AuditEntry
 from radicle.platform.db.models.base import Base, utcnow
+from radicle.platform.db.models.embeddings import EmbeddingModel
 from radicle.platform.db.models.groups import Group, GroupMember
 from radicle.platform.db.models.integrations import (
     AutomationRule,
@@ -38,6 +39,7 @@ __all__ = [
     "Base",
     "Channel",
     "DeliveryStatus",
+    "EmbeddingModel",
     "EventDelivery",
     "Group",
     "GroupMember",

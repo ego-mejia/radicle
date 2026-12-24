@@ -27,7 +27,7 @@ export const Card = styled.div<{ $tone?: 'warning' | 'accent' }>`
       $tone === 'warning'
         ? theme.color.warning
         : $tone === 'accent'
-          ? theme.color.accent
+          ? theme.color.accentText
           : theme.color.text};
   }
 `;

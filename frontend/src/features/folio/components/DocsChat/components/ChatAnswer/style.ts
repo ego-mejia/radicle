@@ -54,7 +54,7 @@ export const Source = styled.li<{ $outdated: boolean }>`
 
 export const N = styled.span`
   flex: none;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
   font-family: ${({ theme }) => theme.fonts.mono};
   font-weight: 600;
 `;

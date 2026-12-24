@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Box = styled.section`
   display: flex;
@@ -63,7 +64,7 @@ export const Link = styled.button`
   border: 0;
   background: none;
   padding: 0;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   font: inherit;
   font-size: ${({ theme }) => theme.fontSize.xs};
   cursor: pointer;

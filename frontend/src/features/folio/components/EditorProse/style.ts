@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 import type { Theme } from '../../../../styles/theme';
 
 const block = (theme: Theme) => css`
@@ -16,7 +17,7 @@ const panelColor = (theme: Theme, kind: string) =>
 
 const statusColor = (theme: Theme, color: string) =>
   ({
-    green: theme.color.accent,
+    green: theme.color.green,
     yellow: theme.color.warning,
     red: theme.color.danger,
     blue: theme.color.info,
@@ -57,7 +58,7 @@ export const Prose = styled.div`
     font-size: 17px;
   }
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
   code {
     font-family: ${({ theme }) => theme.fonts.mono};
@@ -242,11 +243,11 @@ export const Prose = styled.div`
     color: ${({ theme }) => theme.color.textMuted};
   }
   [data-folio='file'] a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-weight: 500;
   }
   [data-folio='mention'] {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
     font-weight: 500;
   }
   [data-folio='status'] {

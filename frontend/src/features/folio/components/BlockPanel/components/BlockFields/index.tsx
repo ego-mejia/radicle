@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select } from '../../../../../../components/ui/Input';
-import type { ChartData } from '../../../ChartBlock/tableData';
-import type { TimelineItem } from '../../../Timeline';
+import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
 import { chartToText, textToChart, textToTimeline, timelineToText } from './text';
 import * as S from './style';
 

@@ -61,7 +61,7 @@ export const Icon = styled.span`
   height: 34px;
   border-radius: ${({ theme }) => theme.radius.md};
   background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 
   svg {
     width: 18px;

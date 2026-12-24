@@ -99,6 +99,30 @@
         "title": "AgentCreated",
         "type": "object"
       },
+      "AgentFolderOut": {
+        "description": "The agent as an ICM folder (ADR 0052). Write each file under `root/`.",
+        "properties": {
+          "files": {
+            "description": "AGENTS.md first; agent.json last",
+            "items": {
+              "$ref": "#/components/schemas/FolderFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "root": {
+            "description": "Folder name: the agent's handle",
+            "title": "Root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "files"
+        ],
+        "title": "AgentFolderOut",
+        "type": "object"
+      },
       "AgentOut": {
         "properties": {
           "color": {
@@ -5596,6 +5620,158 @@
         "title": "DuplicateIn",
         "type": "object"
       },
+      "EmbeddedOut": {
+        "properties": {
+          "done": {
+            "description": "Vectors the active model has made",
+            "title": "Done",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Vectors there are to make",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "total"
+        ],
+        "title": "EmbeddedOut",
+        "type": "object"
+      },
+      "EmbeddingModelOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "dims": {
+            "title": "Dims",
+            "type": "integer"
+          },
+          "downloaded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloaded At"
+          },
+          "downloaded_bytes": {
+            "title": "Downloaded Bytes",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "languages": {
+            "title": "Languages",
+            "type": "integer"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Where the files come from, on Hugging Face",
+            "title": "Repo",
+            "type": "string"
+          },
+          "size_bytes": {
+            "description": "What it takes on disk once downloaded",
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "state": {
+            "description": "available, queued, downloading, ready or failed",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "license",
+          "languages",
+          "dims",
+          "size_bytes",
+          "default",
+          "state",
+          "downloaded_bytes",
+          "error",
+          "active",
+          "downloaded_at"
+        ],
+        "title": "EmbeddingModelOut",
+        "type": "object"
+      },
+      "EmbeddingModelsOut": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model Docs search uses; null: search by words",
+            "title": "Active"
+          },
+          "embedded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Re-embedding progress of the active model"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/EmbeddingModelOut"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models",
+          "active",
+          "embedded"
+        ],
+        "title": "EmbeddingModelsOut",
+        "type": "object"
+      },
       "EntryIn": {
         "additionalProperties": false,
         "properties": {
@@ -6699,6 +6875,667 @@
         ],
         "title": "FilterVisibility",
         "type": "string"
+      },
+      "FlowCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "based_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A global template's slug to copy into the project",
+            "title": "Based On"
+          },
+          "definition": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.",
+            "title": "Definition"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 120,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key; leave out for a template",
+            "title": "Project"
+          },
+          "slug": {
+            "description": "Lowercase with dashes, e.g. ship-a-feature",
+            "maxLength": 60,
+            "title": "Slug",
+            "type": "string"
+          },
+          "ticket_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "task, bug or draft",
+            "title": "Ticket Type"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ],
+        "title": "FlowCreate",
+        "type": "object"
+      },
+      "FlowDetail": {
+        "properties": {
+          "based_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Slug of the global template it overrides",
+            "title": "Based On"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "definition": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest version's definition",
+            "title": "Definition"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowVersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key; null for a global template",
+            "title": "Project"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version tickets follow",
+            "title": "Published Version"
+          },
+          "scope": {
+            "enum": [
+              "global",
+              "project"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "ticket_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ticket type it is meant for, if any",
+            "title": "Ticket Type"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/FlowVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "ticket_type",
+          "project",
+          "scope",
+          "based_on",
+          "published_version",
+          "latest",
+          "created_by",
+          "updated_at",
+          "versions",
+          "definition"
+        ],
+        "title": "FlowDetail",
+        "type": "object"
+      },
+      "FlowDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "additionalProperties": true,
+            "description": "The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.",
+            "title": "Definition",
+            "type": "object"
+          },
+          "note": {
+            "default": "",
+            "description": "What changes in this version",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "title": "FlowDraft",
+        "type": "object"
+      },
+      "FlowOut": {
+        "properties": {
+          "based_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Slug of the global template it overrides",
+            "title": "Based On"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowVersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key; null for a global template",
+            "title": "Project"
+          },
+          "published_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version tickets follow",
+            "title": "Published Version"
+          },
+          "scope": {
+            "enum": [
+              "global",
+              "project"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "ticket_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ticket type it is meant for, if any",
+            "title": "Ticket Type"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "ticket_type",
+          "project",
+          "scope",
+          "based_on",
+          "published_version",
+          "latest",
+          "created_by",
+          "updated_at"
+        ],
+        "title": "FlowOut",
+        "type": "object"
+      },
+      "FlowStatusOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/StatusCategory"
+          },
+          "gate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_initial": {
+            "title": "Is Initial",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Key of the stage it stands for",
+            "title": "Stage"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "category",
+          "is_initial",
+          "stage",
+          "gate"
+        ],
+        "title": "FlowStatusOut",
+        "type": "object"
+      },
+      "FlowTransitionOut": {
+        "properties": {
+          "allowed_resolutions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Resolution"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Resolutions"
+          },
+          "from_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Status ref; null means from any open status",
+            "title": "From Status"
+          },
+          "max_loops": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many times a ticket may take it",
+            "title": "Max Loops"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "to_status": {
+            "title": "To Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "name",
+          "from_status",
+          "to_status",
+          "allowed_resolutions",
+          "max_loops"
+        ],
+        "title": "FlowTransitionOut",
+        "type": "object"
+      },
+      "FlowVersionDetail": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "title": "Definition",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowVersionStatus"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "note",
+          "created_by",
+          "published_by",
+          "created_at",
+          "published_at",
+          "definition"
+        ],
+        "title": "FlowVersionDetail",
+        "type": "object"
+      },
+      "FlowVersionOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowVersionStatus"
+          }
+        },
+        "required": [
+          "number",
+          "status",
+          "note",
+          "created_by",
+          "published_by",
+          "created_at",
+          "published_at"
+        ],
+        "title": "FlowVersionOut",
+        "type": "object"
+      },
+      "FlowVersionStatus": {
+        "enum": [
+          "draft",
+          "published"
+        ],
+        "title": "FlowVersionStatus",
+        "type": "string"
+      },
+      "FlowWorkflowOut": {
+        "description": "The flow as the statuses and transitions a ticket moves through.",
+        "properties": {
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "statuses": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStatusOut"
+            },
+            "title": "Statuses",
+            "type": "array"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/FlowTransitionOut"
+            },
+            "title": "Transitions",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "flow",
+          "version",
+          "statuses",
+          "transitions"
+        ],
+        "title": "FlowWorkflowOut",
+        "type": "object"
+      },
+      "FolderFileOut": {
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "description": "Path inside the folder, e.g. prompt/PROMPT.md",
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "title": "FolderFileOut",
+        "type": "object"
       },
       "FolioAnchor": {
         "properties": {
@@ -7816,6 +8653,15 @@
         ],
         "title": "FormSchemaOut",
         "type": "object"
+      },
+      "Gate": {
+        "enum": [
+          "automatic",
+          "agent",
+          "human"
+        ],
+        "title": "Gate",
+        "type": "string"
       },
       "GlossarySource": {
         "properties": {
@@ -15809,6 +16655,48 @@
         "title": "ShareOut",
         "type": "object"
       },
+      "SimilarityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "passage": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "passage"
+        ],
+        "title": "SimilarityIn",
+        "type": "object"
+      },
+      "SimilarityOut": {
+        "properties": {
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "similarity": {
+            "description": "From -1 to 1; closer to 1 means closer meaning",
+            "title": "Similarity",
+            "type": "number"
+          }
+        },
+        "required": [
+          "similarity",
+          "latency_ms"
+        ],
+        "title": "SimilarityOut",
+        "type": "object"
+      },
       "SiteAnalyticsOut": {
         "properties": {
           "active_users": {
@@ -20863,6 +21751,91 @@
         "title": "TreeItem",
         "type": "object"
       },
+      "TrialHitOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "score": {
+            "description": "From -1 to 1; closer to 1 means closer meaning",
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "title",
+          "description",
+          "score"
+        ],
+        "title": "TrialHitOut",
+        "type": "object"
+      },
+      "TrialIn": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "model": {
+            "description": "A downloaded search model, active or not",
+            "title": "Model",
+            "type": "string"
+          },
+          "q": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "q"
+        ],
+        "title": "TrialIn",
+        "type": "object"
+      },
+      "TrialOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrialHitOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "items",
+          "latency_ms"
+        ],
+        "title": "TrialOut",
+        "type": "object"
+      },
       "TypeChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -21397,6 +22370,69 @@
           "metadata"
         ],
         "title": "VersionOut",
+        "type": "object"
+      },
+      "ViewBlockOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "example": {
+            "additionalProperties": true,
+            "description": "Data that passes the schema",
+            "title": "Example",
+            "type": "object"
+          },
+          "group": {
+            "description": "numbers, charts, lists, flows or actions",
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "description": "tiles, bars, line, barlist, table, list, timeline, ...",
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of its data",
+            "title": "Schema",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "description",
+          "schema",
+          "example"
+        ],
+        "title": "ViewBlockOut",
+        "type": "object"
+      },
+      "ViewBlocksOut": {
+        "properties": {
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ViewBlockOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups",
+          "items"
+        ],
+        "title": "ViewBlocksOut",
         "type": "object"
       },
       "ViewIn": {
@@ -22673,6 +23709,202 @@
         ]
       }
     },
+    "/api/v1/admin/embeddings": {
+      "get": {
+        "operationId": "list_models_api_v1_admin_embeddings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Models",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}": {
+      "delete": {
+        "description": "Delete its files. Deleting the active model turns semantic search off.",
+        "operationId": "delete_model_api_v1_admin_embeddings__model_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/activate": {
+      "post": {
+        "description": "Docs search embeds with this model from now on; documents are re-embedded.",
+        "operationId": "activate_model_api_v1_admin_embeddings__model_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/download": {
+      "post": {
+        "description": "The worker downloads the files and checks them; poll the list for progress.",
+        "operationId": "download_model_api_v1_admin_embeddings__model_id__download_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/test": {
+      "post": {
+        "description": "Embed two phrases on this machine and say how close they are.",
+        "operationId": "try_model_api_v1_admin_embeddings__model_id__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimilarityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Try Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/v1/admin/plugins": {
       "get": {
         "description": "Installed plugins, and the hooks a manifest may use.",
@@ -23415,6 +24647,88 @@
           }
         },
         "summary": "Delete Eval Case",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/folder": {
+      "get": {
+        "description": "The agent as an ICM folder: prompt, approved skills, permissions, tasks and evals.\n\nClaude, Codex or any MCP client opens it to work as the agent; Radicle never runs it.",
+        "operationId": "get_agent_folder_api_v1_agents__handle__folder_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentFolderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Folder",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/folder.zip": {
+      "get": {
+        "description": "The same folder as a zip whose entries sit under `<handle>/`.",
+        "operationId": "download_agent_folder_api_v1_agents__handle__folder_zip_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "The folder as a zip"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Agent Folder",
         "tags": [
           "agents"
         ]
@@ -26180,6 +27494,453 @@
         "summary": "Patch Filter",
         "tags": [
           "filters, ranking and preferences"
+        ]
+      }
+    },
+    "/api/v1/flows": {
+      "get": {
+        "description": "The project's flows and the templates it has not overridden, by name.",
+        "operationId": "list_flows_api_v1_flows_get",
+        "parameters": [
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FlowOut"
+                  },
+                  "title": "Response List Flows Api V1 Flows Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Flows",
+        "tags": [
+          "flows"
+        ]
+      },
+      "post": {
+        "description": "A new flow as draft v1. With project and based_on, the project's copy of a template.",
+        "operationId": "create_flow_api_v1_flows_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}": {
+      "get": {
+        "description": "The project's own flow, or else the global template with that slug.",
+        "operationId": "get_flow_api_v1_flows__slug__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions": {
+      "post": {
+        "description": "Save a draft: the newest version if it is a draft, else a new one.",
+        "operationId": "save_flow_draft_api_v1_flows__slug__versions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Flow Draft",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions/{number}": {
+      "get": {
+        "operationId": "get_flow_version_api_v1_flows__slug__versions__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Version",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/versions/{number}/publish": {
+      "post": {
+        "description": "Publish a draft; tickets follow it from now on. A person who is a project admin\n(or an instance admin, for a template) publishes.",
+        "operationId": "publish_flow_version_api_v1_flows__slug__versions__number__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowVersionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Flow Version",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/workflow": {
+      "get": {
+        "description": "The flow as a ticket workflow: To Do, a status per stage, Done, and a transition per\nedge, with each stage's gate and each loop's limit.",
+        "operationId": "get_flow_workflow_api_v1_flows__slug__workflow_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Defaults to the published one",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Defaults to the published one",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowWorkflowOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Workflow",
+        "tags": [
+          "flows"
         ]
       }
     },
@@ -32131,7 +33892,7 @@
     },
     "/api/v1/folio/search": {
       "get": {
-        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without an AI provider it is text only.",
+        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model or an AI provider it is text only.",
         "operationId": "search_api_v1_folio_search_get",
         "parameters": [
           {
@@ -32263,6 +34024,24 @@
             }
           },
           {
+            "description": "A Docket project key, e.g. PA",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A Docket project key, e.g. PA",
+              "title": "Project"
+            }
+          },
+          {
             "in": "query",
             "name": "audience",
             "required": false,
@@ -32376,6 +34155,49 @@
           }
         },
         "summary": "Search",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/search/try": {
+      "post": {
+        "description": "Search the docs' titles and descriptions with a downloaded model before switching\nto it (RAD-203). Instance admins, who manage the search models.",
+        "operationId": "try_model_api_v1_folio_search_try_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Try Model",
         "tags": [
           "folio",
           "folio"
@@ -41953,6 +43775,92 @@
         "summary": "Version",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/view-blocks": {
+      "get": {
+        "description": "The blocks views and Docs pages are made of, each with its JSON Schema and an example.\nSend a block only as data that passes its schema; there is no HTML or code.",
+        "operationId": "list_view_blocks_api_v1_view_blocks_get",
+        "parameters": [
+          {
+            "description": "Only this group",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this group",
+              "title": "Group"
+            }
+          },
+          {
+            "description": "Only this block",
+            "in": "query",
+            "name": "block",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this block",
+              "title": "Block"
+            }
+          },
+          {
+            "description": "Language of the examples",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of the examples",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewBlocksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List View Blocks",
+        "tags": [
+          "view-blocks"
         ]
       }
     },
