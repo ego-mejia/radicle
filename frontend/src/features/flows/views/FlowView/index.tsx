@@ -35,10 +35,12 @@ export function FlowView() {
         run={search.run}
       />
     );
-  return <Editor slug={slug} project={search.project} />;
+  return <Editor slug={slug} project={search.project} tab={search.tab ?? 'edit'} />;
 }
 
-function Editor({ slug, project }: { slug: string; project?: string }) {
+type EditorProps = { slug: string; project?: string; tab: 'edit' | 'runs' };
+
+function Editor({ slug, project, tab }: EditorProps) {
   const { t } = useTranslation();
   const me = useMe();
   const client = useQueryClient();
@@ -105,6 +107,14 @@ function Editor({ slug, project }: { slug: string; project?: string }) {
       canPublish={access.publish}
       trigger={trigger.data}
       canStart={access.trigger}
+      tab={tab}
+      onTab={(to) =>
+        void navigate({
+          to: '/flows/$slug',
+          params: { slug },
+          search: { project, tab: to === 'runs' ? to : undefined },
+        })
+      }
       onCopy={access.copy ? () => copy.mutate() : undefined}
     />
   );

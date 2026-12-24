@@ -4761,6 +4761,11 @@
       "option": "Opción",
       "agent": "Agente"
     },
+    "tabs": {
+      "label": "Vistas del flujo",
+      "edit": "Editor",
+      "runs": "Corridas"
+    },
     "start": {
       "title": "Inicio",
       "about": "Qué lo arranca en {{project}}.",
@@ -4833,6 +4838,20 @@
         "budget": "Según los límites de sus pasos.",
         "none": "Todavía no hay corridas terminadas para saber cuánto toma."
       }
+    },
+    "runs": {
+      "ticket": "Ticket",
+      "when": "Cuándo",
+      "cause": "Lo arrancó",
+      "steps": "Pasos",
+      "time": "Trabajo",
+      "tokens": "Tokens",
+      "state": "Estado",
+      "ready": "Por tomar",
+      "none": "Este flujo todavía no ha corrido",
+      "noneHelp": "Córrelo ahora o dile cuándo arranca en Inicio.",
+      "help": "El tiempo es el de tus agentes, sin las esperas. Los tokens los reporta tu Claude al terminar cada paso.",
+      "more": "Ver más"
     },
     "try": {
       "button": "Correr ahora",

@@ -4761,6 +4761,11 @@
       "option": "Option",
       "agent": "Agent"
     },
+    "tabs": {
+      "label": "Views of the flow",
+      "edit": "Editor",
+      "runs": "Runs"
+    },
     "start": {
       "title": "Start",
       "about": "What starts it in {{project}}.",
@@ -4833,6 +4838,20 @@
         "budget": "From the limits of its steps.",
         "none": "No finished runs yet to know what it takes."
       }
+    },
+    "runs": {
+      "ticket": "Ticket",
+      "when": "When",
+      "cause": "Started by",
+      "steps": "Steps",
+      "time": "Work",
+      "tokens": "Tokens",
+      "state": "State",
+      "ready": "To take",
+      "none": "This flow has not run yet",
+      "noneHelp": "Run it now, or say when it starts in Start.",
+      "help": "The time is your agents' work, without the waits. Your Claude reports the tokens at the end of each step.",
+      "more": "See more"
     },
     "try": {
       "button": "Run now",
