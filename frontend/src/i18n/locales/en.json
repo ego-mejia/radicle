@@ -698,6 +698,8 @@
     "help": "Each tag says what it is and when it goes. A ticket can take several. Radi and agents read these rules over MCP.",
     "inherited": "Inherited from the template {{template}}",
     "templateNote": "The template's tags are edited in the template. Here you add others, or replace one for this project with a tag of the same name.",
+    "import": "Import JSON",
+    "export": "Export JSON",
     "add": "Tag",
     "empty": "No tags yet. Add one or import a JSON.",
     "tag": "Tag",
@@ -717,7 +719,22 @@
     "newTitle": "New tag",
     "editTitle": "Edit tag",
     "taken": "That tag is already in the catalog.",
-    "saved": "Tag catalog saved."
+    "importTitle": "Import catalog",
+    "exportTitle": "Export catalog",
+    "importHint": "Paste the JSON or choose a file. Tags with the same name are updated.",
+    "exportHint": "Copy the JSON or download it to use in another project or template.",
+    "json": "Catalog JSON",
+    "file": "Or choose a .json file",
+    "download": "Download",
+    "importAction": "Import",
+    "imported_one": "{{count}} tag imported.",
+    "imported_other": "{{count}} tags imported.",
+    "saved": "Tag catalog saved.",
+    "errors": {
+      "json": "That is not valid JSON.",
+      "list": "The catalog is a list: [{\"tag\": \"...\", \"description\": \"...\", \"rules\": [\"...\"]}].",
+      "entry": "Entry {{n}} needs a tag, and its rules must be a list of text."
+    }
   },
   "profile": {
     "details": "Details",
