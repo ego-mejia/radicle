@@ -698,6 +698,8 @@
     "help": "Cada tag dice qué es y cuándo va. Un ticket puede llevar varios. Radi y los agentes leen estas reglas por MCP.",
     "inherited": "Heredado de la plantilla {{template}}",
     "templateNote": "Los tags de la plantilla se editan en la plantilla. Aquí agregas otros, o reemplazas uno para este proyecto con un tag del mismo nombre.",
+    "import": "Importar JSON",
+    "export": "Exportar JSON",
     "add": "Tag",
     "empty": "Todavía no hay tags. Agrega uno o importa un JSON.",
     "tag": "Tag",
@@ -717,7 +719,22 @@
     "newTitle": "Tag nuevo",
     "editTitle": "Editar tag",
     "taken": "Ese tag ya está en el catálogo.",
-    "saved": "Catálogo de tags guardado."
+    "importTitle": "Importar catálogo",
+    "exportTitle": "Exportar catálogo",
+    "importHint": "Pega el JSON o elige un archivo. Los tags con el mismo nombre se actualizan.",
+    "exportHint": "Copia el JSON o descárgalo para usarlo en otro proyecto o plantilla.",
+    "json": "JSON del catálogo",
+    "file": "O elige un archivo .json",
+    "download": "Descargar",
+    "importAction": "Importar",
+    "imported_one": "Se importó {{count}} tag.",
+    "imported_other": "Se importaron {{count}} tags.",
+    "saved": "Catálogo de tags guardado.",
+    "errors": {
+      "json": "Eso no es un JSON válido.",
+      "list": "El catálogo es una lista: [{\"tag\": \"...\", \"description\": \"...\", \"rules\": [\"...\"]}].",
+      "entry": "La entrada {{n}} necesita un tag, y sus reglas deben ser una lista de textos."
+    }
   },
   "profile": {
     "details": "Datos",

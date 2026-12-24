@@ -1,11 +1,14 @@
-import { Plus } from 'lucide-react';
+import { Download, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
+import { useToast } from '../../../../hooks/useToast';
+import { mergeImport } from '../../../../lib/tagCatalog';
 import type { TagEntry } from '../../../../services/api/types';
 import { type CatalogRow, TagCatalogTable } from '../TagCatalogTable';
 import { TagEntryDialog } from '../TagEntryDialog';
+import { TagJsonDialog } from '../TagJsonDialog';
 import * as S from './style';
 
 type Props = {
@@ -17,15 +20,17 @@ type Props = {
   editable: boolean;
   /** The template a project inherits from. */
   template?: string | null;
+  fileName: string;
   showTickets?: boolean;
 };
 
-type Dialog = { entry: TagEntry | null } | null;
+type Dialog = { kind: 'entry'; entry: TagEntry | null } | { kind: 'import' | 'export' } | null;
 
-/** The tag catalog of a project or a template, and its own entries to edit. */
+/** The tag catalog of a project or a template: edit it, import and export it as JSON. */
 export function TagCatalogEditor(props: Props) {
   const { rows, own, onChange, editable, template } = props;
   const { t } = useTranslation();
+  const toast = useToast();
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
   const canEdit = (row: CatalogRow) => editable && row.source !== 'template';
@@ -42,7 +47,21 @@ export function TagCatalogEditor(props: Props) {
         {template && <Badge>{t('tagCatalog.inherited', { template })}</Badge>}
         <S.Spacer />
         {editable && (
-          <Button size="sm" variant="primary" onClick={() => setDialog({ entry: null })}>
+          <Button size="sm" onClick={() => setDialog({ kind: 'import' })}>
+            <Upload />
+            {t('tagCatalog.import')}
+          </Button>
+        )}
+        <Button size="sm" disabled={!rows.length} onClick={() => setDialog({ kind: 'export' })}>
+          <Download />
+          {t('tagCatalog.export')}
+        </Button>
+        {editable && (
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => setDialog({ kind: 'entry', entry: null })}
+          >
             <Plus />
             {t('tagCatalog.add')}
           </Button>
@@ -54,16 +73,32 @@ export function TagCatalogEditor(props: Props) {
         rows={rows}
         canEdit={canEdit}
         showTickets={props.showTickets}
-        onEdit={(row) => setDialog({ entry: own.find((e) => e.tag === row.tag) ?? null })}
+        onEdit={(row) =>
+          setDialog({ kind: 'entry', entry: own.find((e) => e.tag === row.tag) ?? null })
+        }
         onRemove={(row) => onChange(own.filter((e) => e.tag !== row.tag))}
       />
-      {dialog && (
+      {dialog?.kind === 'entry' && (
         <TagEntryDialog
           entry={dialog.entry}
           taken={own.map((e) => e.tag)}
           onSave={(entry) => save(entry, dialog.entry)}
           onClose={close}
         />
+      )}
+      {dialog?.kind === 'import' && (
+        <TagJsonDialog
+          mode="import"
+          onClose={close}
+          onImport={(entries) => {
+            onChange(mergeImport(own, entries));
+            toast(t('tagCatalog.imported', { count: entries.length }));
+            close();
+          }}
+        />
+      )}
+      {dialog?.kind === 'export' && (
+        <TagJsonDialog mode="export" entries={rows} fileName={props.fileName} onClose={close} />
       )}
     </S.Stack>
   );
