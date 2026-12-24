@@ -708,6 +708,18 @@
     "deactivate": "Desactivar",
     "activate": "Activar",
     "userCreated": "@{{handle}} creado",
+    "network": {
+      "card": "Red local",
+      "title": "Dejar entrar desde la red local",
+      "off": "Apagado, Radicle solo abre en esta Mac.",
+      "onlyThere": "Se cambia en la app, en la Mac donde corre Radicle.",
+      "ask": "¿Dejar entrar desde tu red?",
+      "warning": "Cualquiera en tu wifi podrá ver la pantalla de entrada. Solo entra quien tenga cuenta. La conexión no va cifrada, así que enciéndelo solo en una red de confianza y apágalo en redes públicas. macOS puede preguntar si Radicle acepta conexiones.",
+      "turnOn": "Encender",
+      "open": "Cualquiera en tu red ve la pantalla de entrada en",
+      "close": "Apágalo en redes públicas.",
+      "noNetwork": "Está encendido, pero esta Mac no está en ninguna red."
+    },
     "noAgents": "Todavía no hay agentes.",
     "newToken": "Nuevo token",
     "token": "Token",
