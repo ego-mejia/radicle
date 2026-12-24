@@ -1285,11 +1285,30 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Visuales que se encuentran por lo que muestran (RAD-204)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0076.
+
+- **Docs › un espacio › Visuales** enseña los diagramas, imágenes, gráficas e interactivos de sus páginas, por tipo y con buscador.
+- **Subir visual** toma un archivo o su código y pide título, descripción de 40 caracteres o más, tipo, proyecto y etiquetas. La fecha y el autor se llenan solos. Queda en una página de tipo `visual`.
+- **En el editor**, un diagrama, una gráfica, un visual o una imagen tiene los mismos campos en su panel, y dice cuando nada explica qué muestra.
+- **La búsqueda de Docs** tiene las pestañas Documentos y Visuales. Los dos usan el mismo modelo.
+- **En el chat**, `search_visuals` enseña los más parecidos en un carrusel. Elegir uno le dice al agente cuál es. En Claude Code sale la lista en texto.
+- **Arreglo de paso**: dos páginas publicadas a la vez se bloqueaban al crear el índice de búsqueda y quedaban fuera.
+- **Probado** con un agente (Haiku) conectado a una copia local: encontró un diagrama por lo que muestra, lo explicó y guardó uno nuevo.
+- **Falta** probarlo en Orca con diagramas reales y la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "visual"` y `cd frontend && pnpm vitest run src/mcpApp src/components/blocks src/features/folio/components/VisualGallery`.
+- En la app: Docs › un espacio › Visuales › Subir visual, y buscarlo con otras palabras.
+- En el chat: "¿Tenemos un diagrama de cómo se cobra un pedido?".
+
 ## Componentes UI (RAD-202)
 
 Del 24 de diciembre de 2026, con la maqueta S.
 
-- **Componentes UI**, en el grupo Agentes, enseña los 15 bloques del kit con los datos de un proyecto tuyo, de día y de noche. Lo que el proyecto aún no tiene sale con el ejemplo del kit y lo dice.
+- **Componentes UI**, en el grupo Agentes, enseña los 16 bloques del kit con los datos de un proyecto tuyo, de día y de noche. Lo que el proyecto aún no tiene sale con el ejemplo del kit y lo dice.
 - **Cada bloque** trae la tool del MCP que lo arma y un prompt para copiar que nombra la tool y el bloque. Sin eso, un agente leía los tickets y contestaba con texto en vez de dibujar.
 - **Conecta tu chat**: los pasos y lo que se pega en Orca, Claude Desktop y Claude Code, con la dirección de esta instancia y sin tu token.
 - **Por MCP**: `list_view_blocks` con `project` trae los bloques con esos datos y sus prompts.
