@@ -4461,6 +4461,7 @@
       "prompt": "Prompt",
       "skill": "Skill",
       "docs": "Docs page",
+      "estimate": "Estimate",
       "flow": "Flow stage"
     },
     "noNote": "No note",
@@ -4492,6 +4493,17 @@
       "send": "Send answer",
       "answered": "Answered. The agent goes on.",
       "open": "Open {{ticket}}"
+    },
+    "estimate": {
+      "title": "{{ticket}} to {{hours}} h",
+      "approve": "Change to {{hours}} h",
+      "keep": "Keep {{hours}} h",
+      "changed": "{{ticket}} is now at {{hours}} h.",
+      "byHand": "Estimate by hand",
+      "likely": "With agents, likely",
+      "most": "With agents, at worst",
+      "upTo": "up to {{time}}",
+      "report": "See the report"
     },
     "keys": "J and K move between items · A approves · C rejects"
   },
