@@ -4666,7 +4666,7 @@
       "passes": "It passes {{passed}} of {{total}} test cases.",
       "review": "See it in To approve",
       "rules": "See its rules and who loads it",
-      "onlyPluma": "Only Pluma loads it. Give it to your other agents so they write this way too.",
+      "onlyOurs": "Only Pluma and Pixel load it. Give it to your other agents so they write this way too.",
       "noSkill": "The skill clear-writing is not here. It comes back when Radicle restarts.",
       "ask": "Improve the writing",
       "intro": "Pluma reads what people changed in what agents wrote and turns it into rules, each one with its test case. The agents that load the skill write with them.",
@@ -4674,6 +4674,31 @@
       "toRead_other": "corrections to read",
       "prompt": "Work as Pluma, the Radicle agent that teaches the others to write. Read its instructions with get_prompt(\"pluma\") and its skills learn-writing and clear-writing with get_skill. Then read with list_corrections what people changed in what agents wrote, and send a new version of clear-writing with a test case for each rule. Approve nothing: I decide in To approve.",
       "note": "Your connected Claude runs it, not Radicle. The new version arrives in To approve with its changes and its tests, and agents keep the one in use until you approve it."
+    },
+    "reports": {
+      "days": "Days",
+      "last_one": "Last {{count}} day",
+      "last_other": "Last {{count}} days",
+      "numbers": "What Radicle can check",
+      "numbersHint": "Pixel only uses numbers like these. Each one opens its tickets.",
+      "number": {
+        "closed_one": "closed",
+        "closed_other": "closed",
+        "created_one": "created",
+        "created_other": "created",
+        "open_one": "open now",
+        "open_other": "open now",
+        "in_progress_one": "in progress",
+        "in_progress_other": "in progress",
+        "blocked_one": "blocked",
+        "blocked_other": "blocked",
+        "late_one": "late",
+        "late_other": "late",
+        "bugs_open_one": "open bug",
+        "bugs_open_other": "open bugs"
+      },
+      "before": "{{count}} before",
+      "milestone": "{{done}} of {{total}} done, {{left}} left"
     },
     "rules": {
       "proposed": "Proposed rule",
