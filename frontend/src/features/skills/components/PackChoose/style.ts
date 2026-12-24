@@ -64,6 +64,18 @@ export const Item = styled.div<{ $on: boolean }>`
     overflow-wrap: anywhere;
   }
 
+  p {
+    display: -webkit-box;
+    flex-basis: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: ${({ theme }) => theme.color.textMuted};
+    font-size: ${({ theme }) => theme.fontSize.sm};
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   small {
     color: ${({ theme }) => theme.color.textMuted};
     font-size: ${({ theme }) => theme.fontSize.xs};
