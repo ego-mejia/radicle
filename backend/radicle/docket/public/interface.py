@@ -20,6 +20,7 @@ from radicle.docket.db.models import (
     User,
 )
 from radicle.docket.services import corrections as docket_corrections
+from radicle.docket.services import milestone_waves as docket_waves
 from radicle.docket.services import number_checks as docket_checks
 from radicle.docket.services import report_numbers as docket_numbers
 from radicle.docket.services import search as docket_search
@@ -85,6 +86,24 @@ class MilestoneSummary:
     name: str
     status: str
     target_date: date | None
+
+
+@dataclass(frozen=True)
+class PlanTicket:
+    key: str
+    title: str
+    status: str
+    done: bool
+    waits_for: list[str]  # the ones that block it and are still open
+
+
+@dataclass(frozen=True)
+class PlanWave:
+    number: int
+    current: bool
+    minutes: int | None  # with agents, likely and at most
+    minutes_max: int | None
+    tickets: list[PlanTicket]
 
 
 def parse_key(key: str) -> tuple[str, int] | None:
@@ -212,6 +231,35 @@ async def get_milestone(
     return MilestoneSummary(
         found.id, access.project.key, found.name, found.status.value, found.target_date
     )
+
+
+async def milestone_waves(
+    db: AsyncSession, milestone: MilestoneSummary, user: User
+) -> list[PlanWave]:
+    """Its tickets in waves, as this user sees them (ADR 0061)."""
+    access = await project_access(db, user, milestone.project)
+    row = await db.get_one(Milestone, milestone.id)
+    found = await docket_waves.milestone_waves(db, user, access.project, row)
+    done = {t.key for w in found.waves for t in w.tickets if docket_waves.is_done(t.ticket)}
+    return [
+        PlanWave(
+            number=w.number,
+            current=w.number == found.current,
+            minutes=w.load.minutes,
+            minutes_max=w.load.minutes_max,
+            tickets=[
+                PlanTicket(
+                    key=t.key,
+                    title=t.ticket.title,
+                    status=t.ticket.status.name,
+                    done=t.key in done,
+                    waits_for=[key for key in t.blocked_by if key not in done],
+                )
+                for t in w.tickets
+            ],
+        )
+        for w in found.waves
+    ]
 
 
 async def can_plan(db: AsyncSession, project: str, user: User) -> bool:
