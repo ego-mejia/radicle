@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearch } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
@@ -8,6 +8,7 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { fetchPlanning, planningKeys } from '../../../../services/api/planning';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
+import { ProjectPicker } from '../../components/ProjectPicker';
 import { SprintsTab } from '../../components/SprintsTab';
 import { projectTones, selectedKeys } from '../../lib/projects';
 import * as S from './style';
@@ -17,6 +18,7 @@ import * as S from './style';
 export function PlanningView() {
   const { t } = useTranslation();
   const search = useSearch({ strict: false }) as { p?: string };
+  const navigate = useNavigate();
   const { data: projects, isPending } = useQuery({
     queryKey: projectKeys.list(false),
     queryFn: () => fetchProjects(false),
@@ -28,6 +30,7 @@ export function PlanningView() {
     queryFn: () => fetchPlanning(selected),
     enabled: available.length > 0,
   });
+  const pick = (p: string | undefined) => void navigate({ to: '/planning', search: { p } });
 
   if (isPending) return <PageSpinner />;
   if (!projects?.length) return <EmptyState plant="seed" title={t('nav.firstProject')} />;
@@ -46,6 +49,7 @@ export function PlanningView() {
         subtitle={t('planning.subtitle', { projects: names })}
         actions={<ViaMcp tools={['get_planning']} />}
       />
+      <ProjectPicker projects={projects} selected={selected} tones={tones} onChange={pick} />
       {plan.isPending ? (
         <PageSpinner />
       ) : !plan.data ? (

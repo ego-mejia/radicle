@@ -1197,6 +1197,8 @@
   "planning": {
     "subtitle": "{{projects}}. Quien no ve un proyecto no ve sus filas.",
     "allProjects": "Todos tus proyectos",
+    "projects": "Proyectos",
+    "all": "Todos",
     "project": "Proyecto",
     "sprint": "Sprint",
     "dates": "Fechas",
