@@ -83,6 +83,21 @@ rule_kind_enum = _enum(RuleKind, "rule_kind")
 screen_operation_enum = _enum(ScreenOperation, "screen_operation")
 
 
+class ProjectColor(enum.StrEnum):
+    """The palette of the projects, in the order new ones take it: each one far from the
+    next. The app has a tone of each for its light screens and another for the dark ones."""
+
+    lime = "lime"
+    blue = "blue"
+    orange = "orange"
+    violet = "violet"
+    teal = "teal"
+    magenta = "magenta"
+    amber = "amber"
+    red = "red"
+    gray = "gray"
+
+
 class Project(Base):
     __tablename__ = "projects"
 
@@ -111,6 +126,8 @@ class Project(Base):
     suggested_tags: Mapped[list[str]] = mapped_column(
         ARRAY(Text), default=list, server_default="{}"
     )
+    # One of ProjectColor; people tell their projects apart by it (RAD-207).
+    color: Mapped[str] = mapped_column(Text, default="lime", server_default="lime")
     # The project's own tag catalog entries; it also reads its template's (RAD-200).
     tag_catalog: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default="[]"

@@ -9,6 +9,7 @@ from radicle.docket.api.planning_table import today_in
 from radicle.docket.api.planning_views import open_view
 from radicle.docket.api.schemas.planning_links import PublicPlanOut, PublicPlanRow
 from radicle.docket.api.schemas.planning_views import PlanViewOut
+from radicle.docket.db.models import ProjectColor
 from radicle.docket.services import planning_links, planning_table, planning_views
 from radicle.platform.api import public_html
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db, LinkBase
@@ -56,6 +57,7 @@ async def open_public(token: str, db: Db, settings: AppSettings, response: Respo
         return PublicPlanRow(
             project_key=r.project.key,
             project_name=r.project.name,
+            project_color=ProjectColor(r.project.color),
             lead=shown.get("lead"),
             start=shown.get("start"),
             end=shown.get("end"),
