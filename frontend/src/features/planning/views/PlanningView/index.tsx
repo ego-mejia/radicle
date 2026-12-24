@@ -97,6 +97,7 @@ export function PlanningView() {
             )}
             <Button
               variant="primary"
+              data-tour="planning.share"
               onClick={() => {
                 // Sharing needs a name: without a view open, it is saved first.
                 if (!view) openView(undefined);
@@ -123,6 +124,7 @@ export function PlanningView() {
       )}
       <Tabs<PlanningTab>
         label={t('planning.tabs')}
+        tour="planning.tab"
         value={tab}
         onChange={(id) => go({ tab: id === PLANNING_TABS[0] ? undefined : id })}
         tabs={PLANNING_TABS.map((id) => ({ id, label: t(`planning.tab.${id}`) }))}

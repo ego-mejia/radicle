@@ -33,7 +33,7 @@ export function CustomViewsView() {
         actions={
           <S.Actions>
             <ImportButton />
-            <ButtonLink to="/views/new" variant="primary">
+            <ButtonLink to="/views/new" variant="primary" data-tour="views.new">
               <Plus aria-hidden />
               {t('customViews.new')}
             </ButtonLink>

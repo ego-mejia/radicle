@@ -65,7 +65,7 @@ export function AgentsView() {
         <EmptyState plant="pot" title={t('agents.none')} />
       ) : (
         <>
-          <S.Lineup aria-label={t('agents.lineup')}>
+          <S.Lineup aria-label={t('agents.lineup')} data-tour="agents.team">
             {list.map((agent) => (
               <MemberLink
                 key={agent.handle}

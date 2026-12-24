@@ -91,7 +91,11 @@ export function UiKitView() {
               </S.Chip>
             ))}
           </S.Row>
-          <S.Grid aria-label={t('blocks.catalog.label')} $busy={kit.isPlaceholderData}>
+          <S.Grid
+            aria-label={t('blocks.catalog.label')}
+            $busy={kit.isPlaceholderData}
+            data-tour="ui-kit.blocks"
+          >
             {shown.map((b) => (
               <li key={b.id}>
                 <BlockCard entry={b} onOpen={() => setOpen(b.id)} />

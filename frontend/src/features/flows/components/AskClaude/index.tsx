@@ -38,6 +38,7 @@ export function AskClaude({ flow, project }: Props) {
   return (
     <S.Box
       $floating={Boolean(flow)}
+      data-tour="flows.ask"
       onSubmit={(e) => {
         e.preventDefault();
         if (text.trim()) void copy();

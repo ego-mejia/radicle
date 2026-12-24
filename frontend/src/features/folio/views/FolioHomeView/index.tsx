@@ -50,7 +50,7 @@ export function FolioHomeView() {
         <S.Sub>{t('folio.home.projectsCount', { count: projects.length })}</S.Sub>
       </S.Top>
 
-      <section aria-labelledby="docs-projects">
+      <section aria-labelledby="docs-projects" data-tour="docs.spaces">
         <S.H2 id="docs-projects">{t('folio.home.projects')}</S.H2>
         {projects.length === 0 ? (
           <S.Empty>{t('folio.home.noProjects')}</S.Empty>
@@ -73,7 +73,7 @@ export function FolioHomeView() {
         )}
       </section>
 
-      <section aria-labelledby="docs-recent">
+      <section aria-labelledby="docs-recent" data-tour="docs.recent">
         <S.H2 id="docs-recent">{t('folio.home.recent')}</S.H2>
         {docs.length === 0 ? (
           <EmptyState
