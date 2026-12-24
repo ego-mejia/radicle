@@ -938,6 +938,63 @@
     "noPath": "Sin ruta",
     "noReads": "Ninguno todavía"
   },
+  "branches": {
+    "commits": "Últimos commits",
+    "said": "{{name}} avisó cómo va; todavía no está en GitHub.",
+    "conflicts": "Choca con {{base}}.",
+    "stage": "Etapa",
+    "auto": "Etapa: automática",
+    "saved": "Guardado",
+    "forget": "Quitar",
+    "forgotten": "Ya no se muestra",
+    "whose": "De quién",
+    "all": "Todas",
+    "mine": "Mías",
+    "read": "Leído {{when}}",
+    "reading": "Leyendo…",
+    "readNow": "Leer ahora",
+    "noRepos": "Este proyecto todavía no tiene repos",
+    "noReposText": "Agrega los repos donde vive su código y aquí aparecen sus ramas con sus tickets.",
+    "none": "No hay ramas con trabajo",
+    "noneText": "Cuando alguien suba una rama, aparece aquí en un par de minutos. Un agente puede avisar cómo va desde antes de subirla.",
+    "notConnected": "Conecta el repo a GitHub, o pide a tu agente que avise cómo van sus ramas. Las dos cosas se complementan.",
+    "noneMine": "Ninguna rama es tuya: ni su ticket está asignado a ti ni avisaste cómo va.",
+    "connect": "Conectar GitHub",
+    "onlySaid": "Este repo no está conectado a GitHub: aquí solo está lo que avisaron los agentes.",
+    "more_one": "Falta {{count}} ticket con ramas por mostrar.",
+    "more_other": "Faltan {{count}} tickets con ramas por mostrar.",
+    "older_one": "{{count}} rama más, sin cambios en 30 días.",
+    "older_other": "{{count}} ramas más, sin cambios en 30 días.",
+    "update": {
+      "action": "Actualizar desde su base",
+      "title": "Traer lo nuevo de {{base}}",
+      "ask_one": "Un merge trae a {{branch}} el commit nuevo de {{base}}, en GitHub. Si hay conflictos, no cambia nada.",
+      "ask_other": "Un merge trae a {{branch}} los {{count}} commits nuevos de {{base}}, en GitHub. Si hay conflictos, no cambia nada.",
+      "yes": "Sí, actualizar",
+      "busy": "Actualizando…",
+      "done": "{{branch}} quedó al día con {{base}}"
+    },
+    "pull": {
+      "action": "Abrir PR",
+      "title": "PR hacia {{base}}",
+      "open": "Abrir PR",
+      "draft": "Como borrador, todavía no está para revisar",
+      "done": "El PR quedó abierto y ligado a su ticket"
+    },
+    "ticket": {
+      "link": "Ligar a un ticket",
+      "change": "Cambiar ticket",
+      "title": "¿De qué ticket es esta rama?",
+      "search": "Busca por clave o por texto",
+      "done": "Ligada a {{key}}"
+    },
+    "ask": {
+      "action": "Pedirle a tu agente",
+      "title": "Que tu agente avise cómo va",
+      "help": "Pégalo en el Claude o Codex que conectaste, o en las instrucciones de tu repo. Avisa sus ramas por el MCP y aparecen aquí al momento.",
+      "prompt": "Mientras trabajas en un ticket de {{key}} en Radicle, avisa cómo van tus ramas con report_branches, del MCP de Radicle:\n\n- Una rama por entregable, con un título corto que diga qué entrega.\n- Avisa cuando crees la rama (working), cuando esté terminada y probada (ready) y cuando entre a su base (merged).\n- Di en `base` de qué rama sale, y cuántas líneas agrega y quita.\n\nEmpieza ahora con las ramas que tengas abiertas: revísalas con git y avisa cada una con su ticket. Al terminar, enséñame cómo quedaron con list_branches."
+    }
+  },
   "github": {
     "none": "Este proyecto todavía no tiene un repo de {{host}}",
     "noneText": "Agrega la dirección del repo en Contexto y después conéctalo aquí.",

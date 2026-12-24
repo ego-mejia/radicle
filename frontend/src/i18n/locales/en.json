@@ -938,6 +938,63 @@
     "noPath": "Not set",
     "noReads": "None yet"
   },
+  "branches": {
+    "commits": "Last commits",
+    "said": "{{name}} told how it goes; it isn't on GitHub yet.",
+    "conflicts": "It conflicts with {{base}}.",
+    "stage": "Stage",
+    "auto": "Stage: worked out",
+    "saved": "Saved",
+    "forget": "Remove",
+    "forgotten": "It doesn't show any more",
+    "whose": "Whose branches",
+    "all": "All",
+    "mine": "Mine",
+    "read": "Read {{when}}",
+    "reading": "Reading…",
+    "readNow": "Read now",
+    "noRepos": "This project has no repos yet",
+    "noReposText": "Add the ones where its code lives, and its branches show up here with their tickets.",
+    "none": "No branches with work in them",
+    "noneText": "When someone pushes a branch, it shows up here in a couple of minutes. An agent can tell how it goes even before pushing.",
+    "notConnected": "Connect the repo to GitHub, or ask your agent to tell how its branches go. The two work together.",
+    "noneMine": "No branch is yours: neither its ticket is assigned to you nor you told how it goes.",
+    "connect": "Connect GitHub",
+    "onlySaid": "This repo isn't connected to GitHub: here is only what agents told.",
+    "more_one": "{{count}} more ticket with branches isn't drawn.",
+    "more_other": "{{count}} more tickets with branches aren't drawn.",
+    "older_one": "{{count}} more branch, without changes in 30 days.",
+    "older_other": "{{count}} more branches, without changes in 30 days.",
+    "update": {
+      "action": "Update from its base",
+      "title": "Bring what is new in {{base}}",
+      "ask_one": "A merge brings the new commit of {{base}} into {{branch}}, on GitHub. If there are conflicts, nothing changes.",
+      "ask_other": "A merge brings the {{count}} new commits of {{base}} into {{branch}}, on GitHub. If there are conflicts, nothing changes.",
+      "yes": "Yes, update",
+      "busy": "Updating…",
+      "done": "{{branch}} is up to date with {{base}}"
+    },
+    "pull": {
+      "action": "Open pull request",
+      "title": "Pull request into {{base}}",
+      "open": "Open pull request",
+      "draft": "As a draft, it isn't ready to review",
+      "done": "The pull request is open and linked to its ticket"
+    },
+    "ticket": {
+      "link": "Link to a ticket",
+      "change": "Change ticket",
+      "title": "Which ticket is this branch for?",
+      "search": "Search by key or by text",
+      "done": "Linked to {{key}}"
+    },
+    "ask": {
+      "action": "Ask your agent",
+      "title": "So your agent tells how it goes",
+      "help": "Paste it in the Claude or Codex you connected, or in the instructions of your repo. It tells its branches over MCP and they show up here at once.",
+      "prompt": "While you work on a ticket of {{key}} in Radicle, tell how your branches go with report_branches, from Radicle's MCP:\n\n- One branch per deliverable, with a short title that says what it delivers.\n- Tell it when you create the branch (working), when it is done and tested (ready) and when it goes into its base (merged).\n- Say which branch it comes from in `base`, and how many lines it adds and removes.\n\nStart now with the branches you have open: check them with git and tell each one with its ticket. Show me how they look with list_branches when you finish."
+    }
+  },
   "github": {
     "none": "This project has no repo on {{host}} yet",
     "noneText": "Add the repo's address in Context, then connect it here.",
