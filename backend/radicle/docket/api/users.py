@@ -14,6 +14,7 @@ from radicle.docket.api.schemas.users import (
     UserPatch,
 )
 from radicle.docket.db.models import User, UserKind
+from radicle.docket.services import builtin_agents
 from radicle.platform import mcp_tools
 from radicle.platform.api.deps import AppSettings, Db, InstanceAdmin
 from radicle.platform.api.pagination import (
@@ -143,6 +144,8 @@ async def patch_user(handle: str, body: UserPatch, admin: InstanceAdmin, db: Db)
         mcp_tools=body.mcp_tools,
     )
     await users.update_user(db, user, changes)
+    if changes.set_mcp_tools:
+        await builtin_agents.check_tools(db, user)
     after = _user_view(user)
     kind = "agent.update" if user.kind is UserKind.agent else "user.update"
     audit.record(
