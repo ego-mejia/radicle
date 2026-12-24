@@ -1197,6 +1197,8 @@
   "planning": {
     "subtitle": "{{projects}}. Rows of projects you cannot see never show.",
     "allProjects": "All your projects",
+    "projects": "Projects",
+    "all": "All",
     "project": "Project",
     "sprint": "Sprint",
     "dates": "Dates",

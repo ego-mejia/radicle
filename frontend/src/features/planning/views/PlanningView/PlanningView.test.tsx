@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import { PlanningView } from '.';
@@ -43,6 +43,7 @@ describe('PlanningView', () => {
     expect(await screen.findByRole('link', { name: 'Ola 2' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Pagos' })).toBeInTheDocument();
     expect(screen.getByText(/All your projects/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
     expect(planning()).toEqual(['/api/v1/planning']);
   });
 
@@ -51,5 +52,18 @@ describe('PlanningView', () => {
     expect(await screen.findByText(/^VitaeGap\./)).toBeInTheDocument();
     await screen.findByRole('link', { name: 'Pagos' });
     expect(planning()).toEqual(['/api/v1/planning?projects=VG']);
+  });
+
+  it('keeps what you pick in the URL', async () => {
+    const planning = setup('/planning?p=VG');
+    const vg = await screen.findByRole('button', { name: /VG VitaeGap/ });
+    expect(vg).toHaveAttribute('aria-pressed', 'true');
+    // Both chosen is every project, so it goes back to All.
+    fireEvent.click(screen.getByRole('button', { name: /RAD Radicle/ }));
+    await screen.findByText(/All your projects/);
+    expect(planning()).toContain('/api/v1/planning');
+    fireEvent.click(screen.getByRole('button', { name: /RAD Radicle/ }));
+    expect(await screen.findByText(/^Radicle\./)).toBeInTheDocument();
+    expect(planning()).toContain('/api/v1/planning?projects=RAD');
   });
 });
