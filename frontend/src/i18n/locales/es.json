@@ -3625,6 +3625,14 @@
     "promptVersion": "prompt v{{n}}",
     "noTickets": "Este agente todavía no tiene tickets.",
     "viaMcp": "Por MCP:",
+    "bundle": {
+      "share": "Compartir",
+      "hint": {
+        "agent": "Descarga a {{name}} como archivo .radicle, con su prompt y sus skills, para importarlo en otro Radicle",
+        "skill": "Descarga este skill como archivo .radicle para importarlo en otro Radicle",
+        "prompt": "Descarga el prompt en uso de {{name}} como archivo .radicle para importarlo en otro Radicle"
+      }
+    },
     "tabs": {
       "label": "Secciones del agente",
       "prompt": "Prompt",

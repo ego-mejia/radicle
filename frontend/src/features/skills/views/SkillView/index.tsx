@@ -10,6 +10,7 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { isApiError } from '../../../../services/api/client';
 import { fetchSkill, fetchSkillVersion, skillKeys } from '../../../../services/api/skills';
+import { ShareButton } from '../../../agents/components/ShareButton';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { SkillActions } from '../../components/SkillActions';
 import { SkillEditor } from '../../components/SkillEditor';
@@ -67,6 +68,7 @@ export function SkillView() {
             {skill.project ? ` · ${skill.project}` : ''} · {skill.description}
           </p>
         </div>
+        <ShareButton kind="skill" id={skill.slug} name={skill.name} />
         <SkillActions skill={skill} />
       </S.Head>
       <S.Layout>

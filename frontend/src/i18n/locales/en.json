@@ -3625,6 +3625,14 @@
     "promptVersion": "prompt v{{n}}",
     "noTickets": "This agent has no tickets yet.",
     "viaMcp": "Over MCP:",
+    "bundle": {
+      "share": "Share",
+      "hint": {
+        "agent": "Download {{name}} as a .radicle file, with its prompt and skills, to import it in another Radicle",
+        "skill": "Download this skill as a .radicle file to import it in another Radicle",
+        "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
+      }
+    },
     "tabs": {
       "label": "Agent sections",
       "prompt": "Prompt",
