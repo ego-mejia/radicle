@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
 import { useMe } from '../../../../hooks/useMe';
 import type { Agent } from '../../../../services/api/agents';
+import { roleOf } from '../../lib/role';
 import type { Workload } from '../../lib/work';
 import { AgentFigure } from '../AgentFigure';
 import { AgentSwitch } from '../AgentSwitch';
@@ -38,7 +39,7 @@ export function AgentCard({ agent, work }: Props) {
           <NameLink to={to} params={params} search={{}}>
             {agent.display_name}
           </NameLink>
-          <S.Role>{[agent.role, `@${agent.handle}`].filter(Boolean).join(' · ')}</S.Role>
+          <S.Role>{[roleOf(t, agent), `@${agent.handle}`].filter(Boolean).join(' · ')}</S.Role>
         </div>
         <S.Pending>
           {agent.prompts_pending > 0 && (

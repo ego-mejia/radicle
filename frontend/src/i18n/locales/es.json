@@ -4160,6 +4160,18 @@
       "whatHint": "Por ejemplo: revisar los tickets bloqueados",
       "add": "Agregar"
     },
+    "builtins": {
+      "rayo": {
+        "role": {
+          "shipped": "Estimation",
+          "name": "Estimación"
+        },
+        "department": {
+          "shipped": "Planning",
+          "name": "Planeación"
+        }
+      }
+    },
     "sprout": {
       "label": "Brote",
       "saved": "Brote de {{name}}: {{sprout}}",
