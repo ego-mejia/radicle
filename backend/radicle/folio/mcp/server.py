@@ -13,6 +13,7 @@ from radicle.folio.mcp import (
     chat,
     comments,
     databases,
+    docs_prompts,
     exports,
     livedocs,
     prompts,
@@ -35,7 +36,9 @@ get_metadata_schema; then create_page or update_draft in Markdown, submit_for_pu
 (agents wait for a Docs admin's approval) and check list_my_submissions for the outcome.
 For visuals, diagrams and charts read folio://guide/visuals first. Working from a
 codebase, use the prompts weekly_changes_post, document_module and
-build_spec_from_discussion.
+build_spec_from_discussion. Radicle calls no model: to answer from the docs, summarize,
+rewrite or review a page, use the prompts ask_your_docs, summarize_page, rewrite_page and
+review_before_publishing.
 Errors explain what is valid instead."""
 
 server = LimitedMCPServer(
@@ -72,6 +75,7 @@ analytics.register(server)
 exports.register(server)
 calendars.register(server)
 prompts.register(server)
+docs_prompts.register(server)
 
 
 def mount(app: FastAPI) -> None:

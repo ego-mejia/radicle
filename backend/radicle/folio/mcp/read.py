@@ -120,9 +120,13 @@ def register(server: MCPServer) -> None:
         ctx: Context,
         id: NodeId,
         version: Annotated[int | None, Field(description="Default: the published one")] = None,
+        draft: Annotated[
+            bool, Field(description="Your draft instead, with changes not yet published")
+        ] = False,
     ) -> dict[str, Any]:
-        """A page in Markdown with its metadata. Without a published version you get your
-        draft (`draft: true`), if you can edit it."""
+        """A page in Markdown with its metadata. Without a published version, or with
+        draft=true, you get its draft (`draft: true`), if you can edit it. Read the draft
+        before update_draft, so you keep changes that are not published yet."""
         async with api(ctx) as client:
             node = await client.call("GET", f"/folio/nodes/{id}")
             number = version or node["version"]
@@ -133,12 +137,12 @@ def register(server: MCPServer) -> None:
                 "space": node["space"],
                 "path": [b["title"] for b in node["breadcrumbs"]],
             }
-            if number is None:
-                draft = await client.call("GET", f"/folio/nodes/{id}/draft")
+            if draft or number is None:
+                saved = await client.call("GET", f"/folio/nodes/{id}/draft")
                 return page | {
                     "draft": True,
-                    "metadata": draft["metadata"],
-                    "content_md": draft["content_md"],
+                    "metadata": saved["metadata"],
+                    "content_md": saved["content_md"],
                 }
             v = await client.call("GET", f"/folio/nodes/{id}/versions/{number}")
         return page | {
