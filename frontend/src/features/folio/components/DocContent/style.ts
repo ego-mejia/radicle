@@ -28,7 +28,7 @@ export const Doc = styled.div<{ $size: 'regular' | 'large' }>`
   }
 
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
 

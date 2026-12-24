@@ -71,5 +71,5 @@ export const Description = styled.div`
 
 export const Forecast = styled.span<{ $risk: boolean }>`
   font-weight: 600;
-  color: ${({ theme, $risk }) => ($risk ? theme.color.warning : theme.color.accent)};
+  color: ${({ theme, $risk }) => ($risk ? theme.color.warning : theme.color.green)};
 `;

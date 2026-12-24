@@ -36,7 +36,7 @@ export const Files = styled.div`
   > button[aria-pressed='true'] {
     border-color: ${({ theme }) => theme.color.accent};
     background: ${({ theme }) => theme.color.accentSoft};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-weight: 600;
   }
 `;

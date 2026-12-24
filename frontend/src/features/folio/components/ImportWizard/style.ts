@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Wizard = styled.div`
   display: grid;
@@ -37,7 +38,7 @@ export const History = styled.ul`
     background: none;
     border: 0;
     padding: 0;
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
     cursor: pointer;
     font: inherit;
   }

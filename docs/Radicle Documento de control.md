@@ -153,9 +153,11 @@ radicle/
 | `border` | `#E5E7EB` | `#2A2D31` | Bordes |
 | `text` | `#111827` | `#E6E6E6` | Texto principal |
 | `text-muted` | `#6B7280` | `#7C8591` | Texto secundario |
-| `accent` | `#4D7C0F` | `#C6F432` | Links, keys, foco |
+| `accent` | `#C6F432` | `#C6F432` | Color principal: rellenos, seleccionado, foco, avance y marcas (ADR 0053) |
+| `accent-text` | `#16171A` | `#C6F432` | Texto con acento: links y keys, junto a una marca lima |
 | `accent-fill` | `#C6F432` | `#C6F432` | Botón primario |
-| `on-accent` | `#1A2E05` | `#1A2E05` | Texto sobre `accent-fill` |
+| `on-accent` | `#000000` | `#000000` | Texto sobre `accent-fill` |
+| `green` | `#4D7C0F` | `#A3E635` | Verde como contenido (texto verde de un doc, líneas agregadas); nunca el principal |
 | `accent-soft` | `#ECF8C8` | `#2A3311` | Badges con acento |
 | `danger` | `#DC2626` | `#F87171` | Errores, bloqueado |
 | `warning` | `#B45309` | `#F5A524` | Avisos, WIP excedido |

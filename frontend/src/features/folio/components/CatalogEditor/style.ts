@@ -18,7 +18,7 @@ export const Name = styled.span`
 export const Key = styled.code`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: ${({ theme }) => theme.fontSize.sm};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Archived = styled.div`

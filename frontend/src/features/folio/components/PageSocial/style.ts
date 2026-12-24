@@ -67,7 +67,7 @@ export const Toggle = styled.button<{ $on?: boolean }>`
     css`
       svg {
         fill: ${theme.color.accentFill};
-        color: ${theme.color.accent};
+        color: ${theme.color.accentText};
       }
     `}
 `;

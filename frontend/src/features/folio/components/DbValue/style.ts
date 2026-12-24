@@ -6,7 +6,7 @@ export function choiceColor(theme: DefaultTheme, color: ChoiceColor): string {
   const tokens: Record<ChoiceColor, string> = {
     grey: theme.color.textMuted,
     blue: theme.color.info,
-    green: theme.color.accent,
+    green: theme.color.green,
     yellow: theme.color.warning,
     red: theme.color.danger,
     purple: theme.color.violet,

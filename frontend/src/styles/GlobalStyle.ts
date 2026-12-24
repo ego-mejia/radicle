@@ -42,7 +42,12 @@ export const GlobalStyle = createGlobalStyle`
     font-variant-ligatures: none;
   }
 
-  a { color: ${({ theme }) => theme.color.accent}; }
+  a {
+    color: ${({ theme }) => theme.color.accentText};
+    text-decoration-color: ${({ theme }) => theme.color.accent};
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 
   :focus-visible {
     outline: 2px solid ${({ theme }) => theme.color.accent};

@@ -4,7 +4,7 @@ type Status = 'done' | 'in_progress' | 'planned' | undefined;
 
 const tone = (theme: DefaultTheme, status: Status) =>
   status === 'done'
-    ? theme.color.accent
+    ? theme.color.green
     : status === 'in_progress'
       ? theme.color.info
       : theme.color.textMuted;
