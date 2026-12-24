@@ -1,0 +1,111 @@
+/* One ticket, the same in the panel and in the board. */
+.detail {
+  padding: 0 4px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  margin: 3px 0 5px -4px;
+  padding: 0 8px 0 4px;
+  border-radius: 7px;
+  color: var(--mut);
+  font-weight: 500;
+}
+.back:hover {
+  background: var(--hov);
+  color: var(--fg);
+}
+.detail .mono.mut {
+  display: block;
+}
+.link .mono.mut {
+  display: inline;
+}
+.detail h2 {
+  margin: 3px 0 10px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.detail h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0 6px;
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 14px;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(64px, 86px) minmax(0, 1fr);
+  gap: 6px 8px;
+  margin-bottom: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  color: var(--mut);
+}
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
+.text {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.steps i {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 1.5px;
+  border: 1.5px solid var(--mut);
+  border-radius: 4px;
+  color: var(--ink);
+}
+.steps .on i {
+  border-color: var(--edge);
+  background: var(--lime);
+}
+.steps .i {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3.4;
+}
+.detail .link {
+  width: calc(100% + 12px);
+  margin: 0 -6px;
+}
+.ticket-head {
+  display: flex;
+  align-items: center;
+}
+.ticket-head .back {
+  margin: 3px 0 5px -4px;
+}
+.detail > .btn {
+  margin-top: 12px;
+}
