@@ -20,6 +20,8 @@ from radicle.docket.db.models import (
     User,
 )
 from radicle.docket.services import corrections as docket_corrections
+from radicle.docket.services import number_checks as docket_checks
+from radicle.docket.services import report_numbers as docket_numbers
 from radicle.docket.services import search as docket_search
 from radicle.docket.services import tickets as docket_tickets
 from radicle.docket.services.access import project_access
@@ -30,6 +32,13 @@ from radicle.platform.services import markdown
 
 # Where another app says which of its texts a person corrected (ADR 0078).
 register_corrections = docket_corrections.register
+# The numbers of a report and whether one is true (ADR 0079).
+ReportNumber = docket_numbers.Number
+ReportSource = docket_checks.Source
+project_numbers = docket_numbers.of_project
+ticket_numbers = docket_numbers.of_ticket
+number_values = docket_checks.values_of
+number_problem = docket_checks.problem
 
 MAX_KEYS = 100
 
@@ -49,6 +58,7 @@ class TicketSummary:
     milestone: str | None
     checklist_done: int
     checklist_total: int
+    restricted: bool = False  # it has a security level
 
 
 @dataclass(frozen=True)
@@ -112,6 +122,7 @@ async def _summaries(db: AsyncSession, tickets: list[Ticket]) -> list[TicketSumm
                 milestone=milestones.get(t.milestone_id) if t.milestone_id else None,
                 checklist_done=sum(1 for i in items if i.checked),
                 checklist_total=len(items),
+                restricted=t.security_level_id is not None,
             )
         )
     return out
@@ -235,6 +246,17 @@ async def list_milestones(
         MilestoneSummary(m.id, access.project.key, m.name, m.status.value, m.target_date)
         for m in rows
     ]
+
+
+async def milestone_names(db: AsyncSession, project: str, user: User) -> list[str]:
+    """Every milestone's name in a project the user can see."""
+    try:
+        access = await project_access(db, user, project.strip().upper())
+    except NotFound:
+        return []
+    return list(
+        await db.scalars(select(Milestone.name).where(Milestone.project_id == access.project.id))
+    )
 
 
 async def get_area(db: AsyncSession, project: str, name: str, user: User) -> str | None:
