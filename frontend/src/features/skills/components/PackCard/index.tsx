@@ -56,7 +56,7 @@ export function PackCard({ pack }: { pack: SkillPack }) {
             size="sm"
             variant="primary"
             disabled={install.isPending}
-            onClick={() => install.mutate(undefined)}
+            onClick={() => install.mutate({})}
           >
             <Download aria-hidden />
             {install.isPending ? t('skills.packs.downloading') : t('skills.packs.install')}
