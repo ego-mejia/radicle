@@ -206,17 +206,12 @@ def _metadata(
     return start | before | {k: v for k, v in new.items() if v} | {"doc_type": DOC_TYPE}
 
 
-async def _first_audience(db: AsyncSession) -> str:
-    keys = await catalogs.active_keys(db, "audiences")
-    return "everyone" if "everyone" in keys or not keys else keys[0]
-
-
 async def create(db: AsyncSession, user: User, space: FolioSpace, data: ElementData) -> FolioNode:
     """A new element as a draft, ready to finish in the editor or to publish."""
     title = (data.title or "").strip()
     language = data.language or "en"
     metadata = _metadata(replace(data, title=title, language=language), user, {}, "")
-    metadata["audiences"] = [await _first_audience(db)]
+    metadata["audiences"] = [await catalogs.default_audience(db)]
     element = _element(data, data.description or title)
     node = await nodes.create_node(db, user, space, kind=NodeKind.page, title=title)
     db.add(
@@ -243,7 +238,7 @@ async def update(db: AsyncSession, user: User, node: FolioNode, data: ElementDat
             code="not_ui_element",
         )
     title = data.title or node.title
-    metadata = _metadata(data, user, before, await _first_audience(db))
+    metadata = _metadata(data, user, before, await catalogs.default_audience(db))
     about = str(metadata.get("description") or title)
     content = build(
         _element(data, about),
