@@ -1,0 +1,258 @@
+/** The Radicle tab of Orca's right sidebar. */
+import { parseAddress } from '../address';
+import type { Problem, TicketFilter } from '../protocol';
+import { html, type Html } from '../ui/html';
+import { setLocale, t } from '../ui/i18n';
+import { icon } from '../ui/icons';
+import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '../ui/page';
+import { loading, number, problemOf, projectSquare } from '../ui/pieces';
+import { createQueries } from '../ui/queries';
+import { connectView, DEFAULT_ADDRESS, offlineView } from './connect';
+import { keep, restore, SECTIONS, type Section } from './state';
+import { ticketView } from './ticket';
+import { ticketList, ticketTools } from './tickets';
+
+const STALE_MS = 60_000;
+const TYPING_MS = 250;
+
+const state = restore(localStorage);
+const queries = createQueries(ask, () => render());
+/** Why the connect form is on screen, or null while there is a session. */
+let connecting: { problem: Problem | null; url: string } | null = null;
+let listScroll = 0;
+
+const head = find('#head')!;
+const tools = find('#tools')!;
+const body = find('#body')!;
+
+function header(): Html {
+  const projects = queries.read('projects.list');
+  const all = projects?.ok ? projects.data : [];
+  const project = all.find((p) => p.key === state.project);
+  const name = project?.name ?? state.project ?? t('header.all');
+  const label = t('header.pick', { name });
+  return html`<div class="head">
+      <button
+        class="pick"
+        data-a="pick"
+        data-focus="pick"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-label="${label}"
+      >
+        ${state.project ? projectSquare({ key: state.project }) : html`<span class="sq all">${icon('layers', 'xs')}</span>`}
+        <span class="cut">${name}</span>${icon('down', 'xs')}
+      </button>
+      <span class="grow"></span>
+      <button
+        class="tool"
+        data-a="refresh"
+        data-focus="refresh"
+        title="${t('header.refresh')}"
+        aria-label="${t('header.refresh')}"
+      >
+        ${icon('refresh')}
+      </button>
+      <button
+        class="tool"
+        data-a="more"
+        data-focus="more"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        title="${t('header.more')}"
+        aria-label="${t('header.more')}"
+      >
+        ${icon('more')}
+      </button>
+    </div>
+    ${
+      SECTIONS.length > 1 &&
+      html`<div class="sections" role="tablist" aria-label="${t('header.sections')}">
+        ${SECTIONS.map(
+          (id) =>
+            html`<button
+              role="tab"
+              data-a="section"
+              data-id="${id}"
+              data-focus="section-${id}"
+              aria-selected="${String(state.section === id)}"
+              tabindex="${state.section === id ? 0 : -1}"
+            >
+              ${t(`section.${id}`)}
+            </button>`,
+        )}
+      </div>`
+    }`;
+}
+
+function sectionBody(): Html {
+  const { project, filter, text } = state;
+  return ticketList(state, queries.read('tickets.list', { project, filter, text: text.trim() }));
+}
+
+function render(): void {
+  const session = connecting ? null : queries.read('session.get');
+  if (session?.ok) state.session = session.data;
+  const problem = session && !session.ok ? session.problem : null;
+  if (problem?.kind === 'disconnected' || problem?.kind === 'token') {
+    connecting = { problem, url: problem.kind === 'token' ? problem.url : DEFAULT_ADDRESS };
+  }
+  if (connecting || problem || !session) {
+    draw(head, html``);
+    draw(tools, html``);
+    draw(body, connecting ? connectView(connecting) : problem ? offlineView(problem) : loading());
+    return;
+  }
+  draw(head, header());
+  draw(tools, state.ticket ? html`` : ticketTools(state));
+  draw(
+    body,
+    state.ticket ? ticketView(queries.read('ticket.get', { key: state.ticket })) : sectionBody(),
+  );
+}
+
+function show(changes: Partial<typeof state>): void {
+  Object.assign(state, changes);
+  keep(localStorage, state);
+  render();
+}
+
+function goTo(section: Section): void {
+  show({ section, ticket: null });
+  body.scrollTop = 0;
+}
+
+async function submit(form: HTMLFormElement): Promise<void> {
+  const data = new FormData(form);
+  const url = String(data.get('url') ?? '');
+  const button = find<HTMLButtonElement>('[type=submit]', form);
+  if (button) {
+    button.disabled = true;
+    button.textContent = t('connect.busy');
+  }
+  const answer = await ask('session.connect', { url, token: String(data.get('token') ?? '') });
+  if (answer.ok) {
+    connecting = null;
+    queries.clear();
+    return;
+  }
+  connecting = { problem: answer.problem, url };
+  delete body.dataset.drawn;
+  render();
+  find(answer.problem.kind === 'token' ? '#token' : '#url')?.focus();
+}
+
+setLocale(window.orca.locale);
+document.documentElement.lang = window.orca.locale;
+
+listen({
+  refresh: () => queries.refresh(),
+  section: ({ id }) => goTo(id as Section),
+  pick(_, button) {
+    const projects = queries.read('projects.list');
+    if (!projects) return;
+    if (!projects.ok) {
+      toast(problemOf(projects.problem).title);
+      return;
+    }
+    const total = projects.data.reduce((sum, p) => sum + p.open, 0);
+    const item = (key: string, name: string, open: number, square: Html) =>
+      html`<button role="menuitem" data-a="project" data-key="${key}">
+        ${square}<span class="cut">${name}</span><span class="count">${number(open)}</span>
+      </button>`;
+    toggleMenu(
+      button,
+      html`${item('', t('header.all'), total, html`<span class="sq all">${icon('layers', 'xs')}</span>`)}
+        <hr />
+        ${projects.data.map((p) => item(p.key, p.name, p.open, projectSquare(p)))}`,
+    );
+  },
+  project: ({ key }) => show({ project: key || null, ticket: null }),
+  more: (_, button) =>
+    toggleMenu(
+      button,
+      html`<button role="menuitem" data-a="open" data-path="/">
+          ${icon('external')}${t('header.open')}
+        </button>
+        <hr />
+        <button role="menuitem" data-a="disconnect">
+          ${icon('unplug')}${t('header.disconnect')}
+        </button>`,
+    ),
+  async disconnect() {
+    const { url } = state.session ?? { url: DEFAULT_ADDRESS };
+    await ask('session.disconnect');
+    state.session = null;
+    connecting = { problem: null, url };
+    queries.clear();
+  },
+  change() {
+    const session = queries.read('session.get');
+    const problem = session && !session.ok ? session.problem : null;
+    connecting = {
+      problem: null,
+      url: problem?.kind === 'offline' ? problem.url : DEFAULT_ADDRESS,
+    };
+    render();
+    find('#url')?.focus();
+  },
+  profile() {
+    const url = parseAddress(find<HTMLInputElement>('#url')?.value ?? '');
+    if (url) openRadicle(url, '/me');
+    else toast(t('problem.address'));
+  },
+  open: ({ path }) => state.session && openRadicle(state.session.url, path),
+  all: () =>
+    state.session &&
+    openRadicle(state.session.url, state.project ? `/p/${state.project}` : '/tickets'),
+  group({ name = '' }, button) {
+    show({ closed: { ...state.closed, [name]: button.getAttribute('aria-expanded') === 'true' } });
+  },
+  clear() {
+    show({ filter: 'all', text: '' });
+    find('#q')?.focus();
+  },
+  ticket({ key }) {
+    if (!state.ticket) listScroll = body.scrollTop;
+    show({ ticket: key ?? null });
+    body.scrollTop = 0;
+    find('#back')?.focus({ preventScroll: true });
+  },
+  back() {
+    const key = state.ticket;
+    show({ ticket: null });
+    body.scrollTop = listScroll;
+    find(`[data-focus="ticket-${CSS.escape(key ?? '')}"]`)?.focus({ preventScroll: true });
+  },
+  work: ({ key = '' }) => copy(t('ticket.prompt', { key })),
+});
+
+let typing: ReturnType<typeof setTimeout> | undefined;
+document.addEventListener('input', ({ target }) => {
+  if (!(target instanceof HTMLInputElement) || target.id !== 'q') return;
+  clearTimeout(typing);
+  typing = setTimeout(() => show({ text: target.value }), TYPING_MS);
+});
+document.addEventListener('change', ({ target }) => {
+  if (target instanceof HTMLSelectElement && target.id === 'filter') {
+    show({ filter: target.value as TicketFilter });
+  }
+});
+document.addEventListener('submit', (event) => {
+  event.preventDefault();
+  void submit(event.target as HTMLFormElement);
+});
+document.addEventListener('keydown', (event) => {
+  const tab = event.target instanceof Element && event.target.closest('[role=tab]');
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (!tab || !step) return;
+  event.preventDefault();
+  const next =
+    SECTIONS[(SECTIONS.indexOf(state.section) + step + SECTIONS.length) % SECTIONS.length];
+  if (next) goTo(next);
+  find(`[data-focus="section-${next}"]`)?.focus();
+});
+window.addEventListener('focus', () => queries.refresh());
+setInterval(() => queries.refresh(), STALE_MS);
+
+render();
