@@ -49,6 +49,33 @@ export type TicketDetail = Ticket & {
   unblocks: TicketRef[];
 };
 
+export type Milestone = {
+  project: string;
+  name: string;
+  target: string | null;
+  done: number;
+  total: number;
+};
+
+/** How long some tickets take: minutes with agents, and hours by hand. */
+export type Load = {
+  tickets: number;
+  done: number;
+  hours: number;
+  minutes: number | null;
+  minutesMax: number | null;
+};
+
+export type WaveTicket = TicketRef & {
+  hours: number | null;
+  minutes: number | null;
+  minutesMax: number | null;
+  waitsFor: string[];
+};
+
+export type Wave = { number: number; current: boolean; load: Load; tickets: WaveTicket[] };
+export type Waves = { project: string; milestone: string; total: Load; waves: Wave[] };
+
 declare module 'orca' {
   interface PluginRequests {
     /** Who the saved token belongs to. */
@@ -60,5 +87,8 @@ declare module 'orca' {
     'projects.list': { output: Answer<Project[]> };
     'tickets.list': { input: TicketQuery; output: Answer<TicketGroup[]> };
     'ticket.get': { input: { key: string }; output: Answer<TicketDetail> };
+    /** Open milestones of one project, or of all of them. */
+    'milestones.list': { input: { project: string | null }; output: Answer<Milestone[]> };
+    'milestone.waves': { input: { project: string; name: string }; output: Answer<Waves> };
   }
 }
