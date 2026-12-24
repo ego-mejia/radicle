@@ -4961,6 +4961,27 @@ export interface paths {
         patch: operations["patch_field_api_v1_projects__key__fields__field_key__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{key}/fixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fixes
+         * @description The project's bugs, and the tickets that repaired something by their tags, area, title
+         *     or pull requests, newest first. Tickets with a security level are never here.
+         */
+        get: operations["list_fixes_api_v1_projects__key__fixes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/github": {
         parameters: {
             query?: never;
@@ -9985,6 +10006,61 @@ export interface components {
              * @default
              */
             summary?: string;
+        };
+        /** FixOut */
+        FixOut: {
+            /**
+             * About
+             * @description Its description, cut
+             */
+            about: string;
+            /** Area */
+            area: string | null;
+            /**
+             * At
+             * @description When it was closed, or reported if it is still open
+             */
+            at: string;
+            /** Closed */
+            closed: boolean;
+            /**
+             * Comments
+             * @description The last three, cut
+             */
+            comments: string[];
+            /** Key */
+            key: string;
+            /** Pull Requests */
+            pull_requests: components["schemas"]["FixPullRequestOut"][];
+            /**
+             * Reopened
+             * @description Times it went back from done
+             */
+            reopened: number;
+            /** Status */
+            status: string;
+            /** Tags */
+            tags: string[];
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
+        /** FixPullRequestOut */
+        FixPullRequestOut: {
+            /** Branch */
+            branch: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** FixesOut */
+        FixesOut: {
+            /** Items */
+            items: components["schemas"]["FixOut"][];
+            /** Total */
+            total: number;
         };
         /**
          * FlowApprovalOut
@@ -28119,6 +28195,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomFieldOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fixes_api_v1_projects__key__fixes_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixesOut"];
                 };
             };
             /** @description Validation Error */
