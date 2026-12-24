@@ -6,6 +6,8 @@ import {
   allowSkill,
   installSkillPack,
   packKeys,
+  uninstallSkillPack,
+  updateSkillPack,
   type SkillPack,
 } from '../../../services/api/skillPacks';
 import { assignSkill, skillKeys } from '../../../services/api/skills';
@@ -28,6 +30,19 @@ export function usePackActions(pack: SkillPack) {
     },
     onError,
   });
+  const uninstall = useMutation({
+    mutationFn: () => uninstallSkillPack(pack.id),
+    onSuccess: (gone) => {
+      toast(t('skills.packs.uninstalled', { name: pack.name, count: gone.length }));
+      return refresh();
+    },
+    onError,
+  });
+  const update = useMutation({
+    mutationFn: (commit: string) => updateSkillPack(pack.id, commit),
+    onSuccess: refresh,
+    onError,
+  });
   const allow = useMutation({
     mutationFn: ({ slug, on }: { slug: string; on: boolean }) => allowSkill(slug, on),
     onSuccess: refresh,
@@ -39,5 +54,5 @@ export function usePackActions(pack: SkillPack) {
     onSuccess: refresh,
     onError,
   });
-  return { install, allow, assign };
+  return { install, uninstall, update, allow, assign };
 }

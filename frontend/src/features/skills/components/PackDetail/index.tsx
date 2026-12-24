@@ -1,20 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Eye, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowLeft, Eye, ShieldCheck, Trash2, Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../components/ui/Badge';
 import { Button, ButtonLink } from '../../../../components/ui/Button';
+import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { useMe } from '../../../../hooks/useMe';
 import { formatDate } from '../../../../lib/format';
 import { fetchSkillPack, packKeys } from '../../../../services/api/skillPacks';
 import { Note } from '../../../agents/views/AgentsView/style';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
+import { usePackActions } from '../../hooks/usePackActions';
 import { commitUrl, inLanguage } from '../../lib/packs';
 import { PackChoose } from '../PackChoose';
 import { PackPicture } from '../PackPicture';
 import { PackSample } from '../PackSample';
 import { PackSkills } from '../PackSkills';
+import { PackUpdate } from '../PackUpdate';
 import type { SkillPackDetail } from '../../../../services/api/skillPacks';
 import * as S from './style';
 
@@ -38,7 +42,9 @@ export function PackDetail({ id }: { id: string }) {
 
 function Detail({ pack }: { pack: SkillPackDetail }) {
   const { t, i18n } = useTranslation();
-  const [sample, setSample] = useState(false);
+  const admin = useMe().is_instance_admin;
+  const { uninstall } = usePackActions(pack);
+  const [open, setOpen] = useState<'sample' | 'uninstall' | null>(null);
   const commit = pack.installed?.commit ?? pack.commit;
   const high = pack.skills.filter((s) => s.risk === 'high' || s.risk === 'critical').length;
 
@@ -57,10 +63,16 @@ function Detail({ pack }: { pack: SkillPackDetail }) {
           </a>
         </div>
         <S.Actions>
-          <Button size="sm" onClick={() => setSample(true)}>
+          <Button size="sm" onClick={() => setOpen('sample')}>
             <Eye aria-hidden />
             {t('skills.packs.sample.open')}
           </Button>
+          {admin && pack.installed && (
+            <Button size="sm" variant="ghost" onClick={() => setOpen('uninstall')}>
+              <Trash2 aria-hidden />
+              {t('skills.packs.uninstall')}
+            </Button>
+          )}
         </S.Actions>
       </S.Head>
       <S.About>
@@ -87,10 +99,26 @@ function Detail({ pack }: { pack: SkillPackDetail }) {
           })}
         </span>
       </Note>
-      {pack.installed && <PackSkills pack={pack} />}
+      {pack.installed && (
+        <>
+          {admin && <PackUpdate pack={pack} />}
+          <PackSkills pack={pack} />
+        </>
+      )}
       <PackChoose key={pack.here.length} pack={pack} />
-      <ViaMcp tools={['install_skill_pack', 'allow_skill']} />
-      {sample && <PackSample pack={pack} onClose={() => setSample(false)} />}
+      <ViaMcp tools={['install_skill_pack', 'update_skill_pack', 'allow_skill']} />
+      {open === 'sample' && <PackSample pack={pack} onClose={() => setOpen(null)} />}
+      <ConfirmDialog
+        open={open === 'uninstall'}
+        title={t('skills.packs.uninstallTitle', { name: pack.name })}
+        message={t('skills.packs.uninstallMessage', { count: pack.here.length })}
+        confirmLabel={t('skills.packs.uninstall')}
+        onCancel={() => setOpen(null)}
+        onConfirm={() => {
+          setOpen(null);
+          uninstall.mutate();
+        }}
+      />
     </>
   );
 }

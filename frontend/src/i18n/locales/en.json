@@ -4027,6 +4027,8 @@
     "packs": {
       "installed": "{{name}} is installed. Choose which agents load each skill.",
       "isInstalled": "Installed",
+      "uninstalled_one": "{{name}} is gone, with {{count}} skill.",
+      "uninstalled_other": "{{name}} is gone, with its {{count}} skills.",
       "install": "Install",
       "downloading": "Downloading from GitHub…",
       "seeSkills": "See skills",
@@ -4044,6 +4046,7 @@
       "whoLoads": "In color, the agents that load each skill.",
       "whoLoadsIt": "Agents that load {{name}}",
       "allow": "Allow {{name}}",
+      "uninstall": "Uninstall",
       "uninstallTitle": "Uninstall {{name}}?",
       "uninstallMessage_one": "It deletes {{count}} skill with its versions, and agents stop loading it. You can install the package again later.",
       "uninstallMessage_other": "It deletes {{count}} skills with their versions, and agents stop loading them. You can install the package again later.",
@@ -4053,6 +4056,22 @@
         "all": "All",
         "install_one": "Install {{count}} skill",
         "install_other": "Install {{count}} skills"
+      },
+      "update": {
+        "title": "Update the package",
+        "look": "Look for changes",
+        "looking": "Looking on GitHub…",
+        "none": "You have the latest.",
+        "waiting_one": "{{count}} to approve",
+        "waiting_other": "{{count}} to approve",
+        "new": "New",
+        "changed": "Changed",
+        "gone": "No longer in the repository",
+        "send": "Send for approval",
+        "sent_one": "{{count}} skill went to approval.",
+        "sent_other": "{{count}} skills went to approval.",
+        "compare": "See the changes on GitHub",
+        "how": "Your agents keep the approved version until you decide."
       },
       "kind": {
         "filter": "Filter by kind",
