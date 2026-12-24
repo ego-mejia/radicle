@@ -90,11 +90,18 @@ describe('ShareViewDialog', () => {
     fireEvent.click(await screen.findByRole('switch', { name: /Public read-only link/ }));
     expect(await screen.findByDisplayValue(URL_)).toBeInTheDocument();
     expect(screen.getByText(/The link doesn't show VG/)).toBeInTheDocument();
+    expect(screen.queryByText(/only on this computer/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith(URL_);
     fireEvent.click(screen.getByRole('button', { name: 'Revoke' }));
     await waitFor(() => expect(screen.queryByDisplayValue(URL_)).toBeNull());
     expect(sent('DELETE')).toHaveLength(1);
+  });
+
+  it('says that the link of a Radicle on this computer opens only here', async () => {
+    const url = 'http://127.0.0.1:47800/plan/abc';
+    setup(planView({ public_link: { url, left_out: [], created_at: '2026-12-23T10:00:00Z' } }));
+    expect(await screen.findByText(/opens only on this computer/)).toBeInTheDocument();
   });
 
   it('gives whoever did not make it only the files', async () => {
