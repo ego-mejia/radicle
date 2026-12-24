@@ -121,6 +121,10 @@ class FlowCopy(Input):
     )
 
 
+class FlowPromptOut(Output):
+    text: str = Field(description="Paste it into Claude, Codex or your agent")
+
+
 class FlowStatusOut(Output):
     ref: str
     name: str

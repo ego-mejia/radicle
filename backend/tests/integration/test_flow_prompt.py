@@ -1,5 +1,5 @@
-"""RAD-201 (ADR 0072): changes for one ticket, copies and templates, and a person
-who decides on what their own Claude delivered."""
+"""RAD-201 (ADR 0072): a flow as a prompt, changes for one ticket, copies and templates, and a
+person who decides on what their own Claude delivered."""
 
 from typing import Any
 
@@ -25,6 +25,46 @@ async def start(client: AsyncClient, who: Actor, key: str, **body: Any) -> Any:
     return await client.post(url, headers=who.headers, json={"flow": FLOW, **body})
 
 
+async def prompt(client: AsyncClient, who: Actor, key: str, **params: str) -> Any:
+    url = f"{API}/flows/{FLOW}/prompt"
+    return await client.get(url, headers=who.headers, params={"ticket": key, **params})
+
+
+async def test_the_prompt_says_the_ticket_the_steps_and_where_to_wait(
+    client: AsyncClient, board: Team, key: str
+) -> None:
+    r = await prompt(client, board.viewer, key)
+    assert r.status_code == 200, r.text
+    text = r.json()["text"]
+    assert text.startswith(f"Work on {key} of Radicle, Pay twice, with the flow Build-And-Test.")
+    assert f'start_flow(key="{key}", flow="{FLOW}")' in text
+    assert "1. Build (agent @agent-backend)" in text
+    assert "Tests pass → Ship; Tests fail → Build (at most 1 times)" in text
+    assert text.index("3. Ship") < text.index("Stop here: a person approves it")
+    assert f"/flows/{FLOW}?project=PA&ticket={key}" in text
+    assert (await start(client, board.agent, key)).status_code == 201
+    text = (await prompt(client, board.viewer, key, lang="es")).json()["text"]
+    assert text.startswith(f"Trabaja en {key}") and "Ya está corriendo" in text
+    assert "start_flow" not in text
+
+
+async def test_a_prompt_needs_a_ticket_you_see_and_a_published_flow(
+    client: AsyncClient, board: Team, key: str
+) -> None:
+    assert (await prompt(client, board.outsider, key)).status_code == 404
+    assert (await prompt(client, board.member, "PA-99")).status_code == 404
+    await publish_flow(client, board, "draft-only", publish=False)
+    url = f"{API}/flows/draft-only/prompt"
+    r = await client.get(url, headers=board.member.headers, params={"ticket": key})
+    assert r.status_code == 409 and code(r) == "flow_not_published"
+    await publish_flow(client, board, "other")
+    await start(client, board.agent, key)
+    r = await client.get(
+        f"{API}/flows/other/prompt", headers=board.member.headers, params={"ticket": key}
+    )
+    assert r.status_code == 409 and FLOW in r.json()["detail"]
+
+
 async def test_a_ticket_changes_who_does_a_step_and_the_flow_stays(
     client: AsyncClient, board: Team, key: str
 ) -> None:
@@ -35,6 +75,7 @@ async def test_a_ticket_changes_who_does_a_step_and_the_flow_stays(
     run = r.json()
     assert run["steps"][0]["assignee"] == "agent-qa"
     assert run["brief"]["instructions"] == "Start with the tests"
+    assert "@agent-qa" in (await prompt(client, board.member, key)).json()["text"]
 
     r = await client.get(f"{API}/flow-runs/{run['id']}", headers=board.viewer.headers)
     drawn = r.json()
@@ -68,6 +109,7 @@ async def test_a_run_shows_only_to_who_sees_its_ticket(
     await client.post(f"{API}/projects/PA/security-levels", headers=board.admin.headers, json=level)
     assert (await restrict(client, board, key)).status_code == 200
     assert (await client.get(url, headers=board.member.headers)).status_code == 404
+    assert (await prompt(client, board.member, key)).status_code == 404
     assert (await client.get(url, headers=board.admin.headers)).status_code == 200
     missing = f"{API}/flow-runs/00000000-0000-0000-0000-000000000000"
     assert (await client.get(missing, headers=board.admin.headers)).status_code == 404
