@@ -1,7 +1,7 @@
 import re
 
 from radicle.docket.core.skill_packs import KINDS, RISKS, catalog, find, pick
-from radicle.docket.services.skill_packs import frontmatter
+from radicle.docket.services.pack_frontmatter import frontmatter
 from radicle.docket.services.skills import MAX_FILES
 
 HASH = re.compile(r"^[0-9a-f]{40}$")
@@ -21,6 +21,12 @@ def test_every_package_is_pinned_and_reviewed() -> None:
             assert "SKILL.md" in s.files and len(s.files) <= MAX_FILES, where
             assert all(HASH.match(h) for h in s.files.values()), where
             assert not any(x.startswith("/") or ".." in x for x in s.files), where
+
+
+def test_every_skill_of_a_package_says_what_it_does() -> None:
+    for p in catalog().packs:
+        for s in p.skills:
+            assert 20 <= len(s.description) <= 320, f"{p.id}/{s.slug}"
 
 
 def test_the_catalog_was_picked_with_the_rules_updates_use() -> None:

@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import type { PlanningSprint } from '../../../../services/api/types';
-import { projectTones } from '../../lib/projects';
+import { TONES } from '../../test/fixtures';
 import { SprintsTab } from '.';
 
 const SPRINT: PlanningSprint = {
@@ -24,9 +24,7 @@ const SPRINT: PlanningSprint = {
 describe('SprintsTab', () => {
   it('shows active and next sprints with their project and board', async () => {
     const next = { ...SPRINT, id: 's2', name: 'Sprint 5', state: 'future' as const };
-    renderWithProviders(
-      <SprintsTab sprints={[SPRINT, next]} tones={projectTones(['RAD', 'VG'])} />,
-    );
+    renderWithProviders(<SprintsTab sprints={[SPRINT, next]} tones={TONES} />);
     expect(await screen.findByRole('link', { name: 'Sprint 4' })).toHaveAttribute(
       'href',
       '/p/VG/backlog?board=b1',

@@ -6,6 +6,7 @@ import {
   Columns3,
   Flag,
   FolderGit2,
+  GitBranch,
   Github,
   Inbox,
   LayoutDashboard,
@@ -14,7 +15,7 @@ import {
   Settings,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge, TicketKey } from '../../../../components/ui/Badge';
+import { Badge, ProjectKey } from '../../../../components/ui/Badge';
 import { fetchInbox, inboxKeys } from '../../../../services/api/inbox';
 import type { ProjectDetail } from '../../../../services/api/types';
 import * as S from './style';
@@ -35,7 +36,7 @@ export function ProjectHeader({ project, actions }: Props) {
   return (
     <S.Header>
       <S.TitleRow>
-        <TicketKey>{project.key}</TicketKey>
+        <ProjectKey color={project.color}>{project.key}</ProjectKey>
         <h1>{project.name}</h1>
         {project.archived && <Badge tone="warning">{t('projects.archived')}</Badge>}
         <S.Spacer />
@@ -116,6 +117,16 @@ export function ProjectHeader({ project, actions }: Props) {
         <Tab to="/p/$key/context" data-tour="project.tab.context" params={params}>
           <FolderGit2 />
           {t('nav.context')}
+        </Tab>
+        <Tab
+          to="/p/$key/branches"
+          data-tour="project.tab.branches"
+          params={params}
+          search={{}}
+          activeOptions={{ includeSearch: false }}
+        >
+          <GitBranch />
+          {t('nav.branches')}
         </Tab>
         <Tab
           to="/p/$key/github"

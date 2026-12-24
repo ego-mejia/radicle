@@ -44,9 +44,40 @@ type Palette = Record<
   string
 >;
 
+/** The color of each project (RAD-207), saved by name. Every theme has its own tones: they
+ * are text (the project's key), so each one reads at 4.5:1 on the surfaces of its theme. New
+ * projects take them in this order, which keeps each one far from the next. */
+const projectLight = {
+  lime: '#456F0D',
+  blue: '#0F5FF6',
+  orange: '#B34700',
+  violet: '#6B10C5',
+  teal: '#0B767C',
+  magenta: '#B903C2',
+  amber: '#7A5C00',
+  red: '#C4124F',
+  gray: '#565A61',
+};
+
+export type ProjectColorName = keyof typeof projectLight;
+export const PROJECT_COLOR_NAMES = Object.keys(projectLight) as ProjectColorName[];
+
+const projectDark: Record<ProjectColorName, string> = {
+  lime: '#C6F432',
+  blue: '#4C96FF',
+  orange: '#FF9A4D',
+  violet: '#B79BFF',
+  teal: '#2DD4BF',
+  magenta: '#F871F0',
+  amber: '#E5B800',
+  red: '#FF6474',
+  gray: '#A3A6AD',
+};
+
 export type Theme = {
   mode: ThemeMode;
   color: Palette;
+  project: Record<ProjectColorName, string>;
   fonts: typeof fonts;
   space: typeof space;
   radius: typeof radius;
@@ -55,6 +86,7 @@ export type Theme = {
 
 export const lightTheme: Theme = {
   mode: 'light',
+  project: projectLight,
   color: {
     bg: '#F6F8FB',
     surface: '#FFFFFF',
@@ -98,6 +130,7 @@ export const lightTheme: Theme = {
 export const darkTheme: Theme = {
   ...lightTheme,
   mode: 'dark',
+  project: projectDark,
   color: {
     bg: '#111419',
     surface: '#14171C',

@@ -425,6 +425,12 @@
       "action": "click",
       "en": "Here you connect it. Its issues and PRs show up next to the tickets.",
       "es": "Aquí lo conectas. Sus issues y PRs salen junto a los tickets."
+    },
+    {
+      "target": "project.tab.branches",
+      "action": "click",
+      "en": "And here you see its branches: their ticket and how far each one is.",
+      "es": "Y aquí ves sus ramas: de qué ticket son y en qué etapa va cada una."
     }
   ],
   "accounts": [

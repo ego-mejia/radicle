@@ -20,6 +20,8 @@ from radicle.docket.db.models.boards import (
     Swimlane,
     WipMode,
 )
+from radicle.docket.db.models.branches import BranchStage, BranchState, RepoBranch
+from radicle.docket.db.models.custom_tours import CustomTour
 from radicle.docket.db.models.custom_views import CustomView, CustomViewShare
 from radicle.docket.db.models.dashboards import Dashboard, DashboardWidget
 from radicle.docket.db.models.discussion import (
@@ -63,6 +65,7 @@ from radicle.docket.db.models.projects import (
     Milestone,
     MilestoneStatus,
     Project,
+    ProjectColor,
     ProjectMember,
     ProjectRepo,
     ProjectRole,
@@ -81,7 +84,9 @@ from radicle.docket.db.models.skills import (
     Skill,
     SkillAssignment,
     SkillPack,
+    SkillPackLink,
     SkillStatus,
+    SkillVector,
     SkillVersion,
 )
 from radicle.docket.db.models.sprints import (
@@ -129,12 +134,15 @@ __all__ = [
     "Board",
     "BoardKind",
     "BoardQuickFilter",
+    "BranchStage",
+    "BranchState",
     "Captcha",
     "Classification",
     "Comment",
     "CommentReaction",
     "CustomFieldDefinition",
     "CustomFieldType",
+    "CustomTour",
     "CustomView",
     "CustomViewShare",
     "DailyStatusCount",
@@ -173,6 +181,7 @@ __all__ = [
     "PlanningViewShare",
     "Priority",
     "Project",
+    "ProjectColor",
     "ProjectGroupRole",
     "ProjectMember",
     "ProjectRepo",
@@ -184,6 +193,7 @@ __all__ = [
     "PromptVersion",
     "ProposalStatus",
     "RemainingMode",
+    "RepoBranch",
     "Resolution",
     "RuleKind",
     "SavedFilter",
@@ -195,7 +205,9 @@ __all__ = [
     "Skill",
     "SkillAssignment",
     "SkillPack",
+    "SkillPackLink",
     "SkillStatus",
+    "SkillVector",
     "SkillVersion",
     "Sprint",
     "SprintCommitment",

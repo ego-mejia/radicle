@@ -21,6 +21,7 @@ from radicle.docket.db.models import (
 from radicle.docket.services import (
     agents,
     bundle_format,
+    custom_tours,
     custom_views,
     prompt_evals,
     prompts,
@@ -38,7 +39,7 @@ _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 @dataclass
 class Item:
-    kind: str  # agent, prompt, skill or view
+    kind: str  # agent, prompt, skill, view or tour
     ref: str  # its handle or slug here
     name: str
     action: Action
@@ -345,6 +346,30 @@ async def _view(db: AsyncSession, by: User, bundle: Bundle, *, dry: bool) -> Ite
     return Item("view", str(made.id), d.title, "create")
 
 
+async def _tour(db: AsyncSession, by: User, bundle: Bundle, *, dry: bool) -> Item:
+    """A tour of the person who imports it, that only they see until they share it."""
+    try:
+        data = json.loads(bundle.files["tour/tour.json"])
+    except (KeyError, ValueError):
+        data = None
+    keys = {"title", "description", "steps"}
+    if (
+        not isinstance(data, dict)
+        or not {"title", "steps"} <= data.keys() <= keys
+        or not all(isinstance(data.get(k) or "", str) for k in ("title", "description"))
+    ):
+        raise _invalid("The file carries a tour but no valid tour/tour.json.")
+    d = custom_tours.draft(data["title"], data["steps"], data.get("description") or "")
+    for tour in await custom_tours.list_tours(db, by):
+        same = (tour.title, tour.description) == (d.title, d.description)
+        if tour.owner_id == by.id and same and custom_tours.steps_of(tour) == d.steps:
+            return Item("tour", str(tour.id), d.title, "unchanged")
+    if dry:
+        return Item("tour", str(_one(bundle, "tour")["ref"]), d.title, "create")
+    made = await custom_tours.create(db, by, d, shared=False)
+    return Item("tour", str(made.id), d.title, "create")
+
+
 async def _import(db: AsyncSession, by: User, data: bytes, agent: str | None, *, dry: bool) -> Plan:
     bundle = bundle_format.unpack(data)
     m = bundle.manifest
@@ -364,6 +389,8 @@ async def _import(db: AsyncSession, by: User, data: bytes, agent: str | None, *,
         plan.items.append(await _prompt(db, by, bundle, target, dry=dry))
     elif plan.kind == "view":
         plan.items.append(await _view(db, by, bundle, dry=dry))
+    elif plan.kind == "tour":
+        plan.items.append(await _tour(db, by, bundle, dry=dry))
     else:
         plan.items.append(await _skill(db, by, bundle, _one(bundle, "skill"), dry=dry))
     return plan

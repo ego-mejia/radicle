@@ -27,12 +27,14 @@
   "skills": [
     {
       "slug": "clear-writing",
+      "kind": "write",
       "name": "Clear writing",
       "description": "Rules and examples to write tickets, comments and pages the way the people here want to read them. It learns from what they correct.",
       "when_to_use": "Before writing or rewriting a ticket, a comment, a page or a release note."
     },
     {
       "slug": "learn-writing",
+      "kind": "write",
       "name": "Learn from corrections",
       "description": "Turn what people rewrote into new rules of clear-writing, each one with its test case.",
       "when_to_use": "When someone asks to improve how the agents write."

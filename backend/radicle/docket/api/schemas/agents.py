@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import ConfigDict, Field
@@ -45,6 +46,37 @@ class AgentOut(Output):
             builtin=bool(profile and profile.builtin),
             created_at=user.created_at,
         )
+
+
+class AgentChangeOut(Output):
+    """One change of the agent, from the audit log."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    at: UtcDatetime
+    by: str | None = Field(description="Handle of who did it; null is Radicle itself")
+    what: Literal[
+        "created",
+        "imported",
+        "updated",
+        "turned_on",
+        "turned_off",
+        "skill_added",
+        "skill_removed",
+        "prompt_proposed",
+        "prompt_approved",
+        "prompt_rejected",
+        "task_added",
+        "task_changed",
+        "task_removed",
+    ]
+    skill: str | None = Field(description="Slug of the skill it got or lost")
+    version: int | None = Field(description="Number of the prompt version")
+    task: str | None = Field(description="What the task does")
+    parts: list[str] = Field(
+        description="With updated: display_name, department, role, color, sprout or mcp_tools"
+    )
 
 
 class AgentProfilePatch(Input):

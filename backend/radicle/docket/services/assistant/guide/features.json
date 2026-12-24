@@ -197,6 +197,20 @@
     }
   },
   {
+    "key": "branches",
+    "guide": "github",
+    "en": {
+      "title": "Branches",
+      "what": "Which branches there are, their ticket and how far each one is.",
+      "how": "Open the Branches tab of a project, or ask your Claude."
+    },
+    "es": {
+      "title": "Ramas",
+      "what": "Qué ramas hay, de qué ticket son y en qué etapa va cada una.",
+      "how": "Abre la pestaña Ramas de un proyecto, o pregúntale a tu Claude."
+    }
+  },
+  {
     "key": "people",
     "guide": "accounts",
     "admin": true,

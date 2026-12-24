@@ -1,4 +1,4 @@
-import { AREA_COLORS } from '../../../styles/theme';
+import type { ProjectColorName } from '../../../styles/theme';
 
 export type PlanningTab = 'roadmap' | 'table' | 'milestones' | 'sprints' | 'canvas';
 export const PLANNING_TABS: PlanningTab[] = ['roadmap', 'table', 'milestones', 'sprints', 'canvas'];
@@ -31,10 +31,9 @@ export function toggleKey(
   return ordered.join(',');
 }
 
-const TONES = Object.values(AREA_COLORS);
+export type Tones = Map<string, ProjectColorName>;
 
-/** A color per project, by its place among the projects you can see. RAD-207 lets each
- * project pick its own; until then they take the area colors in turn. */
-export function projectTones(available: string[]): Map<string, string> {
-  return new Map(available.map((key, i) => [key, TONES[i % TONES.length]!]));
+/** The color of each project, by key (RAD-207). */
+export function projectTones(projects: { key: string; color: ProjectColorName }[]): Tones {
+  return new Map(projects.map((p) => [p.key, p.color]));
 }

@@ -39,7 +39,7 @@ async def logged(client: AsyncClient, team: Team, **params: object) -> list[dict
 def github(monkeypatch: pytest.MonkeyPatch) -> None:
     """The skill packages and a project's repos answer from a GitHub of the tests."""
     FakeGitHub().install(monkeypatch)
-    FakeGitHubAPI().install(monkeypatch)
+    FakeGitHubAPI().install(monkeypatch).commit("feat/card", "feat: pay by card")
 
 
 async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> None:
@@ -107,6 +107,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skill-packs/tools/install", headers=i, json={})
     await client.post(f"{API}/skill-packs/tools/update", headers=i, json={"commit": FIRST})
     await client.delete(f"{API}/skill-packs/tools", headers=i)
+    linked = await client.post(f"{API}/skill-packs", headers=i, json={"url": "monica/tools"})
+    await client.delete(f"{API}/skill-packs/{linked.json()['id']}/link", headers=i)
     shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
     await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
@@ -282,6 +284,9 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
         reachable.setattr(get_settings(), "base_url", "https://radicle.example.com")
         await client.post(f"{on_github}/webhook", headers=a)
     await client.post(f"{API}/tickets/PA-1/github/issues", headers=a, json={"repo": "shop"})
+    for action in ("update", "pull"):
+        body = {"branch": "feat/card"}
+        await client.post(f"{API}/projects/PA/branches/{action}", headers=a, json=body)
     await client.delete(on_github, headers=a)
     tags = {"entries": [{"tag": "quick-fix"}]}
     await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)

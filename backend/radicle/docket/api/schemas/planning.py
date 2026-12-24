@@ -2,13 +2,14 @@ from datetime import date
 
 from pydantic import Field
 
-from radicle.docket.db.models import MilestoneStatus, SprintState
+from radicle.docket.db.models import MilestoneStatus, ProjectColor, SprintState
 from radicle.platform.api.schemas import Output
 
 
 class PlanningProject(Output):
     key: str
     name: str
+    color: ProjectColor
 
 
 class PlanningMilestone(Output):

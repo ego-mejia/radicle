@@ -15,6 +15,8 @@ import * as S from './style';
 /** The skill Pluma teaches; the others that come with it are about how to do it. */
 export const WRITING_SKILL = 'clear-writing';
 const SHOWN = 8;
+/** Pixel comes with it too, so with only these two your own agents do not write with it yet. */
+const COME_WITH_IT: readonly string[] = ['pluma', 'pixel'];
 
 /** Where the writing skill is: a version that waits for you, or the one agents load now. */
 function Version({ skill }: { skill: SkillDetail | null }) {
@@ -35,7 +37,7 @@ function Version({ skill }: { skill: SkillDetail | null }) {
           v.tests_passed !== null &&
           ` ${t('agents.writing.passes', { passed: v.tests_passed, total: v.tests_total })}`}
       </p>
-      {skill.agents.every((a) => a === 'pluma') && <p>{t('agents.writing.onlyPluma')}</p>}
+      {skill.agents.every((a) => COME_WITH_IT.includes(a)) && <p>{t('agents.writing.onlyOurs')}</p>}
       {!waits && (
         <Link to="/skills/$slug" params={{ slug: skill.slug }}>
           {t('agents.writing.rules')}

@@ -194,3 +194,28 @@ async def test_only_instance_admins_create_projects_with_areas(
         json={"key": "WEB", "name": "Web", "areas": [{"name": "Frontend"}]},
     )
     assert r.status_code == 403
+
+
+async def test_each_project_has_a_color(client: AsyncClient, team: Team) -> None:
+    i, url = team.instance.headers, f"{API}/projects"
+    [first] = (await client.get(url, headers=i)).json()["items"]
+    assert first["color"] == "lime"
+    # A new one takes the color the fewest have, unless you pick.
+    r = await client.post(url, headers=i, json={"key": "PB", "name": "Blog"})
+    assert r.status_code == 201 and r.json()["color"] == "blue", r.text
+    body = {"key": "PC", "name": "Shop", "color": "orange"}
+    assert (await client.post(url, headers=i, json=body)).json()["color"] == "orange"
+    assert (await client.post(url, headers=i, json=body | {"key": "PD", "color": None})).json()[
+        "color"
+    ] == "violet"
+
+    r = await client.patch(f"{url}/PA", headers=team.admin.headers, json={"color": "teal"})
+    assert r.status_code == 200 and r.json()["color"] == "teal"
+    r = await client.patch(f"{url}/PA", headers=team.admin.headers, json={"name": "Tienda"})
+    assert r.json()["color"] == "teal"
+    r = await client.patch(f"{url}/PA", headers=team.admin.headers, json={"color": "#C6F432"})
+    assert r.status_code == 422 and "lime" in r.text
+    r = await client.patch(f"{url}/PA", headers=team.member.headers, json={"color": "red"})
+    assert r.status_code == 403
+    r = await client.get(f"{API}/planning?projects=PA", headers=team.viewer.headers)
+    assert r.json()["projects"] == [{"key": "PA", "name": "Tienda", "color": "teal"}]

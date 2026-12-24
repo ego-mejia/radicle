@@ -119,6 +119,11 @@ async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatc
             json={"repo": "shop", "number": 1},
         )
         assert r.status_code == 200, r.text
+    branches = [{"branch": "feat/deal", "title": f"{SECRET} PA-2"}]
+    r = await client.put(
+        f"{API}/tickets/PA-2/branches", headers=team.admin.headers, json={"branches": branches}
+    )
+    assert r.status_code == 200, r.text
     r = await restrict(client, team, "PA-2")
     assert r.status_code == 200 and r.json()["security_level"] == "Legal confidencial", r.text
 
@@ -188,6 +193,9 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/calibrated-estimate": ["/projects/PA/calibrated-estimate?hours=2"],
     "/api/v1/estimate-proposals": ["/estimate-proposals"],
     "/api/v1/projects/{key}/fixes": ["/projects/PA/fixes"],
+    # Nobody's report counts a ticket with a security level: test_report_numbers.py.
+    "/api/v1/projects/{key}/report-numbers": ["/projects/PA/report-numbers"],
+    "/api/v1/tickets/{key}/report-numbers": ["/tickets/PA-1/report-numbers"],
     "/api/v1/tickets/{key}/children": ["/tickets/PA-1/children"],
     "/api/v1/tickets/{key}/comments": ["/tickets/PA-1/comments"],
     "/api/v1/tickets/{key}/history": ["/tickets/PA-1/history", "/tickets/PA-3/history"],
@@ -244,6 +252,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/github": ["/projects/PA/github"],
     "/api/v1/projects/{key}/github/items": ["/projects/PA/github/items"],
     "/api/v1/tickets/{key}/github": ["/tickets/PA-1/github"],
+    "/api/v1/projects/{key}/branches": ["/projects/PA/branches"],
     "/api/v1/projects/{key}/tag-catalog": ["/projects/PA/tag-catalog"],
     "/api/v1/projects/{key}/milestones/{name}": ["/projects/PA/milestones/V1"],
     "/api/v1/projects/{key}/milestones/{name}/recap": ["/projects/PA/milestones/V1/recap"],
@@ -281,6 +290,11 @@ EXEMPT = {
     "/api/v1/me/preferences",
     # The Help page: what Radicle does, the same for everyone.
     "/api/v1/assistant/features",
+    # Walkthroughs of the screen: steps and texts, without data. See test_custom_tours.py.
+    "/api/v1/assistant/tour-targets",
+    "/api/v1/assistant/tours",
+    "/api/v1/assistant/tours/{tour_id}",
+    "/api/v1/assistant/tours/{tour_id}/bundle",
     # Only your own notifications; each app's resolver already left out what you can't see.
     "/api/v1/me/notifications",
     "/api/v1/me/notifications/stream",
@@ -298,6 +312,7 @@ EXEMPT = {
     "/api/v1/agents",
     "/api/v1/agents/{handle}",
     "/api/v1/agents/{handle}/tasks",
+    "/api/v1/agents/{handle}/history",
     "/api/v1/agents/{handle}/prompt-versions",
     "/api/v1/agents/{handle}/eval-cases",
     "/api/v1/agents/{handle}/folder",
@@ -322,9 +337,11 @@ EXEMPT = {
     # What people corrected, of the tickets each one may see. See test_corrections.py.
     "/api/v1/skills/{slug}/versions/{number}/corrections",
     # Packages of skills from public repositories, never ticket content.
+    "/api/v1/skill-search",
     "/api/v1/skill-packs",
     "/api/v1/skill-packs/{pack_id}",
     "/api/v1/skill-packs/{pack_id}/changes",
+    "/api/v1/skill-packs/{pack_id}/picture",
     "/api/v1/groups",
     "/api/v1/groups/{name}",
     "/api/v1/jobs/{job_id}",
@@ -406,6 +423,12 @@ EXEMPT = {
     "/api/v1/folio/visuals/{ref}",
     # Pages of type rule; the titles of their tickets are checked in test_folio_rules.py.
     "/api/v1/folio/rules",
+    # Pages of type report and closed tickets, a restricted one too: test_report_list.py.
+    "/api/v1/folio/reports",
+    # The page of a milestone's plan and its open tickets, a restricted one too:
+    # test_milestone_plans.py.
+    "/api/v1/folio/plans/{project}/{milestone}",
+    "/api/v1/folio/plans/{project}/{milestone}/prompt",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
@@ -621,8 +644,12 @@ async def test_setting_the_level_needs_its_permission(client: AsyncClient, board
 
 
 READ_TOOLS = {
+    "list_tours": {},
+    "list_tour_targets": {},
     "search_visuals": {"q": "secreto"},
     "get_visual": {"id": "no.existe"},
+    # With a validated plan and its tickets: test_milestone_plans.py.
+    "get_milestone_plan": {"project": "PA", "milestone": "V1"},
     "get_page": {"id": "00000000-0000-0000-0000-000000000000"},
     "search_tickets": {"query": "project = PA"},
     "my_tickets": {},
@@ -653,17 +680,21 @@ READ_TOOLS = {
     "get_calibrated_estimate": {"key": "PA-1"},
     "next_ticket": {"project": "PA"},
     "list_fixes": {"project": "PA"},
+    "get_report_numbers": {"project": "PA"},
     "list_inbox": {"project": "PA"},
     "list_approvals": {},
     "get_prompt": {"agent": "agent-backend"},
     "list_agent_tasks": {"agent": "agent-backend"},
+    "get_agent_history": {"agent": "agent-backend"},
     "export_agent": {"agent": "agent-backend"},
     "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "search_skills": {"query": "nope"},
     "list_corrections": {"used": True},
     "list_skill_packs": {},
     "list_github_items": {"project": "PA"},
+    "list_branches": {"project": "PA"},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},

@@ -24,6 +24,11 @@ TOOLS = {
     "link_github_item",
     "unlink_github_item",
     "open_github_issue",
+    "list_branches",
+    "report_branches",
+    "link_branch",
+    "update_branch",
+    "open_pull_request",
     "get_tag_catalog",
     "set_tag_catalog",
     "create_ticket",
@@ -75,6 +80,7 @@ TOOLS = {
     "save_planning_view",
     "share_planning_view",
     "get_report",
+    "get_report_numbers",
     "get_calibrated_estimate",
     "propose_estimate",
     "decide_estimate",
@@ -91,10 +97,12 @@ TOOLS = {
     "run_prompt_eval",
     "update_agent_profile",
     "list_agent_tasks",
+    "get_agent_history",
     "export_agent",
     "export_bundle",
     "import_bundle",
     "list_skills",
+    "search_skills",
     "get_skill",
     "create_skill",
     "update_skill_file",
@@ -104,6 +112,7 @@ TOOLS = {
     "approve_skill_version",
     "assign_skill",
     "list_skill_packs",
+    "add_skill_pack",
     "install_skill_pack",
     "update_skill_pack",
     "uninstall_skill_pack",
@@ -132,6 +141,11 @@ TOOLS = {
     "show_view",
     "list_views",
     "share_view",
+    "list_tour_targets",
+    "create_tour",
+    "list_tours",
+    "update_tour",
+    "delete_tour",
     "list_notes",
     "get_notebook_summary",
     "add_notes",
@@ -164,6 +178,7 @@ async def test_whoami_projects_and_project(seeded: Team, mcp_for: McpFor) -> Non
     async with mcp_for(seeded.agent) as mcp:
         assert payload(await mcp.call_tool("list_projects"))[0]["key"] == "PA"
         project = payload(await mcp.call_tool("get_project", {"project": "PA"}))
+        assert project["color"] == "lime"
         assert project["areas"] == ["Legal", "Marketing", "Backend", "Frontend"]
         assert project["milestones"][0]["name"] == "V1"
         close = next(t for t in project["workflows"]["task"]["transitions"] if t["name"] == "Close")

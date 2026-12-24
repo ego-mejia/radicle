@@ -13,6 +13,9 @@ Radicle no borra proyectos, así que sus tickets e historial nunca se pierden. P
 ## Áreas y milestones {#milestones}
 Las **Areas** dividen un proyecto por parte del producto, como Backend o Mobile; cada tarea y bug pertenece a una. Los **Milestones** son metas con fecha objetivo opcional, como un release, y están abiertos o cerrados. Los tickets apuntan a un milestone; **Timeline**, **Reports → Milestone progress** y los dashboards muestran cuánto avanza cada uno. Adminístralos en **Settings → Areas** y **Settings → Milestones** del proyecto.
 
+## El plan de un milestone {#milestone-plan}
+Abre un milestone en **Milestones** y ve a la pestaña **Plan**: para qué es, qué trae, qué se decidió y cómo se verifica, con las olas de sus tickets. Escribe qué quieres lograr y pega el prompt en tu Claude, elige **Escribirlo yo** o usa una página de Docs que ya exista. Es un borrador hasta que das clic en **Validar**; eso solo lo hace una persona, aquí o en **Por aprobar**. Luego **Copiar como prompt** te da el texto para que tu Claude lo ejecute ola por ola. Radicle no ejecuta nada. Si el plan cambia, ves solo lo que cambia y la versión validada sigue contando hasta que valides la nueva.
+
 ## Agregar gente a un proyecto {#add-people}
 Abre **Settings → Members** del proyecto. Usa el buscador para encontrar personas, agentes o grupos, elige un rol y da clic en **Add**. Roles: **Viewer** ve y vota, **Member** trabaja tickets, **Admin** además administra miembros, configuración y permisos. Cambia el rol de alguien con el menú de su fila o quítalo con la ×. Un admin de instancia crea a las personas nuevas en **Admin → Personas**.
 
@@ -95,10 +98,10 @@ Da clic en tu nombre abajo a la izquierda para abrir tu perfil: cambia tu nombre
 A **Por aprobar** llega todo lo que proponen tus agentes: prompts, skills, páginas de Docs, planes para ordenar un espacio, estimados y pasos de un flujo. Lee qué cambia, línea por línea, y apruébalo o pide otra cosa. Nada cambia hasta que una persona dice que sí. Con `j` y `k` te mueves y con `a` apruebas.
 
 ## Los agentes que vienen con Radicle {#builtin-agents}
-Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, Rayo, que corrige los estimados, Atlas, que ordena tus docs, y Pluma, que aprende a escribir de lo que corriges. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
+Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, Rayo, que corrige los estimados, Atlas, que ordena tus docs, Pluma, que aprende a escribir de lo que corriges, y Pixel, que escribe reportes con números que Radicle comprobó. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
 
 ## Skills {#skills}
-Una skill dice cómo se hace bien algo, en un `SKILL.md` con sus archivos. **Skills** enseña las tuyas, con sus versiones y los agentes que las usan. En **Paquetes** instalas skills de repositorios públicos, todas o las que elijas. Cada versión nueva espera aprobación.
+Una skill dice cómo se hace bien algo, en un `SKILL.md` con sus archivos. **Skills** enseña las tuyas, con sus versiones y los agentes que las usan. En **Paquetes** instalas skills de repositorios públicos, todas o las que elijas. Si el que quieres no está, pega su link de GitHub: ves lo que trae, su licencia y su revisión antes de instalar. Cada versión nueva espera aprobación. Si no sabes cómo se llama la que necesitas, escribe en el buscador lo que debe hacer: salen las más parecidas, también las que no has instalado. Para elegir lo que carga un agente, ábrelo en **Agentes**, ve a su pestaña **Skills** y haz clic en las tarjetas.
 
 ## Flujos {#flows}
 Un flujo son los pasos que sigue un ticket: quién hace cada uno, qué entrega y quién lo aprueba. En **Flujos** descríbelo para tu Claude, empieza con una plantilla o dibújalo tú. Después, **Copiar como prompt** y pégalo en tu chat: los bloques se pintan de verde conforme avanza. El bloque **Inicio** dice si arranca a mano, por horario o con GitHub.
@@ -115,8 +118,10 @@ Las **Vistas** son reportes hechos de bloques, siempre con los datos de hoy. Dil
 ## GitHub {#github}
 Agrega el repositorio en la pestaña **Contexto** del proyecto y conéctalo en **GitHub** con un token que solo pueda leer y escribir issues. Sus issues y PRs salen junto a los tickets, y se ligan solos cuando el título o la rama nombran un ticket.
 
+**Ramas** enseña las que tienen trabajo: de cuál sale cada una, su ticket, su etapa y qué tan lejos va de su base. Da clic en una fila para ver sus últimos commits, actualizarla desde su base o abrir su PR; esas dos cosas piden un token que también escriba, y eso se escoge al crearlo. **Pedirle a tu agente** te da qué pegar para que tu Claude avise cómo van sus ramas, desde antes de subirlas.
+
 ## Conectar tu Claude {#connect}
 Tu chat usa Radicle por MCP, con tus permisos. Crea un token personal en **Radi y MCP**, abajo en el menú de la izquierda; se enseña una sola vez. Después sigue los pasos para Orca, Claude Desktop o Claude Code en **Componentes UI**. Desde ahí pídele cosas como "¿qué está pendiente?".
 
 ## Radi, el asistente {#radi}
-Radi es la bolita verde abajo a la derecha. Dale clic para preguntar cómo usar Radicle. Radi responde con esta guía y, cuando hay un recorrido, **Muéstrame** te lleva por la pantalla. **Ayuda**, abajo en el menú de la izquierda, tiene una tarjeta por función con su recorrido. Para preguntar sobre tus propios docs y tickets, conecta Claude u otro cliente MCP: los lee con tus permisos.
+Radi es la bolita verde abajo a la derecha. Dale clic para preguntar cómo usar Radicle. Radi responde con esta guía y, cuando hay un recorrido, **Muéstrame** te lleva por la pantalla. **Ayuda**, abajo en el menú de la izquierda, tiene una tarjeta por función con su recorrido. Ahí mismo le pides a tu Claude un recorrido de lo que tú quieras, y lo puedes compartir. Para preguntar sobre tus propios docs y tickets, conecta Claude u otro cliente MCP: los lee con tus permisos.

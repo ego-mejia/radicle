@@ -2,7 +2,7 @@ import { createLink } from '@tanstack/react-router';
 import { Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CategoryIcon } from '../../../../components/icons/CategoryIcon';
-import { Badge, TicketKey } from '../../../../components/ui/Badge';
+import { Badge, ProjectKey } from '../../../../components/ui/Badge';
 import { IconButton } from '../../../../components/ui/Button';
 import type { Project } from '../../../../services/api/types';
 import * as S from './style';
@@ -18,7 +18,7 @@ export function ProjectCard({ project, onEdit }: Props) {
     <S.Wrap>
       <Card to="/p/$key/board" params={{ key: project.key }} search={{}}>
         <S.Top>
-          <TicketKey>{project.key}</TicketKey>
+          <ProjectKey color={project.color}>{project.key}</ProjectKey>
           <S.Role $room={Boolean(onEdit)}>
             <Badge tone={project.role === 'viewer' ? 'neutral' : 'accent'}>
               {t(`projects.roles.${project.role}`)}

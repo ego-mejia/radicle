@@ -12,6 +12,7 @@ from radicle.docket.db.models import (
     Area,
     Group,
     Project,
+    ProjectColor,
     ProjectGroupRole,
     ProjectMember,
     ProjectRole,
@@ -74,6 +75,13 @@ class ProjectSummary:
     role: ProjectRole
 
 
+async def free_color(db: AsyncSession) -> ProjectColor:
+    """The color the fewest projects have, the first of the palette among equals."""
+    rows = await db.execute(select(Project.color, func.count()).group_by(Project.color))
+    used = {color: n for color, n in rows}
+    return min(ProjectColor, key=lambda c: used.get(c, 0))
+
+
 async def create_project(
     db: AsyncSession,
     creator: User,
@@ -84,9 +92,10 @@ async def create_project(
     template_id: uuid.UUID | None = None,
     template_mode: TemplateMode = TemplateMode.linked,
     areas: Sequence[NewArea] = (),
+    color: ProjectColor | None = None,
 ) -> Project:
     """Create a project with the configuration of a template (Radicle default if none),
-    plus the areas you list, all at once."""
+    plus the areas you list, all at once. Without a color it takes the least used one."""
     from radicle.docket.services import templates
 
     if not creator.is_instance_admin:
@@ -103,6 +112,7 @@ async def create_project(
         name=normalize_name(name),
         description_md=check_description(description_md),
         created_by=creator.id,
+        color=color or await free_color(db),
     )
     db.add(project)
     await db.flush()
@@ -174,13 +184,19 @@ async def list_projects(
 
 
 async def update_project(
-    access: ProjectAccess, *, name: str | None = None, description_md: str | None = None
+    access: ProjectAccess,
+    *,
+    name: str | None = None,
+    description_md: str | None = None,
+    color: ProjectColor | None = None,
 ) -> Project:
     project = access.project
     if name is not None:
         project.name = normalize_name(name)
     if description_md is not None:
         project.description_md = check_description(description_md)
+    if color is not None:
+        project.color = color
     project.updated_at = utcnow()
     return project
 

@@ -40,7 +40,7 @@ export function Assistant() {
           setLines={setLines}
           onClose={() => setOpen(false)}
           onMood={setMood}
-          onTour={(steps) => playTour(steps)}
+          onTour={(steps) => playTour(steps, { chat: true })}
         />
       )}
       {tour && (
@@ -50,9 +50,9 @@ export function Assistant() {
           onIndex={(index) => setTour({ ...tour, index })}
           onDone={(finished) => {
             setTour(null);
-            setOpen(!tour.feature);
-            if (!tour.feature) setMood('answered');
-            else if (finished) seen.mutate(tour.feature);
+            setOpen(Boolean(tour.chat));
+            if (tour.chat) setMood('answered');
+            if (tour.feature && finished) seen.mutate(tour.feature);
           }}
         />
       )}

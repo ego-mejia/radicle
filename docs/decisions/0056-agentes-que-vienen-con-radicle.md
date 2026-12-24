@@ -29,7 +29,7 @@ Faltaba decidir cómo llegan esos agentes a cada instancia, cómo se prenden y q
 - **D5. Solo leen, comentan y proponen.** Sus `mcp_tools` son una lista, nunca todas (`NULL`), y solo pueden tener:
   - cualquier tool que solo lee (ADR 0031);
   - `add_comment`;
-  - las tools cuyo resultado espera a una persona: `propose_prompt_version`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `run_prompt_eval`, `create_page`, `update_draft`, `submit_for_publication`, `propose_estimate` (ADR 0069), `save_rule` (ADR 0070) y `propose_cleanup` (ADR 0077).
+  - las tools cuyo resultado espera a una persona: `propose_prompt_version`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `run_prompt_eval`, `create_page`, `update_draft`, `submit_for_publication`, `propose_estimate` (ADR 0069), `save_rule` (ADR 0070), `propose_cleanup` (ADR 0077) y `save_report` (ADR 0079).
 
   Un admin les puede quitar tools pero no darles otras: `PATCH /users/{handle}` responde 422 `builtin_agent_tools` y dice cuáles sobran. Para un agente que cambie tickets, se crea uno propio.
 - **D6. Lo que proponen entra a Por aprobar.** Nunca cambian solos lo que ya está en uso:

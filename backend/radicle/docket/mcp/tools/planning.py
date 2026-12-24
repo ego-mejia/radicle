@@ -6,6 +6,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from mcp.server.mcpserver import Context, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
 from radicle.docket.mcp.tools.common import APIErrorMessage, compact
@@ -350,6 +351,28 @@ def register(server: MCPServer) -> None:
             "milestones": [{k: m[k] for k in _PLAN_MILESTONE} for m in data["milestones"]],
             "sprints": [{k: s[k] for k in _PLAN_SPRINT} for s in data["sprints"]],
         }
+
+    @server.tool()
+    async def get_report_numbers(
+        ctx: Context,
+        project: Annotated[str | None, Field(description="Project key")] = None,
+        ticket: Annotated[str | None, Field(description="Or a ticket key")] = None,
+        start: Annotated[date | None, Field(description="First day; 7 days if left out")] = None,
+        end: Annotated[date | None, Field(description="Last day; today if left out")] = None,
+    ) -> dict[str, Any]:
+        """The numbers a report can say about a project in some days, or about a ticket, each
+        with the `id` that save_report takes as its source and the RQL of its tickets. Use
+        them as they come. For another count write the RQL yourself: search_tickets gives the
+        total. Tickets with a security level never count."""
+        if (project is None) == (ticket is None):
+            raise ToolError("Send project or ticket, one of them.")
+        days = {"from": start, "to": end}
+        params = {k: v.isoformat() for k, v in days.items() if v}
+        where = f"/projects/{project}" if project else f"/tickets/{ticket}"
+        async with api(ctx) as client:
+            found = await client.call("GET", f"{where}/report-numbers", params=params)
+        numbers = [{k: v for k, v in n.items() if v is not None} for n in found["items"]]
+        return {k: found[k] for k in ("start", "end") if found[k]} | {"numbers": numbers}
 
     @server.tool()
     async def get_report(

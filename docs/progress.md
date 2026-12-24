@@ -1285,6 +1285,135 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Ramas y PRs con su etapa (RAD-171)
+
+**Qué se hizo**
+
+- Pestaña **Ramas** en cada proyecto: de la rama principal salen las que juntan trabajo, como la de una ola, y de ellas una fila por ticket con sus entregables. Arriba, las cifras; al abrir una fila, sus commits, su base, sus pruebas y qué se puede hacer. Filtro **Todas** o **Mías**.
+- La lectura de GitHub trae ahora la base de cada rama, cuánto va adelante y atrás, sus líneas, si choca, su revisión y sus pruebas (`docket/services/branch_sync.py`, migración 0107). La etapa se deduce en `branch_stage.py` y el árbol se arma en `branch_tree.py`.
+- Un agente avisa sus ramas desde antes de subirlas, con o sin GitHub. **Pedirle a tu agente** da el texto para pegar.
+- Dos acciones en GitHub, con confirmación: actualizar desde la base y abrir el PR. Piden un token que escriba, que se escoge en los pasos para conectarlo.
+- Bloque `branches`, el 17 del kit: el mismo dibujo en la app, en el chat, en una vista guardada y en Componentes UI.
+- REST: `GET`, `PATCH` y `DELETE /projects/{key}/branches`, `POST …/update`, `POST …/pull`, `PUT /tickets/{key}/branches`. MCP: `list_branches`, `report_branches`, `link_branch`, `update_branch` y `open_pull_request` (146 tools de Docket, 203 en total).
+- ADR 0084.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_branches.py tests/integration/test_branch_actions.py tests/mcp/test_branch_tools.py` y `pnpm vitest run src/features/branches src/components/blocks/Branches src/features/github`.
+- En la app: conecta un repo en **GitHub** y abre **Ramas**. En un Claude conectado pregunta "¿Qué ramas hay en PA?".
+
+## El plan de un milestone (RAD-212)
+
+**Qué se hizo**
+
+- Pestaña **Plan** en cada milestone: una página de Docs ligada, con el bloque vivo de olas. Se empieza pidiéndosela a tu Claude, escribiéndola o con una página que ya existe. Un milestone sin tickets abre en su plan.
+- Estados: borrador y validado, con quién y cuándo. Validar lo hace una persona en la app; el historial es el de versiones de la página (`folio/services/milestone_plans.py`, migración 0106).
+- Con cambios sin validar enseña solo lo que cambia y la nota de quien lo escribió. La comparación de versiones va ahora punto por punto en las listas, en toda la app.
+- **Copiar como prompt** lleva las reglas y los tickets que faltan por ola (`folio/services/plan_prompt.py`). La ventana es la misma de los flujos (`components/blocks/PromptDialog`).
+- REST: `GET` y `PUT /folio/plans/{project}/{milestone}`, `PUT` y `DELETE …/page`, `POST …/validate`, `GET …/prompt`. MCP: `get_milestone_plan` y `save_milestone_plan` (57 tools de Docs, 198 en total; nueve de Docs también en `/mcp`).
+- ADR 0083.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_milestone_plans.py tests/mcp/test_milestone_plan_tools.py tests/unit/test_plan_doc.py tests/unit/test_folio_diff.py` y `pnpm vitest run src/features/milestones`.
+- En la app: abre un milestone, pestaña **Plan**, escribe qué quieres lograr y pega el prompt en un Claude conectado. Valida lo que mande y copia el plan como prompt.
+
+## Recorridos que hace tu Claude (RAD-211)
+
+**Qué se hizo**
+
+- **Ayuda** tiene una caja para pedirle un recorrido a tu Claude y, si ya hay, la sección **Recorridos hechos aquí** con una tarjeta por cada uno. Radi los corre con el cursor, como los suyos.
+- Los pasos se revisan contra las partes de la pantalla que existen (`services/assistant/tours.py`): un paso que no se puede correr dice por qué y qué hay parecido. Nunca dan clic en lo que guarda (`docket/services/custom_tours.py`, migración 0105).
+- Se comparte con todos, con un enlace que lo empieza al abrirlo, o como archivo `.radicle`.
+- Radi cierra la ventana que dejó abierta un paso anterior, salvo que la persona haya escrito en ella.
+- La caja para pedirle algo a tu Claude es ahora una sola, en Ayuda, Vistas y Flujos (`components/blocks/AskBox`).
+- REST: `GET /assistant/tour-targets`, `GET` y `POST /assistant/tours`, `GET`, `PATCH` y `DELETE /assistant/tours/{id}`, `GET …/bundle`. MCP: `list_tour_targets`, `create_tour`, `list_tours`, `update_tour` y `delete_tour` (141 tools de Docket, 196 en total).
+- ADR 0082.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_custom_tours.py tests/mcp/test_custom_tour_tools.py tests/unit/test_assistant_tours.py` y `pnpm vitest run src/features/help src/features/assistant`.
+- En la app: en **Ayuda** escribe "cómo crear un proyecto y su primer ticket", pega el prompt en un Claude conectado y abre el enlace que te da.
+
+## Paquetes con un link de GitHub (RAD-210)
+
+**Qué se hizo**
+
+- **Pega un link de GitHub** en **Skills › Paquetes**: un repositorio público, una rama o una carpeta. Se lee en el worker, con su avance a la vista, y queda en la lista sin instalar nada (`docket/services/linked_packs.py` y `pack_link.py`, migración 0104).
+- Su página enseña la licencia, la imagen, el commit fijo y qué hace cada skill. Lo que no cabe en una skill se queda fuera y se dice cuál.
+- Revisión con SkillSpector si está en la computadora (`skill_review.py`), sin modelos de lenguaje. Si no está, la página trae el comando para instalarlo.
+- Sin licencia, sin revisión completa o con avisos, instalar pide un sí, en la app, en la API (`accept`) y por MCP.
+- REST: `POST /skill-packs`, `DELETE /skill-packs/{id}/link`, `GET /skill-packs/{id}/picture`. MCP: `add_skill_pack` (136 tools de Docket, 191 en total).
+- ADR 0081.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_pack_link.py tests/unit/test_skill_review.py tests/integration/test_linked_packs.py` y `pnpm vitest run src/features/skills`.
+- En la app: pega `https://github.com/ego-mejia/skills` en **Skills › Paquetes**. Salen 6 skills con licencia MIT. Sin SkillSpector dicen que nadie las revisó y, al instalar, pregunta. Con `uv tool install --python 3.13 skillspector`, **Volver a leer** las revisa.
+
+## Buscar skills por lo que hacen (RAD-209)
+
+**Qué se hizo**
+
+- **Parecidas a lo que buscas** en **Skills**, en **Paquetes** y en la pestaña **Skills** de un agente: las que hacen algo como lo que escribes, instaladas o no, con las palabras que coinciden marcadas y su aviso de riesgo. Desde ahí se instala esa sola skill y se le da al agente.
+- El catálogo de paquetes ya dice qué hace cada una de sus 212 skills (`docket/core/skill_about.json`), también al elegir qué instalar.
+- Búsqueda por significado con el modelo local y por palabras siempre (`docket/services/skill_search.py`), con un índice que se arregla solo (`skill_index.py`, migración 0103).
+- REST: `GET /skill-search`. MCP: `search_skills`, que dice por qué salió cada una y cómo cargarla (135 tools de Docket, 190 en total).
+- **Docs › Admin** se puede abrir en su pestaña de modelos con `?tab=models`.
+- ADR 0080, con las 40 preguntas con las que se midió.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_skill_search.py tests/integration/test_skill_search.py` y `pnpm vitest run src/features/skills`.
+- En la app: activa un modelo en **Docs › Admin › Modelos para buscar**, abre **Agentes › Rayo › Skills** y escribe "escribir las pruebas antes que el código". Sale `test-driven-development` sin estar instalada, y **Instalar y dársela a Rayo** hace las dos cosas.
+
+## Elegir las skills de un agente (RAD-208)
+
+**Qué se hizo**
+
+- Pestaña **Skills** en la página de cada agente: una tarjeta por skill con su tipo, su versión en uso y su paquete, buscador, filtro por tipo y **Las que carga**. Toda la tarjeta es el botón; el nombre lleva a la skill. Quien no es admin las ve sin poder cambiarlas.
+- Pestaña **Historial**: qué cambió en el agente, cuándo y quién. Sale del registro de auditoría (`docket/services/agent_history.py`), así que llega hasta donde ese registro guarda (730 días). Un correo o una IP no salen de ahí.
+- Dar dos veces la misma skill ya no deja dos entradas en el registro.
+- Las skills que vienen con Radicle traen su tipo en `agent.json` (`kind`), y las que ya estaban lo reciben al actualizar.
+- REST: `GET /agents/{handle}/history`. MCP: `get_agent_history` (134 tools de Docket, 189 en total).
+- En el teléfono, la fila de pestañas se recorre sola hasta la que está abierta.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_agent_history.py tests/unit/test_builtin_agents_catalog.py` y `pnpm vitest run src/features/agents`.
+- En la app: instala `calibrated-estimate` en **Skills › Paquetes**, abre **Agentes › Rayo › Skills** y haz clic en su tarjeta. Sale en **Historial**, en la página de la skill y en la carpeta de Rayo.
+
+## Pixel escribe reportes directos (RAD-192)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0079.
+
+- **Agentes › Pixel** enseña, por proyecto, los números que un reporte puede usar, los reportes que hay, los tickets cerrados sin documentar y el mismo reporte con y sin criterio.
+- **Escribir un reporte** y **Documentar** dicen cuánto cuesta y copian el prompt para tu Claude. También están en los Reportes del proyecto y en un ticket cerrado.
+- **Radicle comprueba cada número** antes de guardar la página, escribe la tabla de dónde sale y la manda a Por aprobar. Uno equivocado o sin fuente no pasa.
+- **Tres arreglos de paso:** ordenar por la fecha de cierre, que `get_skill` dé la versión aprobada y que una página nueva se lea primero en Por aprobar.
+- **Probado** con Haiku y Sonnet en la app de prueba: el reporte de dos proyectos (uno es una copia de RAD) y dos tickets cerrados, en 11 a 32 segundos cada uno. Radicle rechazó un número que el ticket decía con letras; ahora lo lee.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "report_numbers or folio_reports or report_doc or direct_reports"` y `cd frontend && pnpm vitest run src/features/agents src/features/reports src/features/tickets`.
+- En la app: abrir un ticket cerrado, **Documentar**, pegar el prompt en tu Claude y abrir Por aprobar.
+
+## Cada proyecto con su color (RAD-207)
+
+Del 24 de diciembre de 2026.
+
+- **Settings › General** de cada proyecto, y el lápiz de su tarjeta, tienen nueve colores. Se guardan por nombre, y cada tema tiene su tono: todos pasan 4.5 a 1 sobre sus fondos, y hay una prueba que lo revisa.
+- **Se ve** en la clave del proyecto (menú, tarjetas y título de sus páginas) y en los puntos y barras de Planeación. El link público también.
+- **La migración 0101** reparte la paleta entre los proyectos que ya existen, del más viejo al más nuevo. Uno nuevo toma el color que menos se usa.
+- **El color nunca va solo**: siempre está junto a la clave o el nombre, porque nueve tonos no se distinguen todos sin buena visión del color.
+- **Falta** verlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest tests/integration/test_projects.py tests/integration/test_migrations.py` y `cd frontend && pnpm vitest run src/styles src/features/planning src/features/projects src/features/settings`.
+- En la app: cambiar el color de un proyecto en Settings › General y ver su clave en el menú y su barra en Planeación.
+
 ## Pluma aprende de lo que corriges (RAD-196)
 
 Del 24 de diciembre de 2026, con la maqueta S y la ADR 0078.

@@ -34,8 +34,9 @@ export function LineReport({ report, x, series, markers, height = 340 }: Props) 
         <YAxis stroke={theme.color.textMuted} fontSize={11} unit="h" />
         <Tooltip
           contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+          itemStyle={{ color: theme.color.text }}
         />
-        <Legend />
+        <Legend formatter={(name) => <span style={{ color: theme.color.text }}>{name}</span>} />
         {marked.map((day) => (
           <ReferenceLine key={day} x={day} stroke={theme.color.warning} strokeDasharray="2 4" />
         ))}

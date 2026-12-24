@@ -1,6 +1,7 @@
 """GitHub's API for one repository, monica/shop: what a connected repo asks (ADR 0067)."""
 
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
@@ -28,6 +29,10 @@ class FakeGitHubAPI:
         self.down = False
         self.asked: list[str] = []
         self.clock = 0
+        self.commits: dict[str, dict[str, Any]] = {}
+        self.reviews: dict[int, list[tuple[str, str]]] = {}
+        self.checks: dict[str, list[str | None]] = {}  # of a commit, how its runs ended
+        self.read_only = False
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> "FakeGitHubAPI":
         monkeypatch.setattr(github_api, "transport", httpx.MockTransport(self))
@@ -54,11 +59,98 @@ class FakeGitHubAPI:
         }
         return number
 
-    def pull(self, title: str, branch: str, **more: Any) -> int:
+    def pull(self, title: str, branch: str, base: str = "main", **more: Any) -> int:
         number = self.issue(title, pull_request={"merged_at": None}, draft=False, **more)
-        refs = {"head": {"ref": branch}, "base": {"ref": "main"}}
+        refs = {"head": {"ref": branch}, "base": {"ref": base}}
         self.pulls[number] = {"number": number, **refs}
         return number
+
+    # --- commits -----------------------------------------------------------------------------
+
+    def commit(
+        self, branch: str, message: str, *merged: str, base: str = "main", lines: int = 10
+    ) -> str:
+        """A push to a branch, which starts at `base`; `merged` are the branches it brings."""
+        sha = f"{len(self.commits) + 1:040x}"
+        parents = [self.branches.get(branch) or self.branches[base]]
+        self.commits[sha] = {
+            "sha": sha,
+            "commit": {
+                "message": message,
+                "author": {"name": "Mónica"},
+                "committer": {"date": datetime.now(UTC).isoformat()},
+            },
+            "author": {"login": "monica"},
+            "parents": [{"sha": p} for p in [*parents, *(self.branches[m] for m in merged)]],
+            "lines": lines,
+        }
+        self.branches[branch] = sha
+        return sha
+
+    def _reach(self, sha: str) -> dict[str, Any]:
+        """Every commit under one, oldest first."""
+        if sha not in self.commits:
+            return {}
+        found: dict[str, Any] = {}
+        for parent in self.commits[sha]["parents"]:
+            found |= self._reach(parent["sha"])
+        return found | {sha: self.commits[sha]}
+
+    def _compare(self, base: str, head: str) -> httpx.Response:
+        if base not in self.branches or head not in self.branches:
+            return httpx.Response(404, json={"message": "Not Found"})
+        old, new = (self._reach(self.branches[b]) for b in (base, head))
+        commits = [c for sha, c in sorted(new.items()) if sha not in old]
+        found = {
+            "ahead_by": len(commits),
+            "behind_by": len([sha for sha in old if sha not in new]),
+            "commits": commits,
+            "files": [{"additions": c["lines"], "deletions": 1} for c in commits],
+        }
+        return httpx.Response(200, json=found)
+
+    def _posts(self, path: str, sent: dict[str, Any]) -> httpx.Response:
+        if path == "/issues":
+            number = self.issue(sent["title"], body=sent["body"])
+            return httpx.Response(201, json=self.issues[number])
+        if self.read_only:
+            return httpx.Response(403, json={"message": "Resource not accessible"})
+        if path == "/merges":
+            self.commit(sent["base"], f"Merge {sent['head']} into {sent['base']}", sent["head"])
+            return httpx.Response(201, json={})
+        if any(self.pulls[n]["head"]["ref"] == sent["head"] for n in self.pulls):
+            errors = [{"message": f"A pull request already exists for monica:{sent['head']}."}]
+            return httpx.Response(422, json={"message": "Validation Failed", "errors": errors})
+        number = self.pull(sent["title"], sent["head"], base=sent["base"], body=sent["body"])
+        self.issues[number]["draft"] = sent["draft"]
+        raw = {k: v for k, v in self.issues[number].items() if k != "pull_request"}
+        return httpx.Response(201, json=raw | self.pulls[number])
+
+    def _pull(self, number: int) -> dict[str, Any]:
+        pull = self.pulls[number]
+        sha = self.branches.get(pull["head"]["ref"], "")
+        size = {"additions": 40, "deletions": 4, "mergeable_state": pull.get("mergeable", "clean")}
+        return pull | size | {"head": pull["head"] | {"sha": sha}}
+
+    def _about(self, rest: str, q: httpx.QueryParams) -> httpx.Response | None:
+        """What is asked of a branch, a commit or one pull request."""
+        found: Any
+        if rest.startswith("/compare/"):
+            base, _, head = rest.removeprefix("/compare/").partition("...")
+            return self._compare(base, head)
+        if rest.endswith("/reviews"):
+            number = int(rest.split("/")[2])
+            found = [{"user": {"login": w}, "state": s} for w, s in self.reviews.get(number, [])]
+        elif rest.startswith("/pulls/"):
+            found = self._pull(int(rest.removeprefix("/pulls/")))
+        elif rest.startswith("/commits/"):
+            found = {"statuses": []}
+        elif rest == "/actions/runs":
+            runs = self.checks.get(q["head_sha"], [])
+            found = {"workflow_runs": [{"conclusion": c} for c in runs]}
+        else:
+            return None
+        return httpx.Response(200, json=found)
 
     def change(self, number: int, **fields: Any) -> None:
         self.issues[number].update(fields, updated_at=self.tick())
@@ -87,17 +179,17 @@ class FakeGitHubAPI:
             return httpx.Response(401, json={"message": "Bad credentials"})
         if self.fails is not None:
             return self.fails
-        path, q = request.url.path.lower(), request.url.params
+        path, q = request.url.path, request.url.params
         if path == "/user":
             headers = {} if self.scopes is None else {"x-oauth-scopes": self.scopes}
             return httpx.Response(200, json={"login": "monica"}, headers=headers)
-        if not path.startswith("/repos/monica/shop"):
+        if not path.lower().startswith("/repos/monica/shop"):
             return httpx.Response(404, json={"message": "Not Found"})
-        rest = path.removeprefix("/repos/monica/shop")
+        rest = path[len("/repos/monica/shop") :]
         if request.method == "POST":
-            sent = json.loads(request.content)
-            number = self.issue(sent["title"], body=sent["body"])
-            return httpx.Response(201, json=self.issues[number])
+            return self._posts(rest, json.loads(request.content))
+        if (about := self._about(rest, q)) is not None:
+            return about
         found: Any
         if rest == "":
             found = {
@@ -112,8 +204,6 @@ class FakeGitHubAPI:
         elif rest == "/pulls":
             recent = sorted(self.pulls, key=lambda n: self.issues[n]["updated_at"], reverse=True)
             found = [self.pulls[n] for n in recent]
-        elif rest.startswith("/pulls/"):
-            return httpx.Response(200, json=self.pulls[int(rest.removeprefix("/pulls/"))])
         else:
             found = [{"name": n, "commit": {"sha": s}} for n, s in self.branches.items()]
         size, page = int(q.get("per_page", 30)), int(q.get("page", 1))

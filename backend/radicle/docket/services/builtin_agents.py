@@ -17,6 +17,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle import __version__
+from radicle.docket.core.skill_packs import KINDS
 from radicle.docket.db.models import (
     AgentProfile,
     AgentTask,
@@ -64,6 +65,7 @@ PROPOSE_TOOLS = frozenset(
         "propose_estimate",
         "save_rule",
         "propose_cleanup",
+        "save_report",
     }
 )
 
@@ -79,6 +81,7 @@ class BuiltinSkill:
     description: str
     when_to_use: str
     files: tuple[dict[str, str], ...]
+    kind: str | None = None  # what it is for, as in the packages: its icon and its filter
 
 
 @dataclass(frozen=True)
@@ -158,15 +161,22 @@ def _files(folder: Path) -> tuple[dict[str, str], ...]:
 
 
 def _skill(folder: Path, data: dict[str, Any]) -> BuiltinSkill:
-    slug = _str(data, "slug")
+    """A skill of the agent, or one it shares: `from` names the agent whose folder has it."""
+    slug, owner = _str(data, "slug"), _optional(data, "from") or folder.name
     if not _KEY.match(slug) or len(slug) > 60:
         raise CatalogError(f"skill '{slug}': use lowercase letters, numbers and dashes")
+    if not _KEY.match(owner):
+        raise CatalogError(f"skill '{slug}': 'from' is the name of an agent's folder")
+    kind = _optional(data, "kind")
+    if kind not in (None, *KINDS):
+        raise CatalogError(f"skill '{slug}': 'kind' is one of {', '.join(KINDS)}")
     return BuiltinSkill(
         slug=slug,
         name=_str(data, "name")[:120],
         description=_str(data, "description", required=False)[:1000],
         when_to_use=_str(data, "when_to_use", required=False)[:1000],
-        files=_files(folder / "skills" / slug),
+        kind=kind,
+        files=_files(folder.parent / owner / "skills" / slug),
     )
 
 
@@ -277,7 +287,13 @@ async def _skill_for(
     skill = await db.scalar(select(Skill).where(Skill.slug == s.slug))
     if skill is not None:
         return skill
-    skill = Skill(slug=s.slug, name=s.name, description=s.description, when_to_use=s.when_to_use)
+    skill = Skill(
+        slug=s.slug,
+        name=s.name,
+        description=s.description,
+        when_to_use=s.when_to_use,
+        kind=s.kind,
+    )
     db.add(skill)
     await db.flush()
     approved = status is SkillStatus.approved
@@ -367,6 +383,7 @@ async def _offer_skill(db: AsyncSession, agent_id: uuid.UUID, s: BuiltinSkill) -
         skill = await _skill_for(db, s, SkillStatus.in_review)
         db.add(SkillAssignment(skill_id=skill.id, agent_id=agent_id))
         return True
+    skill.kind = skill.kind or s.kind
     versions = list(await db.scalars(select(SkillVersion).where(SkillVersion.skill_id == skill.id)))
     if any(v.files == list(s.files) for v in versions):
         return False

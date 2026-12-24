@@ -19,11 +19,12 @@ import {
 import type { ProjectsTableState } from '../../hooks/useProjectsTable';
 import { ProjectsTable } from '../ProjectsTable';
 import { TableOptions } from '../TableOptions';
+import type { Tones } from '../../lib/projects';
 import * as S from './style';
 
 type Props = {
   table: ProjectsTableState;
-  tones: Map<string, string>;
+  tones: Tones;
   /** Opens a saved view, or the table that isn't saved. */
   onOpen: (id: string | undefined) => void;
   onRename: () => void;

@@ -6,6 +6,7 @@ from radicle.docket.api.schemas.planning import (
     PlanningProject,
     PlanningSprint,
 )
+from radicle.docket.db.models import ProjectColor
 from radicle.docket.services import periods, planning_overview
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
 
@@ -29,7 +30,10 @@ async def get_planning(
         db, principal.user, keys, today=periods.today(settings.timezone)
     )
     return PlanningOut(
-        projects=[PlanningProject(key=p.key, name=p.name) for p in data.projects],
+        projects=[
+            PlanningProject(key=p.key, name=p.name, color=ProjectColor(p.color))
+            for p in data.projects
+        ],
         milestones=[
             PlanningMilestone(
                 project_key=r.project.key,

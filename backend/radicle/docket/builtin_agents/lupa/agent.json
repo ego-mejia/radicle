@@ -36,6 +36,7 @@
   "skills": [
     {
       "slug": "bug-patterns",
+      "kind": "code",
       "name": "Bug patterns",
       "description": "Read a project's bugs and fixes, group them by what caused them, and propose one short rule for each cause that repeats.",
       "when_to_use": "When someone asks what keeps breaking, why the same bug comes back, or for rules that stop it."

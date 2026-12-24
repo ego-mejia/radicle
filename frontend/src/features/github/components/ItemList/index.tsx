@@ -7,7 +7,6 @@ import { Badge, TicketKey } from '../../../../components/ui/Badge';
 import { Button, IconButton } from '../../../../components/ui/Button';
 import { useToast } from '../../../../hooks/useToast';
 import { relativeTime } from '../../../../lib/format';
-import { rqlValue } from '../../../../lib/rql';
 import {
   fetchGitHubItems,
   type GitHubFilter,
@@ -15,25 +14,13 @@ import {
   githubKeys,
   linkGitHubItem,
 } from '../../../../services/api/github';
-import { searchTickets } from '../../../../services/api/tickets';
 import { useGitHubMutation } from '../../hooks/useGitHubMutation';
+import { findTickets } from '../../lib/findTickets';
 import { ItemState } from '../ItemState';
-import { type Option, PickDialog } from '../PickDialog';
+import { PickDialog } from '../PickDialog';
 import * as S from './style';
 
 type Props = { project: string; filter: GitHubFilter; manyRepos: boolean; canLink: boolean };
-
-/** The tickets of the project that match a key, a number or words. */
-async function findTickets(project: string, text: string): Promise<Option[]> {
-  const number = /^(?:[a-z][a-z0-9]*-)?(\d+)$/i.exec(text)?.[1];
-  const about = number
-    ? `key = ${project}-${number}`
-    : text
-      ? `project = ${project} AND text ~ ${rqlValue(text)}`
-      : `project = ${project} AND category != done ORDER BY updated DESC`;
-  const { items } = await searchTickets(about, undefined, 12);
-  return items.map((ticket) => ({ id: ticket.key, label: ticket.key, title: ticket.title }));
-}
 
 /** The issues and pull requests of the connected repos, the last to change first. */
 export function ItemList({ project, filter, manyRepos, canLink }: Props) {

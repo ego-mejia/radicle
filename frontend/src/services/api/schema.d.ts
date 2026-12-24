@@ -441,6 +441,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/{handle}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agent History
+         * @description What changed in the agent and who did it, newest first: its skills, prompt, permissions,
+         *     look and tasks.
+         */
+        get: operations["get_agent_history_api_v1_agents__handle__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/prompt-versions": {
         parameters: {
             query?: never;
@@ -636,6 +657,92 @@ export interface paths {
          * @description You finished the tour of a feature.
          */
         put: operations["mark_feature_seen_api_v1_assistant_features__key__seen_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/tour-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tour Targets
+         * @description The parts of the screen a tour can point at. Nothing outside this list exists for one.
+         */
+        get: operations["list_tour_targets_api_v1_assistant_tour_targets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/tours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Custom Tours
+         * @description The tours you made and the ones shared with everyone.
+         */
+        get: operations["list_custom_tours_api_v1_assistant_tours_get"];
+        put?: never;
+        /**
+         * Create Custom Tour
+         * @description Save a tour. A step that can't be played says why and what exists instead.
+         */
+        post: operations["create_custom_tour_api_v1_assistant_tours_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/tours/{tour_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Custom Tour */
+        get: operations["get_custom_tour_api_v1_assistant_tours__tour_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Custom Tour */
+        delete: operations["delete_custom_tour_api_v1_assistant_tours__tour_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Custom Tour
+         * @description Its owner changes it, or an instance admin when everyone sees it.
+         */
+        patch: operations["update_custom_tour_api_v1_assistant_tours__tour_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/assistant/tours/{tour_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Tour Bundle
+         * @description A tour of Help as a .radicle file: only its steps.
+         */
+        get: operations["export_tour_bundle_api_v1_assistant_tours__tour_id__bundle_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1049,8 +1156,8 @@ export interface paths {
         put?: never;
         /**
          * Import Bundle
-         * @description Import the file: every skill and prompt version waits in To approve, and a view is yours
-         *     at once. Importing it twice changes nothing the second time.
+         * @description Import the file: every skill and prompt version waits in To approve, and a view or a tour
+         *     is yours at once. Importing it twice changes nothing the second time.
          */
         post: operations["import_bundle_api_v1_bundles_import_post"];
         delete?: never;
@@ -3113,6 +3220,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace Report
+         * @description Writes the whole report again over the one it has, and sends it to To approve.
+         */
+        put: operations["replace_report_api_v1_folio_nodes__node_id__report_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/restore": {
         parameters: {
             query?: never;
@@ -3472,6 +3599,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/plans/{project}/{milestone}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Plan
+         * @description Its text, whether a person validated it and what changed since.
+         */
+        get: operations["get_milestone_plan_api_v1_folio_plans__project___milestone__get"];
+        /**
+         * Put Milestone Plan
+         * @description Write its draft. The version a person validated stays until they validate this one.
+         */
+        put: operations["put_milestone_plan_api_v1_folio_plans__project___milestone__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Use Page As Plan
+         * @description A page that already exists becomes the plan.
+         */
+        put: operations["use_page_as_plan_api_v1_folio_plans__project___milestone__page_put"];
+        post?: never;
+        /**
+         * Untie Plan Page
+         * @description The milestone goes without a plan. The page stays in Docs.
+         */
+        delete: operations["untie_plan_page_api_v1_folio_plans__project___milestone__page_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Plan Prompt
+         * @description The validated plan as a prompt for your Claude or Codex, with the tickets left. 409
+         *     `plan_not_validated` if no person has validated one.
+         */
+        get: operations["get_milestone_plan_prompt_api_v1_folio_plans__project___milestone__prompt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/plans/{project}/{milestone}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Milestone Plan
+         * @description What is written becomes the version that counts. A person does it in the app: with a
+         *     token it answers 403 `validate_in_app`.
+         */
+        post: operations["validate_milestone_plan_api_v1_folio_plans__project___milestone__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/plugin-blocks": {
         parameters: {
             query?: never;
@@ -3666,6 +3883,31 @@ export interface paths {
         post?: never;
         /** Unreact */
         delete: operations["unreact_api_v1_folio_reactions__target_type___target_id___emoji__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description The reports you can read and the ones that wait for you.
+         */
+        get: operations["list_reports_api_v1_folio_reports_get"];
+        put?: never;
+        /**
+         * Create Report
+         * @description Writes the page and sends it to To approve, also when a person writes it. 422
+         *     `report_numbers` says which numbers are wrong or have no source, and nothing is saved.
+         */
+        post: operations["create_report_api_v1_folio_reports_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5417,6 +5659,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Branches
+         * @description Which branches there are, which one each comes from and how far it is. What moves goes
+         *     first; old branches are only counted.
+         */
+        get: operations["list_branches_api_v1_projects__key__branches_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Forget Branch
+         * @description Drops what was said of a branch: its ticket, its stage and how it goes. Nothing changes
+         *     on GitHub, and one that is there still shows.
+         */
+        delete: operations["forget_branch_api_v1_projects__key__branches_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Link Branch
+         * @description Says which ticket a branch is for, and its stage when Radicle gets it wrong.
+         */
+        patch: operations["link_branch_api_v1_projects__key__branches_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/branches/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Branch Pull
+         * @description Opens the pull request of a branch on GitHub and links it to its ticket. On a public
+         *     repo anyone reads it.
+         */
+        post: operations["open_branch_pull_api_v1_projects__key__branches_pull_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/branches/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Branch
+         * @description Brings the new commits of its base into a branch, on GitHub, with a merge.
+         */
+        post: operations["update_branch_api_v1_projects__key__branches_update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/calibrated-estimate": {
         parameters: {
             query?: never;
@@ -5870,6 +6183,27 @@ export interface paths {
          * @description Back to the defaults of the catalog.
          */
         delete: operations["reset_permissions_api_v1_projects__key__permissions_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/report-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project Report Numbers
+         * @description What happened in some days and how the project is now. Tickets with a security level
+         *     never count: a report ends in a page more people read.
+         */
+        get: operations["project_report_numbers_api_v1_projects__key__report_numbers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6410,7 +6744,13 @@ export interface paths {
          */
         get: operations["list_skill_packs_api_v1_skill_packs_get"];
         put?: never;
-        post?: never;
+        /**
+         * Add Skill Pack
+         * @description Reads a public repository on GitHub, or a folder of it, at its commit of now: its skills,
+         *     license and picture, with a security review if SkillSpector is on this computer. Installs
+         *     nothing. It takes some seconds per skill: `link.state` says how it goes.
+         */
+        post: operations["add_skill_pack_api_v1_skill_packs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6470,9 +6810,50 @@ export interface paths {
         /**
          * Install Skill Pack
          * @description Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are
-         *     approved; what the review marks high arrives turned off.
+         *     approved; what the review marks high arrives turned off. One added with a link that has no
+         *     license, no review or findings answers 409 until `accept` says a person looked at it.
          */
         post: operations["install_skill_pack_api_v1_skill_packs__pack_id__install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Skill Pack Link
+         * @description Takes a package added with a link off the list. Uninstall it first if it is installed.
+         */
+        delete: operations["remove_skill_pack_link_api_v1_skill_packs__pack_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Skill Pack Picture
+         * @description The owner's picture of a package added with a link, kept here since it was read.
+         */
+        get: operations["get_skill_pack_picture_api_v1_skill_packs__pack_id__picture_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6493,6 +6874,27 @@ export interface paths {
          * @description Sends the changes to To approve. Agents keep the approved versions until then.
          */
         post: operations["update_skill_pack_api_v1_skill_packs__pack_id__update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Skills
+         * @description The skills most like what you describe, best first and with why: the ones here and the
+         *     ones of the packages, installed or not. Nothing leaves this computer.
+         */
+        get: operations["search_skills_api_v1_skill_search_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7066,6 +7468,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Report Branches
+         * @description How the work of a ticket goes, one branch per deliverable, from before the first push.
+         *     What you leave out stays as it was.
+         */
+        put: operations["report_branches_api_v1_tickets__key__branches_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/calibrated-estimate": {
         parameters: {
             query?: never;
@@ -7566,6 +7989,26 @@ export interface paths {
          * @description Move the ticket right before or after another ticket of the same project.
          */
         post: operations["rank_ticket_api_v1_tickets__key__rank_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/report-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ticket Report Numbers
+         * @description What there is to count in a ticket. A ticket with a security level answers 422.
+         */
+        get: operations["ticket_report_numbers_api_v1_tickets__key__report_numbers_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8187,6 +8630,46 @@ export interface components {
             events: components["schemas"]["CalendarEventOut"][];
             /** Milestones */
             milestones: components["schemas"]["CalendarMilestoneOut"][];
+        };
+        /**
+         * AgentChangeOut
+         * @description One change of the agent, from the audit log.
+         */
+        AgentChangeOut: {
+            /** At */
+            at: string;
+            /**
+             * By
+             * @description Handle of who did it; null is Radicle itself
+             */
+            by: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Parts
+             * @description With updated: display_name, department, role, color, sprout or mcp_tools
+             */
+            parts: string[];
+            /**
+             * Skill
+             * @description Slug of the skill it got or lost
+             */
+            skill: string | null;
+            /**
+             * Task
+             * @description What the task does
+             */
+            task: string | null;
+            /**
+             * Version
+             * @description Number of the prompt version
+             */
+            version: number | null;
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "created" | "imported" | "updated" | "turned_on" | "turned_off" | "skill_added" | "skill_removed" | "prompt_proposed" | "prompt_approved" | "prompt_rejected" | "task_added" | "task_changed" | "task_removed";
         };
         /** AgentCreate */
         AgentCreate: {
@@ -8998,6 +9481,284 @@ export interface components {
              */
             file: string;
         };
+        /** BranchCommitOut */
+        BranchCommitOut: {
+            /** At */
+            at: string;
+            /** Author */
+            author: string;
+            /** Message */
+            message: string;
+            /** Sha */
+            sha: string;
+        };
+        /** BranchGroupOut */
+        BranchGroupOut: {
+            /** Ahead */
+            ahead: number | null;
+            /**
+             * Base
+             * @description The branch the rows go into
+             */
+            base: string;
+            /** Behind */
+            behind: number | null;
+            /**
+             * Done
+             * @description Tickets that are in, of `total`
+             */
+            done: number;
+            /**
+             * Merged
+             * @description All of it is in the main branch already
+             */
+            merged: boolean;
+            /** Milestone */
+            milestone: string | null;
+            /**
+             * More
+             * @description Rows left out
+             */
+            more: number;
+            /** @description The one that takes it to the main branch */
+            pull: components["schemas"]["BranchPullOut"] | null;
+            /**
+             * Rows
+             * @description One per ticket, what moves first
+             */
+            rows: components["schemas"]["BranchRowOut"][];
+            /**
+             * Total
+             * @description Its rows, and the tickets of its wave without a branch
+             */
+            total: number;
+            /**
+             * Trunk
+             * @description It is the main branch of the repo
+             */
+            trunk: boolean;
+            /**
+             * Waiting
+             * @description Tickets of its wave without a branch yet
+             */
+            waiting: components["schemas"]["GitHubTicketOut"][];
+            /** Wave */
+            wave: number | null;
+        };
+        /**
+         * BranchLinkIn
+         * @description Fields left out stay as they are.
+         */
+        BranchLinkIn: {
+            /** Branch */
+            branch: string;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+            /** @description null: Radicle works it out */
+            stage?: components["schemas"]["BranchStage"] | null;
+            /**
+             * Ticket
+             * @description Key of the ticket it is for; null: none
+             */
+            ticket?: string | null;
+        };
+        /** BranchPartOut */
+        BranchPartOut: {
+            /**
+             * Active
+             * @description It moved in the last two hours
+             */
+            active: boolean;
+            /** Added */
+            added: number | null;
+            /**
+             * Ahead
+             * @description Commits its base doesn't have
+             */
+            ahead: number | null;
+            /**
+             * Base
+             * @description The branch it comes from
+             */
+            base: string;
+            /**
+             * Behind
+             * @description Commits of its base it doesn't have
+             */
+            behind: number | null;
+            /** Branch */
+            branch: string;
+            /** @description Who told how it goes */
+            by: components["schemas"]["UserRef"] | null;
+            /** Changed At */
+            changed_at: string | null;
+            /**
+             * Checks
+             * @description Its tests: passing, running or failing
+             */
+            checks: string | null;
+            /**
+             * Commits
+             * @description The last ones, newest first
+             */
+            commits: components["schemas"]["BranchCommitOut"][];
+            /** Conflicts */
+            conflicts: boolean;
+            /** On Github */
+            on_github: boolean;
+            pull: components["schemas"]["BranchPullOut"] | null;
+            /** @description What its pull request would say; null when it can't have one yet */
+            pull_draft: components["schemas"]["PullDraftOut"] | null;
+            /** Removed */
+            removed: number | null;
+            /**
+             * Review
+             * @description approved, changes or waiting
+             */
+            review: string | null;
+            /** @description null once it is merged */
+            stage: components["schemas"]["BranchStage"] | null;
+            /**
+             * Stage Chosen
+             * @description Someone chose it; if not, Radicle works it out
+             */
+            stage_chosen: boolean;
+            state: components["schemas"]["BranchState"];
+            /**
+             * Title
+             * @description What it delivers, in the words of who works on it
+             */
+            title: string;
+            /** Url */
+            url: string | null;
+        };
+        /** BranchPullIn */
+        BranchPullIn: {
+            /**
+             * Base
+             * @description Default: the branch it comes from
+             */
+            base?: string | null;
+            /**
+             * Body
+             * @description Markdown. Default: its commits
+             */
+            body?: string | null;
+            /** Branch */
+            branch: string;
+            /**
+             * Draft
+             * @default false
+             */
+            draft?: boolean;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+            /**
+             * Title
+             * @description Default: its ticket's title and key
+             */
+            title?: string | null;
+        };
+        /** BranchPullOut */
+        BranchPullOut: {
+            /** Draft */
+            draft: boolean;
+            /** Number */
+            number: number;
+            state: components["schemas"]["GitHubState"];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** BranchRef */
+        BranchRef: {
+            /** Branch */
+            branch: string;
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+        };
+        /** BranchReportIn */
+        BranchReportIn: {
+            /**
+             * Added
+             * @description Lines
+             */
+            added?: number | null;
+            /**
+             * Base
+             * @description The branch it comes from; default: the main one
+             */
+            base?: string | null;
+            /** Branch */
+            branch: string;
+            /**
+             * Removed
+             * @description Lines
+             */
+            removed?: number | null;
+            /**
+             * @description working: someone is on it; ready: done and tested; merged: in its base
+             * @default working
+             */
+            state?: components["schemas"]["BranchState"];
+            /**
+             * Title
+             * @description What it delivers, in a few words
+             */
+            title?: string | null;
+        };
+        /** BranchReportsIn */
+        BranchReportsIn: {
+            /** Branches */
+            branches: components["schemas"]["BranchReportIn"][];
+            /**
+             * Repo
+             * @description Its name in the Context; needed when there are several
+             */
+            repo?: string | null;
+        };
+        /** BranchRowOut */
+        BranchRowOut: {
+            /** Active */
+            active: boolean;
+            /** Added */
+            added: number;
+            /**
+             * Mine
+             * @description Assigned to you, or you told how it goes
+             */
+            mine: boolean;
+            /** Parts */
+            parts: components["schemas"]["BranchPartOut"][];
+            /** Removed */
+            removed: number;
+            /** @description The one of its branch that is furthest behind */
+            stage: components["schemas"]["BranchStage"] | null;
+            state: components["schemas"]["BranchState"];
+            /** @description null for a branch that is for none */
+            ticket: components["schemas"]["GitHubTicketOut"] | null;
+        };
+        /**
+         * BranchStage
+         * @description How far a branch is, in order.
+         * @enum {string}
+         */
+        BranchStage: "plan" | "dev" | "review" | "tests" | "ready";
+        /**
+         * BranchState
+         * @enum {string}
+         */
+        BranchState: "working" | "ready" | "merged";
         /** BuildSpecItemOut */
         BuildSpecItemOut: {
             /**
@@ -9127,7 +9888,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill" | "view";
+            kind: "agent" | "prompt" | "skill" | "view" | "tour";
             /** Name */
             name: string;
             /** New Cases */
@@ -9156,7 +9917,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill" | "view";
+            kind: "agent" | "prompt" | "skill" | "view" | "tour";
             /** Name */
             name: string;
             /** Radicle Version */
@@ -10196,6 +10957,101 @@ export interface components {
          * @enum {string}
          */
         CustomFieldType: "text" | "number" | "date" | "select" | "checkbox" | "user" | "url";
+        /** CustomTourIn */
+        CustomTourIn: {
+            /**
+             * Description
+             * @description What it teaches, in a line
+             * @default
+             */
+            description?: string;
+            /**
+             * Shared
+             * @description Everyone sees it in Help. By default only you do; an agent's is for everyone
+             */
+            shared?: boolean | null;
+            /**
+             * Steps
+             * @description In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)
+             */
+            steps: unknown[];
+            /** Title */
+            title: string;
+        };
+        /** CustomTourOut */
+        CustomTourOut: {
+            /**
+             * Can Change
+             * @description Its owner; an instance admin too when it is shared
+             */
+            can_change: boolean;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Shared
+             * @description Everyone in this Radicle sees it in Help
+             */
+            shared: boolean;
+            /**
+             * Steps
+             * @description As Radi plays them
+             */
+            steps: components["schemas"]["CustomTourStep"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * CustomTourPatch
+         * @description Only what changes.
+         */
+        CustomTourPatch: {
+            /** Description */
+            description?: string | null;
+            /** Shared */
+            shared?: boolean | null;
+            /**
+             * Steps
+             * @description In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)
+             */
+            steps?: unknown[] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** CustomTourStep */
+        CustomTourStep: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "point" | "click";
+            /**
+             * Page
+             * @description Route it lives on; {project} is the current one
+             */
+            page: string | null;
+            /** Target */
+            target: string;
+            /** Text */
+            text: string;
+        };
+        /** CustomToursOut */
+        CustomToursOut: {
+            /** Items */
+            items: components["schemas"]["CustomTourOut"][];
+        };
         /** CustomViewOut */
         CustomViewOut: {
             /**
@@ -14001,6 +14857,89 @@ export interface components {
              */
             target_date?: string | null;
         };
+        /** MilestonePlanIn */
+        MilestonePlanIn: {
+            /**
+             * Content Md
+             * @description The whole plan in Markdown. Left out, a new plan starts from its headings. The block with the waves is added if it has none
+             */
+            content_md?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "en" | "es";
+            /**
+             * Note
+             * @description What changed, and why
+             */
+            note?: string | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Send
+             * @description Send it to To approve
+             * @default false
+             */
+            send?: boolean;
+            /**
+             * Space
+             * @description Of a new one; the space with the project's pages if left out
+             */
+            space?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** MilestonePlanOut */
+        MilestonePlanOut: {
+            /**
+             * Can Validate
+             * @description There is something to validate, and you may
+             */
+            can_validate: boolean;
+            /** Can Write */
+            can_write: boolean;
+            /**
+             * Changes
+             * @description The draft against the version that counts, block by block; empty without both
+             */
+            changes: components["schemas"]["BlockChangeOut"][];
+            /** @description What was written after it, for who may edit the page or decide on it */
+            draft: components["schemas"]["PlanTextOut"] | null;
+            /**
+             * History
+             * @description Newest first
+             */
+            history: components["schemas"]["PlanVersionOut"][];
+            /** Milestone */
+            milestone: string;
+            page: components["schemas"]["NodeRef"] | null;
+            /** Project */
+            project: string;
+            /**
+             * State
+             * @description hidden: there is one, on a page you can't open. draft: nobody has validated it yet
+             * @enum {string}
+             */
+            state: "none" | "hidden" | "draft" | "validated";
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Url
+             * @description Its page in Docs
+             */
+            url: string | null;
+            /** @description The version that counts */
+            validated: components["schemas"]["PlanTextOut"] | null;
+            validated_version: components["schemas"]["PlanVersionOut"] | null;
+        };
         /**
          * MilestoneRecapOut
          * @description A milestone's numbers, for the celebration card when its last ticket is done.
@@ -14687,6 +15626,14 @@ export interface components {
              */
             owner: string;
         };
+        /** PackAdd */
+        PackAdd: {
+            /**
+             * Url
+             * @description A public repository on GitHub, or a folder of it: https://github.com/mattpocock/skills/tree/main/skills
+             */
+            url: string;
+        };
         /** PackChange */
         PackChange: {
             /**
@@ -14717,6 +15664,12 @@ export interface components {
         /** PackInstall */
         PackInstall: {
             /**
+             * Accept
+             * @description For one added with a link: a person looked at its `doubts` and wants it
+             * @default false
+             */
+            accept?: boolean;
+            /**
              * Skills
              * @description Only these, by their name in the package
              */
@@ -14738,6 +15691,58 @@ export interface components {
              */
             waiting: number;
         };
+        /**
+         * PackLinkOut
+         * @description How a package added with a link to GitHub is going.
+         */
+        PackLinkOut: {
+            /** By */
+            by: string | null;
+            /**
+             * Done
+             * @description Skills reviewed so far
+             */
+            done: number;
+            /**
+             * Doubts
+             * @description What to look at before installing it whole: license, unreviewed, findings
+             */
+            doubts: ("license" | "unreviewed" | "findings")[];
+            /**
+             * Error
+             * @description Why it could not be read
+             */
+            error: string | null;
+            /**
+             * Folder
+             * @description Empty for the whole repository
+             */
+            folder: string;
+            /**
+             * Left Out
+             * @description Skills larger than Radicle takes
+             */
+            left_out: string[];
+            /**
+             * Picture
+             * @description GET /skill-packs/{id}/picture has it
+             */
+            picture: boolean;
+            /**
+             * Ref
+             * @description Branch, tag or commit; HEAD for the main branch
+             */
+            ref: string;
+            /**
+             * State
+             * @description reading, ready or failed
+             */
+            state: string;
+            /** Total */
+            total: number;
+            /** Url */
+            url: string;
+        };
         /** PackRemoved */
         PackRemoved: {
             /** Skills */
@@ -14745,6 +15750,11 @@ export interface components {
         };
         /** PackSkillOut */
         PackSkillOut: {
+            /**
+             * Description
+             * @description What it does, in its author's words and shortened
+             */
+            description: string;
             /** Files */
             files: number;
             /**
@@ -14754,12 +15764,12 @@ export interface components {
             found: string[];
             /**
              * Kind
-             * @description code, write, visual, security, data or plan
+             * @description code, write, visual, security, data or plan; null in one added with a link
              */
-            kind: string;
+            kind: string | null;
             /**
              * Risk
-             * @description What SkillSpector said: low, medium, high or critical
+             * @description What SkillSpector said: low, medium, high or critical; partial when it could not finish, and unknown when nobody reviewed it
              */
             risk: string;
             /**
@@ -15260,6 +16270,19 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** PlanPageIn */
+        PlanPageIn: {
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+        };
+        /** PlanPromptOut */
+        PlanPromptOut: {
+            /** Prompt */
+            prompt: string;
+        };
         /**
          * PlanRowIn
          * @description Leave a field out to keep it; null goes back to the calculated date, or to no lead.
@@ -15365,6 +16388,27 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["PlanRowOut"][];
         };
+        /** PlanTextOut */
+        PlanTextOut: {
+            /** At */
+            at: string;
+            /**
+             * By
+             * @description Who wrote it last
+             */
+            by: string | null;
+            /** Content Json */
+            content_json: {
+                [key: string]: unknown;
+            };
+            /** Content Md */
+            content_md: string;
+            /**
+             * Note
+             * @description What they said about it
+             */
+            note: string | null;
+        };
         /** PlanTicketIn */
         PlanTicketIn: {
             /**
@@ -15401,6 +16445,35 @@ export interface components {
              * @default task
              */
             type?: components["schemas"]["TicketType"];
+        };
+        /** PlanValidateIn */
+        PlanValidateIn: {
+            /** Note */
+            note?: string | null;
+        };
+        /** PlanVersionOut */
+        PlanVersionOut: {
+            /** At */
+            at: string;
+            /**
+             * Author
+             * @description Who wrote it, which may be an agent
+             */
+            author: string;
+            /**
+             * By
+             * @description Who validated it, or published it
+             */
+            by: string;
+            /** Note */
+            note: string | null;
+            /** Number */
+            number: number;
+            /**
+             * Validated
+             * @description A person read it. False: an agent's token published it
+             */
+            validated: boolean;
         };
         /** PlanViewIn */
         PlanViewIn: {
@@ -15571,6 +16644,7 @@ export interface components {
         };
         /** PlanningProject */
         PlanningProject: {
+            color: components["schemas"]["ProjectColor"];
             /** Key */
             key: string;
             /** Name */
@@ -15833,6 +16907,25 @@ export interface components {
              */
             project: string;
         };
+        /** ProjectBranchesOut */
+        ProjectBranchesOut: {
+            /**
+             * Blocks
+             * @description The same as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /** Repos */
+            repos: components["schemas"]["RepoBranchesOut"][];
+        };
+        /**
+         * ProjectColor
+         * @description The palette of the projects, in the order new ones take it: each one far from the
+         *     next. The app has a tone of each for its light screens and another for the dark ones.
+         * @enum {string}
+         */
+        ProjectColor: "lime" | "blue" | "orange" | "violet" | "teal" | "magenta" | "amber" | "red" | "gray";
         /**
          * ProjectContextOut
          * @description What an agent needs before working on the project's code.
@@ -15854,6 +16947,8 @@ export interface components {
              * @description Areas to create with the project. One the template already has keeps its place and takes the color and icon you send.
              */
             areas?: components["schemas"]["AreaCreate"][];
+            /** @description By default, the one the fewest projects have */
+            color?: components["schemas"]["ProjectColor"] | null;
             /**
              * Description Md
              * @default
@@ -15884,6 +16979,8 @@ export interface components {
             /** Areas */
             areas: components["schemas"]["AreaOut"][];
             blocked_policy: components["schemas"]["BlockedPolicy"];
+            /** @description A name of the palette, not a hex */
+            color: components["schemas"]["ProjectColor"];
             /** Created At */
             created_at: string;
             /** Custom Fields */
@@ -15942,6 +17039,8 @@ export interface components {
         ProjectOut: {
             /** Archived */
             archived: boolean;
+            /** @description A name of the palette, not a hex */
+            color: components["schemas"]["ProjectColor"];
             /** Created At */
             created_at: string;
             /** Description Md */
@@ -15962,6 +17061,7 @@ export interface components {
         };
         /** ProjectPatch */
         ProjectPatch: {
+            color?: components["schemas"]["ProjectColor"] | null;
             /** Description Md */
             description_md?: string | null;
             /** Name */
@@ -16297,6 +17397,7 @@ export interface components {
             next_milestone: string | null;
             /** Percent */
             percent: number | null;
+            project_color: components["schemas"]["ProjectColor"];
             /** Project Key */
             project_key: string;
             /** Project Name */
@@ -16346,6 +17447,13 @@ export interface components {
              * @default false
              */
             confirm?: boolean;
+        };
+        /** PullDraftOut */
+        PullDraftOut: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
         };
         /** QuickFilterIn */
         QuickFilterIn: {
@@ -16423,6 +17531,50 @@ export interface components {
          * @enum {string}
          */
         RemainingMode: "auto" | "manual";
+        /** RepoBranchesOut */
+        RepoBranchesOut: {
+            /**
+             * Connected
+             * @description False: only what agents told shows
+             */
+            connected: boolean;
+            /**
+             * Full Name
+             * @description owner/repo when it is on GitHub
+             */
+            full_name: string | null;
+            /** Groups */
+            groups: components["schemas"]["BranchGroupOut"][];
+            /**
+             * Login
+             * @description Whose token connects it, on GitHub
+             */
+            login: string | null;
+            /**
+             * Older
+             * @description Branches nobody touched in 30 days, left out
+             */
+            older: number;
+            /**
+             * Private
+             * @description Whether it is private on GitHub, if connected
+             */
+            private: boolean | null;
+            /** Problem */
+            problem: string | null;
+            /**
+             * Repo
+             * @description Its name in the project's Context
+             */
+            repo: string;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * Trunk
+             * @description Its main branch
+             */
+            trunk: string;
+        };
         /** RepoCreate */
         RepoCreate: {
             /**
@@ -16493,6 +17645,135 @@ export interface components {
             /** Url */
             url?: string | null;
         };
+        /** ReportCreate */
+        ReportCreate: {
+            /**
+             * Answer
+             * @description What the reader wants to know, first
+             */
+            answer: string;
+            /**
+             * Detail Md
+             * @description The rest, in Markdown
+             * @default
+             */
+            detail_md?: string;
+            /**
+             * End
+             * @description Last one; today if left out
+             */
+            end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description How a project is going
+             */
+            project?: string | null;
+            /**
+             * Sources
+             * @description One per number the text says
+             */
+            sources?: components["schemas"]["ReportSourceIn"][];
+            /**
+             * Space
+             * @description Space key; the one with the project's pages if left out
+             */
+            space?: string | null;
+            /**
+             * Start
+             * @description First day of a project's report
+             */
+            start?: string | null;
+            /**
+             * Ticket
+             * @description Or a closed ticket
+             */
+            ticket?: string | null;
+            /**
+             * Title
+             * @description The result, not the topic
+             */
+            title: string;
+        };
+        /**
+         * ReportEstimateOut
+         * @description What writing one takes with your Claude, likely and at most.
+         */
+        ReportEstimateOut: {
+            /** Minutes */
+            minutes: number;
+            /** Minutes Max */
+            minutes_max: number;
+            /** Tokens */
+            tokens: number;
+            /** Tokens Max */
+            tokens_max: number;
+        };
+        /** ReportIn */
+        ReportIn: {
+            /**
+             * Answer
+             * @description What the reader wants to know, first
+             */
+            answer: string;
+            /**
+             * Detail Md
+             * @description The rest, in Markdown
+             * @default
+             */
+            detail_md?: string;
+            /**
+             * End
+             * @description Last one; today if left out
+             */
+            end?: string | null;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description How a project is going
+             */
+            project?: string | null;
+            /**
+             * Sources
+             * @description One per number the text says
+             */
+            sources?: components["schemas"]["ReportSourceIn"][];
+            /**
+             * Start
+             * @description First day of a project's report
+             */
+            start?: string | null;
+            /**
+             * Ticket
+             * @description Or a closed ticket
+             */
+            ticket?: string | null;
+            /**
+             * Title
+             * @description The result, not the topic
+             */
+            title: string;
+        };
         /** ReportItem */
         ReportItem: {
             /** Committed Hours */
@@ -16505,6 +17786,40 @@ export interface components {
             remaining_hours: number;
             /** Title */
             title: string;
+        };
+        /** ReportNumberOut */
+        ReportNumberOut: {
+            /**
+             * Id
+             * @description Its name as the source of a report's number
+             */
+            id: string;
+            /**
+             * Query
+             * @description RQL of the tickets it counts or measures
+             */
+            query: string | null;
+            /**
+             * Unit
+             * @description tickets, times, days, hours, minutes or percent
+             */
+            unit: string;
+            /** Value */
+            value: number;
+            /** What */
+            what: string;
+        };
+        /** ReportNumbersOut */
+        ReportNumbersOut: {
+            /** End */
+            end: string | null;
+            /** Items */
+            items: components["schemas"]["ReportNumberOut"][];
+            /**
+             * Start
+             * @description First day; null for a ticket
+             */
+            start: string | null;
         };
         /** ReportOut */
         ReportOut: {
@@ -16525,6 +17840,34 @@ export interface components {
             title: string;
             /** Type */
             type: string;
+        };
+        /** ReportSourceIn */
+        ReportSourceIn: {
+            /**
+             * Id
+             * @description An id of report-numbers, same project and days
+             */
+            id?: string | null;
+            /**
+             * Number
+             * @description As the text says it, e.g. 14 or 2.5
+             */
+            number: string;
+            /**
+             * Query
+             * @description Or RQL that gives that many tickets
+             */
+            query?: string | null;
+            /**
+             * Ticket
+             * @description Or the key of a ticket that says it
+             */
+            ticket?: string | null;
+            /**
+             * What
+             * @description What it counts, for who reads
+             */
+            what: string;
         };
         /** ResizeIn */
         ResizeIn: {
@@ -17052,6 +18395,75 @@ export interface components {
             /** Path */
             path: string;
         };
+        /** SkillMatch */
+        SkillMatch: {
+            /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
+            /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Description */
+            description: string;
+            /**
+             * Found
+             * @description The kinds of finding, most severe first
+             */
+            found: string[];
+            /**
+             * Installed
+             * @description Off, it is in a package this instance can install
+             */
+            installed: boolean;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
+            /**
+             * Likeness
+             * @description To what was asked, with a search model: up to 1
+             */
+            likeness: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Pack
+             * @description The package it comes with
+             */
+            pack: string | null;
+            /** Pack Name */
+            pack_name: string | null;
+            /**
+             * Risk
+             * @description What SkillSpector said: low to critical, or unknown
+             */
+            risk: string | null;
+            /**
+             * Slug
+             * @description Its slug here, or its name in the package if not installed
+             */
+            slug: string;
+            /**
+             * Why
+             * @description The part of the skill most like what was asked
+             */
+            why: string;
+            /**
+             * Words
+             * @description The words of the question it says
+             */
+            words: string[];
+        };
         /** SkillOut */
         SkillOut: {
             /**
@@ -17120,8 +18532,13 @@ export interface components {
             /** Id */
             id: string;
             installed: components["schemas"]["PackInstalled"] | null;
-            /** License */
-            license: string;
+            /**
+             * License
+             * @description Null when it has none GitHub knows
+             */
+            license: string | null;
+            /** @description Null in the ones Radicle offers */
+            link: components["schemas"]["PackLinkOut"] | null;
             /** Name */
             name: string;
             /**
@@ -17143,8 +18560,11 @@ export interface components {
             repo: string;
             /** Reviewed At */
             reviewed_at: string;
-            /** Reviewer */
-            reviewer: string;
+            /**
+             * Reviewer
+             * @description Null when nobody reviewed it
+             */
+            reviewer: string | null;
             /** Skills */
             skills: components["schemas"]["PackSkillOut"][];
         };
@@ -17165,8 +18585,13 @@ export interface components {
             /** Id */
             id: string;
             installed: components["schemas"]["PackInstalled"] | null;
-            /** License */
-            license: string;
+            /**
+             * License
+             * @description Null when it has none GitHub knows
+             */
+            license: string | null;
+            /** @description Null in the ones Radicle offers */
+            link: components["schemas"]["PackLinkOut"] | null;
             /** Name */
             name: string;
             /**
@@ -17188,10 +18613,28 @@ export interface components {
             repo: string;
             /** Reviewed At */
             reviewed_at: string;
-            /** Reviewer */
-            reviewer: string;
+            /**
+             * Reviewer
+             * @description Null when nobody reviewed it
+             */
+            reviewer: string | null;
             /** Skills */
             skills: components["schemas"]["PackSkillOut"][];
+        };
+        /** SkillSearchOut */
+        SkillSearchOut: {
+            /**
+             * By Meaning
+             * @description Off, there is no search model and only words count
+             */
+            by_meaning: boolean;
+            /**
+             * Indexing
+             * @description Some skills are still being read by the search model
+             */
+            indexing: boolean;
+            /** Items */
+            items: components["schemas"]["SkillMatch"][];
         };
         /**
          * SkillStatus
@@ -19067,6 +20510,36 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TourTargetOut */
+        TourTargetOut: {
+            /**
+             * About
+             * @description What it is on the screen
+             */
+            about: string;
+            /**
+             * After
+             * @description It is in a dialog: click this one in a step before
+             */
+            after: string | null;
+            /**
+             * Can Click
+             * @description False for what saves: a tour only points at it
+             */
+            can_click: boolean;
+            /**
+             * Page
+             * @description Where it lives; {project} is the one the person is in. Null: on every page or in a dialog
+             */
+            page: string | null;
+            /** Target */
+            target: string;
+        };
+        /** TourTargetsOut */
+        TourTargetsOut: {
+            /** Items */
+            items: components["schemas"]["TourTargetOut"][];
+        };
         /** TransitionConf */
         TransitionConf: {
             /** Allowed Resolutions */
@@ -19527,6 +21000,13 @@ export interface components {
              * @description The key is stored encrypted and never shown
              */
             has_key: boolean;
+        };
+        /** UnwrittenTicketOut */
+        UnwrittenTicketOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
         };
         /** UserCreate */
         UserCreate: {
@@ -20279,6 +21759,53 @@ export interface components {
             minutes?: number | null;
             /** Started At */
             started_at?: string | null;
+        };
+        /** WrittenReportOut */
+        WrittenReportOut: {
+            /**
+             * About
+             * @description The project and its days, or the ticket
+             */
+            about: string;
+            node: components["schemas"]["NodeRef"];
+            /** Project */
+            project: string | null;
+            /** Space */
+            space: string;
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Ticket
+             * @description The closed ticket it is about, if it is about one
+             */
+            ticket: string | null;
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** WrittenReportsOut */
+        WrittenReportsOut: {
+            /**
+             * Items
+             * @description Published, newest first
+             */
+            items: components["schemas"]["WrittenReportOut"][];
+            project_estimate: components["schemas"]["ReportEstimateOut"];
+            ticket_estimate: components["schemas"]["ReportEstimateOut"];
+            /**
+             * Unwritten
+             * @description With project: tickets closed lately that no report tells about
+             */
+            unwritten: components["schemas"]["UnwrittenTicketOut"][];
+            /**
+             * Waiting
+             * @description Sent to To approve, for who decides or sent them
+             */
+            waiting: components["schemas"]["WrittenReportOut"][];
         };
     };
     responses: never;
@@ -21178,6 +22705,37 @@ export interface operations {
             };
         };
     };
+    get_agent_history_api_v1_agents__handle__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentChangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_prompt_versions_api_v1_agents__handle__prompt_versions_get: {
         parameters: {
             query?: never;
@@ -21591,6 +23149,205 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tour_targets_api_v1_assistant_tour_targets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TourTargetsOut"];
+                };
+            };
+        };
+    };
+    list_custom_tours_api_v1_assistant_tours_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomToursOut"];
+                };
+            };
+        };
+    };
+    create_custom_tour_api_v1_assistant_tours_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTourIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_custom_tour_api_v1_assistant_tours__tour_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_tour_api_v1_assistant_tours__tour_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_custom_tour_api_v1_assistant_tours__tour_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTourPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomTourOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_tour_bundle_api_v1_assistant_tours__tour_id__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tour_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -26576,6 +28333,41 @@ export interface operations {
             };
         };
     };
+    replace_report_api_v1_folio_nodes__node_id__report_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     restore_node_api_v1_folio_nodes__node_id__restore_post: {
         parameters: {
             query?: never;
@@ -27237,6 +29029,210 @@ export interface operations {
             };
         };
     };
+    get_milestone_plan_api_v1_folio_plans__project___milestone__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_milestone_plan_api_v1_folio_plans__project___milestone__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MilestonePlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    use_page_as_plan_api_v1_folio_plans__project___milestone__page_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanPageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    untie_plan_page_api_v1_folio_plans__project___milestone__page_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_milestone_plan_prompt_api_v1_folio_plans__project___milestone__prompt_get: {
+        parameters: {
+            query?: {
+                language?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanPromptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    validate_milestone_plan_api_v1_folio_plans__project___milestone__validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project: string;
+                milestone: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanValidateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_plugin_blocks_api_v1_folio_plugin_blocks_get: {
         parameters: {
             query?: never;
@@ -27592,6 +29588,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioReactionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_folio_reports_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; every one if not */
+                project?: string | null;
+                /** @description Only the ones about this ticket */
+                ticket?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrittenReportsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_folio_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
                 };
             };
             /** @description Validation Error */
@@ -31351,6 +33414,177 @@ export interface operations {
             };
         };
     };
+    list_branches_api_v1_projects__key__branches_get: {
+        parameters: {
+            query?: {
+                repo?: string | null;
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_branch_api_v1_projects__key__branches_delete: {
+        parameters: {
+            query: {
+                branch: string;
+                repo?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_branch_api_v1_projects__key__branches_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_branch_pull_api_v1_projects__key__branches_pull_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchPullIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_branch_api_v1_projects__key__branches_update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchRef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     calibrated_estimate_api_v1_projects__key__calibrated_estimate_get: {
         parameters: {
             query: {
@@ -32374,6 +34608,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_report_numbers_api_v1_projects__key__report_numbers_get: {
+        parameters: {
+            query?: {
+                /** @description 7 days if left out */
+                from?: string | null;
+                /** @description Today if left out */
+                to?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportNumbersOut"];
                 };
             };
             /** @description Validation Error */
@@ -33525,6 +35795,39 @@ export interface operations {
             };
         };
     };
+    add_skill_pack_api_v1_skill_packs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_skill_pack_api_v1_skill_packs__pack_id__get: {
         parameters: {
             query?: never;
@@ -33653,6 +35956,64 @@ export interface operations {
             };
         };
     };
+    remove_skill_pack_link_api_v1_skill_packs__pack_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skill_pack_picture_api_v1_skill_packs__pack_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_skill_pack_api_v1_skill_packs__pack_id__update_post: {
         parameters: {
             query?: never;
@@ -33675,6 +36036,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PackChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_skills_api_v1_skill_search_get: {
+        parameters: {
+            query: {
+                /** @description What it should do */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillSearchOut"];
                 };
             };
             /** @description Validation Error */
@@ -34924,6 +37318,41 @@ export interface operations {
             };
         };
     };
+    report_branches_api_v1_tickets__key__branches_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchReportsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectBranchesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get: {
         parameters: {
             query?: never;
@@ -35925,6 +38354,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TicketOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ticket_report_numbers_api_v1_tickets__key__report_numbers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportNumbersOut"];
                 };
             };
             /** @description Validation Error */

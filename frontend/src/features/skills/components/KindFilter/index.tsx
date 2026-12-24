@@ -1,10 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import type { PackSkill } from '../../../../services/api/skillPacks';
+import { Group } from '../../../../components/ui/Segmented/style';
 import { kindsOf, type Kind } from '../../lib/packs';
 import { KindIcon } from '../KindIcon';
-import { Group } from '../SkillList/style';
 
-type Props = { skills: PackSkill[]; value: Kind | null; onChange: (kind: Kind | null) => void };
+type Props = {
+  skills: { kind: string | null }[];
+  value: Kind | null;
+  onChange: (kind: Kind | null) => void;
+};
 
 /** Only the skills of one kind; nothing to filter when they are all the same. */
 export function KindFilter({ skills, value, onChange }: Props) {

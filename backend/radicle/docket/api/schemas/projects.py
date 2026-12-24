@@ -9,6 +9,7 @@ from radicle.docket.api.schemas.tickets import UserRef
 from radicle.docket.db.models import (
     BlockedPolicy,
     MilestoneStatus,
+    ProjectColor,
     ProjectRole,
     Resolution,
     StatusCategory,
@@ -29,6 +30,7 @@ class ProjectOut(Output):
     key: str
     name: str
     description_md: str
+    color: ProjectColor = Field(description="A name of the palette, not a hex")
     role: ProjectRole = Field(description="Your role in the project")
     archived: bool
     open_tickets: int = 0
@@ -54,11 +56,15 @@ class ProjectCreate(Input):
         description="Areas to create with the project. One the template already has keeps "
         "its place and takes the color and icon you send.",
     )
+    color: ProjectColor | None = Field(
+        default=None, description="By default, the one the fewest projects have"
+    )
 
 
 class ProjectPatch(Input):
     name: str | None = None
     description_md: str | None = None
+    color: ProjectColor | None = None
 
 
 ICON_HELP = "Name of an icon from the app's set, like rocket or shield (kebab case)"

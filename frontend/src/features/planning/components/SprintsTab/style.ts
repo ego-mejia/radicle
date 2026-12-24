@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import type { ProjectColorName } from '../../../../styles/theme';
 
 /** The table the planning lists use. */
 export const Table = styled.table`
@@ -48,11 +49,11 @@ export const Project = styled.span`
   font-size: ${({ theme }) => theme.fontSize.sm};
 `;
 
-export const Dot = styled.span<{ $tone?: string }>`
+export const Dot = styled.span<{ $tone?: ProjectColorName }>`
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: ${({ theme, $tone }) => $tone ?? theme.color.textMuted};
+  background: ${({ theme, $tone }) => ($tone ? theme.project[$tone] : theme.color.textMuted)};
 `;
 
 export const Board = styled.small`

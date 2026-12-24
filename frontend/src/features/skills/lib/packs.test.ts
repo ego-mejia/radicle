@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/locales/en.json';
 import es from '../../../i18n/locales/es.json';
-import { inLanguage, KINDS, kindsOf, packPicture, SAMPLES } from './packs';
+import type { PackSkill, SkillPack } from '../../../services/api/skillPacks';
+import { commitUrl, doubtsOf, inLanguage, KINDS, kindsOf, packPicture, SAMPLES } from './packs';
 
 // The catalog the backend serves. Read, not imported: the frontend builds without that folder.
 const file = resolve(
@@ -18,7 +19,7 @@ const catalog = JSON.parse(readFileSync(file, 'utf8')) as {
 describe('skill packages', () => {
   it('has a picture and an example, in both languages, for every package', () => {
     for (const pack of catalog.packs) {
-      expect(packPicture(pack.id), pack.id).toBeTruthy();
+      expect(packPicture({ id: pack.id, link: null }), pack.id).toBeTruthy();
       expect(
         pack.skills.map((s) => s.slug),
         pack.id,
@@ -49,5 +50,24 @@ describe('skill packages', () => {
     expect(inLanguage({ en: 'Hi', es: 'Hola' }, 'es-MX')).toBe('Hola');
     expect(inLanguage({ en: 'Hi' }, 'fr')).toBe('Hi');
     expect(inLanguage(null)).toBe('');
+  });
+
+  it('doubts only what came with a link and nobody can vouch for', () => {
+    const skill = (risk: string) => ({ slug: risk, risk, found: [] }) as unknown as PackSkill;
+    const link = { folder: 'skills', picture: false };
+    const pack = { id: 'x', repo: 'monica/tools', commit: 'abc', license: null, link } as SkillPack;
+    expect(doubtsOf({ ...pack, link: null }, [skill('high')])).toEqual([]);
+    expect(doubtsOf({ ...pack, license: 'MIT' }, [skill('low')])).toEqual([]);
+    expect(doubtsOf(pack, [skill('unknown'), skill('medium')])).toEqual([
+      'license',
+      'unreviewed',
+      'findings',
+    ]);
+    expect(commitUrl(pack)).toBe('https://github.com/monica/tools/tree/abc/skills');
+    expect(commitUrl({ ...pack, commit: '' })).toBe('https://github.com/monica/tools');
+    expect(packPicture(pack)).toBeUndefined();
+    expect(packPicture({ ...pack, link: { ...link, picture: true } } as SkillPack)).toBe(
+      '/api/v1/skill-packs/x/picture',
+    );
   });
 });

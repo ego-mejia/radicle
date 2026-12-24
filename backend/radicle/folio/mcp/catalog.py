@@ -30,6 +30,7 @@ READ = (
     "get_ui_element",
     "list_rules",
     "scan_space",
+    "get_milestone_plan",
 )
 
 WRITE = (
@@ -59,9 +60,12 @@ WRITE = (
     "save_ui_element",
     "save_rule",
     "propose_cleanup",
+    "save_report",
+    "save_milestone_plan",
 )
 
-# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195).
+# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195, RAD-192,
+# RAD-212).
 ON_BOTH = (
     "search_visuals",
     "get_visual",
@@ -69,6 +73,9 @@ ON_BOTH = (
     "scan_space",
     "get_page",
     "propose_cleanup",
+    "save_report",
+    "get_milestone_plan",
+    "save_milestone_plan",
 )
 
 CATALOG: tuple[Tool, ...] = (
