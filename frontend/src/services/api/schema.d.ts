@@ -1084,6 +1084,50 @@ export interface paths {
         patch: operations["patch_filter_api_v1_filters__filter_id__patch"];
         trace?: never;
     };
+    "/api/v1/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flows
+         * @description The project's flows and the templates it has not overridden, by name.
+         */
+        get: operations["list_flows_api_v1_flows_get"];
+        put?: never;
+        /**
+         * Create Flow
+         * @description A new flow as draft v1. With project and based_on, the project's copy of a template.
+         */
+        post: operations["create_flow_api_v1_flows_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow
+         * @description The project's own flow, or else the global template with that slug.
+         */
+        get: operations["get_flow_api_v1_flows__slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/action-items/{item_id}": {
         parameters: {
             query?: never;
@@ -8541,6 +8585,156 @@ export interface components {
          * @enum {string}
          */
         FilterVisibility: "private" | "project" | "instance";
+        /** FlowCreate */
+        FlowCreate: {
+            /**
+             * Based On
+             * @description A global template's slug to copy into the project
+             */
+            based_on?: string | null;
+            /**
+             * Definition
+             * @description The flow: start (a stage key), stages (key, name, role or agent, gate automatic|agent|human, deliverable, budget, max_minutes, skills, position {x, y}, ports {in, out}) and edges (from, to, port, when, max_loops). Radicle checks it; it never runs it.
+             */
+            definition?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** Name */
+            name: string;
+            /**
+             * Note
+             * @default
+             */
+            note?: string;
+            /**
+             * Project
+             * @description Project key; leave out for a template
+             */
+            project?: string | null;
+            /**
+             * Slug
+             * @description Lowercase with dashes, e.g. ship-a-feature
+             */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description task, bug or draft
+             */
+            ticket_type?: string | null;
+        };
+        /** FlowDetail */
+        FlowDetail: {
+            /**
+             * Based On
+             * @description Slug of the global template it overrides
+             */
+            based_on: string | null;
+            /** Created By */
+            created_by: string | null;
+            /**
+             * Definition
+             * @description The newest version's definition
+             */
+            definition: {
+                [key: string]: unknown;
+            } | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["FlowVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key; null for a global template
+             */
+            project: string | null;
+            /**
+             * Published Version
+             * @description The version tickets follow
+             */
+            published_version: number | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "global" | "project";
+            /** Slug */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description The ticket type it is meant for, if any
+             */
+            ticket_type: string | null;
+            /** Updated At */
+            updated_at: string;
+            /** Versions */
+            versions: components["schemas"]["FlowVersionOut"][];
+        };
+        /** FlowOut */
+        FlowOut: {
+            /**
+             * Based On
+             * @description Slug of the global template it overrides
+             */
+            based_on: string | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            latest: components["schemas"]["FlowVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Project
+             * @description Project key; null for a global template
+             */
+            project: string | null;
+            /**
+             * Published Version
+             * @description The version tickets follow
+             */
+            published_version: number | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "global" | "project";
+            /** Slug */
+            slug: string;
+            /**
+             * Ticket Type
+             * @description The ticket type it is meant for, if any
+             */
+            ticket_type: string | null;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** FlowVersionOut */
+        FlowVersionOut: {
+            /** Created At */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Note */
+            note: string;
+            /** Number */
+            number: number;
+            /** Published At */
+            published_at: string | null;
+            /** Published By */
+            published_by: string | null;
+            status: components["schemas"]["FlowVersionStatus"];
+        };
+        /**
+         * FlowVersionStatus
+         * @enum {string}
+         */
+        FlowVersionStatus: "draft" | "published";
         /** FolderFileOut */
         FolderFileOut: {
             /** Content */
@@ -16684,6 +16878,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FilterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_flows_api_v1_flows_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_flow_api_v1_flows_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlowCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_api_v1_flows__slug__get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for the global templates */
+                project?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowDetail"];
                 };
             };
             /** @description Validation Error */
