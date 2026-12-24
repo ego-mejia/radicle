@@ -26,6 +26,8 @@ import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
 import { ListView } from './features/list/views/ListView';
 import { ContextView } from './features/context/views/ContextView';
+import { githubSearch } from './features/github/lib/search';
+import { GitHubView } from './features/github/views/GitHubView';
 import { MilestoneView } from './features/milestones/views/MilestoneView';
 import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
@@ -271,6 +273,13 @@ const contextRoute = createRoute({
   component: ContextView,
 });
 
+const githubRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/p/$key/github',
+  component: GitHubView,
+  validateSearch: githubSearch,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/p/$key/settings',
@@ -438,6 +447,7 @@ const routeTree = rootRoute.addChildren([
     milestonesRoute,
     milestoneRoute,
     contextRoute,
+    githubRoute,
     settingsRoute,
     ticketRoute,
     ticketsRoute,

@@ -6,6 +6,7 @@ import {
   Columns3,
   Flag,
   FolderGit2,
+  Github,
   Inbox,
   LayoutDashboard,
   List,
@@ -115,6 +116,16 @@ export function ProjectHeader({ project, actions }: Props) {
         <Tab to="/p/$key/context" data-tour="project.tab.context" params={params}>
           <FolderGit2 />
           {t('nav.context')}
+        </Tab>
+        <Tab
+          to="/p/$key/github"
+          data-tour="project.tab.github"
+          params={params}
+          search={{}}
+          activeOptions={{ includeSearch: false }}
+        >
+          <Github />
+          GitHub
         </Tab>
         <Tab
           to="/p/$key/settings"
