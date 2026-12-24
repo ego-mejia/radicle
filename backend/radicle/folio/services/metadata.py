@@ -21,6 +21,7 @@ SENTENCE_END = re.compile(r"[.!?…](?:\s|$)")
 FIELDS = ("title", "description", "doc_type", "labels", "owner", "audiences", "language")
 # Optional links to Docket (Folio 4.4): the doc shows in those milestones and areas.
 PROJECT_RE = re.compile(r"^[A-Z][A-Z0-9]{1,9}$")
+TICKET_RE = re.compile(r"^[A-Z][A-Z0-9]{1,9}-\d{1,9}$")
 MAX_DOCKET_NAMES = 20
 DECISION_STATUSES = ("accepted", "proposed", "replaced")
 # What a UI element is for (RAD-193); only the catalog reads it.
@@ -142,6 +143,12 @@ def _docket_fields(
             out[field] = clean
     if project:
         out["docket_project"] = project
+    # The closed ticket a report is about (RAD-192).
+    ticket = str(metadata.get("docket_ticket") or "").strip().upper()
+    if ticket and not TICKET_RE.fullmatch(ticket):
+        fail("docket_ticket", "a ticket key, e.g. PA-4")
+    elif ticket:
+        out["docket_ticket"] = ticket
 
 
 def _decision_fields(
