@@ -22,9 +22,10 @@ async def test_catalog_lists_every_registered_tool(
     async with folio_mcp(client, board.agent) as folio:
         on_folio = {t.name for t in (await folio.list_tools()).tools}
     # A name on both servers (whoami, add_comment, list_comments) is one entry and one limit.
-    folio_only = [n for n in (*folio_catalog.READ, *folio_catalog.WRITE) if n not in registered]
+    docket = set(mcp_catalog.TOOLS)
+    folio_only = [n for n in (*folio_catalog.READ, *folio_catalog.WRITE) if n not in docket]
     assert [t["name"] for t in catalog] == [*mcp_catalog.TOOLS, *folio_only]
-    assert set(mcp_catalog.TOOLS) == registered
+    assert docket | set(folio_catalog.ON_BOTH) == registered
     assert {t.name for t in folio_catalog.CATALOG} == on_folio
     assert next(t for t in catalog if t["name"] == "get_page")["group"] == "folio_read"
     whoami = next(t for t in catalog if t["name"] == "whoami")
@@ -62,7 +63,8 @@ async def test_a_limited_agent_sees_and_calls_only_its_tools(
     )
     assert r.json()["mcp_tools"] is None
     async with mcp_for(board.agent) as mcp:
-        assert len((await mcp.list_tools()).tools) == len(mcp_catalog.TOOLS)
+        every = len(mcp_catalog.TOOLS) + len(folio_catalog.ON_BOTH)
+        assert len((await mcp.list_tools()).tools) == every
 
     entries = (
         await client.get(f"{API}/audit", headers=board.instance.headers, params={"action": "agent"})

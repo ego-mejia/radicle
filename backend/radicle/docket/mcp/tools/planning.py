@@ -9,8 +9,8 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, ConfigDict, Field
 
 from radicle.docket.mcp.tools.common import APIErrorMessage, compact
-from radicle.docket.mcp.tools.views import UI
 from radicle.platform.mcp.api import api
+from radicle.platform.mcp.views import UI
 
 Board = Annotated[str, Field(description="Board id, from list_boards")]
 Project = Annotated[str, Field(description="Project key, e.g. PA")]

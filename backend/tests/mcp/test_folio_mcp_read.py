@@ -125,6 +125,11 @@ EXEMPT = {
     # Only UI elements, a restricted one too: test_folio_ui_elements.py
     "get_ui_catalog",
     "get_ui_element",
+    # Only the visuals of pages you can see: test_folio_visual_search.py; and save_visual
+    # makes a new page
+    "search_visuals",
+    "get_visual",
+    "save_visual",
     # Rules and their tickets, a restricted one too: test_folio_rules.py
     "list_rules",
 }

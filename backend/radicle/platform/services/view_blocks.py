@@ -229,6 +229,27 @@ class Waves(_Data):
     waves: Annotated[list[WaveColumn], Field(min_length=1, max_length=20)]
 
 
+class VisualCard(_Data):
+    id: Text
+    title: Text
+    description: Annotated[str | None, Field(max_length=1000)] = None
+    kind: Literal["diagram", "image", "chart", "interactive"]
+    tags: Annotated[list[str], Field(max_length=10)] = []
+    page: Annotated[str | None, Field(description="Title of the Docs page it is in")] = None
+    url: str | None = None
+    similarity: Annotated[
+        Number | None, Field(ge=-1, le=1, description="How close it is to the question")
+    ] = None
+
+
+class Visuals(_Data):
+    type: Literal["visuals"]
+    title: Title = None
+    items: Annotated[
+        list[VisualCard], Field(min_length=1, max_length=12, description="From search_visuals")
+    ]
+
+
 class Confirm(_Data):
     type: Literal["confirm"]
     ask: Annotated[str, Field(min_length=1, max_length=400)]
@@ -251,6 +272,7 @@ Leaf = Annotated[
     | Diff
     | Pipeline
     | Waves
+    | Visuals
     | Note
     | Confirm,
     Field(discriminator="type"),
@@ -309,6 +331,12 @@ SPECS: tuple[Spec, ...] = (
         description="Tickets with status, assignee and due",
     ),
     Spec(id="timeline", group="lists", model=Timeline, description="Dated milestones in order"),
+    Spec(
+        id="visuals",
+        group="lists",
+        model=Visuals,
+        description="Diagrams, images and charts as cards, to pick one",
+    ),
     Spec(id="stepper", group="flows", model=Stepper, description="Phases with the one in progress"),
     Spec(
         id="tree", group="flows", model=Tree, description="A parent with its children, a few levels"

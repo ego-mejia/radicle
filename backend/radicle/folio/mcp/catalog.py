@@ -17,6 +17,8 @@ READ = (
     "list_notifications",
     "query_database",
     "validate_visual",
+    "search_visuals",
+    "get_visual",
     "get_docs_for_ticket",
     "get_build_spec_items",
     "get_page_analytics",
@@ -46,6 +48,7 @@ WRITE = (
     "insert_diagram",
     "insert_chart",
     "insert_timeline",
+    "save_visual",
     "link_ticket",
     "unlink_ticket",
     "create_tickets_from_build_spec",
@@ -55,6 +58,9 @@ WRITE = (
     "save_ui_element",
     "save_rule",
 )
+
+# Also on /mcp, where most chats connect: main.py puts them there (RAD-204).
+ON_BOTH = ("search_visuals", "get_visual", "save_visual")
 
 CATALOG: tuple[Tool, ...] = (
     Tool("whoami", "context", read_only=True),

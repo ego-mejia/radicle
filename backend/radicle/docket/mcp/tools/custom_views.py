@@ -7,8 +7,8 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import Field
 
 from radicle.docket.mcp.tools.common import APIErrorMessage
-from radicle.docket.mcp.tools.views import UI
 from radicle.platform.mcp.api import RadicleAPI, api
+from radicle.platform.mcp.views import UI
 
 Blocks = Annotated[
     list[dict[str, Any]],
