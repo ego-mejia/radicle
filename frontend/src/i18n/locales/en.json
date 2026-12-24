@@ -4112,5 +4112,10 @@
       "expected": "What a good answer does",
       "add": "Add case"
     }
+  },
+  "canvas": {
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "fit": "See everything"
   }
 }
