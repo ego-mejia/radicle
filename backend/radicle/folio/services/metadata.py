@@ -23,6 +23,8 @@ FIELDS = ("title", "description", "doc_type", "labels", "owner", "audiences", "l
 PROJECT_RE = re.compile(r"^[A-Z][A-Z0-9]{1,9}$")
 MAX_DOCKET_NAMES = 20
 DECISION_STATUSES = ("accepted", "proposed", "replaced")
+# What a UI element is for (RAD-193); only the catalog reads it.
+UI_CATEGORIES = ("actions", "containers", "forms", "data", "messages", "navigation", "tokens")
 
 
 class MetadataIncomplete(ValidationFailed):
@@ -105,6 +107,11 @@ async def validate_metadata(
 
     _docket_fields(metadata, out, fail)
     _decision_fields(metadata, out, fail)
+    category = str(metadata.get("ui_category") or "").strip()
+    if category and category not in UI_CATEGORIES:
+        fail("ui_category", f"one of {', '.join(UI_CATEGORIES)}")
+    elif category:
+        out["ui_category"] = category
 
     if errors:
         raise MetadataIncomplete(errors)

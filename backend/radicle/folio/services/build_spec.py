@@ -69,23 +69,23 @@ class Choice:
     tags: list[str] = field(default_factory=list)
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return re.sub(r"\s+", " ", plain.strip().lower().rstrip(":"))
 
 
-def _text(node: Node) -> str:
+def plain(node: Node) -> str:
     if node.get("type") == "text":
         return str(node.get("text", ""))
     if node.get("type") == "hardBreak":
         return "\n"
-    parts = [_text(child) for child in node.get("content", [])]
+    parts = [plain(child) for child in node.get("content", [])]
     joiner = "\n" if node.get("type") in ("tableCell", "tableHeader", "doc") else ""
     return joiner.join(parts).strip() if joiner else "".join(parts)
 
 
-def _list_items(node: Node) -> list[str]:
-    return [_text(item).strip() for item in node.get("content", []) if _text(item).strip()]
+def list_items(node: Node) -> list[str]:
+    return [plain(item).strip() for item in node.get("content", []) if plain(item).strip()]
 
 
 def _criteria(cell: str) -> list[str]:
@@ -100,7 +100,7 @@ def _from_table(table: Node, anchor: str | None) -> list[Item] | None:
     rows = table.get("content", [])
     if not rows:
         return None
-    headers = [_fold(_text(cell)) for cell in rows[0].get("content", [])]
+    headers = [fold(plain(cell)) for cell in rows[0].get("content", [])]
     title_col = _column(headers, TITLE_COLS)
     if title_col is None:
         return None
@@ -109,7 +109,7 @@ def _from_table(table: Node, anchor: str | None) -> list[Item] | None:
     crit_col = _column(headers, CRITERIA_COLS)
     items: list[Item] = []
     for n, row in enumerate(rows[1:], start=1):
-        cells = [_text(cell) for cell in row.get("content", [])]
+        cells = [plain(cell) for cell in row.get("content", [])]
 
         def cell(col: int | None, cells: list[str] = cells) -> str:
             return cells[col].strip() if col is not None and col < len(cells) else ""
@@ -140,7 +140,7 @@ def detect(doc: Node) -> list[Item]:
         kind = node.get("type")
         if kind == "heading":
             level = int((node.get("attrs") or {}).get("level", 1))
-            title = _text(node).strip()
+            title = plain(node).strip()
             anchor = anchor_for(heading_text(node), taken)
             if level <= 3:
                 current = None
@@ -153,10 +153,10 @@ def detect(doc: Node) -> list[Item]:
             if found:
                 return _unique(found)
         elif current is not None and kind == "paragraph":
-            text = _text(node).strip()
+            text = plain(node).strip()
             current.description = "\n\n".join(p for p in (current.description, text) if p)
         elif current is not None and kind in ("taskList", "bulletList", "orderedList"):
-            current.criteria += _list_items(node)
+            current.criteria += list_items(node)
     return _unique(headed)
 
 
