@@ -1,8 +1,8 @@
 import { api, unwrap } from './client';
 import type { components } from './schema';
-import type { User } from './types';
 
 type S = components['schemas'];
+export type UserRow = S['UserRow'];
 
 export const adminKeys = {
   users: ['admin', 'users'] as const,
@@ -18,8 +18,8 @@ export async function fetchMcpTools(): Promise<McpTool[]> {
   return unwrap(await api.GET('/api/v1/mcp/tools'));
 }
 
-export async function fetchUsers(): Promise<User[]> {
-  const users: User[] = [];
+export async function fetchUsers(): Promise<UserRow[]> {
+  const users: UserRow[] = [];
   let cursor: string | undefined;
   do {
     const page = unwrap(
@@ -35,10 +35,16 @@ export async function createUser(body: {
   handle: string;
   display_name: string;
   email: string;
-  password: string;
   is_instance_admin?: boolean;
 }) {
   return unwrap(await api.POST('/api/v1/users', { body }));
+}
+
+export type Invite = S['InviteOut'];
+
+/** Another link for someone who lost theirs or forgot their password. */
+export async function inviteUser(handle: string): Promise<Invite> {
+  return unwrap(await api.POST('/api/v1/users/{handle}/invite', { params: { path: { handle } } }));
 }
 
 export type LocalNetwork = S['LocalNetworkOut'];

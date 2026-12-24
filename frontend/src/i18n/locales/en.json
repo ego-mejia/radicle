@@ -693,14 +693,13 @@
   },
   "admin": {
     "subtitle": "People, agents and projects of this Radicle instance.",
-    "users": "Users",
+    "users": "People",
     "agents": "Agents",
     "projects": "Projects",
-    "usersHelp": "People and agents of this instance. People sign in with email and password (or SSO); agents (an LLM or a worker) use a token over MCP or the API. New people get a temporary password to change in their profile.",
+    "usersHelp": "Who enters this Radicle. People enter with their password (or SSO); agents (an LLM or a worker), with a token over MCP or the API. You send a new person a link and they make their own password.",
     "agentsHelp": "Agents work through MCP with a token. Add them to projects like any member.",
-    "newUser": "New user",
+    "newUser": "New account",
     "newAgent": "New agent",
-    "tempPassword": "Temporary password",
     "instanceAdmin": "Instance admin",
     "inactive": "Inactive",
     "makeAdmin": "Make admin",
@@ -708,6 +707,18 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "userCreated": "@{{handle}} created",
+    "invite": {
+      "title": "{{name}}'s account",
+      "send": "Send them this:",
+      "message": "Open {{url}}\nYour user: {{handle}}\nThe link works once, until {{until}}, and asks you to make your password.",
+      "copy": "Copy",
+      "copied": "Copied. Paste it in a message.",
+      "hint": "Once created you get the link for them to enter.",
+      "closed": "For now that link only opens on this Mac. For them to enter from another computer, turn on the local network.",
+      "waiting": "Not in yet",
+      "new": "New link",
+      "newHint": "For someone who lost their link or forgot their password. The one before stops working."
+    },
     "network": {
       "card": "Local network",
       "title": "Let people in from the local network",
@@ -777,7 +788,7 @@
     },
     "kinds": {
       "human": "Person",
-      "humanHint": "Signs in with email and password, or SSO.",
+      "humanHint": "Makes a password with a link, or uses SSO.",
       "agent": "Agent (LLM or worker)",
       "agentHint": "Works over MCP or the API with a token.",
       "agentShort": "Agent"

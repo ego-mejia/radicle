@@ -14,7 +14,6 @@ export type NewPerson = {
   handle: string;
   display_name: string;
   email: string;
-  password: string;
   /** Agents: MCP tools it may call; null means all. */
   mcp_tools: string[] | null;
 };
@@ -27,7 +26,7 @@ type Props = {
   onCreate: (person: NewPerson) => Promise<unknown>;
 };
 
-/** New human (email and temporary password) or agent (handle, name and MCP tools). */
+/** New human, who makes their password with a link, or agent (handle, name and MCP tools). */
 export function NewUserModal({ kind, choose = false, onClose, onCreate }: Props) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
@@ -36,7 +35,6 @@ export function NewUserModal({ kind, choose = false, onClose, onCreate }: Props)
     handle: '',
     display_name: '',
     email: '',
-    password: '',
     mcp_tools: null,
   });
   const mutation = useMutation({ mutationFn: () => onCreate(form), onSuccess: onClose });
@@ -110,14 +108,9 @@ export function NewUserModal({ kind, choose = false, onClose, onCreate }: Props)
           />
         </Field>
         {human && (
-          <>
-            <Field label={t('auth.email')}>
-              <Input type="email" value={form.email} onChange={set('email')} required />
-            </Field>
-            <Field label={t('admin.tempPassword')} hint={t('auth.passwordHint')}>
-              <Input value={form.password} onChange={set('password')} required minLength={8} />
-            </Field>
-          </>
+          <Field label={t('auth.email')} hint={t('admin.invite.hint')}>
+            <Input type="email" value={form.email} onChange={set('email')} required />
+          </Field>
         )}
         {!human && (
           <Field label={t('admin.mcp.title')} hint={t('admin.mcp.help')} group>
