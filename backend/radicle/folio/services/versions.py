@@ -57,21 +57,43 @@ class Diff:
     title: FieldChange | None
 
 
+LISTS = ("bulletList", "orderedList", "taskList")
+
+
+def _pieces(content: dict[str, Any]) -> list[dict[str, Any]]:
+    """Its blocks, with one list per item: a new item doesn't make the whole list new."""
+    out: list[dict[str, Any]] = []
+    for block in content.get("content", []):
+        items = block.get("content") or []
+        if block.get("type") not in LISTS or len(items) < 2:
+            out.append(block)
+            continue
+        attrs = block.get("attrs") or {}
+        for i, item in enumerate(items):
+            piece = block | {"content": [item]}
+            if block["type"] == "orderedList":
+                piece["attrs"] = attrs | {"start": (attrs.get("start") or 1) + i}
+            out.append(piece)
+    return out
+
+
 def _key(block: dict[str, Any]) -> str:
+    if block.get("type") == "orderedList":  # its number alone is not a change
+        block = block | {"attrs": None}
     return json.dumps(block, sort_keys=True, ensure_ascii=False)
 
 
 def diff_versions(old: FolioVersion, new: FolioVersion) -> Diff:
-    """Block by block (a changed block shows as removed then added) and field by field."""
-    before = old.content_json.get("content", [])
-    after = new.content_json.get("content", [])
+    """Block by block, lists item by item (a changed one shows as removed then added), and
+    field by field."""
+    before, after = _pieces(old.content_json), _pieces(new.content_json)
     matcher = difflib.SequenceMatcher(
         a=[_key(b) for b in before], b=[_key(b) for b in after], autojunk=False
     )
     blocks: list[BlockChange] = []
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
-            blocks += [BlockChange("equal", b) for b in before[i1:i2]]
+            blocks += [BlockChange("equal", b) for b in after[j1:j2]]
             continue
         blocks += [BlockChange("removed", b) for b in before[i1:i2]]
         blocks += [BlockChange("added", b) for b in after[j1:j2]]
