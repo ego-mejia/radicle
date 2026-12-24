@@ -103,7 +103,7 @@ export function AgentView() {
         }))}
       />
       <div role="tabpanel" aria-label={t(`agents.tabs.${tab}`)}>
-        {tab === 'work' && <WorkTab />}
+        {tab === 'work' && <WorkTab handle={agent.handle} />}
         {tab === 'prompt' && <PromptTab agent={agent} />}
         {tab === 'permissions' && <PermissionsTab agent={agent} />}
         {tab === 'tasks' && <TasksTab agent={agent} tickets={tickets} />}
