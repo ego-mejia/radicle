@@ -4762,15 +4762,38 @@
       "option": "Option",
       "agent": "Agent"
     },
+    "start": {
+      "pick": "Pick one"
+    },
+    "cost": {
+      "time": "~{{likely}} of your Claude, up to {{most}}",
+      "timeOnly": "~{{likely}} of your Claude",
+      "timeMost": "Up to {{most}} of your Claude",
+      "tokens": "~{{likely}} tokens, up to {{most}}",
+      "tokensOnly": "~{{likely}} tokens",
+      "tokensMost": "up to {{most}} tokens",
+      "basis": {
+        "runs_one": "From the last run.",
+        "runs_other": "From the last {{count}} runs.",
+        "ticket": "From the ticket's estimate.",
+        "budget": "From the limits of its steps.",
+        "none": "No finished runs yet to know what it takes."
+      }
+    },
     "try": {
-      "button": "Use with a ticket",
-      "publishFirst": "Publish a version to use it.",
-      "title": "Use {{name}}",
+      "button": "Run now",
+      "publishFirst": "Publish a version to run it.",
+      "title": "Run {{name}}",
       "ticket": "Ticket",
       "start": "Start",
       "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP.",
       "changes": "Only for this ticket",
-      "changed": "Changed"
+      "changed": "Changed",
+      "where": "Where",
+      "existing": "On a ticket",
+      "new": "On a new ticket",
+      "what": "What there is to do",
+      "example": "Check who can get into the shop"
     },
     "prompt": {
       "button": "Copy as prompt",

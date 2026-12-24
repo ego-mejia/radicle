@@ -66,3 +66,17 @@ export async function startFlow(
     }),
   );
 }
+
+/** Starts it on a new ticket that says what there is to do (RAD-197). */
+export async function runFlowNow(
+  flow: string,
+  project: string,
+  body: S['FlowRunNow'],
+): Promise<FlowRun> {
+  return unwrap(
+    await api.POST('/api/v1/flows/{slug}/run', {
+      params: { path: { slug: flow }, query: { project } },
+      body,
+    }),
+  );
+}
