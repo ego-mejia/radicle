@@ -52,6 +52,7 @@ async def search(
     label: str | None = None,
     author: str | None = None,
     owner: str | None = None,
+    project: str | None = Query(default=None, description="A Docket project key, e.g. PA"),
     audience: str | None = None,
     language: str | None = None,
     published_from: date | None = Query(default=None, alias="from"),
@@ -62,7 +63,7 @@ async def search(
     ),
 ) -> SearchOut:
     """Pages you can see, one result per page at its best section. Hybrid fuses text and
-    semantic search; without an AI provider it is text only."""
+    semantic search; without a search model or an AI provider it is text only."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     filters = search_service.Filters(
         space=space,
@@ -71,6 +72,7 @@ async def search(
         label=label,
         author=author,
         owner=owner,
+        project=project,
         audience=audience,
         language=language,
         published_from=published_from,
