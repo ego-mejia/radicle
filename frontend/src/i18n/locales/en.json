@@ -4896,7 +4896,7 @@
       "draft": "Drafts",
       "anyProject": "Any project",
       "off": "Off",
-      "search": "Find a skill"
+      "search": "Find a skill by name or by what it does"
     },
     "similar": {
       "title": "Like what you are looking for",
@@ -4944,6 +4944,7 @@
       "failed": "The packages could not be loaded.",
       "notFound": "There is no package with that name.",
       "note": "Each package comes from its GitHub repository, fixed at the version reviewed with {{reviewer}} on {{date}}. It is only downloaded when you install it.",
+      "search": "Find in {{count}} skills by what they do",
       "review": "{{reviewer}} reviewed these files on {{date}}. It looks for words and patterns, so it also flags harmless things: open a flag to see what it found. What it marks as high risk arrives turned off.",
       "flagged_one": "{{count}} with high risk",
       "flagged_other": "{{count}} with high risk",

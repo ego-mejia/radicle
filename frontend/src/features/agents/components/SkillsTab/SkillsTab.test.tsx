@@ -25,7 +25,7 @@ const skill = (slug: string, rest = {}) => ({
   ...rest,
 });
 
-function open(admin = true) {
+function open(admin = true, more: Parameters<typeof mockFetch>[0] = {}) {
   let skills = [
     skill('calibrated-estimate', { kind: 'plan', pack: 'ego-mejia' }),
     skill('clear-writing', { kind: 'write', agents: ['rayo'] }),
@@ -42,6 +42,7 @@ function open(admin = true) {
     'GET /api/v1/skills': () => ({ status: 200, body: skills }),
     'PUT /api/v1/skills/calibrated-estimate/agents/rayo': give(true),
     'DELETE /api/v1/skills/calibrated-estimate/agents/rayo': give(false),
+    ...more,
   });
   const client = makeClient({ ...ME, is_instance_admin: admin });
   renderWithProviders(<SkillsTab agent={RAYO} />, client);
@@ -76,6 +77,26 @@ describe('SkillsTab', () => {
     expect(screen.getAllByRole('switch')).toHaveLength(1);
     await userEvent.type(screen.getByRole('searchbox'), 'nothing like this');
     expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it('finds the ones that do what you ask, to install and give at once', async () => {
+    const tdd = {
+      ...skill('tdd'),
+      installed: false,
+      pack: 'tools',
+      pack_name: 'Tools',
+      risk: 'low',
+      found: [],
+      why: 'What tdd does',
+      words: [],
+    };
+    const body = { items: [tdd], by_meaning: true, indexing: false };
+    open(true, { 'GET /api/v1/skill-search': { status: 200, body } });
+    await userEvent.type(await screen.findByRole('searchbox'), 'write tests first');
+    expect(
+      await screen.findByRole('button', { name: 'Install and give it to Rayo' }),
+    ).toBeVisible();
+    expect(screen.queryByText('No skills with that filter.')).toBeNull();
   });
 
   it('says which ones it would not load yet, and links to each skill', async () => {

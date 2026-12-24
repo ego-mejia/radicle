@@ -9,6 +9,7 @@ import type { Skill } from '../../../../services/api/skills';
 import { Grid, Note } from '../../../agents/views/AgentsView/style';
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { skillState, type SkillState } from '../../lib/status';
+import { ASKS, SimilarSkills } from '../SimilarSkills';
 import { SkillCard } from '../SkillCard';
 import * as S from './style';
 
@@ -29,6 +30,7 @@ export function SkillList({ skills }: { skills: Skill[] }) {
   const { data: agents = [] } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const projects = [...new Set(skills.flatMap((k) => (k.project ? [k.project] : [])))].sort();
   const find = text.trim().toLowerCase();
+  const asking = find.length >= ASKS;
   const shown = skills.filter(
     (k) =>
       (state === 'all' || skillState(k) === state) &&
@@ -81,10 +83,13 @@ export function SkillList({ skills }: { skills: Skill[] }) {
         )}
         <ViaMcp tools={['list_skills']} />
       </S.Toolbar>
-      {skills.length === 0 ? (
-        <EmptyState plant="pot" title={t('skills.none')} />
-      ) : shown.length === 0 ? (
-        <EmptyState plant="pot" title={t('skills.noneFiltered')} />
+      {shown.length === 0 ? (
+        !asking && (
+          <EmptyState
+            plant="pot"
+            title={t(skills.length ? 'skills.noneFiltered' : 'skills.none')}
+          />
+        )
       ) : (
         <Grid>
           {shown.map((skill) => (
@@ -92,6 +97,7 @@ export function SkillList({ skills }: { skills: Skill[] }) {
           ))}
         </Grid>
       )}
+      <SimilarSkills text={text} hide={shown.map((k) => k.slug)} />
       <Note>
         <ShieldCheck aria-hidden size={18} />
         <span>{t('skills.note')}</span>
