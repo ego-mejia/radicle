@@ -656,6 +656,7 @@ READ_TOOLS = {
     "get_calibrated_estimate": {"key": "PA-1"},
     "next_ticket": {"project": "PA"},
     "list_fixes": {"project": "PA"},
+    "get_report_numbers": {"project": "PA"},
     "list_inbox": {"project": "PA"},
     "list_approvals": {},
     "get_prompt": {"agent": "agent-backend"},
