@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ThemeProvider } from 'styled-components';
 import { BlockCatalog } from '../../components/blocks/BlockCatalog';
+import { BlockView } from '../../components/blocks/BlockView';
+import type { Block } from '../../components/blocks/types';
 import type { Kit } from '../../services/api/viewBlocks';
 import { GlobalStyle } from '../../styles/GlobalStyle';
 import { themes } from '../../styles/theme';
@@ -11,8 +13,11 @@ import * as S from './style';
 const systemMode = () =>
   window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
-/** The kit's catalog in the chat, for list_view_blocks: the same component as Docs' page,
- * in the host's theme and the language the agent asked for. */
+/** A view a tool returns as kit blocks, like get_notebook_summary's. */
+type View = { title?: string; blocks?: Block[] };
+
+/** The kit's catalog in the chat, for list_view_blocks, or a view made of its blocks: the
+ * same components as Docs' pages, in the host's theme and the language the agent asked for. */
 export function ViewBlocksApp() {
   const { t, i18n } = useTranslation();
   const { context, args, result } = useHost();
@@ -22,8 +27,9 @@ export function ViewBlocksApp() {
     if (lang) void i18n.changeLanguage(lang.slice(0, 2));
   }, [lang, i18n]);
 
-  const data = result?.structuredContent as (Kit & { result?: Kit }) | undefined;
+  const data = result?.structuredContent as (Kit & View & { result?: Kit }) | undefined;
   const kit = data?.result ?? data;
+  const view = data?.blocks ? data : null;
   return (
     <ThemeProvider theme={themes[mode]}>
       <GlobalStyle />
@@ -31,6 +37,13 @@ export function ViewBlocksApp() {
       <S.Root data-mode={mode}>
         {result?.isError ? (
           <S.Message role="alert">{result.content?.[0]?.text}</S.Message>
+        ) : view ? (
+          <S.View>
+            {view.title ? <S.Title>{view.title}</S.Title> : null}
+            {view.blocks?.map((block, i) => (
+              <BlockView key={i} block={block} />
+            ))}
+          </S.View>
         ) : kit?.items ? (
           <BlockCatalog items={kit.items} groups={kit.groups} />
         ) : (
