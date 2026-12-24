@@ -4933,8 +4933,23 @@
       }
     },
     "link": {
+      "reading": "Reading the repository…",
+      "reviewing": "Reviewing the skills: {{done}} of {{total}}",
+      "wait": "It takes some seconds per skill. You can go on with something else.",
+      "failed": "It could not be read",
+      "again": "Read it again",
+      "forgotten": "{{name}} is off the list.",
       "look": "Look at what {{name}} has first.",
+      "leftOut_one": "{{skills}} was left out: it is larger than Radicle keeps (50 files or 500 KB).",
+      "leftOut_other": "Left out for being larger than Radicle keeps (50 files or 500 KB): {{skills}}.",
+      "noLicense": "No license",
+      "noLicenseHelp": "GitHub found no license for the repository. Look in its files for what its author allows.",
       "unreviewed": "Not reviewed",
+      "someUnreviewed_one": "{{count}} skill could not be reviewed whole.",
+      "someUnreviewed_other": "{{count}} skills could not be reviewed whole.",
+      "unreviewedHelp": "Nobody reviewed whether these skills are safe. Radicle uses SkillSpector, NVIDIA's free reviewer, if the computer it runs on has it. Install it in that computer's terminal and read the link again.",
+      "copy": "Copy",
+      "copied": "Command copied",
       "ask": {
         "title_one": "Install {{count}} skill anyway?",
         "title_other": "Install {{count}} skills anyway?",
