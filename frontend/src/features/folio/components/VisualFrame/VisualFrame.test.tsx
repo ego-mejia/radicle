@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { useThemeMode } from '../../../../hooks/useThemeMode';
 import { darkTheme, lightTheme } from '../../../../styles/theme';
@@ -11,6 +12,16 @@ const SVG = '<svg viewBox="0 0 10 10"><rect fill="var(--rdc-accent)"/></svg>';
 function Switch() {
   const { setPreference } = useThemeMode();
   return <button onClick={() => setPreference('dark')}>dark</button>;
+}
+
+function States() {
+  const [state, setState] = useState<string>();
+  return (
+    <>
+      <button onClick={() => setState('hover')}>hover</button>
+      <VisualFrame code={SVG} title="Raíz" description="x" state={state} />
+    </>
+  );
 }
 
 async function frame(): Promise<HTMLIFrameElement> {
@@ -75,6 +86,18 @@ describe('VisualFrame', () => {
     expect(iframe.style.height).toBe('2000px');
   });
 
+  it('tells the visual which state to draw, by message', async () => {
+    renderWithProviders(<States />);
+    const iframe = await frame();
+    const before = iframe.getAttribute('srcdoc');
+    // The host script marks the root, so the visual's own CSS can match it.
+    expect(before).toContain('root.dataset.state = String(d.state)');
+    const post = vi.spyOn(iframe.contentWindow as Window, 'postMessage');
+    fireEvent.click(screen.getByRole('button', { name: 'hover' }));
+    expect(post.mock.calls.at(-1)?.[0]).toMatchObject({ type: THEME_MESSAGE, state: 'hover' });
+    expect(iframe.getAttribute('srcdoc')).toBe(before);
+  });
+
   it('can preview the other mode', async () => {
     renderWithProviders(<VisualFrame code={SVG} title="Raíz" description="x" mode="dark" />);
     const doc = (await frame()).getAttribute('srcdoc') ?? '';
@@ -82,6 +105,7 @@ describe('VisualFrame', () => {
     expect(doc).toContain(`--rdc-on-accent:${darkTheme.color.onAccent}`);
     // The frame's color-scheme follows the theme, or Chrome paints it white in dark mode.
     expect(doc).toContain('<html data-theme="dark"');
+    expect((await frame()).getAttribute('style')).toContain('color-scheme: dark');
     expect(doc).toContain(':root[data-theme="dark"]{color-scheme:dark}');
   });
 });
