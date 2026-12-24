@@ -297,6 +297,7 @@ EXEMPT = {
     # Flows are a project's process (stages, gates, edges), never ticket content.
     "/api/v1/flows",
     "/api/v1/flows/{slug}",
+    "/api/v1/flows/{slug}/trigger",
     "/api/v1/flows/{slug}/versions/{number}",
     "/api/v1/flows/{slug}/workflow",
     # The UI kit's block schemas and examples, the same for everyone.
