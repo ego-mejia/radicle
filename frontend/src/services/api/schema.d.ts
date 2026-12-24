@@ -602,6 +602,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Features
+         * @description What Radicle does, for the Help page: a card per feature with its tour, and which ones
+         *     you have seen. What needs an instance admin only shows for them.
+         */
+        get: operations["list_features_api_v1_assistant_features_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/features/{key}/seen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Feature Seen
+         * @description You finished the tour of a feature.
+         */
+        put: operations["mark_feature_seen_api_v1_assistant_features__key__seen_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attachments/{attachment_id}": {
         parameters: {
             query?: never;
@@ -10590,6 +10631,38 @@ export interface components {
             nodes: components["schemas"]["NodeRef"][];
             /** Spaces */
             spaces: components["schemas"]["SpaceOut"][];
+        };
+        /** FeatureOut */
+        FeatureOut: {
+            /**
+             * How
+             * @description How it is used
+             */
+            how: string;
+            /** Key */
+            key: string;
+            /**
+             * Seen
+             * @description You finished its tour
+             */
+            seen: boolean;
+            /** Title */
+            title: string;
+            /**
+             * Tour
+             * @description Radi's walkthrough on the real screen
+             */
+            tour: components["schemas"]["TourStepOut"][];
+            /**
+             * What
+             * @description What it is
+             */
+            what: string;
+        };
+        /** FeaturesOut */
+        FeaturesOut: {
+            /** Items */
+            items: components["schemas"]["FeatureOut"][];
         };
         /** FeedItemOut */
         FeedItemOut: {
@@ -20844,6 +20917,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChatOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_features_api_v1_assistant_features_get: {
+        parameters: {
+            query?: {
+                language?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_feature_seen_api_v1_assistant_features__key__seen_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
