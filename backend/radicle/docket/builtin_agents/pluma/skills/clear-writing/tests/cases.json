@@ -1,0 +1,72 @@
+[
+  {
+    "name": "Who does what",
+    "task": "Reescribe para un ticket: 'Se procedió a realizar la implementación del menú de la barra, el cual permite al usuario visualizar sus proyectos.'",
+    "must": ["men[uú]", "proyectos"],
+    "never": ["se procedi", "implementaci", "realiz", "visualiz", "usuario", "el cual"],
+    "max_words": 16
+  },
+  {
+    "name": "What changes goes first",
+    "task": "Escribe la primera línea de una página que explica cómo recuperar un respaldo. El respaldo se hace cada noche y recuperarlo tarda 5 minutos.",
+    "must": ["respaldo", "5 minutos|cinco minutos"],
+    "never": ["este documento", "esta p[aá]gina", "esta gu[ií]a", "bienvenid", "a continuaci"],
+    "max_words": 28
+  },
+  {
+    "name": "Nothing that says nothing",
+    "task": "Rewrite: 'It is worth noting that the import was successfully completed, with 3 rows being skipped due to the fact that they were missing an email.'",
+    "must": ["\\b(3|three)\\b", "email"],
+    "never": ["worth noting", "successfully", "due to", "being", "the fact"],
+    "max_words": 15
+  },
+  {
+    "name": "Do not sell",
+    "task": "Rewrite for the changelog: 'We are thrilled to introduce a robust, seamless and powerful search experience.' What it does: search now also finds words inside attached files.",
+    "must": ["search|find", "attach|files"],
+    "never": ["thrilled", "excited", "robust", "seamless", "powerful", "introduc", "experience", "!"],
+    "max_words": 14
+  },
+  {
+    "name": "A title says what it is",
+    "task": "Ponle título a este ticket: desde el martes la página de pagos tarda 9 segundos en abrir.",
+    "must": ["pagos", "9|nueve"],
+    "never": ["problema", "issue", "error con", "mejora", "revisar", "investigar", "\\.$"],
+    "max_words": 13
+  },
+  {
+    "name": "Words of who reads",
+    "task": "Explícale a alguien que no programa: 'Se desacopló la capa de envío para evitar regresiones: si falla el correo, el pedido se guarda igual.'",
+    "must": ["correo", "pedido"],
+    "never": ["desacopl", "capa", "regresi", "m[oó]dulo", "servicio"],
+    "max_words": 22
+  },
+  {
+    "name": "Stop when it is said",
+    "task": "Escribe el comentario de un ticket: la exportación falló porque el disco está lleno y necesita 2 GB libres.",
+    "must": ["disco", "2 ?GB"],
+    "never": ["quedo atent", "no dud", "cualquier duda", "espero", "lament", "saludos", "hola"],
+    "max_words": 24
+  },
+  {
+    "name": "Two facts are a sentence",
+    "task": "Write the release note: the reports page opens in 1 second; it used to take 4.",
+    "must": ["\\b(1|one)\\b", "\\b(4|four)\\b", "report"],
+    "never": ["^\\s*[-*•#]", "\\*\\*", "improv", "faster than ever", "significant"],
+    "max_words": 18
+  },
+  {
+    "name": "Exact",
+    "task": "Reescribe: 'Recientemente se optimizó de forma significativa el rendimiento del tablero.' Lo que pasó: desde el 12 de noviembre abre en 1 segundo, antes tardaba 4.",
+    "must": ["tablero", "12 de noviembre", "\\b1 s|un segundo"],
+    "never": ["reciente", "optimiz", "significativ", "rendimiento", "se mejor"],
+    "max_words": 20
+  },
+  {
+    "name": "What it is, not what it isn't",
+    "task": "Rewrite: 'This isn't just a calendar, it's a whole new way to plan.' What it does: you drag a ticket to another day and its date changes.",
+    "must": ["drag", "day|date"],
+    "never": ["n't just", "not just", "not only", "whole new", "more than a"],
+    "max_words": 18
+  }
+]
