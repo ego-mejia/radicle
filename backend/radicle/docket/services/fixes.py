@@ -5,6 +5,7 @@ someone sees what keeps breaking; Radicle does not guess the cause."""
 import re
 import uuid
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from itertools import pairwise
@@ -136,7 +137,8 @@ async def listing(
         )
     await _said(db, found)
     await _pull_requests(db, found)
-    await _reopened(db, found)
+    for ticket_id, times in (await reopenings(db, found)).items():
+        found[ticket_id].reopened = times
     return Fixes(list(found.values()), total or 0)
 
 
@@ -175,18 +177,20 @@ async def _pull_requests(db: AsyncSession, found: dict[uuid.UUID, Fix]) -> None:
         found[ticket_id].pull_requests.append(PullRequest(title, url, branch))
 
 
-async def _reopened(db: AsyncSession, found: dict[uuid.UUID, Fix]) -> None:
+async def reopenings(db: AsyncSession, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, int]:
     """Every period in done that ended with work again, not with another done status."""
     periods: dict[uuid.UUID, list[StatusCategory]] = defaultdict(list)
     rows = await db.execute(
         select(TicketStatusPeriod.ticket_id, TicketStatusPeriod.category)
-        .where(TicketStatusPeriod.ticket_id.in_(found))
+        .where(TicketStatusPeriod.ticket_id.in_(ids))
         .order_by(TicketStatusPeriod.entered_at, TicketStatusPeriod.id)
     )
     for ticket_id, category in rows.all():
         periods[ticket_id].append(category)
-    for ticket_id, seen in periods.items():
-        found[ticket_id].reopened = sum(
+    return {
+        ticket_id: sum(
             was is StatusCategory.done and then is not StatusCategory.done
             for was, then in pairwise(seen)
         )
+        for ticket_id, seen in periods.items()
+    }
