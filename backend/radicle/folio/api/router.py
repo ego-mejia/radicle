@@ -43,6 +43,7 @@ from radicle.folio.api import tasks as tasks_api
 from radicle.folio.api import templates as templates_api
 from radicle.folio.api import tickets as tickets_api
 from radicle.folio.api import ui_elements as ui_elements_api
+from radicle.folio.api import visual_library
 from radicle.folio.api import visuals as visuals_api
 from radicle.folio.api import whiteboards as whiteboards_api
 from radicle.folio.db.models import FolioRole, GranteeType
@@ -179,6 +180,7 @@ router.include_router(page_list_api.router)
 router.include_router(sections_api.router)
 router.include_router(databases_api.router)
 router.include_router(visuals_api.router)
+router.include_router(visual_library.router)
 router.include_router(ui_elements_api.router)
 router.include_router(rules_api.router)
 router.include_router(whiteboards_api.router)

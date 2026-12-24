@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, File, Form, UploadFile
 from pydantic import Field
 
-from radicle.folio.api.assets import _read_limited
+from radicle.folio.api.assets import read_limited
 from radicle.folio.db.imports import FolioImport, ImportSource
 from radicle.folio.db.models import FolioSpace
 from radicle.folio.services import import_plan, import_run, imports, spaces
@@ -74,7 +74,7 @@ async def create_import(
     """Upload an export. Nothing is created until it's dry-run and run."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     target = await spaces.get_space(db, principal.user, space)
-    data = await _read_limited(file, bundle.MAX_UPLOAD)
+    data = await read_limited(file, bundle.MAX_UPLOAD)
     item = await imports.create(
         db,
         principal.user,
