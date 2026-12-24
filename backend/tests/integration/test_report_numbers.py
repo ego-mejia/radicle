@@ -1,14 +1,19 @@
-"""RAD-192 (ADR 0079): what Radicle counts for a report."""
+"""RAD-192 (ADR 0079): what Radicle counts for a report, and whether a number is true."""
 
 from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from radicle.docket.services import number_checks, report_numbers
+from radicle.docket.services.number_checks import Source
+from radicle.platform.db.models import User
 from tests.conftest import Actor, Team, new_ticket, patch_ticket
 from tests.integration.test_fixes import move
+from tests.mcp.conftest import McpFor, error_text, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 URL = "/api/v1/projects/PA/report-numbers"
 
@@ -108,3 +113,50 @@ async def test_a_restricted_ticket_never_counts(
     assert (found["closed"]["value"], found["created"]["value"]) == (0, 2)
     r = await client.get("/api/v1/tickets/PA-1/report-numbers", headers=week.member.headers)
     assert r.status_code == 422 and r.json()["type"].endswith("/restricted_ticket")
+    said = await wrong(db, week, Source("1", "x", ticket="PA-1"))
+    assert said is not None and "security level" in said
+
+
+async def wrong(db: AsyncSession, team: Team, source: Source) -> str | None:
+    user = await db.scalar(select(User).where(User.handle == team.member.handle))
+    assert user is not None
+    known = {"closed": report_numbers.Number("closed", 1, "tickets", "closed")}
+    return await number_checks.problem(db, user, source, known)
+
+
+@pytest.mark.parametrize(
+    ("source", "said"),
+    [
+        (Source("1", "x", id="closed"), None),
+        (Source("2", "x", id="closed"), "You say 2 and closed is 1."),
+        (Source("2", "x", id="nope"), "there is no 'nope'"),
+        (Source("2", "x", query="project = PA AND category != done"), None),
+        (Source("3", "x", query="project = PA AND category != done"), "gives 2"),
+        (Source("40", "x", ticket="pa-2"), None),
+        (Source("12", "x", ticket="PA-2"), None),
+        (Source("10", "x", ticket="PA-2"), None),
+        (Source("4", "x", ticket="PA-2"), "PA-2 does not say 4."),
+        (Source("4", "x", ticket="PA-404"), "PA-404 not found"),
+        (Source("many", "x", id="closed"), "is not a number"),
+        (Source("2", "x"), "one of id, query or ticket"),
+        (Source("2", "x", id="closed", ticket="PA-1"), "one of id, query or ticket"),
+    ],
+)
+async def test_whether_it_is_true(
+    client: AsyncClient, week: Team, db: AsyncSession, source: Source, said: str | None
+) -> None:
+    await patch_ticket(client, week.member, "PA-2", description_md="It lost 40 emails.")
+    body = {"body_md": "And 12 more on Monday, diez de ellos de noche."}
+    await client.post("/api/v1/tickets/PA-2/comments", headers=week.member.headers, json=body)
+    found = await wrong(db, week, source)
+    assert found is None if said is None else said in (found or ""), found
+
+
+async def test_from_the_chat(week: Team, mcp_for: McpFor) -> None:
+    async with mcp_for(week.member) as mcp:
+        found = payload(await mcp.call_tool("get_report_numbers", {"project": "PA"}))
+        [closed] = [n for n in found["numbers"] if n["id"] == "closed"]
+        assert closed["value"] == 1 and "resolved >=" in closed["query"] and found["start"]
+        of = payload(await mcp.call_tool("get_report_numbers", {"ticket": "PA-1"}))
+        assert "start" not in of and of["numbers"][0]["id"] == "days_to_close"
+        assert "one of them" in error_text(await mcp.call_tool("get_report_numbers", {}))

@@ -75,6 +75,7 @@ TOOLS = {
     "save_planning_view",
     "share_planning_view",
     "get_report",
+    "get_report_numbers",
     "get_calibrated_estimate",
     "propose_estimate",
     "decide_estimate",
