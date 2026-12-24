@@ -164,6 +164,7 @@ ADMIN_ONLY = [
             "password": "temporary-pass",
         },
     ),
+    ("POST", "/api/v1/users/fernando/invite", None),
     ("POST", "/api/v1/agents", {"handle": "zz", "display_name": "Z"}),
     ("GET", "/api/v1/users/fernando", None),
     ("PATCH", "/api/v1/users/fernando", {"display_name": "Hacked"}),

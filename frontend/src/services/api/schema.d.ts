@@ -4182,6 +4182,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Invite
+         * @description Who the link is for. No account needed.
+         */
+        get: operations["get_invite_api_v1_invites__token__get"];
+        put?: never;
+        /**
+         * Accept Invite
+         * @description Makes the password and signs them in. The link works once.
+         */
+        post: operations["accept_invite_api_v1_invites__token__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{job_id}": {
         parameters: {
             query?: never;
@@ -7125,7 +7149,10 @@ export interface paths {
          */
         get: operations["list_users_api_v1_users_get"];
         put?: never;
-        /** Create User */
+        /**
+         * Create User
+         * @description A person's account. Without a password, `invite` is the link to send them.
+         */
         post: operations["create_user_api_v1_users_post"];
         delete?: never;
         options?: never;
@@ -7149,6 +7176,27 @@ export interface paths {
         head?: never;
         /** Patch User */
         patch: operations["patch_user_api_v1_users__handle__patch"];
+        trace?: never;
+    };
+    "/api/v1/users/{handle}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite User
+         * @description Another link, for someone who lost theirs or forgot their password. The one before
+         *     stops working; their password stays until they make a new one.
+         */
+        post: operations["invite_user_api_v1_users__handle__invite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/users/{handle}/tokens": {
@@ -11867,6 +11915,33 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** InviteAccept */
+        InviteAccept: {
+            /** Password */
+            password: string;
+        };
+        /**
+         * InviteFor
+         * @description Who a link is for, before they make their password.
+         */
+        InviteFor: {
+            /** Display Name */
+            display_name: string;
+            /** Expires At */
+            expires_at: string;
+            /** Handle */
+            handle: string;
+        };
+        /** InviteOut */
+        InviteOut: {
+            /** Expires At */
+            expires_at: string;
+            /**
+             * Url
+             * @description Shown only now. It works once
+             */
+            url: string;
+        };
         /** JobOut */
         JobOut: {
             /** Created At */
@@ -13334,17 +13409,17 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[UserOut] */
-        Page_UserOut_: {
-            /** Items */
-            items: components["schemas"]["UserOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[UserRef] */
         Page_UserRef_: {
             /** Items */
             items: components["schemas"]["UserRef"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[UserRow] */
+        Page_UserRow_: {
+            /** Items */
+            items: components["schemas"]["UserRow"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -17508,9 +17583,37 @@ export interface components {
             is_instance_admin?: boolean;
             /**
              * Password
-             * @description Temporary password the user should change
+             * @description Leave it out: `invite` lets them make their own
              */
-            password: string;
+            password?: string | null;
+        };
+        /** UserCreated */
+        UserCreated: {
+            /**
+             * Auth Source
+             * @default local
+             */
+            auth_source: string;
+            /** Created At */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string | null;
+            /** Handle */
+            handle: string;
+            /** @description When no password was sent */
+            invite: components["schemas"]["InviteOut"] | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Instance Admin */
+            is_instance_admin: boolean;
+            kind: components["schemas"]["UserKind"];
+            /**
+             * Mcp Tools
+             * @description Agents: the MCP tools it may call; null means all of them
+             */
+            mcp_tools: string[] | null;
         };
         /**
          * UserKind
@@ -17568,6 +17671,37 @@ export interface components {
             /** Handle */
             handle: string;
             kind: components["schemas"]["UserKind"];
+        };
+        /** UserRow */
+        UserRow: {
+            /**
+             * Auth Source
+             * @default local
+             */
+            auth_source: string;
+            /** Created At */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string | null;
+            /** Handle */
+            handle: string;
+            /**
+             * Invite Expires At
+             * @description They have a link and have not used it
+             */
+            invite_expires_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Instance Admin */
+            is_instance_admin: boolean;
+            kind: components["schemas"]["UserKind"];
+            /**
+             * Mcp Tools
+             * @description Agents: the MCP tools it may call; null means all of them
+             */
+            mcp_tools: string[] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -26721,6 +26855,72 @@ export interface operations {
             };
         };
     };
+    get_invite_api_v1_invites__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteFor"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_invite_api_v1_invites__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_job_api_v1_jobs__job_id__get: {
         parameters: {
             query?: never;
@@ -33047,7 +33247,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_UserOut_"];
+                    "application/json": components["schemas"]["Page_UserRow_"];
                 };
             };
             /** @description Validation Error */
@@ -33080,7 +33280,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["UserCreated"];
                 };
             };
             /** @description Validation Error */
@@ -33147,6 +33347,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_user_api_v1_users__handle__invite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteOut"];
                 };
             };
             /** @description Validation Error */

@@ -27,6 +27,7 @@ from radicle.docket.api import (
     github,
     groups,
     inbox,
+    invites,
     jobs,
     me,
     notebook,
@@ -132,6 +133,7 @@ def create_app() -> FastAPI:
     for module in (
         system,
         auth,
+        invites,
         me,
         notebook,
         users,
