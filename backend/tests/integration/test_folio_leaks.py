@@ -105,8 +105,6 @@ def _urls(s: dict) -> dict[str, list[str]]:
         "/api/v1/folio/links": [f"{API}/links?ticket=PA-1"],
         # test_folio_glossary.py checks a term whose source page is restricted.
         "/api/v1/folio/glossary": [f"{API}/glossary"],
-        "/api/v1/folio/chat/availability": [f"{API}/chat/availability"],
-        "/api/v1/folio/chat/sessions": [f"{API}/chat/sessions"],
         "/api/v1/folio/analytics/pages/{node_id}": [f"{API}/analytics/pages/{p}"],
         "/api/v1/folio/analytics/site": [f"{API}/analytics/site"],
         "/api/v1/folio/calendars": [f"{API}/calendars?space=docs"],
@@ -137,10 +135,6 @@ EXEMPT = {
     # Docket tickets, read with Docket's access: test_restricted.py covers them.
     "/api/v1/folio/tickets/preview",
     "/api/v1/folio/tickets/query",
-    # Only its owner sees a chat session; the admin list is for Folio admins (403 for the
-    # rest). test_folio_chat_api.py covers both, and retrieval its restricted pages.
-    "/api/v1/folio/chat/sessions/{session_id}",
-    "/api/v1/folio/admin/chat/unanswered",
     # Calendars hold events, not pages; a space you can't see is a 404:
     # test_folio_calendars_api.py.
     "/api/v1/folio/calendars/{calendar_id}",
