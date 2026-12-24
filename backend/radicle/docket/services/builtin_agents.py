@@ -8,7 +8,8 @@ folder. Radicle never runs them: the owner's Claude or Codex works as them over 
 import json
 import logging
 import re
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ from radicle.docket.services import agents, prompts, skills
 from radicle.docket.services.prompt_evals import MAX_CASES
 from radicle.platform import mcp_tools
 from radicle.platform.db.session import get_sessionmaker
-from radicle.platform.errors import ProblemError
+from radicle.platform.errors import ProblemError, ValidationFailed
 from radicle.platform.services.validation import normalize_display_name, normalize_handle
 
 log = logging.getLogger(__name__)
@@ -257,28 +258,34 @@ def load_catalog(root: Path = CATALOG_DIR) -> list[AgentDefinition]:
 class SyncReport:
     added: list[str]
     skipped: list[str]  # their handle already belongs to someone
+    offered: list[str] = field(default_factory=list)  # a newer prompt or skill waits to approve
 
 
-def _note() -> str:
+def _note(*, new: bool = False) -> str:
+    if new:
+        return f"Radicle {__version__} brings a new version"
     return f"Comes with Radicle {__version__}"
 
 
-async def _skill_for(db: AsyncSession, s: BuiltinSkill) -> Skill:
-    """The instance's skill with this slug, or a new one, approved. Agents may share one."""
+async def _skill_for(
+    db: AsyncSession, s: BuiltinSkill, status: SkillStatus = SkillStatus.approved
+) -> Skill:
+    """The instance's skill with this slug, or a new one. Agents may share one."""
     skill = await db.scalar(select(Skill).where(Skill.slug == s.slug))
     if skill is not None:
         return skill
     skill = Skill(slug=s.slug, name=s.name, description=s.description, when_to_use=s.when_to_use)
     db.add(skill)
     await db.flush()
+    approved = status is SkillStatus.approved
     db.add(
         SkillVersion(
             skill_id=skill.id,
             number=1,
             files=list(s.files),
-            note=_note(),
-            status=SkillStatus.approved,
-            decided_at=utcnow(),
+            note=_note(new=not approved),
+            status=status,
+            decided_at=utcnow() if approved else None,
         )
     )
     return skill
@@ -333,16 +340,84 @@ async def _install(db: AsyncSession, d: AgentDefinition) -> None:
     await db.flush()
 
 
-async def sync(db: AsyncSession, catalog: list[AgentDefinition]) -> SyncReport:
-    """Add the catalog's agents this instance lacks, turned off (ADR 0056, D3)."""
-    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _LOCK_KEY})
-    have = set(
-        await db.scalars(select(AgentProfile.builtin).where(AgentProfile.builtin.is_not(None)))
+async def _offer_prompt(db: AsyncSession, agent_id: uuid.UUID, d: AgentDefinition) -> bool:
+    versions = list(
+        await db.scalars(select(PromptVersion).where(PromptVersion.agent_id == agent_id))
     )
+    if any(v.body == d.prompt for v in versions):
+        return False
+    db.add(
+        PromptVersion(
+            agent_id=agent_id,
+            number=max((v.number for v in versions), default=0) + 1,
+            body=d.prompt,
+            note=_note(new=True),
+            status=PromptStatus.proposed,
+        )
+    )
+    return True
+
+
+async def _offer_skill(db: AsyncSession, agent_id: uuid.UUID, s: BuiltinSkill) -> bool:
+    skill = await db.scalar(select(Skill).where(Skill.slug == s.slug))
+    if skill is None:  # new in this release: it loads nothing until a person approves it
+        skill = await _skill_for(db, s, SkillStatus.in_review)
+        db.add(SkillAssignment(skill_id=skill.id, agent_id=agent_id))
+        return True
+    versions = list(await db.scalars(select(SkillVersion).where(SkillVersion.skill_id == skill.id)))
+    if any(v.files == list(s.files) for v in versions):
+        return False
+    db.add(
+        SkillVersion(
+            skill_id=skill.id,
+            number=max((v.number for v in versions), default=0) + 1,
+            files=list(s.files),
+            note=_note(new=True),
+            status=SkillStatus.in_review,
+        )
+    )
+    return True
+
+
+async def _offer_updates(db: AsyncSession, agent_id: uuid.UUID, d: AgentDefinition) -> bool:
+    """A newer prompt or skill waits in To approve. Text the instance had is not offered again,
+    so a rejected version stays rejected (D6)."""
+    offered = await _offer_prompt(db, agent_id, d)
+    for s in d.skills:
+        offered = await _offer_skill(db, agent_id, s) or offered
+    await db.flush()
+    return offered
+
+
+async def check_tools(db: AsyncSession, agent: User) -> None:
+    """A built-in agent keeps to reading, commenting and proposing (ADR 0056, D5)."""
+    builtin = await db.scalar(select(AgentProfile.builtin).where(AgentProfile.user_id == agent.id))
+    if builtin is None or not (wrong := not_allowed(agent.mcp_tools)):
+        return
+    fix = "pick its tools one by one" if agent.mcp_tools is None else f"remove {', '.join(wrong)}"
+    raise ValidationFailed(
+        f"@{agent.handle} comes with Radicle, so it only reads, comments and proposes: {fix}. "
+        "For an agent that changes tickets, create your own in Admin > Agents.",
+        code="builtin_agent_tools",
+        errors=[{"field": "mcp_tools", "message": "read, comment and propose only"}],
+    )
+
+
+async def sync(db: AsyncSession, catalog: list[AgentDefinition]) -> SyncReport:
+    """Add the catalog's agents this instance lacks, turned off (ADR 0056, D3), and offer what
+    a newer catalog changed in the ones it has."""
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _LOCK_KEY})
+    rows = await db.execute(
+        select(AgentProfile.builtin, AgentProfile.user_id).where(AgentProfile.builtin.is_not(None))
+    )
+    have = {key: user_id for key, user_id in rows}
     added: list[str] = []
     skipped: list[str] = []
+    offered: list[str] = []
     for d in catalog:
         if d.key in have:
+            if await _offer_updates(db, have[d.key], d):
+                offered.append(d.key)
             continue
         if await db.scalar(select(User.id).where(User.handle == d.handle)):
             log.warning("Built-in agent %s not added: @%s is someone else's", d.key, d.handle)
@@ -350,7 +425,7 @@ async def sync(db: AsyncSession, catalog: list[AgentDefinition]) -> SyncReport:
             continue
         await _install(db, d)
         added.append(d.key)
-    return SyncReport(added, skipped)
+    return SyncReport(added, skipped, offered)
 
 
 async def sync_on_startup() -> None:
@@ -365,3 +440,5 @@ async def sync_on_startup() -> None:
         return
     if report.added:
         log.info("Added the agents that come with Radicle, off: %s", ", ".join(report.added))
+    if report.offered:
+        log.info("New versions from Radicle wait in To approve: %s", ", ".join(report.offered))
