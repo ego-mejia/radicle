@@ -122,13 +122,17 @@ async def post(url: str, content: bytes, headers: dict[str, str]) -> Posted:
         return Posted(response.status_code, response.text[:1000])
 
 
-async def fetch(url: str) -> Fetched:
-    """GET a public page and return at most MAX_BYTES of its text."""
+async def fetch(url: str, headers: dict[str, str] | None = None) -> Fetched:
+    """GET a public page and return at most MAX_BYTES of its text. `headers` (an API key, an
+    Accept) go only to the first host, never to another one it redirects to."""
+    first = urlsplit(url).hostname
     async with httpx.AsyncClient(
         transport=transport, timeout=TIMEOUT, follow_redirects=False
     ) as client:
         for _ in range(MAX_REDIRECTS + 1):
             accept = {"User-Agent": USER_AGENT, "Accept": "text/html"}
+            if headers and urlsplit(url).hostname == first:
+                accept.update(headers)
             host, request = await _pinned(client, "GET", url, accept)
             try:
                 response = await client.send(request, stream=True)

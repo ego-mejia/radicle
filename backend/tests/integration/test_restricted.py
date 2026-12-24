@@ -287,6 +287,7 @@ EXEMPT = {
     "/api/v1/audit",
     "/api/v1/audit.csv",
     "/api/v1/admin/plugins",  # manifests, for instance admins (ADR 0043)
+    "/api/v1/admin/unsplash",  # instance admins, never the key (test_unsplash.py)
     # Instance admins only (test_webhooks_api.py); deliveries carry ids and titles, never
     # ticket or page content.
     "/api/v1/webhooks",
