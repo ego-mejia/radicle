@@ -1014,3 +1014,17 @@ Del 21 de diciembre de 2026.
 - **Versión v0.1.0 en GitHub** con `Radicle_0.1.0_aarch64.dmg` y su SHA-256 en las notas. Antes de subirlo se armó de nuevo sin rutas de la máquina que lo compila; `build-mac.sh` falla si el bundle trae `$HOME` (#546).
 - **README:** cómo descargar la app y abrirla sin firma de Apple (Configuración del Sistema → Privacidad y seguridad → Abrir de todas formas), y la compilación queda como opción. Logo nuevo y las 54 capturas otra vez, con la UI actual y datos de prueba (Mónica, Ana, Luis y la tienda Acme Store).
 
+## Agentes que vienen con Radicle (RAD-189)
+
+**Qué se hizo**
+
+- ADR 0056: los agentes que vienen con Radicle son datos y los corre el Claude o el Codex del dueño por MCP; ni el runner (RAD-118) ni el worker.
+- Catálogo en `backend/radicle/docket/builtin_agents/<clave>/` con `agent.json`, `prompt/PROMPT.md` y `skills/<slug>/`, la misma forma que la carpeta exportada. El cargador revisa cada campo como lo hace la API y solo acepta tools de leer, comentar y proponer.
+- Al arrancar, la app agrega los agentes que faltan, apagados (`agent_profiles.builtin`, migración 0084). Un handle ocupado se deja en paz y queda en el log; un error no detiene el arranque.
+- `GET /agents` dice `builtin`; `PATCH /users/{handle}` no les da tools de más (422 `builtin_agent_tools`). Un prompt o una skill nuevos del catálogo llegan como versión por aprobar.
+- Switch para prender y apagar cualquier agente en su tarjeta y en su página, con la marca Viene con Radicle.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_builtin_agents_catalog.py tests/integration/test_builtin_agents.py tests/integration/test_builtin_agents_api.py`.
+- Los agentes concretos (RAD-190, RAD-191, RAD-192, RAD-195 y RAD-196) llegan en olas siguientes: mientras el catálogo esté vacío, en Agentes solo se ve el switch en cada agente.
