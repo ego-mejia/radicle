@@ -3,7 +3,7 @@ import type { HomeLayoutBlock } from '../../../../services/api/folio';
 export const COLUMNS = 12;
 export const MAX_HEIGHT = 12;
 
-/** The block types the palette offers, in its order; chat waits for phase 4. */
+/** The block types the palette offers, in its order. */
 export const PALETTE = [
   'featured',
   'announcement',
@@ -27,7 +27,6 @@ const SIZES: Record<string, [number, number]> = {
   spaces: [3, 4],
   text: [6, 2],
   search: [12, 1],
-  chat: [6, 4],
   calendar: [8, 6],
 };
 

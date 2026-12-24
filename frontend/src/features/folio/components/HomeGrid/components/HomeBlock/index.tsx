@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { MarkdownView } from '../../../../../../components/Markdown/MarkdownView';
 import type { FolioHomeBlock } from '../../../../../../services/api/folio';
 import { CalendarEmbed } from '../../../CalendarEmbed';
-import { DocsChat } from '../../../DocsChat';
 import { DocList } from '../DocList';
 import { Featured } from '../Featured';
 import { SearchBox } from '../SearchBox';
@@ -47,14 +46,6 @@ export function HomeBlock({ block }: { block: FolioHomeBlock }) {
       );
     case 'search':
       return <SearchBox label={title || t('folio.search')} />;
-    case 'chat':
-      // The API sends it only when the docs chat is on.
-      return (
-        <S.Chat aria-label={title || t('folio.chat.title')}>
-          <S.Heading>{title || t('folio.chat.title')}</S.Heading>
-          <DocsChat compact />
-        </S.Chat>
-      );
     case 'calendar':
       // The API sends it only to who may see the calendar.
       return block.calendar ? (

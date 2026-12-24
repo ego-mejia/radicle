@@ -4,10 +4,7 @@ import pytest
 from httpx import AsyncClient
 
 from tests.conftest import Team
-from tests.integration.folio_chat_helpers import model
 from tests.integration.folio_helpers import API, publish
-
-__all__ = ["model"]  # fixture
 
 
 def _block(id: str, type: str, y: int, **config: object) -> dict:
@@ -59,7 +56,6 @@ async def test_the_default_layout_until_one_is_published(
 ) -> None:
     blocks = await _blocks(client, team)
     assert set(blocks) >= {"featured", "latest", "spaces", "most-read"}
-    assert "chat" not in blocks  # no AI provider: the docs chat is off
     assert "ai-tools" not in blocks  # no ai-tools space: nothing to show
     for block in blocks.values():
         assert "Post secreto" not in _titles(block)
@@ -82,14 +78,13 @@ async def test_each_block_with_what_the_reader_may_see(
         _block("sp", "spaces", 16),
         _block("txt", "text", 18, markdown="**Hola**"),
         _block("box", "search", 20),
-        _block("chat", "chat", 22),
     )
     member = await _blocks(client, team)
     assert "pinned" not in member  # a restricted pinned post hides the block
     assert _titles(member["news"]) == ["Post abierto"]
     assert _titles(member["posts"]) == ["Post abierto"]
     assert set(_titles(member["all"])) == {"Post abierto", "Guía"}
-    assert "empty" not in member and "chat" not in member
+    assert "empty" not in member
     assert _titles(member["q"]) == ["Guía"]
     assert "Post secreto" not in _titles(member["hot"])
     assert [s["key"] for s in member["sp"]["spaces"]] == ["docs", "vacio"]
@@ -106,13 +101,6 @@ async def test_for_you_follows_what_you_watch(client: AsyncClient, team: Team, d
     await client.put(f"{API}/watch/node/{docs['Guía']}", headers=team.member.headers)
     member = await _blocks(client, team)
     assert "Guía" in _titles(member["you"])
-
-
-async def test_the_chat_block_shows_when_the_chat_is_on(
-    client: AsyncClient, team: Team, docs: dict, model: list[dict]
-) -> None:
-    blocks = await _blocks(client, team)
-    assert blocks["chat"]["type"] == "chat"
 
 
 async def test_a_calendar_block_shows_to_who_can_see_it(

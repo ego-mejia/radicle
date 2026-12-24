@@ -74,7 +74,6 @@ async def test_preview_resolves_without_saving(client: AsyncClient, team: Team) 
         "blocks": [
             _block("txt", "text", markdown="Hola"),
             _block("box", "search", y=2),
-            _block("chat", "chat", y=4),
             _block("none", "posts", y=6, label="nadie"),
         ]
     }
