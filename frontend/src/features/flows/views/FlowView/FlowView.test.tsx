@@ -235,7 +235,7 @@ describe('the flow editor', () => {
       changes: { build: { agent: 'agent-qa' } },
     });
     // The page is now the ticket's.
-    expect(await screen.findByText('PA-4 does not follow this flow yet')).toBeInTheDocument();
+    expect(await screen.findByText(/steps?, not started/)).toBeInTheDocument();
   });
 
   it('runs on a new ticket that says what there is to do', async () => {

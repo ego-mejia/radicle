@@ -23,18 +23,26 @@ import { AreaField } from '../StartPanel/components/AreaField';
 import { TicketField } from '../TicketField';
 import * as S from './style';
 
-type Props = { flow: Flow; project?: string; onClose: () => void };
+type Props = {
+  flow: Flow;
+  project?: string;
+  /** The ticket it is for, when it is already known. */
+  ticket?: string;
+  /** The milestone whose canvas it was opened from (RAD-199). */
+  map?: string;
+  onClose: () => void;
+};
 
 /** Runs the published version now, on a ticket or on a new one, and opens it live. Who does a
  * step, its skills and its instructions can change for this ticket alone; the flow stays as it
  * is (RAD-201). */
-export function UseFlow({ flow, project, onClose }: Props) {
+export function UseFlow({ flow, project, ticket, map, onClose }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const client = useQueryClient();
   const errorMessage = useErrorMessage();
   const [fresh, setFresh] = useState(false);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(ticket ?? '');
   const [title, setTitle] = useState('');
   const [area, setArea] = useState('');
   const [patches, setPatches] = useState<Record<string, Partial<Stage>>>({});
@@ -61,7 +69,7 @@ export function UseFlow({ flow, project, onClose }: Props) {
       void navigate({
         to: '/flows/$slug',
         params: { slug: flow.slug },
-        search: { project: projectOf(run.ticket), ticket: run.ticket },
+        search: { project: projectOf(run.ticket), ticket: run.ticket, map },
       });
     },
   });
@@ -88,7 +96,7 @@ export function UseFlow({ flow, project, onClose }: Props) {
           if (ready) start.mutate();
         }}
       >
-        {project && (
+        {project && !ticket && (
           <Pair role="group" aria-label={t('flows.try.where')}>
             {[false, true].map((it) => (
               <Choice key={String(it)}>

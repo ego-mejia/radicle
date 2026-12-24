@@ -31,3 +31,24 @@ export const Delivered = styled(Group)`
     border-top: 1px solid ${({ theme }) => theme.color.border};
   }
 `;
+
+/** Over the title, back to the map of tickets. */
+export const Back = styled.div`
+  a {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    color: ${({ theme }) => theme.color.textMuted};
+    font-size: ${({ theme }) => theme.fontSize.md};
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: ${({ theme }) => theme.color.text};
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+`;

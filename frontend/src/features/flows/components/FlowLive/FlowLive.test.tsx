@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { FlowRunDetail } from '../../../../services/api/flowRuns';
 import { flowRunKeys } from '../../../../services/api/flowRuns';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
-import { cause, line, runStep } from '../../test/fixtures';
+import { cause, detail, line, runStep } from '../../test/fixtures';
 import { FlowLive } from '.';
 
 const run = (...steps: FlowRunDetail['steps']): FlowRunDetail => ({
@@ -27,7 +27,7 @@ const run = (...steps: FlowRunDetail['steps']): FlowRunDetail => ({
   definition: line('Build', 'Test', 'Ship'),
 });
 
-function setup(first: FlowRunDetail | null) {
+function setup(first: FlowRunDetail | null, flow?: object, map?: string) {
   let now = first;
   const calls = mockFetch({
     'GET /api/v1/agents': { status: 200, body: [] },
@@ -35,6 +35,14 @@ function setup(first: FlowRunDetail | null) {
     'GET /api/v1/tickets/PA-4/flow-runs': () => ({ status: 200, body: now ? [now] : [] }),
     'GET /api/v1/flow-runs/r1': () => ({ status: 200, body: now }),
     'GET /api/v1/flows/ship/prompt': { status: 200, body: { text: 'Work on PA-4' } },
+    ...(flow && {
+      'GET /api/v1/flows/ship': { status: 200, body: flow },
+      'GET /api/v1/flows/ship/versions/1': {
+        status: 200,
+        body: { number: 1, definition: line('Build', 'Test') },
+      },
+      'GET /api/v1/tickets/PA-4': { status: 200, body: { key: 'PA-4', title: 'Charge the rent' } },
+    }),
     'GET /api/v1/flow-approvals': () => {
       const step = now?.steps.at(-1);
       const waits = step?.status === 'approval';
@@ -46,7 +54,7 @@ function setup(first: FlowRunDetail | null) {
     },
   });
   const client = makeClient();
-  renderWithProviders(<FlowLive slug="ship" ticket="PA-4" />, client);
+  renderWithProviders(<FlowLive slug="ship" ticket="PA-4" map={map} />, client);
   return {
     calls,
     /** What your Claude did over MCP, seen at the next look. */
@@ -88,6 +96,22 @@ describe('a ticket going through a flow', () => {
     await waitFor(async () => expect(await node('Test')).toHaveTextContent('Done'));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ approve: true, note: 'Go' });
     expect(screen.queryByRole('button', { name: /Approve/ })).toBeNull();
+  });
+
+  it('shows its steps before it starts, and goes back to the map', async () => {
+    setup(null, detail(line('Build', 'Test')), 'V1');
+    expect(await screen.findByText('2 steps, not started')).toBeInTheDocument();
+    expect(await screen.findByText('Charge the rent')).toBeInTheDocument();
+    expect(await node('Test')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Map of V1' })).toHaveAttribute(
+      'href',
+      '/planning?tab=canvas&m=PA%2FV1',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    // The ticket is known: it only asks what changes for it.
+    expect(dialog.getByLabelText('Ticket')).toHaveValue('PA-4');
+    expect(dialog.queryByLabelText('On a new ticket')).toBeNull();
   });
 
   it('gives the prompt until it starts, and then shows it', async () => {
