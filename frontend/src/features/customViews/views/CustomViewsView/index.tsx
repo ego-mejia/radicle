@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ButtonLink } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
@@ -31,6 +33,10 @@ export function CustomViewsView() {
         actions={
           <S.Actions>
             <ImportButton />
+            <ButtonLink to="/views/new" variant="primary">
+              <Plus aria-hidden />
+              {t('customViews.new')}
+            </ButtonLink>
           </S.Actions>
         }
       />
