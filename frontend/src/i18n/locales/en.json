@@ -875,6 +875,36 @@
       "github_failed": "GitHub answered with an error.",
       "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
     },
+    "draft": "Draft",
+    "states": {
+      "issue": {
+        "open": "Open",
+        "closed": "Closed",
+        "merged": "Closed"
+      },
+      "pr": {
+        "open": "Open",
+        "closed": "Closed, not merged",
+        "merged": "Merged"
+      }
+    },
+    "nothingFound": "Nothing matches that.",
+    "newIssues": "New issues",
+    "toInbox": "They go into the project's Inbox",
+    "toInboxHelp": "They arrive as drafts for someone to review. The ones that already name a ticket are only linked.",
+    "events": "Events",
+    "eventNames": {
+      "push": "Push to a branch",
+      "pr": "PR opened or closed",
+      "issue": "New issue"
+    },
+    "eventsHelp": "They tell Radicle's automations, chats and webhooks.",
+    "useEvents": "Use them in Integrations",
+    "howSoon": "How soon it knows",
+    "everyTwo": "Radicle reads GitHub every two minutes.",
+    "everyTwoOrNow": "Radicle reads GitHub every two minutes. With a webhook, GitHub tells it at once.",
+    "webhookNew": "Create webhook",
+    "webhookAgain": "Change the webhook's secret",
     "webhookTitle": "GitHub webhook",
     "webhookHelp": "Paste both values on GitHub. Set <0>Content type</0> to application/json, and choose the events <1>Issues</1>, <2>Pull requests</2> and <3>Pushes</3>.",
     "webhookOpen": "Open the repo's webhooks",
