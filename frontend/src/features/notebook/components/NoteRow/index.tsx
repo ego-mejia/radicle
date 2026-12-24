@@ -1,7 +1,8 @@
 import { CalendarDays, GitBranch, Link2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Note } from '../../../../services/api/notebook';
-import { addDays, dueKey, localDay, shortDay } from '../../lib/groups';
+import { addDays, dueKey, shortDay } from '../../lib/groups';
+import { localDay } from '../../../../lib/format';
 import * as S from './style';
 
 type Props = { note: Note; today: string; children?: React.ReactNode };
