@@ -1185,6 +1185,22 @@ Del 24 de diciembre de 2026, con la ADR 0068 y la maqueta S.
 - `uv run pytest -k ui_element` y `pnpm vitest run Ui NewElementDialog PublishDialog`.
 - En la app: Docs › un espacio › UI › Empezar con los de Radicle.
 
+## Rayo, el agente de estimación (RAD-190)
+
+Del 24 de diciembre de 2026, con la ADR 0069 y la maqueta S.
+
+- **Estimado contra real**, en la página de Rayo y en Reportes: por área, tipo, tag o milestone, con los tickets que más se pasaron, los minutos que toma cada estimado y CSV.
+- **Al crear un ticket** con estimado, Rayo comenta los minutos con agentes, probable y máximo, en el idioma del ticket. La ventana los enseña mientras se escribe.
+- **Propuestas de estimado** en Por aprobar: cambiar o dejar como está. Aprobar guarda las horas y los minutos con agentes.
+- **Agente** `rayo`: su prompt, la skill `estimate-vs-real`, su tarea de los lunes y sus casos de prueba. Llega apagado.
+- **MCP**: `get_calibrated_estimate`, `propose_estimate` y `decide_estimate`; `get_report` acepta `estimates` y `list_approvals` trae los estimados.
+- Probado en local con los tickets cerrados de dos proyectos reales. Un proyecto que cierra sus tickets sin pasarlos a en curso usa el punto de partida de Radicle.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "estimate or calibration"` y `pnpm vitest run Estimate WorkTab CreateTicketModal ApprovalsView`.
+- En la app: Agentes › Rayo › prender, agregarlo a un proyecto en Ajustes › Miembros y crear un ticket con estimado.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
