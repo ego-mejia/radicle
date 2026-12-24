@@ -135,6 +135,8 @@ EXEMPT = {
     # What a plan may name and what it hides: test_folio_cleanups.py
     "scan_space",
     "propose_cleanup",
+    # Its numbers, and what it hides: test_folio_reports.py
+    "save_report",
 }
 
 
@@ -264,6 +266,7 @@ async def test_every_tool_explains_missing_access(
         "list_rules": {},
         "save_rule": {"id": some_id, "why": "x"},
         "scan_space": {"space": "docs"},
+        "save_report": {"title": "x", "answer": "x", "sources": [], "project": "PA"},
         "propose_cleanup": {
             "space": "docs",
             "changes": [{"action": "trash", "page": some_id, "reason": "x"}],
