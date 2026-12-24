@@ -3204,6 +3204,20 @@
     },
     "tree": {
       "label": "Tree"
+    },
+    "diff": {
+      "label": "Changes"
+    },
+    "pipeline": {
+      "label": "Pipeline",
+      "input": "Input",
+      "output": "Output"
+    },
+    "confirm": {
+      "yes": "Yes",
+      "no": "Not now",
+      "sent": "Confirmed.",
+      "dropped": "Nothing was changed."
     }
   },
   "notifications": {
