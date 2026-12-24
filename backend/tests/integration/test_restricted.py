@@ -284,6 +284,10 @@ EXEMPT = {
     "/api/v1/me/preferences",
     # The Help page: what Radicle does, the same for everyone.
     "/api/v1/assistant/features",
+    # Walkthroughs of the screen: steps and texts, without data. See test_custom_tours.py.
+    "/api/v1/assistant/tour-targets",
+    "/api/v1/assistant/tours",
+    "/api/v1/assistant/tours/{tour_id}",
     # Only your own notifications; each app's resolver already left out what you can't see.
     "/api/v1/me/notifications",
     "/api/v1/me/notifications/stream",
