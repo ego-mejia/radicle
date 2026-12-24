@@ -18,8 +18,12 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
   return chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : undefined;
 }
 
+/** As long as a real one. */
+export const WHOLE_TOKEN = `rdc_${'aB3x'.repeat(10)}`;
+
 /** A small HTTP server that answers like Radicle's API, for the worker's tests. Routes are
- * `METHOD /path` under `/api/v1`; it takes only the token `rdc_good`. */
+ * `METHOD /path` under `/api/v1`; it takes only the token `rdc_good`
+ * and `WHOLE_TOKEN`. */
 export async function fakeRadicle(routes: Record<string, Route>): Promise<FakeRadicle> {
   const calls: string[] = [];
   const bodies: unknown[] = [];
@@ -31,7 +35,9 @@ export async function fakeRadicle(routes: Record<string, Route>): Promise<FakeRa
       const body = await readBody(request);
       bodies.push(body);
       const route = routes[`${request.method} ${path}`];
-      const allowed = request.headers.authorization === 'Bearer rdc_good';
+      const allowed = ['rdc_good', WHOLE_TOKEN].some(
+        (token) => request.headers.authorization === `Bearer ${token}`,
+      );
       const reply: Reply = !allowed
         ? { status: 401, body: { detail: 'Invalid token.' } }
         : typeof route === 'function'
