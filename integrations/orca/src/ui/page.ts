@@ -72,6 +72,12 @@ export function listen(actions: Actions): void {
     if (element) void actions[element.dataset.a ?? '']?.(element.dataset, element);
   });
   document.addEventListener('keydown', (event) => {
+    // The browser presses buttons with the keyboard, but not what is drawn in an SVG.
+    const drawn = event.target instanceof SVGElement && event.target.closest('[role=button]');
+    if (drawn && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      drawn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
     const menu = find('.menu');
     if (!menu) return;
     const items = [...menu.querySelectorAll<HTMLElement>('button')];
@@ -123,13 +129,20 @@ export function toggleMenu(button: HTMLElement, items: Html): void {
 
 let hiding: ReturnType<typeof setTimeout> | undefined;
 
-export function toast(text: string): void {
+/** Says what happened, with a way back when there is one. */
+export function toast(text: string, undo?: { name: string; run: () => unknown }): void {
   const box = find('#toast');
   if (!box) return;
   clearTimeout(hiding);
-  box.innerHTML = html`<span>${text}</span>`.text;
+  box.innerHTML = html`<span>${text}</span>${undo && html`<button>${undo.name}</button>`}`.text;
   box.hidden = false;
-  hiding = setTimeout(() => (box.hidden = true), 3200);
+  hiding = setTimeout(() => (box.hidden = true), undo ? 6500 : 3200);
+  const button = find('button', box);
+  if (!button || !undo) return;
+  button.onclick = () => {
+    box.hidden = true;
+    void undo.run();
+  };
 }
 
 /** Pages have no clipboard permission: only the copy command, and only from a press. */
