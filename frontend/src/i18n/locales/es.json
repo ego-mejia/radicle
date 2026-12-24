@@ -4119,6 +4119,14 @@
     "fit": "Ver todo"
   },
   "flows": {
+    "gate": {
+      "automatic": "Sigue solo",
+      "automaticHelp": "Pasa al siguiente en cuanto se entrega.",
+      "agent": "Lo revisa otro agente",
+      "agentHelp": "Lo revisa el agente del siguiente paso.",
+      "human": "Lo aprueba una persona",
+      "humanHelp": "Se detiene y espera en Por aprobar."
+    },
     "node": {
       "start": "Inicio",
       "end": "Fin",
