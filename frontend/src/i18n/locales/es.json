@@ -1896,16 +1896,7 @@
       "diagram": "Diagrama",
       "diagramError": "Este diagrama no compila:",
       "formulaError": "Esta fórmula no compila",
-      "chart": "Gráfica",
       "chartEmpty": "Esta gráfica aún no tiene datos: pon una tabla con números justo antes.",
-      "showTable": "Ver tabla",
-      "showChart": "Ver gráfica",
-      "timeline": "Línea de tiempo",
-      "milestone": {
-        "done": "Hecho",
-        "in_progress": "En curso",
-        "planned": "Planeado"
-      },
       "pageList": "Páginas con el label {{label}}",
       "pageListEmpty": "Aún no hay páginas publicadas que puedas ver con este label.",
       "pageListFailed": "No se pudo cargar la lista.",
@@ -3175,6 +3166,27 @@
       "open": "Abrir",
       "writers": "Quién escribe",
       "noWriters": "Por ahora, solo los admins del espacio."
+    }
+  },
+  "blocks": {
+    "label": "Bloque",
+    "tiles": {
+      "label": "Cifras"
+    },
+    "chart": {
+      "label": "Gráfica",
+      "empty": "Aún no hay nada que graficar.",
+      "showTable": "Ver tabla",
+      "showChart": "Ver gráfica"
+    },
+    "barlist": {
+      "label": "Ranking"
+    },
+    "timeline": {
+      "label": "Línea de tiempo",
+      "done": "Hecho",
+      "in_progress": "En curso",
+      "planned": "Planeado"
     }
   },
   "notifications": {

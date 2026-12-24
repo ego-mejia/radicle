@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
-import { DocContent } from '../DocContent';
-import { b, doc } from '../DocContent/testDoc';
+import { DocContent } from '.';
+import { b, doc } from './testDoc';
 
 describe('Timeline', () => {
   it('lays milestones out in order with their date and status', async () => {

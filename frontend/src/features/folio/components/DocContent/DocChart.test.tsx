@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
-import { DocContent } from '../DocContent';
-import { b, doc, p, t } from '../DocContent/testDoc';
+import { DocContent } from '.';
+import { b, doc, p, t } from './testDoc';
 import { tableData } from './tableData';
 
 const cell = (type: string, text: string) => b(type, {}, p(t(text)));
