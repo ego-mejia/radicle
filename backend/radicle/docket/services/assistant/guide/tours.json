@@ -187,22 +187,10 @@
   ],
   "radi": [
     {
-      "target": "nav.admin",
-      "action": "click",
-      "en": "My brain is configured in Admin.",
-      "es": "Mi cerebro se configura en Admin."
-    },
-    {
-      "target": "admin.tab.settings",
-      "action": "click",
-      "en": "Open Settings.",
-      "es": "Abre Settings."
-    },
-    {
-      "target": "assistant.settings",
+      "target": "radi",
       "action": "point",
-      "en": "Pick a provider, paste a key and test it.",
-      "es": "Elige proveedor, pega una key y pruébala."
+      "en": "Click me whenever you want to know how to do something in Radicle.",
+      "es": "Dame clic cuando quieras saber cómo hacer algo en Radicle."
     }
   ]
 }

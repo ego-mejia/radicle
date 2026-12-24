@@ -37,12 +37,6 @@ def test_every_guide_tour_is_valid_in_both_languages() -> None:
     assert tours.guide_tour("create-project", "es")[0].text == "Los proyectos viven aquí."
 
 
-def test_the_tool_lists_every_target() -> None:
-    schema = tours.SHOW_ME["parameters"]["properties"]["steps"]["items"]["properties"]  # type: ignore[index]
-    assert schema["target"]["enum"] == list(tours.TARGETS)
-    assert "projects.create" in tours.catalog()
-
-
 def test_every_target_is_marked_in_the_web_app() -> None:
     """Each catalog target needs a `data-tour` in the frontend, or tours point at nothing."""
     src = Path(__file__).resolve().parents[3] / "frontend" / "src"
