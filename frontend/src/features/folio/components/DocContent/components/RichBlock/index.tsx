@@ -9,13 +9,13 @@ import { EmbedCard } from '../../../EmbedCard';
 import { Diagram } from '../../../Diagram';
 import { Formula } from '../../../Formula';
 import { VisualFrame } from '../../../VisualFrame';
-import { ChartBlock } from '../../../ChartBlock';
-import type { ChartKind } from '../../../ChartBlock/components/ChartView';
-import { type ChartData, tableData } from '../../../ChartBlock/tableData';
+import { ChartBlock, type ChartKind } from '../../../../../../components/blocks/ChartBlock';
+import { Timeline } from '../../../../../../components/blocks/Timeline';
+import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
+import { tableData } from '../../tableData';
 import { PageList } from '../../../PageList';
 import { TicketTable } from '../../../TicketTable';
 import { TicketProgress } from '../../../TicketProgress';
-import { Timeline, type TimelineItem } from '../../../Timeline';
 import { WhiteboardEmbed } from '../../../WhiteboardEmbed';
 import { CalendarEmbed } from '../../../CalendarEmbed';
 import { PluginFrame } from '../../../PluginFrame';
@@ -172,6 +172,7 @@ export function RichBlock({ node: n, previous, headings, childPages, children }:
           kind={String(a.kind ?? 'bar') as ChartKind}
           title={a.title ? String(a.title) : null}
           data={a.source === 'table' ? tableData(previous) : ((a.data as ChartData) ?? null)}
+          empty={t('folio.reader.chartEmpty')}
         />
       );
     case 'timeline':
