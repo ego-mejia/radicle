@@ -49,6 +49,13 @@ def _area(a: dict[str, Any]) -> dict[str, Any]:
     return {k: a[k] for k in ("name", "color", "icon", "position", "archived")}
 
 
+def _flow(f: dict[str, Any] | None) -> dict[str, Any] | None:
+    """How far the ticket got in the flow that solves it."""
+    if f is None:
+        return None
+    return {k: f[k] for k in ("slug", "status", "step", "step_status", "done", "count", "waiting")}
+
+
 def _milestone(m: dict[str, Any]) -> dict[str, Any]:
     return {
         "name": m["name"],
@@ -257,6 +264,7 @@ def register(server: MCPServer) -> None:
                             "status": t["status"]["name"],
                             "blocked_by": t["blocked_by"],
                             "early": t["early"],
+                            "flow": _flow(t["flow"]),
                             "version": t["version"],
                         }
                         for t in w["tickets"]

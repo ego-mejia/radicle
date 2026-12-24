@@ -12936,6 +12936,11 @@ export interface components {
              * @description The first wave with work left; null when done
              */
             current: number | null;
+            /**
+             * Links
+             * @description Which ticket blocks which, inside the milestone
+             */
+            links: components["schemas"]["WaveLinkOut"][];
             /** Milestone */
             milestone: string;
             /** Project */
@@ -17130,6 +17135,34 @@ export interface components {
             /** Items */
             items: components["schemas"]["TicketDocOut"][];
         };
+        /** TicketFlowOut */
+        TicketFlowOut: {
+            /** Count */
+            count: number;
+            /**
+             * Done
+             * @description Steps done; going back to one undoes the ones after it
+             */
+            done: number;
+            /** Name */
+            name: string;
+            /** Run */
+            run: string;
+            /** Slug */
+            slug: string;
+            status: components["schemas"]["FlowRunStatus"];
+            /**
+             * Step
+             * @description The step it is at; null once it ended
+             */
+            step: string | null;
+            step_status: components["schemas"]["FlowStepStatus"] | null;
+            /**
+             * Waiting
+             * @description It stopped until a person approves or answers
+             */
+            waiting: boolean;
+        };
         /** TicketFromTextIn */
         TicketFromTextIn: {
             /**
@@ -18421,6 +18454,24 @@ export interface components {
             /** Watching */
             watching: boolean;
         };
+        /** WaveLinkOut */
+        WaveLinkOut: {
+            /**
+             * Id
+             * @description Its link: delete it to take the dependency away
+             */
+            id: string;
+            /**
+             * Source
+             * @description The ticket that blocks
+             */
+            source: string;
+            /**
+             * Target
+             * @description The ticket that waits
+             */
+            target: string;
+        };
         /** WaveOut */
         WaveOut: {
             /** Current */
@@ -18444,6 +18495,8 @@ export interface components {
              * @description Blockers that are not in an earlier wave
              */
             early: string[];
+            /** @description The last run of the flow that solves it */
+            flow: components["schemas"]["TicketFlowOut"] | null;
             /** Hours */
             hours: number | null;
             /** Key */
