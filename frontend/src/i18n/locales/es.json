@@ -4119,6 +4119,17 @@
     "fit": "Ver todo"
   },
   "flows": {
+    "word": {
+      "step": "Paso",
+      "review": "Revisión",
+      "approval": "Aprobación",
+      "condition": "Condición",
+      "repeat": "Repetir",
+      "ready": "Listo",
+      "again": "Otra vez",
+      "option": "Opción",
+      "agent": "Agente"
+    },
     "starter": {
       "blank": {
         "name": "En blanco",
