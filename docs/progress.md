@@ -1028,3 +1028,19 @@ Del 21 de diciembre de 2026.
 
 - `uv run pytest tests/unit/test_builtin_agents_catalog.py tests/integration/test_builtin_agents.py tests/integration/test_builtin_agents_api.py`.
 - Los agentes concretos (RAD-190, RAD-191, RAD-192, RAD-195 y RAD-196) llegan en olas siguientes: mientras el catálogo esté vacío, en Agentes solo se ve el switch en cada agente.
+
+## Corridas de flujos (RAD-114)
+
+**Qué se hizo**
+
+- ADR 0055: el gate es la salida de la etapa; una corrida por ticket; la salida se elige por su condición o su puerto; `max_loops` se respeta; se asigna al agente de la etapa o al primero con su rol, nunca a una persona; el estado del ticket no se mueve.
+- `flow_runs` y `flow_steps` (migración 0079) y el motor en `docket/services/flow_runs.py`: empezar, tomar, entregar, preguntar, contestar, decidir y cancelar, más lo que espera a cada quien.
+- Eventos por el outbox (`docket/services/flow_events.py`): avisos al agente o a los admins del proyecto y los eventos públicos `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`, sin tickets restringidos.
+- REST: `GET` y `POST /tickets/{key}/flow-runs`, `/tickets/{key}/flow-run/{start-step,finish-step,ask,answer,decide,cancel}` y `GET /flow-approvals`. MCP: `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step` y `cancel_flow_run`; `list_approvals` suma las etapas que esperan.
+- UI: Por aprobar lista las etapas de flujo (aprobar, regresar con nota o contestar) y el ticket muestra su corrida, solo de lectura. El editor visual es RAD-115.
+- RAD-99 y RAD-100 siguen abiertos: aquí solo se usa su parte mínima (la regla etapa, rol, agente y Por aprobar para los pasos de flujo).
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_flow_runs.py tests/integration/test_flow_run_events.py tests/integration/test_flow_runs_api.py tests/mcp/test_flow_run_tools.py tests/integration/test_restricted.py`.
+- En la app: publica un flujo en un proyecto, córrelo en un ticket con `start_flow` y entrega etapas con `finish_step`; la etapa con gate de persona aparece en Por aprobar y el panel Flujo del ticket muestra cada paso.

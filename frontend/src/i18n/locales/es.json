@@ -202,6 +202,27 @@
         "build_spec_item": "entregable",
         "manual": "ligado"
       }
+    },
+    "flowRun": {
+      "title": "Flujo",
+      "summary": "{{flow}} · v{{version}}",
+      "steps": "Etapas del flujo",
+      "nobody": "Nadie",
+      "run": {
+        "active": "En curso",
+        "done": "Terminado",
+        "cancelled": "Cancelado"
+      },
+      "step": {
+        "ready": "Lista",
+        "running": "En curso",
+        "asking": "Pregunta a una persona",
+        "review": "En revisión",
+        "approval": "Por aprobar",
+        "done": "Hecha",
+        "returned": "Regresada",
+        "cancelled": "Cancelada"
+      }
     }
   },
   "create": {
