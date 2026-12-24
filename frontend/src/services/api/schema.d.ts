@@ -4057,6 +4057,48 @@ export interface paths {
         patch: operations["patch_me_api_v1_me_patch"];
         trace?: never;
     };
+    "/api/v1/me/notebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Notebook
+         * @description One page of your notebook: pending by due date (started first) or as you wrote them;
+         *     closed newest first. Keep reading with `next_cursor`.
+         */
+        get: operations["list_notebook_api_v1_me_notebook_get"];
+        put?: never;
+        /**
+         * Add Entries
+         * @description Add up to 20 entries at once to your Pending page; all or none are saved.
+         */
+        post: operations["add_entries_api_v1_me_notebook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Entry */
+        get: operations["get_entry_api_v1_me_notebook__entry_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -11154,6 +11196,92 @@ export interface components {
             status: "draft" | "published" | "in_review" | "verified" | "outdated";
             /** Title */
             title: string;
+        };
+        /** NoteCreate */
+        NoteCreate: {
+            /**
+             * Branch
+             * @description Git branch, e.g. fix/login-error
+             */
+            branch?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * Links
+             * @description https:// links
+             */
+            links?: string[];
+            /**
+             * Source
+             * @description What the person said, as they said it
+             */
+            source?: string | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Text
+             * @description The entry, already tidy
+             */
+            text: string;
+        };
+        /** NoteOut */
+        NoteOut: {
+            /** Branch */
+            branch: string | null;
+            /**
+             * Closed At
+             * @description When it was validated; null if pending
+             */
+            closed_at: string | null;
+            /** Created At */
+            created_at: string;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Links */
+            links: string[];
+            /**
+             * Source
+             * @description What was said in the chat, as it was said
+             */
+            source: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Tags */
+            tags: string[];
+            /** Text */
+            text: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** NotebookCounts */
+        NotebookCounts: {
+            /** Closed */
+            closed: number;
+            /** Pending */
+            pending: number;
+        };
+        /** NotebookPageOut */
+        NotebookPageOut: {
+            counts: components["schemas"]["NotebookCounts"];
+            /** Items */
+            items: components["schemas"]["NoteOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** NotesCreate */
+        NotesCreate: {
+            /** Entries */
+            entries: components["schemas"]["NoteCreate"][];
+        };
+        /** NotesOut */
+        NotesOut: {
+            /** Items */
+            items: components["schemas"]["NoteOut"][];
         };
         /** NoticeRoute */
         NoticeRoute: {
@@ -23809,6 +23937,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notebook_api_v1_me_notebook_get: {
+        parameters: {
+            query?: {
+                page?: "pending" | "closed";
+                /** @description Pending only */
+                order?: "due" | "added";
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotebookPageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_entries_api_v1_me_notebook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_entry_api_v1_me_notebook__entry_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
                 };
             };
             /** @description Validation Error */
