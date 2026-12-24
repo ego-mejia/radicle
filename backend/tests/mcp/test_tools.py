@@ -67,6 +67,7 @@ TOOLS = {
     "complete_sprint",
     "get_milestone_progress",
     "get_milestone_waves",
+    "plan_tickets",
     "get_planning",
     "list_planning_views",
     "get_planning_table",

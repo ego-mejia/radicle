@@ -17,6 +17,8 @@ from radicle.docket.api.schemas.tickets import UserRef
 from radicle.docket.api.schemas.waves import (
     LoadOut,
     MilestoneWavesOut,
+    PlanIn,
+    PlanOut,
     TicketFlowOut,
     WaveLinkOut,
     WaveOut,
@@ -29,6 +31,7 @@ from radicle.docket.services import (
     milestone_waves,
     planning,
     ticket_flows,
+    ticket_plans,
     wave_blocks,
 )
 from radicle.docket.services.access import project_access
@@ -226,3 +229,21 @@ def _wave_ticket(row: milestone_waves.WaveTicket) -> WaveTicketOut:
 
 def _flow(f: ticket_flows.TicketFlow) -> TicketFlowOut:
     return TicketFlowOut(**(asdict(f) | {"run": str(f.run)}), waiting=f.waiting)
+
+
+@router.post("/milestones/{name}/tickets", response_model=PlanOut, status_code=201)
+async def create_plan(
+    key: str, name: str, body: PlanIn, principal: CurrentPrincipal, db: Db
+) -> PlanOut:
+    """Several tickets of a milestone at once, all or none. Each one waits for the ones before
+    it, except the ones marked `parallel`, which go together."""
+    access = await project_access(db, principal.user, key, write=True, permission="ticket.create")
+    milestone = await planning.get_milestone(db, access.project, name)
+    rows = [ticket_plans.PlanRow(**t.model_dump()) for t in body.tickets]
+    made = await ticket_plans.create(db, access, milestone, rows, first_wave=body.first_wave)
+    new = {t.id for t in made}
+    found = await milestone_waves.milestone_waves(db, principal.user, access.project, milestone)
+    placed = [(w.number, t) for w in found.waves for t in w.tickets if t.ticket.id in new]
+    return PlanOut(
+        tickets=[_wave_ticket(t) for _, t in placed], waves={t.key: n for n, t in placed}
+    )
