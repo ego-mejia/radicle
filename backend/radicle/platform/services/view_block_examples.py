@@ -191,6 +191,39 @@ def examples(lang: Literal["en", "es"]) -> dict[str, dict[str, Any]]:
                 },
             ],
         },
+        "visuals": {
+            "type": "visuals",
+            "items": [
+                {
+                    "id": "example-services",
+                    "title": t("Services in Docker", "Servicios en Docker"),
+                    "description": t(
+                        "API, worker and Postgres with their ports.",
+                        "API, worker y Postgres con sus puertos.",
+                    ),
+                    "kind": "diagram",
+                    "tags": ["docker"],
+                    "similarity": 0.91,
+                },
+                {
+                    "id": "example-deploy",
+                    "title": t("Local deployment", "Despliegue local"),
+                    "description": t(
+                        "Steps to start the app with Compose.",
+                        "Pasos para levantar la app con Compose.",
+                    ),
+                    "kind": "diagram",
+                    "similarity": 0.84,
+                },
+                {
+                    "id": "example-progress",
+                    "title": t("December's progress", "Avance de diciembre"),
+                    "description": t("Tickets closed per week.", "Tickets cerrados por semana."),
+                    "kind": "chart",
+                    "similarity": 0.52,
+                },
+            ],
+        },
         "note": {
             "type": "note",
             "tone": "warn",

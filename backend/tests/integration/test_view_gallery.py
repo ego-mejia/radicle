@@ -40,7 +40,8 @@ async def test_every_block_comes_with_the_projects_data(client: AsyncClient, wor
 
     blocks = await kit(client, work.member)
     assert list(blocks) == list(view_blocks.IDS)
-    assert [i for i, b in blocks.items() if not b["live"]] == []
+    # Docs fills that one, with the visuals of its pages: test_folio_visual_search.py
+    assert [i for i, b in blocks.items() if not b["live"]] == ["visuals"]
     for i, b in blocks.items():
         assert b["example"]["type"] == i and b["schema"]["properties"]["type"]["const"] == i
         view_blocks.validate(b["example"])

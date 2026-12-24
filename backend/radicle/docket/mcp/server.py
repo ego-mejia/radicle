@@ -8,7 +8,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from radicle import __version__
 from radicle.docket.mcp import prompts, tools
 from radicle.docket.mcp.guide import rql_guide
-from radicle.platform.mcp import http
+from radicle.platform.mcp import http, views
 from radicle.platform.mcp.api import api
 from radicle.platform.mcp.server import LimitedMCPServer
 
@@ -27,6 +27,7 @@ server: MCPServer = LimitedMCPServer(
 )
 tools.register(server)
 prompts.register(server)
+views.register(server)
 
 
 @server.resource(

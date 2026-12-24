@@ -69,7 +69,14 @@ from radicle.folio.api.router import router as folio_router
 from radicle.folio.authz import FolioAuthz
 from radicle.folio.mcp import catalog as folio_catalog
 from radicle.folio.mcp import server as folio_mcp
-from radicle.folio.services import automation_actions, collab, plugin_blocks, public_events
+from radicle.folio.mcp import visual_search
+from radicle.folio.services import (
+    automation_actions,
+    collab,
+    plugin_blocks,
+    public_events,
+    visual_sample,
+)
 from radicle.folio.services import chat_commands as folio_commands
 from radicle.platform import authz, mcp_tools
 from radicle.platform.api import automation as automation_api
@@ -104,6 +111,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await dispose_engine()
 
 
+# Finding a visual also works where most chats connect, /mcp (RAD-204): only here do Docket's
+# server and Docs' tools meet.
+visual_search.register(mcp_server.server)
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     require_key()  # no secret key, no app: secrets in the database depend on it
@@ -117,6 +129,7 @@ def create_app() -> FastAPI:
     folio_commands.register()
     automation_actions.register()
     plugin_blocks.register()
+    visual_sample.register()
     app = FastAPI(
         title="Radicle",
         version=__version__,

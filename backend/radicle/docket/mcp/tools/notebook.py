@@ -14,8 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from radicle.docket.mcp.tools.common import APIErrorMessage
 from radicle.docket.mcp.tools.files import MCP_UPLOAD_LIMIT
-from radicle.docket.mcp.tools.views import UI
 from radicle.platform.mcp.api import api
+from radicle.platform.mcp.views import UI
 
 Note = Annotated[str, Field(description="Entry id, from list_notes")]
 CONFIRM = (
