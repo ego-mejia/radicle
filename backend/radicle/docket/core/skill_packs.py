@@ -75,6 +75,19 @@ def catalog() -> Catalog:
     return read(json.loads(text))
 
 
+@cache
+def _abouts() -> dict[str, dict[str, str]]:
+    text = Path(__file__).with_name("skill_about.json").read_text(encoding="utf-8")
+    found: dict[str, dict[str, str]] = json.loads(text)
+    return found
+
+
+def about(pack_id: str, slug: str) -> str:
+    """What a skill of a package does, in its author's words and shortened, to find it before
+    installing it (ADR 0080)."""
+    return _abouts().get(pack_id, {}).get(slug, "")
+
+
 def find(pack_id: str) -> Pack | None:
     return next((p for p in catalog().packs if p.id == pack_id), None)
 
