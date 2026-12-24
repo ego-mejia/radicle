@@ -232,12 +232,18 @@ async def remove(db: AsyncSession, model_id: str) -> None:
         await _switched(db, None)
 
 
-async def similarity(db: AsyncSession, model_id: str, query: str, passage: str) -> float:
-    """How close two texts are for a downloaded model, from -1 to 1, to try it out."""
+async def downloaded(db: AsyncSession, model_id: str) -> Embedder:
+    """A downloaded model, active or not, to try it or to search with it while the next
+    one re-embeds."""
     spec = spec_for(model_id)
     row = await db.get(EmbeddingModel, spec.id)
     if row is None or row.state != "ready":
         raise Conflict(f"{spec.name} isn't downloaded yet. Download it first, then test it.")
-    embedder = embedder_for(spec)
+    return embedder_for(spec)
+
+
+async def similarity(db: AsyncSession, model_id: str, query: str, passage: str) -> float:
+    """How close two texts are for a downloaded model, from -1 to 1, to try it out."""
+    embedder = await downloaded(db, model_id)
     [a], [b] = await embedder.embed_queries([query]), await embedder.embed_passages([passage])
     return round(sum(x * y for x, y in zip(a, b, strict=True)), 4)

@@ -174,14 +174,13 @@ async def _matching(
     return _best_per_document([(c, s, r) for c, s, r in rows.all()])
 
 
-async def _semantic(
-    db: AsyncSession, visible: ColumnElement[bool], q: str, f: Filters
-) -> list[Hit] | None:
-    """None when there is no model to embed the question with."""
-    found = await vectors.query(db, q)
-    if found is None:
-        return None
-    model, vector = found
+async def _nearest(
+    db: AsyncSession,
+    visible: ColumnElement[bool],
+    model: str,
+    vector: list[float],
+    f: Filters,
+) -> list[Hit]:
     dims = len(vector)
     as_dims = Vector(dims)
     distance = cast(FolioChunk.embedding, as_dims).op("<=>", return_type=Float)(
@@ -196,6 +195,22 @@ async def _semantic(
         .limit(SEMANTIC_TOP)
     )
     return _best_per_document([(c, _lead(c.text), 1.0 - float(d)) for c, d in rows.all()])
+
+
+async def _semantic(
+    db: AsyncSession, visible: ColumnElement[bool], q: str, f: Filters
+) -> list[Hit] | None:
+    """None when there is no model to embed the question with. While a new model
+    re-embeds, the previous one's results are fused in."""
+    lists = [await _nearest(db, visible, m, v, f) for m, v in await vectors.queries(db, q)]
+    if not lists:
+        return None
+    if len(lists) == 1:
+        return lists[0]
+    fused = fuse({f"semantic-{i}": hits for i, hits in enumerate(lists)})
+    for h in fused:
+        h.matched_by = ["semantic"]
+    return fused
 
 
 def _lead(text: str, words: int = 30) -> str:

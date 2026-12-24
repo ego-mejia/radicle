@@ -3216,6 +3216,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/search/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try Model
+         * @description Search the docs' titles and descriptions with a downloaded model before switching
+         *     to it (RAD-203). Instance admins, who manage the search models.
+         */
+        post: operations["try_model_api_v1_folio_search_try_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/spaces": {
         parameters: {
             query?: never;
@@ -13709,6 +13730,47 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** TrialHitOut */
+        TrialHitOut: {
+            /** Description */
+            description: string;
+            /**
+             * Node Id
+             * Format: uuid
+             */
+            node_id: string;
+            /**
+             * Score
+             * @description From -1 to 1; closer to 1 means closer meaning
+             */
+            score: number;
+            /** Title */
+            title: string;
+        };
+        /** TrialIn */
+        TrialIn: {
+            /**
+             * Limit
+             * @default 5
+             */
+            limit?: number;
+            /**
+             * Model
+             * @description A downloaded search model, active or not
+             */
+            model: string;
+            /** Q */
+            q: string;
+        };
+        /** TrialOut */
+        TrialOut: {
+            /** Items */
+            items: components["schemas"]["TrialHitOut"][];
+            /** Latency Ms */
+            latency_ms: number;
+            /** Model */
+            model: string;
+        };
         /** TypeChangeIn */
         TypeChangeIn: {
             /**
@@ -20850,6 +20912,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    try_model_api_v1_folio_search_try_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
                 };
             };
             /** @description Validation Error */
