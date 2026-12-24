@@ -7,6 +7,8 @@ from httpx import AsyncClient
 
 from tests.conftest import Actor, bearer_for_new_human, new_agent
 from tests.fake_github import FIRST, SECOND, FakeGitHub, skill
+from tests.mcp.conftest import McpFor, error_text, payload
+from tests.mcp.conftest import mcp_for as mcp_for
 
 URL = "/api/v1/skill-packs"
 
@@ -199,3 +201,33 @@ async def test_only_admins_change_packages(
         await client.delete(f"{URL}/tools", headers=mona.headers),
     ):
         assert r.status_code == 403, r.text
+
+
+async def test_over_mcp(
+    client: AsyncClient, admin: Actor, github: FakeGitHub, mcp_for: McpFor
+) -> None:
+    mona = await bearer_for_new_human(client, admin, "monica")
+    r = await client.patch(
+        "/api/v1/users/monica", headers=admin.headers, json={"is_instance_admin": True}
+    )
+    assert r.status_code == 200, r.text
+    async with mcp_for(mona) as mcp:
+        (listed,) = payload(await mcp.call_tool("list_skill_packs", {}))
+        assert listed["skills"] == 2 and listed["installed"] is None
+        done = payload(await mcp.call_tool("install_skill_pack", {"pack": "tools"}))
+        assert done["skills"] == ["tdd"] and done["turned_off"] == ["scan"]
+        (seen,) = payload(await mcp.call_tool("list_skill_packs", {"pack": "tools"}))
+        scan = next(s for s in seen["skills"] if s["skill"] == "scan")
+        assert scan["risk"] == "high" and scan["allowed"] is False
+        r = await mcp.call_tool("allow_skill", {"slug": "scan"})
+        assert payload(r)["allowed"] is True
+
+        await moved(github, **{"skills/tdd/SKILL.md": skill("tdd", "Second.")})
+        looked = payload(await mcp.call_tool("update_skill_pack", {"pack": "tools"}))
+        assert looked["commit"] == SECOND and not looked["sent_to_approve"]
+        args = {"pack": "tools", "commit": SECOND}
+        assert payload(await mcp.call_tool("update_skill_pack", args))["sent_to_approve"]
+        gone = payload(await mcp.call_tool("uninstall_skill_pack", {"pack": "tools"}))
+        assert sorted(gone["removed"]) == ["scan", "tdd"]
+        again = await mcp.call_tool("uninstall_skill_pack", {"pack": "tools"})
+        assert "not installed" in error_text(again)
