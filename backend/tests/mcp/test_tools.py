@@ -100,6 +100,15 @@ TOOLS = {
     "review_step",
     "cancel_flow_run",
     "list_view_blocks",
+    "list_notes",
+    "get_notebook_summary",
+    "add_notes",
+    "update_note",
+    "close_note",
+    "reopen_note",
+    "start_note",
+    "delete_note",
+    "attach_note_image",
 }
 
 

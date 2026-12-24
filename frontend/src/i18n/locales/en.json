@@ -623,6 +623,7 @@
         "agents": "Agents and prompts",
         "skills": "Skills",
         "flows": "Flows",
+        "notebook": "Notebook",
         "views": "Views in the chat"
       }
     },
