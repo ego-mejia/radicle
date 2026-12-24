@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ViewBlocksApp } from '.';
 
@@ -67,5 +67,23 @@ describe('ViewBlocksApp', () => {
     expect(await screen.findByRole('heading', { name: 'Tu libreta · 2026-12-22' })).toBeVisible();
     expect(screen.getByText('Ayer cerraste 2. Hoy vence 1.')).toBeInTheDocument();
     expect(screen.getByText('Pendientes')).toBeInTheDocument();
+  });
+
+  it('opens the link of a branch through the chat', async () => {
+    render(<ViewBlocksApp />);
+    fromHost({ id: sent[0]?.id, result: { hostCapabilities: { openLinks: {} } } });
+    await vi.waitFor(() => expect(sent.at(-1)?.method).toBe('ui/notifications/initialized'));
+    const url = 'https://github.com/monica/shop/pull/12';
+    const part = { branch: 'feat/pay', base: 'main', title: 'Pay', state: 'ready', url };
+    const rows = [{ title: 'Pay by card', state: 'ready', parts: [part] }];
+    const blocks = [{ type: 'branches', trunk: 'main', bases: [{ branch: 'main', rows }] }];
+    fromHost({
+      method: 'ui/notifications/tool-result',
+      params: { structuredContent: { blocks } },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Pay by card' }));
+    // It isn't followed here: the click was stopped.
+    expect(fireEvent.click(screen.getByRole('link', { name: 'feat/pay' }))).toBe(false);
+    expect(sent.at(-1)).toMatchObject({ method: 'ui/open-link', params: { url } });
   });
 });
