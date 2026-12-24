@@ -2,19 +2,23 @@
 reads or writes them; another person's entry answers 404."""
 
 import uuid
+from dataclasses import asdict
 from typing import Literal
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.schemas.notebook import (
     NotebookCounts,
     NotebookPageOut,
     NoteOut,
+    NotePatch,
     NotesCreate,
     NotesOut,
+    NoteStart,
+    NoteTicketOut,
 )
-from radicle.docket.db.models import NotebookEntry, User
+from radicle.docket.db.models import NotebookEntry, TicketType, User
 from radicle.docket.services import notebook
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.pagination import DEFAULT_LIMIT, Limit
@@ -25,7 +29,16 @@ FIELDS = "id text due_date links tags branch source started_at closed_at created
 
 
 async def entries_out(db: AsyncSession, user: User, rows: list[NotebookEntry]) -> list[NoteOut]:
-    return [NoteOut(**{f: getattr(e, f) for f in FIELDS.split()}) for e in rows]
+    tickets = await notebook.linked_tickets(db, user, rows)
+
+    def one(e: NotebookEntry) -> NoteOut:
+        linked = tickets.get(e.ticket_id) if e.ticket_id else None
+        return NoteOut(
+            **{f: getattr(e, f) for f in FIELDS.split()},
+            ticket=NoteTicketOut(**asdict(linked)) if linked else None,
+        )
+
+    return [one(e) for e in rows]
 
 
 async def entry_out(db: AsyncSession, user: User, entry: NotebookEntry) -> NoteOut:
@@ -82,3 +95,55 @@ async def add_entries(body: NotesCreate, principal: CurrentPrincipal, db: Db) ->
 async def get_entry(entry_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> NoteOut:
     entry = await notebook.get_entry(db, principal.user, entry_id)
     return await entry_out(db, principal.user, entry)
+
+
+@router.patch("/{entry_id}", response_model=NoteOut)
+async def patch_entry(
+    entry_id: uuid.UUID, body: NotePatch, principal: CurrentPrincipal, db: Db
+) -> NoteOut:
+    """Edit an entry, or postpone it with a new due_date. Only the fields you send change."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    sent = body.model_fields_set
+    changes = notebook.EntryChanges(
+        **body.model_dump(exclude={"links", "tags"}),
+        links=None if body.links is None else tuple(body.links),
+        tags=None if body.tags is None else tuple(body.tags),
+        clear_due_date="due_date" in sent and body.due_date is None,
+        clear_ticket="ticket" in sent and body.ticket is None,
+        clear_branch="branch" in sent and body.branch is None,
+    )
+    entry = await notebook.update_entry(db, principal.user, entry, changes)
+    return await entry_out(db, principal.user, entry)
+
+
+@router.post("/{entry_id}/start", response_model=NoteOut)
+async def start_entry(
+    entry_id: uuid.UUID, body: NoteStart, principal: CurrentPrincipal, db: Db
+) -> NoteOut:
+    """Start it: on top as in progress. With `project` and no linked ticket, the ticket is
+    created and assigned to you."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    spec = notebook.Start(**body.model_dump(exclude={"type"}), type=TicketType(body.type))
+    entry = await notebook.start_entry(db, principal.user, entry, spec)
+    return await entry_out(db, principal.user, entry)
+
+
+@router.post("/{entry_id}/close", response_model=NoteOut)
+async def close_entry(entry_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> NoteOut:
+    """Mark it validated: it moves to Closed with today's date."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    return await entry_out(db, principal.user, await notebook.close_entry(db, entry))
+
+
+@router.post("/{entry_id}/reopen", response_model=NoteOut)
+async def reopen_entry(entry_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> NoteOut:
+    """Back to Pending."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    return await entry_out(db, principal.user, await notebook.reopen_entry(db, entry))
+
+
+@router.delete("/{entry_id}", status_code=204)
+async def delete_entry(entry_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> Response:
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    await notebook.delete_entry(db, entry)
+    return Response(status_code=204)
