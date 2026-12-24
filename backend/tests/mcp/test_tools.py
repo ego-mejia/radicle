@@ -68,6 +68,7 @@ TOOLS = {
     "run_prompt_eval",
     "update_agent_profile",
     "list_agent_tasks",
+    "export_agent",
     "list_skills",
     "get_skill",
     "create_skill",
