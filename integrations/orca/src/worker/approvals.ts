@@ -122,12 +122,14 @@ async function pages(connection: Connection): Promise<Approval[]> {
   }));
 }
 
-/** A list this person may not see is empty for them; any other problem is a problem. */
+/** A list this person may not see, or that their Radicle does not have yet, is empty for them;
+ * any other problem is a problem. */
 async function orNothing(list: Promise<Approval[]>): Promise<Approval[]> {
   try {
     return await list;
   } catch (error) {
-    if (error instanceof RadicleError && error.problem.kind === 'refused') return [];
+    const kind = error instanceof RadicleError ? error.problem.kind : null;
+    if (kind === 'refused' || kind === 'older') return [];
     throw error;
   }
 }
