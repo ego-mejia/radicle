@@ -6,7 +6,6 @@ from typing import Literal
 from fastapi import APIRouter, Response
 from pydantic import Field
 
-from radicle.folio.api import ai as ai_api
 from radicle.folio.api import analytics as analytics_api
 from radicle.folio.api import assets as assets_api
 from radicle.folio.api import build_spec as build_spec_api
@@ -180,7 +179,6 @@ router.include_router(visuals_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)
 router.include_router(build_spec_api.router)
-router.include_router(ai_api.router)
 router.include_router(glossary_api.router)
 router.include_router(calendars_api.router)
 router.include_router(plugin_blocks_api.router)
