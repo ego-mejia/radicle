@@ -1,0 +1,43 @@
+"""The UI block kit for views in the chat (RAD-177): which blocks there are, each with its
+JSON Schema and an example. A view is made only of these blocks, sent as data."""
+
+import json
+from typing import Annotated, Any, Literal
+
+from mcp.server.mcpserver import Context, MCPServer
+from pydantic import Field
+
+from radicle.platform.mcp.api import api
+from radicle.platform.services import view_blocks
+
+GroupArg = Annotated[
+    Literal["numbers", "charts", "lists", "flows", "actions"] | None,
+    Field(description="Only this group"),
+]
+BlockArg = Annotated[str | None, Field(description="Only this block, e.g. tiles or pipeline")]
+LangArg = Annotated[Literal["en", "es"], Field(description="Language of the examples")]
+
+
+def register(server: MCPServer) -> None:
+    @server.tool()
+    async def list_view_blocks(
+        ctx: Context, group: GroupArg = None, block: BlockArg = None, lang: LangArg = "en"
+    ) -> dict[str, Any]:
+        """The 14 blocks of Radicle's UI kit, the same ones Docs pages use: id, group, what
+        it shows, its JSON Schema and an example. Build a view only from these blocks, as
+        data that passes the schema; never send HTML or code."""
+        params = {k: v for k, v in {"group": group, "block": block, "lang": lang}.items() if v}
+        async with api(ctx) as client:
+            out: dict[str, Any] = await client.call("GET", "/view-blocks", params=params)
+        return out
+
+    @server.resource(
+        "radicle://view-blocks/schemas",
+        name="view-blocks-schemas",
+        title="UI block kit schemas",
+        description="The JSON Schema of each block of the UI kit, by block id",
+        mime_type="application/json",
+    )
+    def schemas() -> str:
+        found = {b["id"]: b["schema"] for b in view_blocks.catalog()}
+        return json.dumps(found, ensure_ascii=False, indent=1)

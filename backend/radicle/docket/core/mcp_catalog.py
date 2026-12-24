@@ -93,6 +93,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "publish_flow_version",
         "flow_workflow",
     ),
+    "views": ("list_view_blocks",),
 }
 
 TOOLS: tuple[str, ...] = tuple(name for names in GROUPS.values() for name in names)
@@ -132,6 +133,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "list_flows",
         "get_flow",
         "flow_workflow",
+        "list_view_blocks",
     }
 )
 
