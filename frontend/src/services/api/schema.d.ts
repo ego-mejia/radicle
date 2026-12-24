@@ -7470,6 +7470,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/view-specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List View Specs
+         * @description The blocks a custom view is made of and what each one takes. They are the UI kit's, but
+         *     the ones with figures say what to ask for instead of carrying the numbers.
+         */
+        get: operations["list_view_specs_api_v1_view_specs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Custom Views
+         * @description The views you saved and the ones shared with you.
+         */
+        get: operations["list_custom_views_api_v1_views_get"];
+        put?: never;
+        /**
+         * Save Custom View
+         * @description Save it with a title. Nobody else sees it until you share it.
+         */
+        post: operations["save_custom_view_api_v1_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views/compose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compose View
+         * @description A view with your data, without saving it. A block or a property that doesn't exist says
+         *     which ones do.
+         */
+        post: operations["compose_view_api_v1_views_compose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Custom View
+         * @description A saved view with your data: the same view shows each person their own tickets.
+         */
+        get: operations["get_custom_view_api_v1_views__view_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Custom View
+         * @description Its owner deletes it, for everyone.
+         */
+        delete: operations["delete_custom_view_api_v1_views__view_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Custom View
+         * @description Its owner changes it; whoever it is shared with sees the change.
+         */
+        patch: operations["update_custom_view_api_v1_views__view_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/views/{view_id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Custom View
+         * @description Your own copy of a view you can open, to change it as you like.
+         */
+        post: operations["copy_custom_view_api_v1_views__view_id__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views/{view_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Share Custom View
+         * @description Say who may open it: people, or everyone in a project of yours. Each one sees it with
+         *     their own data, so it never shows a ticket they can't see.
+         */
+        put: operations["share_custom_view_api_v1_views__view_id__shares_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks": {
         parameters: {
             query?: never;
@@ -9116,6 +9251,68 @@ export interface components {
             /** Ticket */
             ticket: string;
         };
+        /** ComposeIn */
+        ComposeIn: {
+            /**
+             * Blocks
+             * @description Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one
+             */
+            blocks: unknown[];
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Query
+             * @description RQL for every block: project = RAD
+             */
+            query?: string | null;
+            /**
+             * Range
+             * @default week
+             * @enum {string}
+             */
+            range?: "week" | "month";
+            /** Title */
+            title: string;
+        };
+        /** ComposedViewOut */
+        ComposedViewOut: {
+            /**
+             * Blocks
+             * @description As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /** Description */
+            description: string;
+            /**
+             * Query
+             * @description RQL for every block
+             */
+            query: string | null;
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "week" | "month";
+            /**
+             * Spec
+             * @description What each block asks for, as it is saved
+             */
+            spec: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Subtitle
+             * @description The days it covers, in the language you asked for
+             */
+            subtitle: string;
+            /** Title */
+            title: string;
+        };
         /** CopyIn */
         CopyIn: {
             /**
@@ -9315,6 +9512,142 @@ export interface components {
          * @enum {string}
          */
         CustomFieldType: "text" | "number" | "date" | "select" | "checkbox" | "user" | "url";
+        /** CustomViewOut */
+        CustomViewOut: {
+            /**
+             * Blocks
+             * @description As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /** Description */
+            description: string;
+            /**
+             * Query
+             * @description RQL for every block
+             */
+            query: string | null;
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "week" | "month";
+            /**
+             * Spec
+             * @description What each block asks for, as it is saved
+             */
+            spec: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Subtitle
+             * @description The days it covers, in the language you asked for
+             */
+            subtitle: string;
+            /** Title */
+            title: string;
+            view: components["schemas"]["CustomViewSummary"];
+        };
+        /**
+         * CustomViewPatch
+         * @description Only what changes.
+         */
+        CustomViewPatch: {
+            /**
+             * Blocks
+             * @description Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one
+             */
+            blocks?: unknown[] | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Query
+             * @description null: every ticket you can see
+             */
+            query?: string | null;
+            /** Range */
+            range?: ("week" | "month") | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** CustomViewShareOut */
+        CustomViewShareOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "user" | "project";
+            /**
+             * Label
+             * @description How to show it
+             */
+            label: string;
+            /**
+             * Name
+             * @description A handle or a project key
+             */
+            name: string;
+        };
+        /**
+         * CustomViewSharesIn
+         * @description Everyone who may open it: whoever isn't here stops seeing it.
+         */
+        CustomViewSharesIn: {
+            /**
+             * People
+             * @description Handles
+             */
+            people?: string[];
+            /**
+             * Projects
+             * @description Project keys
+             */
+            projects?: string[];
+        };
+        /** CustomViewSummary */
+        CustomViewSummary: {
+            /**
+             * Block Types
+             * @description Its blocks in order, e.g. tiles, bars, list
+             */
+            block_types: string[];
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mine
+             * @description Only its owner changes, shares or deletes it
+             */
+            mine: boolean;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "week" | "month";
+            /**
+             * Shared With
+             * @description Only its owner sees the list
+             */
+            shared_with: components["schemas"]["CustomViewShareOut"][];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CustomViewsOut */
+        CustomViewsOut: {
+            /** Items */
+            items: components["schemas"]["CustomViewSummary"][];
+        };
         /** DashboardCreate */
         DashboardCreate: {
             /** Name */
@@ -18483,6 +18816,25 @@ export interface components {
              * Format: uuid
              */
             node_id: string;
+        };
+        /** ViewSpecOut */
+        ViewSpecOut: {
+            /** Description */
+            description: string;
+            /** Id */
+            id: string;
+            /**
+             * Schema
+             * @description JSON Schema of what it takes
+             */
+            schema: {
+                [key: string]: unknown;
+            };
+        };
+        /** ViewSpecsOut */
+        ViewSpecsOut: {
+            /** Items */
+            items: components["schemas"]["ViewSpecOut"][];
         };
         /** VisualCheckIn */
         VisualCheckIn: {
@@ -34584,6 +34936,287 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ViewBlocksOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_view_specs_api_v1_view_specs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewSpecsOut"];
+                };
+            };
+        };
+    };
+    list_custom_views_api_v1_views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewsOut"];
+                };
+            };
+        };
+    };
+    save_custom_view_api_v1_views_post: {
+        parameters: {
+            query?: {
+                /** @description Language of its titles and dates */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComposeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compose_view_api_v1_views_compose_post: {
+        parameters: {
+            query?: {
+                /** @description Language of its titles and dates */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComposeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComposedViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_custom_view_api_v1_views__view_id__get: {
+        parameters: {
+            query?: {
+                /** @description Default: the one it was saved with */
+                range?: ("week" | "month") | null;
+                /** @description Language of its titles and dates */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_view_api_v1_views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_custom_view_api_v1_views__view_id__patch: {
+        parameters: {
+            query?: {
+                /** @description Language of its titles and dates */
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomViewPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_custom_view_api_v1_views__view_id__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_custom_view_api_v1_views__view_id__shares_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomViewSharesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomViewSummary"];
                 };
             };
             /** @description Validation Error */
