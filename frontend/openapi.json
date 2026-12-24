@@ -46321,7 +46321,7 @@
     },
     "/api/v1/reports/{kind}": {
       "get": {
-        "description": "burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,\ndistribution, milestone_progress or time. Only tickets you can see count.",
+        "description": "burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,\ndistribution, milestone_progress, time or estimates. Only tickets you can see count.",
         "operationId": "report_api_v1_reports__kind__get",
         "parameters": [
           {
@@ -46486,13 +46486,13 @@
             }
           },
           {
-            "description": "time: ticket, milestone, area or assignee",
+            "description": "time and estimates: ticket, milestone, area...",
             "in": "query",
             "name": "by",
             "required": false,
             "schema": {
               "default": "ticket",
-              "description": "time: ticket, milestone, area or assignee",
+              "description": "time and estimates: ticket, milestone, area...",
               "title": "By",
               "type": "string"
             }
