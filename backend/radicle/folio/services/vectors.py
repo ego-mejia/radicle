@@ -115,7 +115,7 @@ async def trial(
                 FolioChunk.metadata_["description"].astext,
             )
             .join(FolioNode, FolioNode.id == FolioChunk.node_id)
-            .where(visible)
+            .where(visible, FolioChunk.visual.is_(None))
             .ext(distinct_on(FolioChunk.node_id))
             .order_by(FolioChunk.node_id)
             .limit(TRIAL_DOCS)
