@@ -5,7 +5,7 @@
 import type { Block, BlockType } from './types';
 
 export type ViewRange = 'week' | 'month';
-export type SpecType = Exclude<BlockType, 'confirm'>;
+export type SpecType = Exclude<BlockType, 'confirm' | 'visuals'>;
 export type BlockSpec = { type: SpecType; only?: ViewRange; title?: string } & Record<
   string,
   unknown

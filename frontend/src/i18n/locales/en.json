@@ -3989,6 +3989,18 @@
       "current": "Now",
       "done": "{{done}} of {{total}} done"
     },
+    "visuals": {
+      "alike": "{{score}} alike",
+      "similarity": "How close it is in meaning to what you asked, up to 1",
+      "open": "Open its page",
+      "none": "None of these",
+      "kinds": {
+        "diagram": "Diagram",
+        "image": "Image",
+        "chart": "Chart",
+        "interactive": "Interactive"
+      }
+    },
     "names": {
       "tiles": "Figures",
       "bars": "Bars",
@@ -4002,6 +4014,7 @@
       "diff": "Changes",
       "pipeline": "Pipeline",
       "waves": "Waves",
+      "visuals": "Visuals",
       "note": "Note",
       "confirm": "Confirm",
       "tabs": "Tabs"
@@ -4019,6 +4032,7 @@
       "diff": "Two versions of a text, line by line.",
       "pipeline": "What goes in, the steps it goes through and what comes out.",
       "waves": "Tickets in waves: what goes at the same time and what waits.",
+      "visuals": "Diagrams, images and charts as cards, to pick the one you mean.",
       "note": "A short remark: information, good news or a warning.",
       "confirm": "Asks before an action; nothing happens until you say yes.",
       "tabs": "Other blocks behind tabs, one tab at a time."
