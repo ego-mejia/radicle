@@ -38,6 +38,8 @@ const es: Messages = {
     refresh: 'Actualizar',
     more: 'Más opciones',
     open: 'Abrir Radicle',
+    otherLanguage: 'en',
+    speakOther: 'In English',
     disconnect: 'Desconectar',
     sections: 'Radicle',
   },
