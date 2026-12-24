@@ -23,7 +23,7 @@ export function Modal({ open, onOpenChange, title, children, footer, width = 520
           <S.Header>
             <S.Title>{title}</S.Title>
             <Dialog.Close asChild>
-              <IconButton label={t('common.close')}>
+              <IconButton label={t('common.close')} data-close-modal>
                 <X />
               </IconButton>
             </Dialog.Close>

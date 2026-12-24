@@ -15,6 +15,17 @@ export function findTarget(target: string): HTMLElement | null {
   );
 }
 
+/** Close what the tour left open over a part, as the dialog of an earlier step. The ones where
+ * the person wrote something stay. */
+export function closeOver(el: HTMLElement, written: ReadonlySet<EventTarget>): void {
+  const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].reverse();
+  for (const dialog of dialogs) {
+    if (dialog.contains(el)) return;
+    if ([...written].some((field) => dialog.contains(field as Node))) continue;
+    dialog.querySelector<HTMLElement>('[data-close-modal]')?.click();
+  }
+}
+
 export type Box = { top: number; left: number; width: number; height: number };
 
 const CARD = { width: 320, height: 180, gap: 14, edge: 12 };
