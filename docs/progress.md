@@ -1253,6 +1253,22 @@ Del 24 de diciembre de 2026, con la ADR 0072 y la maqueta S.
 - `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows FlowRunPanel`.
 - En la app: Agentes › Flujos › un flujo publicado › Copiar como prompt, pegarlo en tu Claude y ver el lienzo.
 
+## Disparadores e historial de flujos (RAD-197)
+
+Del 24 de diciembre de 2026, con la ADR 0073 y la maqueta S.
+
+- **Inicio**, el primer bloque de cada flujo: a mano, por horario o con un evento de GitHub (push, PR abierto o cerrado, issue nuevo). Se guarda por proyecto y dice cuándo sigue, cuándo fue la última y por qué no arrancó.
+- **Al arrancar** queda un ticket con el primer paso asignado a su agente. Un PR o un issue que ya tiene ticket usa ese.
+- **Correr ahora** en un ticket o en uno nuevo, con el tiempo y los tokens que puede tomar.
+- **Corridas**: qué arrancó cada una, sus pasos, tiempo, tokens y estado. Cada una abre su lienzo.
+- **MCP**: `set_flow_trigger`, `run_flow_now`, `list_flow_runs` y `tokens` en `finish_step`.
+- Probado con un push a un repo privado de prueba en GitHub: Radicle creó el ticket y dejó el primer paso asignado. También con un horario, un PR y un issue en el laboratorio.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows`.
+- En la app: Agentes › Flujos › un flujo publicado › Inicio › Evento de GitHub, hacer un push al repo y ver la corrida en Corridas.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
