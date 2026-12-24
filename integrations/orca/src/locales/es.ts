@@ -135,8 +135,13 @@ const es: Messages = {
     where: 'Se deciden en la pestaña Radicle de la barra derecha.',
   },
   board: {
+    count: '{count} vista guardada | {count} vistas guardadas',
     open: 'Abrir Pizarrón',
     add: 'Agregar',
+    build: 'Armar con lo que está en curso',
+    built: '{count} vista agregada al Pizarrón | {count} vistas agregadas al Pizarrón',
+    whole: 'Tu Pizarrón ya tiene todo lo que está en curso',
+    savedAt: 'La guardaste tú · {when}',
     empty: 'Tu Pizarrón está vacío',
     emptyHelp: 'Guarda aquí las olas, la carga o un ticket, y los tienes siempre a la mano.',
     large: 'Abrir en grande',
@@ -197,6 +202,7 @@ const es: Messages = {
   },
   map: { more: 'Hay {count} más en Radicle' },
   time: {
+    today: 'hoy, {time}',
     likely: '{minutes} min con agentes, hasta {max}',
     minutes: '{minutes} min',
     hours: '{hours} h a mano',

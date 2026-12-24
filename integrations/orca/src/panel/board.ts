@@ -1,10 +1,10 @@
-import { addMenu, card, type CardState } from '../board/card';
+import { addMenu, card, emptyBoard, type CardState } from '../board/card';
 import { moveView, ordered, type Source, type View } from '../board/model';
 import type { Milestone, Opened } from '../protocol';
 import { html, type Html, type Piece } from '../ui/html';
 import { t } from '../ui/i18n';
 import { icon } from '../ui/icons';
-import { empty, loading } from '../ui/pieces';
+import { loading } from '../ui/pieces';
 import type { Queries } from '../ui/queries';
 
 /** What can be kept without looking for it: the projects, and the milestone one is in. */
@@ -16,17 +16,6 @@ export function addable(milestone: Milestone | undefined): Html {
   }
   return addMenu(sources);
 }
-
-const add = (kind: string): Html =>
-  html`<button
-    class="btn sm ${kind}"
-    data-a="add"
-    data-focus="add"
-    aria-haspopup="menu"
-    aria-expanded="false"
-  >
-    ${icon('plus')}${t('board.add')}
-  </button>`;
 
 /** Orca opens the wide tab from a file. Before creating one, the panel asks. */
 export type Opening = {
@@ -53,11 +42,23 @@ export function openingBox(opening: Opening): Piece {
 
 export function boardSection(views: View[] | undefined, queries: Queries, cards: CardState): Html {
   if (!views) return loading();
-  if (!views.length) return empty(t('board.empty'), t('board.emptyHelp'), add(''));
+  if (!views.length) return emptyBoard();
   return html`<div class="board-head">
+      <span class="mut cut grow">${t('board.count', { count: views.length })}</span>
       <button class="btn ghost sm" data-a="wall" data-focus="wall">
-        ${icon('expand')}${t('board.open')}</button
-      >${add('ghost')}
+        ${icon('expand')}${t('board.open')}
+      </button>
+      <button
+        class="tool"
+        data-a="add"
+        data-focus="add"
+        title="${t('board.add')}"
+        aria-label="${t('board.add')}"
+        aria-haspopup="menu"
+        aria-expanded="false"
+      >
+        ${icon('plus')}
+      </button>
     </div>
     ${ordered(views).map((view) => card(view, queries, cards))}`;
 }

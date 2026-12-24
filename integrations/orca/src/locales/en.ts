@@ -125,8 +125,13 @@ export default {
     where: 'Decide on them in the Radicle tab of the right sidebar.',
   },
   board: {
+    count: '{count} saved view | {count} saved views',
     open: 'Open board',
     add: 'Add',
+    build: 'Build it from what is in progress',
+    built: '{count} view added to the board | {count} views added to the board',
+    whole: 'Your board already has everything in progress',
+    savedAt: 'You kept it · {when}',
     empty: 'Your board is empty',
     emptyHelp: 'Keep the waves, the load or a ticket here, and they are always at hand.',
     large: 'Open wide',
@@ -187,6 +192,7 @@ export default {
   },
   map: { more: '{count} more in Radicle' },
   time: {
+    today: 'today, {time}',
     likely: '{minutes} min with agents, up to {max}',
     minutes: '{minutes} min',
     hours: '{hours} h by hand',

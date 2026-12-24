@@ -14,6 +14,8 @@ export type View = {
   pinned: boolean;
   /** Where it is on the wall; null until it is placed. */
   at: { x: number; y: number } | null;
+  /** When someone kept it. */
+  savedAt: string | null;
 };
 
 export const sameSource = (a: Source, b: Source): boolean => sourceId(a) === sourceId(b);
@@ -51,15 +53,20 @@ export function readBoard(stored: unknown): View[] {
         name: typeof item.name === 'string' && item.name ? item.name : null,
         pinned: item.pinned === true,
         at: at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { x: at.x, y: at.y } : null,
+        savedAt: Number.isFinite(Date.parse(item.savedAt ?? '')) ? (item.savedAt ?? null) : null,
       },
     ];
   });
 }
 
-export const addView = (views: View[], source: Source): View[] =>
+export const addView = (
+  views: View[],
+  source: Source,
+  savedAt: string = new Date().toISOString(),
+): View[] =>
   views.some((view) => sameSource(view.source, source))
     ? views
-    : [{ id: sourceId(source), source, name: null, pinned: false, at: null }, ...views];
+    : [{ id: sourceId(source), source, name: null, pinned: false, at: null, savedAt }, ...views];
 
 export const removeView = (views: View[], id: string): View[] =>
   views.filter((view) => view.id !== id);
