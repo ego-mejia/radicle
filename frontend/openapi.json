@@ -377,6 +377,36 @@
         "title": "AgentTaskPatch",
         "type": "object"
       },
+      "AlikeOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "same_title": {
+            "title": "Same Title",
+            "type": "boolean"
+          },
+          "score": {
+            "description": "How much of the shorter page the other one says, 0 to 1",
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "score",
+          "same_title"
+        ],
+        "title": "AlikeOut",
+        "type": "object"
+      },
       "AnswerHuman": {
         "additionalProperties": false,
         "properties": {
@@ -1903,6 +1933,112 @@
         "title": "Body_preview_bundle_api_v1_bundles_preview_post",
         "type": "object"
       },
+      "Body_save_visual_api_v1_folio_spaces__key__visuals_post": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or its source: SVG, HTML, or a ```mermaid or ```chart block",
+            "title": "Code"
+          },
+          "description": {
+            "description": "What it shows and what for: 40 to 400 characters",
+            "title": "Description",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SVG, HTML or an image",
+            "title": "File"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "diagram",
+                  "image",
+                  "chart",
+                  "interactive"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is, if not its format",
+            "title": "Kind"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A key of languages",
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of a person; you if not",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Docket project key",
+            "title": "Project"
+          },
+          "tags": {
+            "default": "",
+            "description": "Separated by commas",
+            "title": "Tags",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "Body_save_visual_api_v1_folio_spaces__key__visuals_post",
+        "type": "object"
+      },
       "Body_upload_asset_api_v1_folio_nodes__node_id__assets_post": {
         "properties": {
           "file": {
@@ -2296,7 +2432,8 @@
             "enum": [
               "agent",
               "prompt",
-              "skill"
+              "skill",
+              "view"
             ],
             "title": "Kind",
             "type": "string"
@@ -2377,7 +2514,8 @@
             "enum": [
               "agent",
               "prompt",
-              "skill"
+              "skill",
+              "view"
             ],
             "title": "Kind",
             "type": "string"
@@ -3656,6 +3794,473 @@
         "title": "Classification",
         "type": "string"
       },
+      "CleanupApplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "description": "Which ones to make, counting from 0",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Changes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "CleanupApplyIn",
+        "type": "object"
+      },
+      "CleanupChangeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "trash",
+              "archive",
+              "merge",
+              "move",
+              "rename"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "content_md": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "merge: what that page will say",
+            "title": "Content Md"
+          },
+          "into": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "merge: the page that stays",
+            "title": "Into"
+          },
+          "page": {
+            "format": "uuid",
+            "title": "Page",
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "move: null for the root",
+            "title": "Parent"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "move: another space's key",
+            "title": "Space"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "rename: the new title",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "action",
+          "page",
+          "reason"
+        ],
+        "title": "CleanupChangeIn",
+        "type": "object"
+      },
+      "CleanupChangeOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "trash",
+              "archive",
+              "merge",
+              "move",
+              "rename"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "into": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when you can't see it"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "rewrites": {
+            "description": "A merge that changes what the other page says",
+            "title": "Rewrites",
+            "type": "boolean"
+          },
+          "space": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space"
+          },
+          "state": {
+            "enum": [
+              "proposed",
+              "applied",
+              "skipped",
+              "failed",
+              "undone"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "was": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its title when the plan was written",
+            "title": "Was"
+          }
+        },
+        "required": [
+          "action",
+          "page",
+          "was",
+          "into",
+          "parent",
+          "space",
+          "title",
+          "rewrites",
+          "reason",
+          "state",
+          "error"
+        ],
+        "title": "CleanupChangeOut",
+        "type": "object"
+      },
+      "CleanupDiscardIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          }
+        },
+        "title": "CleanupDiscardIn",
+        "type": "object"
+      },
+      "CleanupEstimateOut": {
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_max": {
+            "title": "Minutes Max",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "CleanupEstimateOut",
+        "type": "object"
+      },
+      "CleanupIn": {
+        "additionalProperties": false,
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupChangeIn"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "summary": {
+            "default": "",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "title": "CleanupIn",
+        "type": "object"
+      },
+      "CleanupOut": {
+        "properties": {
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "proposed_by": {
+            "title": "Proposed By",
+            "type": "string"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "space_name": {
+            "title": "Space Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "applied",
+              "discarded",
+              "undone",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "space",
+          "space_name",
+          "status",
+          "summary",
+          "pages",
+          "proposed_by",
+          "created_at",
+          "decided_by",
+          "decided_at",
+          "comment",
+          "can_decide",
+          "changes"
+        ],
+        "title": "CleanupOut",
+        "type": "object"
+      },
+      "CleanupRewriteOut": {
+        "properties": {
+          "blocks": {
+            "description": "Against what the page says now",
+            "items": {
+              "$ref": "#/components/schemas/BlockChangeOut"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "into": {
+            "$ref": "#/components/schemas/NodeRef"
+          }
+        },
+        "required": [
+          "into",
+          "blocks"
+        ],
+        "title": "CleanupRewriteOut",
+        "type": "object"
+      },
+      "CleanupScanOut": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/CleanupEstimateOut"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PageFactsOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          }
+        },
+        "required": [
+          "space",
+          "pages",
+          "flagged",
+          "estimate",
+          "items"
+        ],
+        "title": "CleanupScanOut",
+        "type": "object"
+      },
       "CloneIn": {
         "additionalProperties": false,
         "properties": {
@@ -3909,6 +4514,120 @@
         "title": "CommentOut",
         "type": "object"
       },
+      "ComposeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "description": "Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one",
+            "items": {},
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block: project = RAD",
+            "title": "Query"
+          },
+          "range": {
+            "default": "week",
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "blocks"
+        ],
+        "title": "ComposeIn",
+        "type": "object"
+      },
+      "ComposedViewOut": {
+        "properties": {
+          "blocks": {
+            "description": "As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block",
+            "title": "Query"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "spec": {
+            "description": "What each block asks for, as it is saved",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Spec",
+            "type": "array"
+          },
+          "subtitle": {
+            "description": "The days it covers, in the language you asked for",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "range",
+          "subtitle",
+          "query",
+          "spec",
+          "blocks"
+        ],
+        "title": "ComposedViewOut",
+        "type": "object"
+      },
       "CopyIn": {
         "additionalProperties": false,
         "properties": {
@@ -3944,6 +4663,194 @@
           }
         },
         "title": "CopyIn",
+        "type": "object"
+      },
+      "CorrectionEstimate": {
+        "description": "What it costs the agent of whoever asks. Approximate.",
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_max": {
+            "title": "Minutes Max",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "CorrectionEstimate",
+        "type": "object"
+      },
+      "CorrectionList": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/CorrectionEstimate"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items",
+          "estimate"
+        ],
+        "title": "CorrectionList",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "kind": {
+            "enum": [
+              "ticket",
+              "page",
+              "review"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Read for a skill version, and it left no rule",
+            "title": "Left Out",
+            "type": "boolean"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "rewrites": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionRewrite"
+            },
+            "title": "Rewrites",
+            "type": "array"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "used_in": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionUse"
+            },
+            "title": "Used In",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "key",
+          "link",
+          "by",
+          "at",
+          "rewrites",
+          "said",
+          "used_in",
+          "left_out"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
+      "CorrectionRewrite": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "sentence"
+        ],
+        "title": "CorrectionRewrite",
+        "type": "object"
+      },
+      "CorrectionUse": {
+        "properties": {
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SkillStatus"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill",
+          "version",
+          "status"
+        ],
+        "title": "CorrectionUse",
         "type": "object"
       },
       "Count": {
@@ -4408,6 +5315,282 @@
         ],
         "title": "CustomFieldType",
         "type": "string"
+      },
+      "CustomViewOut": {
+        "properties": {
+          "blocks": {
+            "description": "As the UI kit draws them, with your data: one per block of `spec`, without the ones that only show in the other range",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "RQL for every block",
+            "title": "Query"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "spec": {
+            "description": "What each block asks for, as it is saved",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Spec",
+            "type": "array"
+          },
+          "subtitle": {
+            "description": "The days it covers, in the language you asked for",
+            "title": "Subtitle",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "view": {
+            "$ref": "#/components/schemas/CustomViewSummary"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "range",
+          "subtitle",
+          "query",
+          "spec",
+          "blocks",
+          "view"
+        ],
+        "title": "CustomViewOut",
+        "type": "object"
+      },
+      "CustomViewPatch": {
+        "additionalProperties": false,
+        "description": "Only what changes.",
+        "properties": {
+          "blocks": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Blocks of the UI kit. The ones with figures say what to ask for (metrics, by, query), never the numbers; GET /view-specs has the schema of each one",
+            "title": "Blocks"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: every ticket you can see",
+            "title": "Query"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "enum": [
+                  "week",
+                  "month"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CustomViewPatch",
+        "type": "object"
+      },
+      "CustomViewShareOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "user",
+              "project"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "How to show it",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "A handle or a project key",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label"
+        ],
+        "title": "CustomViewShareOut",
+        "type": "object"
+      },
+      "CustomViewSharesIn": {
+        "additionalProperties": false,
+        "description": "Everyone who may open it: whoever isn't here stops seeing it.",
+        "properties": {
+          "people": {
+            "description": "Handles",
+            "items": {
+              "type": "string"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "projects": {
+            "description": "Project keys",
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          }
+        },
+        "title": "CustomViewSharesIn",
+        "type": "object"
+      },
+      "CustomViewSummary": {
+        "properties": {
+          "block_types": {
+            "description": "Its blocks in order, e.g. tiles, bars, list",
+            "items": {
+              "type": "string"
+            },
+            "title": "Block Types",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "description": "Only its owner changes, shares or deletes it",
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "range": {
+            "enum": [
+              "week",
+              "month"
+            ],
+            "title": "Range",
+            "type": "string"
+          },
+          "shared_with": {
+            "description": "Only its owner sees the list",
+            "items": {
+              "$ref": "#/components/schemas/CustomViewShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "owner",
+          "mine",
+          "range",
+          "block_types",
+          "shared_with",
+          "updated_at"
+        ],
+        "title": "CustomViewSummary",
+        "type": "object"
+      },
+      "CustomViewsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomViewSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CustomViewsOut",
+        "type": "object"
       },
       "DashboardCreate": {
         "additionalProperties": false,
@@ -6369,6 +7552,67 @@
         "title": "FavoritesOut",
         "type": "object"
       },
+      "FeatureOut": {
+        "properties": {
+          "how": {
+            "description": "How it is used",
+            "title": "How",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "seen": {
+            "description": "You finished its tour",
+            "title": "Seen",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tour": {
+            "description": "Radi's walkthrough on the real screen",
+            "items": {
+              "$ref": "#/components/schemas/TourStepOut"
+            },
+            "title": "Tour",
+            "type": "array"
+          },
+          "what": {
+            "description": "What it is",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "what",
+          "how",
+          "seen",
+          "tour"
+        ],
+        "title": "FeatureOut",
+        "type": "object"
+      },
+      "FeaturesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FeaturesOut",
+        "type": "object"
+      },
       "FeedItemOut": {
         "properties": {
           "author": {
@@ -6986,6 +8230,20 @@
             "maxLength": 4000,
             "title": "Summary",
             "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tokens it took, if you know them",
+            "title": "Tokens"
           }
         },
         "title": "FinishStep",
@@ -7174,6 +8432,203 @@
           "question"
         ],
         "title": "FlowApprovalOut",
+        "type": "object"
+      },
+      "FlowCauseOut": {
+        "description": "What started a run: a person (manual), a time or something on GitHub.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every"
+          },
+          "kind": {
+            "description": "manual, schedule, or the event: github.push, ...",
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The issue's or pull request's",
+            "title": "Number"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "at",
+          "repo",
+          "branch",
+          "number",
+          "url"
+        ],
+        "title": "FlowCauseOut",
+        "type": "object"
+      },
+      "FlowCopy": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "publish": {
+            "default": false,
+            "description": "Ready for tickets at once. Only a person may, not an agent",
+            "title": "Publish",
+            "type": "boolean"
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key; leave out to save it as a template for everyone",
+            "title": "To"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "FlowCopy",
+        "type": "object"
+      },
+      "FlowCostOut": {
+        "description": "What the next run may take: the likely, and what nine in ten stay under.",
+        "properties": {
+          "basis": {
+            "description": "runs: the finished ones; ticket: its own estimate; budget: the limits of its stages; none: nothing to go by yet",
+            "enum": [
+              "runs",
+              "ticket",
+              "budget",
+              "none"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Max"
+          },
+          "runs": {
+            "description": "How many earlier runs it comes from",
+            "title": "Runs",
+            "type": "integer"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "tokens_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Max"
+          }
+        },
+        "required": [
+          "basis",
+          "runs",
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "FlowCostOut",
         "type": "object"
       },
       "FlowCreate": {
@@ -7541,6 +8996,20 @@
         "title": "FlowOut",
         "type": "object"
       },
+      "FlowPromptOut": {
+        "properties": {
+          "text": {
+            "description": "Paste it into Claude, Codex or your agent",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "FlowPromptOut",
+        "type": "object"
+      },
       "FlowQuestionOut": {
         "properties": {
           "answer": {
@@ -7595,7 +9064,43 @@
         "title": "FlowQuestionOut",
         "type": "object"
       },
-      "FlowRunOut": {
+      "FlowRowStage": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "FlowRowStage",
+        "type": "object"
+      },
+      "FlowRowStep": {
+        "properties": {
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowStepStatus"
+          }
+        },
+        "required": [
+          "stage",
+          "status"
+        ],
+        "title": "FlowRowStep",
+        "type": "object"
+      },
+      "FlowRunDetail": {
+        "description": "A run with the steps as this ticket follows them, to draw it.",
         "properties": {
           "brief": {
             "anyOf": [
@@ -7611,6 +9116,11 @@
           "created_at": {
             "title": "Created At",
             "type": "string"
+          },
+          "definition": {
+            "additionalProperties": true,
+            "title": "Definition",
+            "type": "object"
           },
           "finished_at": {
             "anyOf": [
@@ -7634,6 +9144,18 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
           },
           "outcomes": {
             "description": "What finish_step accepts as outcome now",
@@ -7680,6 +9202,26 @@
             "title": "Ticket",
             "type": "string"
           },
+          "title": {
+            "description": "The ticket's title",
+            "title": "Title",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -7695,17 +9237,360 @@
           "stage",
           "outcomes",
           "brief",
+          "trigger",
           "started_by",
           "created_at",
           "finished_at",
+          "minutes",
+          "tokens",
+          "steps",
+          "title",
+          "definition"
+        ],
+        "title": "FlowRunDetail",
+        "type": "object"
+      },
+      "FlowRunNow": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a new ticket",
+            "title": "Area"
+          },
+          "changes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StageChange"
+            },
+            "description": "By stage key: another agent, skills or instructions",
+            "title": "Changes",
+            "type": "object"
+          },
+          "ticket": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A ticket's key; without it, a new one",
+            "title": "Ticket"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a new ticket: what there is to do",
+            "title": "Title"
+          }
+        },
+        "title": "FlowRunNow",
+        "type": "object"
+      },
+      "FlowRunOut": {
+        "properties": {
+          "brief": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStageBrief"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage; null once it ends"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
+          },
+          "outcomes": {
+            "description": "What finish_step accepts as outcome now",
+            "items": {
+              "type": "string"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowStepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "flow",
+          "flow_name",
+          "version",
+          "status",
+          "stage",
+          "outcomes",
+          "brief",
+          "trigger",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "minutes",
+          "tokens",
           "steps"
         ],
         "title": "FlowRunOut",
         "type": "object"
       },
+      "FlowRunRow": {
+        "description": "A run in a list: what started it, how far it is and what it has taken.",
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who has the current stage",
+            "title": "Assignee"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRowStage"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRowStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "title",
+          "flow",
+          "flow_name",
+          "status",
+          "stage",
+          "assignee",
+          "trigger",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "minutes",
+          "tokens",
+          "stages",
+          "steps"
+        ],
+        "title": "FlowRunRow",
+        "type": "object"
+      },
       "FlowRunStart": {
         "additionalProperties": false,
         "properties": {
+          "changes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StageChange"
+            },
+            "description": "By stage key: another agent, skills or instructions",
+            "title": "Changes",
+            "type": "object"
+          },
           "flow": {
             "description": "Slug of a flow with a published version, e.g. ship-a-feature",
             "title": "Flow",
@@ -7900,6 +9785,18 @@
           "gate": {
             "$ref": "#/components/schemas/Gate"
           },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agent worked; null when it's unknown",
+            "title": "Minutes"
+          },
           "notice": {
             "description": "Why nobody is assigned, if so",
             "title": "Notice",
@@ -7952,6 +9849,18 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agent said it used",
+            "title": "Tokens"
           }
         },
         "required": [
@@ -7964,6 +9873,8 @@
           "notice",
           "outcome",
           "summary",
+          "minutes",
+          "tokens",
           "questions",
           "decided_by",
           "decision_note",
@@ -8051,6 +9962,271 @@
           "max_loops"
         ],
         "title": "FlowTransitionOut",
+        "type": "object"
+      },
+      "FlowTriggerIn": {
+        "additionalProperties": false,
+        "description": "What starts the flow in the project: a person (manual), a time, or something that\nhappens on GitHub in a connected repo.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the tickets it creates go",
+            "title": "Area"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule: 09:00",
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For github.push; leave out for any branch",
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "weekday",
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule; weekday is Mon to Fri",
+            "title": "Every"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "schedule",
+              "github.push",
+              "github.pr_opened",
+              "github.pr_closed",
+              "github.issue_opened"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For GitHub: owner/repo, connected here",
+            "title": "Repo"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For schedule: whose clock, America/Mexico_City",
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "FlowTriggerIn",
+        "type": "object"
+      },
+      "FlowTriggerOut": {
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "weekday",
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every"
+          },
+          "kind": {
+            "enum": [
+              "manual",
+              "schedule",
+              "github.push",
+              "github.pr_opened",
+              "github.pr_closed",
+              "github.issue_opened"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code of why it didn't start the last time; null when it did",
+            "title": "Problem"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo"
+          },
+          "set_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It acts with this person's permissions",
+            "title": "Set By"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "at",
+          "timezone",
+          "repo",
+          "branch",
+          "area",
+          "set_by",
+          "next_run_at",
+          "last_run_at",
+          "problem"
+        ],
+        "title": "FlowTriggerOut",
         "type": "object"
       },
       "FlowVersionDetail": {
@@ -9362,6 +11538,162 @@
           "fields"
         ],
         "title": "FormSchemaOut",
+        "type": "object"
+      },
+      "FoundVisualOut": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who wrote that version",
+            "title": "Author"
+          },
+          "block": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to draw (TipTap); null in a list when it is over 64 KB",
+            "title": "Block"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send it to GET /visuals/{id}; it changes when the visual does",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "diagram",
+              "image",
+              "chart",
+              "interactive"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "description": "Title of the page it is in",
+            "title": "Page",
+            "type": "string"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Docket project key",
+            "title": "Project"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "To the question, up to 1; null without a search model",
+            "title": "Similarity"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With thumbnail=true, an uploaded image as data:",
+            "title": "Thumbnail"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The page, at its section",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "description",
+          "tags",
+          "project",
+          "space",
+          "page_id",
+          "page",
+          "url",
+          "author",
+          "published_at",
+          "status",
+          "similarity",
+          "block",
+          "thumbnail"
+        ],
+        "title": "FoundVisualOut",
         "type": "object"
       },
       "Gate": {
@@ -13000,6 +15332,14 @@
             "description": "The first wave with work left; null when done",
             "title": "Current"
           },
+          "links": {
+            "description": "Which ticket blocks which, inside the milestone",
+            "items": {
+              "$ref": "#/components/schemas/WaveLinkOut"
+            },
+            "title": "Links",
+            "type": "array"
+          },
           "milestone": {
             "title": "Milestone",
             "type": "string"
@@ -13025,6 +15365,7 @@
           "current",
           "total",
           "waves",
+          "links",
           "blocks"
         ],
         "title": "MilestoneWavesOut",
@@ -14779,6 +17120,157 @@
         "title": "PageAnalyticsOut",
         "type": "object"
       },
+      "PageFactsOut": {
+        "properties": {
+          "alike": {
+            "items": {
+              "$ref": "#/components/schemas/AlikeOut"
+            },
+            "title": "Alike",
+            "type": "array"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "inside": {
+            "description": "Pages right under it",
+            "title": "Inside",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "folder",
+              "blog_post",
+              "live_doc",
+              "database",
+              "whiteboard"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "reads": {
+            "description": "In the last 60 days",
+            "title": "Reads",
+            "type": "integer"
+          },
+          "said_no": {
+            "description": "What a person already left out for this page",
+            "items": {
+              "enum": [
+                "trash",
+                "archive",
+                "merge",
+                "move",
+                "rename"
+              ],
+              "type": "string"
+            },
+            "title": "Said No",
+            "type": "array"
+          },
+          "signals": {
+            "items": {
+              "enum": [
+                "empty",
+                "untitled",
+                "forgotten_draft",
+                "unread",
+                "outdated",
+                "alike"
+              ],
+              "type": "string"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for what isn't written as text",
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "slug",
+          "icon",
+          "status",
+          "path",
+          "words",
+          "updated_at",
+          "author",
+          "reads",
+          "inside",
+          "signals",
+          "alike",
+          "said_no"
+        ],
+        "title": "PageFactsOut",
+        "type": "object"
+      },
       "PageListOut": {
         "properties": {
           "items": {
@@ -14933,6 +17425,34 @@
           "next_cursor"
         ],
         "title": "Page[BoardOut]",
+        "type": "object"
+      },
+      "Page_CleanupOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CleanupOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[CleanupOut]",
         "type": "object"
       },
       "Page_CommentOut_": {
@@ -15129,6 +17649,34 @@
           "next_cursor"
         ],
         "title": "Page[FilterOut]",
+        "type": "object"
+      },
+      "Page_FlowRunRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRunRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[FlowRunRow]",
         "type": "object"
       },
       "Page_FolioPersonOut_": {
@@ -15859,6 +18407,34 @@
         "title": "Page[TokenOut]",
         "type": "object"
       },
+      "Page_TrashedOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrashedOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[TrashedOut]",
+        "type": "object"
+      },
       "Page_UserRef_": {
         "properties": {
           "items": {
@@ -16073,6 +18649,36 @@
         "title": "PersonOut",
         "type": "object"
       },
+      "PlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "first_wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the first ones go when the milestone already has waves; null is 1",
+            "title": "First Wave"
+          },
+          "tickets": {
+            "description": "In order, up to 50",
+            "items": {
+              "$ref": "#/components/schemas/PlanTicketIn"
+            },
+            "title": "Tickets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "tickets"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
       "PlanLinkOut": {
         "properties": {
           "created_at": {
@@ -16100,6 +18706,31 @@
           "created_at"
         ],
         "title": "PlanLinkOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/WaveTicketOut"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "waves": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "The wave of each new ticket, by key",
+            "title": "Waves",
+            "type": "object"
+          }
+        },
+        "required": [
+          "tickets",
+          "waves"
+        ],
+        "title": "PlanOut",
         "type": "object"
       },
       "PlanRowIn": {
@@ -16360,6 +18991,89 @@
           "rows"
         ],
         "title": "PlanTableOut",
+        "type": "object"
+      },
+      "PlanTicketIn": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Minutes Max"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Area name; tasks and bugs need one",
+            "title": "Area"
+          },
+          "description_md": {
+            "default": "",
+            "title": "Description Md",
+            "type": "string"
+          },
+          "estimate_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Hours"
+          },
+          "parallel": {
+            "default": false,
+            "description": "It goes at the same time as the ticket before it; otherwise it waits for it",
+            "title": "Parallel",
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TicketType",
+            "default": "task",
+            "description": "task or bug"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "PlanTicketIn",
         "type": "object"
       },
       "PlanViewIn": {
@@ -17368,6 +20082,93 @@
         ],
         "title": "Priority",
         "type": "string"
+      },
+      "ProjectBlockOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "example": {
+            "additionalProperties": true,
+            "description": "The block with this project's data",
+            "title": "Example",
+            "type": "object"
+          },
+          "group": {
+            "description": "numbers, charts, lists, flows or actions",
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "description": "tiles, bars, line, barlist, table, list, timeline, ...",
+            "title": "Id",
+            "type": "string"
+          },
+          "live": {
+            "description": "False when the project has nothing to draw it with: `example` is the kit's",
+            "title": "Live",
+            "type": "boolean"
+          },
+          "prompt": {
+            "description": "What to ask your agent to get it",
+            "title": "Prompt",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of its data",
+            "title": "Schema",
+            "type": "object"
+          },
+          "tool": {
+            "description": "The MCP tool that draws it in the chat",
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "description",
+          "schema",
+          "example",
+          "live",
+          "tool",
+          "prompt"
+        ],
+        "title": "ProjectBlockOut",
+        "type": "object"
+      },
+      "ProjectBlocksOut": {
+        "properties": {
+          "groups": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectBlockOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "project": {
+            "description": "Its key",
+            "title": "Project",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project",
+          "groups",
+          "items"
+        ],
+        "title": "ProjectBlocksOut",
+        "type": "object"
       },
       "ProjectContextOut": {
         "description": "What an agent needs before working on the project's code.",
@@ -19354,6 +22155,25 @@
         "title": "SaveAsTemplateIn",
         "type": "object"
       },
+      "SavedVisualOut": {
+        "properties": {
+          "node": {
+            "$ref": "#/components/schemas/NodeRef",
+            "description": "The page it lives in"
+          },
+          "published": {
+            "description": "False when an agent sent it: a Docs admin approves it",
+            "title": "Published",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "node",
+          "published"
+        ],
+        "title": "SavedVisualOut",
+        "type": "object"
+      },
       "SchemaFieldOut": {
         "properties": {
           "areas": {
@@ -20786,6 +23606,31 @@
         "title": "SkillStatus",
         "type": "string"
       },
+      "SkillSubmit": {
+        "additionalProperties": false,
+        "properties": {
+          "corrections": {
+            "description": "Ids from GET /corrections its rules come from",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Corrections",
+            "type": "array"
+          },
+          "left_out": {
+            "description": "Ids that were read and leave no rule: they are not offered again",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Left Out",
+            "type": "array"
+          }
+        },
+        "title": "SkillSubmit",
+        "type": "object"
+      },
       "SkillTestResult": {
         "additionalProperties": false,
         "properties": {
@@ -20816,6 +23661,11 @@
       },
       "SkillVersionDetail": {
         "properties": {
+          "corrections": {
+            "description": "How many corrections of people its rules come from",
+            "title": "Corrections",
+            "type": "integer"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -20927,6 +23777,7 @@
           "tests_passed",
           "tests_total",
           "tested_at",
+          "corrections",
           "files",
           "test_log"
         ],
@@ -20935,6 +23786,11 @@
       },
       "SkillVersionOut": {
         "properties": {
+          "corrections": {
+            "description": "How many corrections of people its rules come from",
+            "title": "Corrections",
+            "type": "integer"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -21027,7 +23883,8 @@
           "decided_at",
           "tests_passed",
           "tests_total",
-          "tested_at"
+          "tested_at",
+          "corrections"
         ],
         "title": "SkillVersionOut",
         "type": "object"
@@ -21510,7 +24367,8 @@
               "decisions",
               "guides",
               "docs",
-              "ui"
+              "ui",
+              "visuals"
             ],
             "title": "Key",
             "type": "string"
@@ -21548,7 +24406,8 @@
               "decisions",
               "guides",
               "docs",
-              "ui"
+              "ui",
+              "visuals"
             ],
             "title": "Key",
             "type": "string"
@@ -22452,6 +25311,54 @@
         ],
         "title": "SprintState",
         "type": "string"
+      },
+      "StageChange": {
+        "additionalProperties": false,
+        "description": "What changes in one stage, for this ticket only. What you leave out stays.",
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of an agent",
+            "title": "Agent"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills"
+          }
+        },
+        "title": "StageChange",
+        "type": "object"
       },
       "StarterIn": {
         "additionalProperties": false,
@@ -24252,6 +27159,74 @@
           "items"
         ],
         "title": "TicketDocsOut",
+        "type": "object"
+      },
+      "TicketFlowOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "done": {
+            "description": "Steps done; going back to one undoes the ones after it",
+            "title": "Done",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "run": {
+            "title": "Run",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The step it is at; null once it ended",
+            "title": "Step"
+          },
+          "step_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlowStepStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waiting": {
+            "description": "It stopped until a person approves or answers",
+            "title": "Waiting",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run",
+          "slug",
+          "name",
+          "status",
+          "step",
+          "step_status",
+          "done",
+          "count",
+          "waiting"
+        ],
+        "title": "TicketFlowOut",
         "type": "object"
       },
       "TicketFromTextIn": {
@@ -26304,6 +29279,96 @@
         "title": "TransitionOut",
         "type": "object"
       },
+      "TrashedOut": {
+        "properties": {
+          "deleted_at": {
+            "title": "Deleted At",
+            "type": "string"
+          },
+          "deleted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deleted By"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "folder",
+              "blog_post",
+              "live_doc",
+              "database",
+              "whiteboard"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page that kept its content"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "slug",
+          "icon",
+          "status",
+          "deleted_at",
+          "deleted_by",
+          "merged_into"
+        ],
+        "title": "TrashedOut",
+        "type": "object"
+      },
       "TreeItem": {
         "properties": {
           "can_delete": {
@@ -27898,6 +30963,47 @@
         "title": "ViewIn",
         "type": "object"
       },
+      "ViewSpecOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schema": {
+            "additionalProperties": true,
+            "description": "JSON Schema of what it takes",
+            "title": "Schema",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "schema"
+        ],
+        "title": "ViewSpecOut",
+        "type": "object"
+      },
+      "ViewSpecsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ViewSpecOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ViewSpecsOut",
+        "type": "object"
+      },
       "VisualCheckIn": {
         "additionalProperties": false,
         "properties": {
@@ -27975,6 +31081,55 @@
         "title": "VisualCheckOut",
         "type": "object"
       },
+      "VisualKindCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "enum": [
+              "diagram",
+              "image",
+              "chart",
+              "interactive"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "VisualKindCount",
+        "type": "object"
+      },
+      "VisualsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FoundVisualOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kinds": {
+            "description": "How many of each, before that filter",
+            "items": {
+              "$ref": "#/components/schemas/VisualKindCount"
+            },
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "kinds"
+        ],
+        "title": "VisualsOut",
+        "type": "object"
+      },
       "VoteOut": {
         "properties": {
           "vote_count": {
@@ -28039,6 +31194,32 @@
         "title": "WatchOut",
         "type": "object"
       },
+      "WaveLinkOut": {
+        "properties": {
+          "id": {
+            "description": "Its link: delete it to take the dependency away",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "description": "The ticket that blocks",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "description": "The ticket that waits",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target"
+        ],
+        "title": "WaveLinkOut",
+        "type": "object"
+      },
       "WaveOut": {
         "properties": {
           "current": {
@@ -28096,6 +31277,17 @@
             },
             "title": "Early",
             "type": "array"
+          },
+          "flow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketFlowOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last run of the flow that solves it"
           },
           "hours": {
             "anyOf": [
@@ -28167,6 +31359,7 @@
           "moved",
           "blocked_by",
           "early",
+          "flow",
           "version"
         ],
         "title": "WaveTicketOut",
@@ -30856,6 +34049,90 @@
         ]
       }
     },
+    "/api/v1/assistant/features": {
+      "get": {
+        "description": "What Radicle does, for the Help page: a card per feature with its tour, and which ones\nyou have seen. What needs an instance admin only shows for them.",
+        "operationId": "list_features_api_v1_assistant_features_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Features",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/features/{key}/seen": {
+      "put": {
+        "description": "You finished the tour of a feature.",
+        "operationId": "mark_feature_seen_api_v1_assistant_features__key__seen_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mark Feature Seen",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
     "/api/v1/attachments/{attachment_id}": {
       "delete": {
         "description": "The uploader or a project admin.",
@@ -32358,7 +35635,7 @@
     },
     "/api/v1/bundles/import": {
       "post": {
-        "description": "Import the file: every skill and prompt version waits in To approve. Importing it twice\nchanges nothing the second time.",
+        "description": "Import the file: every skill and prompt version waits in To approve, and a view is yours\nat once. Importing it twice changes nothing the second time.",
         "operationId": "import_bundle_api_v1_bundles_import_post",
         "requestBody": {
           "content": {
@@ -32628,6 +35905,78 @@
         "summary": "Add Reaction",
         "tags": [
           "links and comments"
+        ]
+      }
+    },
+    "/api/v1/corrections": {
+      "get": {
+        "description": "Texts an agent wrote and a person changed, and pages sent back with a comment: only what\nyou can see, newest first, with what it costs to learn from them.",
+        "operationId": "list_corrections_api_v1_corrections_get",
+        "parameters": [
+          {
+            "description": "How far back",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "description": "How far back",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Also the ones already read for a skill version",
+            "in": "query",
+            "name": "used",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also the ones already read for a skill version",
+              "title": "Used",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Corrections",
+        "tags": [
+          "corrections"
         ]
       }
     },
@@ -33310,6 +36659,160 @@
         ]
       }
     },
+    "/api/v1/flow-runs": {
+      "get": {
+        "description": "The runs of the flows, newest first: what started each, how far it is, and the time\nand tokens it has taken.",
+        "operationId": "list_runs_api_v1_flow_runs_get",
+        "parameters": [
+          {
+            "description": "Project key; leave out for all",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for all",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Slug of a flow; leave out for all",
+            "in": "query",
+            "name": "flow",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Slug of a flow; leave out for all",
+              "title": "Flow"
+            }
+          },
+          {
+            "description": "Only the ones that have not ended",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only the ones that have not ended",
+              "title": "Active",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FlowRunRow_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
+    "/api/v1/flow-runs/{run_id}": {
+      "get": {
+        "description": "One run with its steps and the flow it follows, to draw it.",
+        "operationId": "get_flow_run_api_v1_flow_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Run",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
     "/api/v1/flows": {
       "get": {
         "description": "The project's flows and the templates it has not overridden, by name.",
@@ -33462,6 +36965,397 @@
           }
         },
         "summary": "Get Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/copy": {
+      "post": {
+        "description": "The same steps as another flow: in a project, or as a template everyone can use (only\ninstance admins make those).",
+        "operationId": "copy_flow_api_v1_flows__slug__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Project key; leave out for the global templates",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for the global templates",
+              "title": "Project"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowCopy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copy Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/cost": {
+      "get": {
+        "description": "What running it may take, in minutes of your agents and in tokens.",
+        "operationId": "get_flow_cost_api_v1_flows__slug__cost_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ticket it would run on",
+            "in": "query",
+            "name": "ticket",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The ticket it would run on",
+              "title": "Ticket"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowCostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Cost",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/prompt": {
+      "get": {
+        "description": "The flow with a ticket in it, as a prompt for your Claude, Codex or agent.",
+        "operationId": "get_flow_prompt_api_v1_flows__slug__prompt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ticket to work on, e.g. PA-4",
+            "in": "query",
+            "name": "ticket",
+            "required": true,
+            "schema": {
+              "description": "The ticket to work on, e.g. PA-4",
+              "title": "Ticket",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowPromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Prompt",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/run": {
+      "post": {
+        "description": "Start the flow by hand, on a ticket or on a new one. Its first stage waits for its\nagent, who takes it over MCP.",
+        "operationId": "run_flow_now_api_v1_flows__slug__run_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowRunNow"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Flow Now",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/trigger": {
+      "get": {
+        "description": "What starts the flow in the project: a person, a time or something on GitHub.",
+        "operationId": "get_flow_trigger_api_v1_flows__slug__trigger_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowTriggerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Trigger",
+        "tags": [
+          "flows"
+        ]
+      },
+      "put": {
+        "description": "Say what starts the flow. A project admin does it, and what it starts, it starts with\ntheir permissions: a ticket with the flow running, for its agent to take.",
+        "operationId": "set_flow_trigger_api_v1_flows__slug__trigger_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlowTriggerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowTriggerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Flow Trigger",
         "tags": [
           "flows"
         ]
@@ -35016,6 +38910,347 @@
           }
         },
         "summary": "Rotate Ical Token",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups": {
+      "get": {
+        "description": "Yours, and those of the spaces you administer, newest first.",
+        "operationId": "list_cleanups_api_v1_folio_cleanups_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "applied",
+                    "discarded",
+                    "undone",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Space key",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key",
+              "title": "Space"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CleanupOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cleanups",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}": {
+      "get": {
+        "operationId": "get_cleanup_api_v1_folio_cleanups__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/apply": {
+      "post": {
+        "description": "Make the changes you left marked. One that can't be made any more says why.",
+        "operationId": "apply_cleanup_api_v1_folio_cleanups__plan_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupApplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Apply Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/changes/{index}": {
+      "get": {
+        "description": "What a merge writes in the page that stays, block by block.",
+        "operationId": "get_cleanup_rewrite_api_v1_folio_cleanups__plan_id__changes__index__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupRewriteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Cleanup Rewrite",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/discard": {
+      "post": {
+        "description": "Leave everything as it is. The agent won't propose the same again.",
+        "operationId": "discard_cleanup_api_v1_folio_cleanups__plan_id__discard_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupDiscardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discard Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/cleanups/{plan_id}/undo": {
+      "post": {
+        "description": "Put back everything the plan changed, but what someone changed again since.",
+        "operationId": "undo_cleanup_api_v1_folio_cleanups__plan_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Cleanup",
         "tags": [
           "folio",
           "folio"
@@ -37710,6 +41945,51 @@
         ]
       }
     },
+    "/api/v1/folio/nodes/{node_id}/restore": {
+      "post": {
+        "description": "Take the page out of the trash, with everything under it, and index it again.",
+        "operationId": "restore_node_api_v1_folio_nodes__node_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Restore Node",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/nodes/{node_id}/restrictions": {
       "get": {
         "operationId": "get_restrictions_api_v1_folio_nodes__node_id__restrictions_get",
@@ -40147,6 +44427,104 @@
         ]
       }
     },
+    "/api/v1/folio/spaces/{key}/cleanup-scan": {
+      "get": {
+        "description": "What stands out in the space's pages: empty, forgotten, unread, alike. Facts for an\nagent to think about, and about how much reading them costs. For who writes in it.",
+        "operationId": "scan_space_api_v1_folio_spaces__key__cleanup_scan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scan Space",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/cleanups": {
+      "post": {
+        "description": "Send a plan to To approve. Nothing changes until an admin of the space picks what to\ndo. A new plan replaces the one you had waiting for this space.",
+        "operationId": "propose_cleanup_api_v1_folio_spaces__key__cleanups_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Cleanup",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/spaces/{key}/decisions": {
       "get": {
         "description": "The space's published architecture decisions you can see, newest first. By default\nonly the current ones: a replaced decision is hidden and counted in `hidden_replaced`.",
@@ -40765,6 +45143,50 @@
         ]
       }
     },
+    "/api/v1/folio/spaces/{key}/trash": {
+      "get": {
+        "description": "What was deleted from the space and you may put back, newest first. Nothing leaves\nthe trash on its own.",
+        "operationId": "list_trash_api_v1_folio_spaces__key__trash_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_TrashedOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Trash",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/spaces/{key}/tree": {
       "get": {
         "description": "Pages and folders as a tree, siblings in order. Blog posts are under /posts.",
@@ -40919,6 +45341,60 @@
           }
         },
         "summary": "Add Starter Ui Elements",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/visuals": {
+      "post": {
+        "description": "Keep a visual on its own page of the space, ready to be found. The author and the date\nare filled in.",
+        "operationId": "save_visual_api_v1_folio_spaces__key__visuals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_save_visual_api_v1_folio_spaces__key__visuals_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedVisualOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Visual",
         "tags": [
           "folio",
           "folio"
@@ -41653,6 +46129,140 @@
         ]
       }
     },
+    "/api/v1/folio/visuals": {
+      "get": {
+        "description": "The diagrams, images, charts and SVGs of the pages you can see that are most like what\nyou ask for, by meaning and by words.",
+        "operationId": "find_visuals_api_v1_folio_visuals_get",
+        "parameters": [
+          {
+            "description": "What it shows; the newest if empty",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "What it shows; the newest if empty",
+              "maxLength": 500,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Space key",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key",
+              "title": "Space"
+            }
+          },
+          {
+            "description": "Docket project key, e.g. PA",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Docket project key, e.g. PA",
+              "title": "Project"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "diagram",
+                    "image",
+                    "chart",
+                    "interactive"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisualsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Find Visuals",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/visuals/check": {
       "post": {
         "description": "What the sandbox would block in a visual, and how to make it follow the theme.",
@@ -41690,6 +46300,62 @@
           }
         },
         "summary": "Check Visual",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/visuals/{ref}": {
+      "get": {
+        "description": "One visual with its source, to draw it or to use it in another page.",
+        "operationId": "get_visual_api_v1_folio_visuals__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Also an uploaded image, small",
+            "in": "query",
+            "name": "thumbnail",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also an uploaded image, small",
+              "title": "Thumbnail",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundVisualOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Visual",
         "tags": [
           "folio",
           "folio"
@@ -46435,6 +51101,68 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/milestones/{name}/tickets": {
+      "post": {
+        "description": "Several tickets of a milestone at once, all or none. Each one waits for the ones before\nit, except the ones marked `parallel`, which go together.",
+        "operationId": "create_plan_api_v1_projects__key__milestones__name__tickets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Plan",
+        "tags": [
+          "areas and milestones"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/milestones/{name}/waves": {
       "get": {
         "description": "The milestone's tickets in waves, from their blocking links: what can be done at the\nsame time and what waits. Move one by changing its `wave`; null follows its links.",
@@ -47818,6 +52546,101 @@
         "summary": "Unarchive Project",
         "tags": [
           "projects"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/view-blocks": {
+      "get": {
+        "description": "The UI kit drawn with the data of a project that you can see: each block with the MCP\ntool that draws it in the chat and a prompt to ask your agent for it.",
+        "operationId": "list_project_view_blocks_api_v1_projects__key__view_blocks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this group",
+            "in": "query",
+            "name": "group",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this group",
+              "title": "Group"
+            }
+          },
+          {
+            "description": "Only this block",
+            "in": "query",
+            "name": "block",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this block",
+              "title": "Block"
+            }
+          },
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBlocksOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Project View Blocks",
+        "tags": [
+          "custom-views"
         ]
       }
     },
@@ -49336,6 +54159,62 @@
         ]
       }
     },
+    "/api/v1/skills/{slug}/versions/{number}/corrections": {
+      "get": {
+        "description": "The corrections a version's rules come from, of the ones you can see.",
+        "operationId": "list_version_corrections_api_v1_skills__slug__versions__number__corrections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CorrectionOut"
+                  },
+                  "title": "Response List Version Corrections Api V1 Skills  Slug  Versions  Number  Corrections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Version Corrections",
+        "tags": [
+          "corrections"
+        ]
+      }
+    },
     "/api/v1/skills/{slug}/versions/{number}/reject": {
       "post": {
         "operationId": "reject_skill_version_api_v1_skills__slug__versions__number__reject_post",
@@ -49389,7 +54268,7 @@
     },
     "/api/v1/skills/{slug}/versions/{number}/submit": {
       "post": {
-        "description": "Send a draft to To approve.",
+        "description": "Send a draft to To approve, with the corrections its rules come from if any.",
         "operationId": "submit_skill_version_api_v1_skills__slug__versions__number__submit_post",
         "parameters": [
           {
@@ -49411,6 +54290,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SkillSubmit"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -51532,7 +56428,7 @@
         ]
       },
       "post": {
-        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.",
+        "description": "Run a flow's published version on the ticket; its first stage goes to its agent.\n`changes` picks another agent or skills in some stages, for this ticket only.",
         "operationId": "start_flow_run_api_v1_tickets__key__flow_runs_post",
         "parameters": [
           {
@@ -53122,6 +58018,491 @@
         "summary": "List View Blocks",
         "tags": [
           "view-blocks"
+        ]
+      }
+    },
+    "/api/v1/view-specs": {
+      "get": {
+        "description": "The blocks a custom view is made of and what each one takes. They are the UI kit's, but\nthe ones with figures say what to ask for instead of carrying the numbers.",
+        "operationId": "list_view_specs_api_v1_view_specs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewSpecsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List View Specs",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views": {
+      "get": {
+        "description": "The views you saved and the ones shared with you.",
+        "operationId": "list_custom_views_api_v1_views_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Custom Views",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "post": {
+        "description": "Save it with a title. Nobody else sees it until you share it.",
+        "operationId": "save_custom_view_api_v1_views_post",
+        "parameters": [
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/compose": {
+      "post": {
+        "description": "A view with your data, without saving it. A block or a property that doesn't exist says\nwhich ones do.",
+        "operationId": "compose_view_api_v1_views_compose_post",
+        "parameters": [
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComposeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComposedViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compose View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}": {
+      "delete": {
+        "description": "Its owner deletes it, for everyone.",
+        "operationId": "delete_custom_view_api_v1_views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "get": {
+        "description": "A saved view with your data: the same view shows each person their own tickets.",
+        "operationId": "get_custom_view_api_v1_views__view_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: the one it was saved with",
+            "in": "query",
+            "name": "range",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "week",
+                    "month"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Default: the one it was saved with",
+              "title": "Range"
+            }
+          },
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      },
+      "patch": {
+        "description": "Its owner changes it; whoever it is shared with sees the change.",
+        "operationId": "update_custom_view_api_v1_views__view_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Language of its titles and dates",
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "Language of its titles and dates",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomViewPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/bundle": {
+      "get": {
+        "description": "A saved view you can open as a .radicle file: its blocks and what each one asks for,\nnever its numbers nor who sees it.",
+        "operationId": "export_view_bundle_api_v1_views__view_id__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export View Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/copy": {
+      "post": {
+        "description": "Your own copy of a view you can open, to change it as you like.",
+        "operationId": "copy_custom_view_api_v1_views__view_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copy Custom View",
+        "tags": [
+          "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/shares": {
+      "put": {
+        "description": "Say who may open it: people, or everyone in a project of yours. Each one sees it with\ntheir own data, so it never shows a ticket they can't see.",
+        "operationId": "share_custom_view_api_v1_views__view_id__shares_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomViewSharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomViewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Share Custom View",
+        "tags": [
+          "custom-views"
         ]
       }
     },

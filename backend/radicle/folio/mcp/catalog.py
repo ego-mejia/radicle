@@ -17,6 +17,8 @@ READ = (
     "list_notifications",
     "query_database",
     "validate_visual",
+    "search_visuals",
+    "get_visual",
     "get_docs_for_ticket",
     "get_build_spec_items",
     "get_page_analytics",
@@ -27,6 +29,7 @@ READ = (
     "get_ui_catalog",
     "get_ui_element",
     "list_rules",
+    "scan_space",
 )
 
 WRITE = (
@@ -46,6 +49,7 @@ WRITE = (
     "insert_diagram",
     "insert_chart",
     "insert_timeline",
+    "save_visual",
     "link_ticket",
     "unlink_ticket",
     "create_tickets_from_build_spec",
@@ -54,6 +58,17 @@ WRITE = (
     "set_cover",
     "save_ui_element",
     "save_rule",
+    "propose_cleanup",
+)
+
+# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195).
+ON_BOTH = (
+    "search_visuals",
+    "get_visual",
+    "save_visual",
+    "scan_space",
+    "get_page",
+    "propose_cleanup",
 )
 
 CATALOG: tuple[Tool, ...] = (

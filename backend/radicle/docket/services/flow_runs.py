@@ -7,6 +7,7 @@ chose, agent waits for another agent's review, human waits in To approve. Advanc
 the next stage's step and assigns the ticket to that stage's agent, never to a person.
 """
 
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -61,11 +62,12 @@ def _ways(d: Definition, stage: str) -> list[tuple[int, Edge]]:
     return [(i, e) for i, e in enumerate(d.edges) if e.from_ == stage]
 
 
-async def _view(db: AsyncSession, key: str, run: FlowRun) -> RunView:
+async def view_of(db: AsyncSession, key: str, run: FlowRun) -> RunView:
+    """A run with its flow and the steps it follows; `key` is its ticket's."""
     flow = await db.get(Flow, run.version.flow_id)
     if flow is None:  # pragma: no cover - a version is deleted with its flow
         raise NotFound("The run's flow is gone.", code="flow_not_found")
-    return RunView(key, run, flow, flow_graph.parse(run.version.definition))
+    return RunView(key, run, flow, flow_graph.parse(run.definition or run.version.definition))
 
 
 async def list_runs(db: AsyncSession, user: User, key: str) -> list[RunView]:
@@ -74,7 +76,28 @@ async def list_runs(db: AsyncSession, user: User, key: str) -> list[RunView]:
     runs = await db.scalars(
         select(FlowRun).where(FlowRun.ticket_id == ticket.id).order_by(FlowRun.created_at.desc())
     )
-    return [await _view(db, _key(access, ticket), r) for r in runs]
+    return [await view_of(db, _key(access, ticket), r) for r in runs]
+
+
+async def get_run(db: AsyncSession, user: User, run_id: uuid.UUID) -> tuple[RunView, str]:
+    """One run with its ticket's title, for whoever can see the ticket."""
+    found = (
+        await db.execute(
+            select(FlowRun, Project.key, Ticket.number)
+            .join(Ticket, Ticket.id == FlowRun.ticket_id)
+            .join(Project, Project.id == Ticket.project_id)
+            .where(FlowRun.id == run_id)
+        )
+    ).first()
+    missing = NotFound("There is no such run, or you can't see its ticket.", code="run_not_found")
+    if found is None:
+        raise missing
+    run, project, number = found
+    try:
+        _, ticket = await load_ticket(db, user, f"{project}-{number}")
+    except NotFound:
+        raise missing from None
+    return await view_of(db, f"{project}-{number}", run), ticket.title
 
 
 def _key(access: ProjectAccess, ticket: Ticket) -> str:
@@ -94,11 +117,21 @@ async def _active(db: AsyncSession, user: User, key: str) -> tuple[ProjectAccess
             f"{_key(access, ticket)} has no flow running. Start one with start_flow.",
             code="flow_run_not_found",
         )
-    return access, ticket, await _view(db, _key(access, ticket), run)
+    return access, ticket, await view_of(db, _key(access, ticket), run)
 
 
-async def start_run(db: AsyncSession, user: User, key: str, flow: str) -> RunView:
-    """Run the newest published version of `flow` (the project's own or a template)."""
+async def start_run(
+    db: AsyncSession,
+    user: User,
+    key: str,
+    flow: str,
+    changes: dict[str, dict[str, Any]] | None = None,
+    *,
+    trigger: dict[str, Any] | None = None,
+) -> RunView:
+    """Run the newest published version of `flow` (the project's own or a template).
+    `changes` says, by stage, another agent, skills or instructions for this ticket only.
+    `trigger` is what started it, when nobody did it by hand (flow_triggers)."""
     access, ticket = await load_ticket(db, user, key, need=ProjectRole.member, write=True)
     busy = await _running(db, ticket)
     if busy is not None:
@@ -115,10 +148,19 @@ async def start_run(db: AsyncSession, user: User, key: str, flow: str) -> RunVie
             "publishes a draft with publish_flow_version.",
             code="flow_not_published",
         )
-    run = FlowRun(ticket_id=ticket.id, version_id=version.id, started_by_id=user.id, steps=[])
-    run.version = version
+    own = await flows.changed(db, version.definition, changes) if changes else None
+    run = FlowRun(
+        ticket_id=ticket.id,
+        version_id=version.id,
+        definition=own,
+        trigger=trigger,
+        started_by_id=user.id,
+        steps=[],
+    )
+    run.version, run.started_by = version, user
     db.add(run)
-    view = RunView(_key(access, ticket), run, found.flow, flow_graph.parse(version.definition))
+    parsed = flow_graph.parse(own or version.definition)
+    view = RunView(_key(access, ticket), run, found.flow, parsed)
     await _open(db, user, access, ticket, view, view.definition.start)
     return view
 
@@ -294,9 +336,16 @@ def _check_loops(view: RunView, index: int | None) -> None:
 
 
 async def finish_step(
-    db: AsyncSession, user: User, key: str, *, outcome: str | None = None, summary: str = ""
+    db: AsyncSession,
+    user: User,
+    key: str,
+    *,
+    outcome: str | None = None,
+    summary: str = "",
+    tokens: int | None = None,
 ) -> RunView:
-    """Deliver the current stage. Its gate decides whether the run advances now."""
+    """Deliver the current stage. Its gate decides whether the run advances now. `tokens` is
+    what the agent says it used, if it knows."""
     access, ticket, view = await _active(db, user, key)
     step = _require(view, "finish it", FlowStepStatus.ready, FlowStepStatus.running)
     _claim(db, user, ticket, view, step)
@@ -306,8 +355,11 @@ async def finish_step(
     step.started_at = step.started_at or now
     step.finished_at = now
     step.edge = index
-    step.outcome = outcome.strip() if outcome and outcome.strip() else None
+    # With one way out there was nothing to choose: "out" would only be noise in the history.
+    chose = len(_ways(view.definition, step.stage)) > 1
+    step.outcome = outcome.strip() if chose and outcome and outcome.strip() else None
     step.summary = summary.strip()[:4000]
+    step.tokens = tokens
     gate = view.definition.stage(step.stage).gate
     if gate is Gate.automatic:
         await _advance(db, user, access, ticket, view, step)
@@ -351,11 +403,12 @@ async def _advance(
 
 
 async def decide(
-    db: AsyncSession, user: User, key: str, *, approve: bool, note: str = ""
+    db: AsyncSession, user: User, key: str, *, approve: bool, note: str = "", in_app: bool = False
 ) -> RunView:
     """Pass a delivered stage through its gate, or send it back to be done again: another
     agent reviews an agent gate, a person approves a human gate. Nobody decides on their
-    own step."""
+    own step, except a person `in_app`: their Claude delivers with their token, and it is
+    them who looks at it in Radicle (ADR 0072)."""
     access, ticket, view = await _active(db, user, key)
     step = _require(view, "decide on it", FlowStepStatus.review, FlowStepStatus.approval)
     if step.status is FlowStepStatus.approval and user.kind is not UserKind.human:
@@ -364,9 +417,11 @@ async def decide(
             "gate is agent.",
             code="flow_gate_needs_person",
         )
-    if step.assignee_id == user.id:
+    if step.assignee_id == user.id and not (in_app and user.kind is UserKind.human):
         raise Forbidden(
-            "You delivered this stage, so someone else decides on it.", code="flow_gate_own_step"
+            "You delivered this stage, so someone else decides on it. If you are a person, "
+            "decide in Radicle, in To approve.",
+            code="flow_gate_own_step",
         )
     step.decided_by_id, step.decided_by, step.decided_at = user.id, user, utcnow()
     step.decision_note = note.strip()[:2000]
@@ -445,10 +500,10 @@ class Waiting:
         )
 
 
-async def waiting_for(db: AsyncSession, user: User) -> list[Waiting]:
+async def waiting_for(db: AsyncSession, user: User, *, in_app: bool = False) -> list[Waiting]:
     """Steps that wait for this user's decision, newest first: a person approves human gates
-    and answers questions; agents and people review agent gates. Never one's own step, and
-    only in projects where the user is a member."""
+    and answers questions; agents and people review agent gates. One's own step only for a
+    person in the app (see decide), and only in projects where the user is a member."""
     wanted = [FlowStepStatus.review]
     if user.kind is UserKind.human:
         wanted += [FlowStepStatus.approval, FlowStepStatus.asking]
@@ -467,7 +522,8 @@ async def waiting_for(db: AsyncSession, user: User) -> list[Waiting]:
     out: list[Waiting] = []
     roles: dict[Any, bool] = {}
     for step, run, ticket, project in rows.all():
-        if step.assignee_id == user.id and step.status is not FlowStepStatus.asking:
+        own = step.assignee_id == user.id and step.status is not FlowStepStatus.asking
+        if own and not (in_app and user.kind is UserKind.human):
             continue
         if project.id not in roles:
             role = await role_in(db, user, project)
@@ -475,6 +531,6 @@ async def waiting_for(db: AsyncSession, user: User) -> list[Waiting]:
                 role is not None and ROLE_RANK[role] >= ROLE_RANK[ProjectRole.member]
             )
         if roles[project.id]:
-            view = await _view(db, f"{project.key}-{ticket.number}", run)
+            view = await view_of(db, f"{project.key}-{ticket.number}", run)
             out.append(Waiting(view, step, ticket.title))
     return sorted(out, key=lambda w: (str(w.since), str(w.step.id)), reverse=True)

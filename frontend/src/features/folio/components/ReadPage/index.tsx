@@ -9,6 +9,7 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
 import { formatDay } from '../../../../lib/format';
+import { ApiError } from '../../../../services/api/client';
 import { fetchUiElement, uiKeys } from '../../../../services/api/folioUi';
 import { useCitedSection } from '../../hooks/useCitedSection';
 import { useCommentHighlights } from '../../hooks/useCommentHighlights';
@@ -74,6 +75,8 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
   });
 
   if (node.isPending) return <PageSpinner />;
+  const kept = node.error instanceof ApiError ? node.error.problem.merged_into : undefined;
+  if (kept) return <Navigate to="/folio/p/$page" params={{ page: kept }} replace />;
   if (node.isError)
     return <EmptyState title={t('folio.reader.unavailable')} text={errorMessage(node.error)} />;
   // A live doc is always open for writing: those who can edit go straight in.

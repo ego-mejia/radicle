@@ -12,6 +12,7 @@ const row = (key: string, title: string, more: Partial<PlannedTicket> = {}): Pla
   moved: false,
   blocked_by: [],
   early: [],
+  flow: null,
   version: 3,
   ...more,
 });
@@ -45,6 +46,7 @@ export const PLAN: MilestoneWaves = {
       tickets: [row('PA-2', 'Import the data', { moved: true, blocked_by: ['PA-1'] })],
     },
   ],
+  links: [{ id: 'l1', source: 'PA-1', target: 'PA-2' }],
   blocks: [
     { type: 'tiles', items: [{ label: 'With agents', value: '40 min' }] },
     {

@@ -25,10 +25,13 @@ export type CanvasHandle = {
 const READABLE = 0.75;
 /** The room that tools leave free over the board's edges. */
 const EDGE = { x: 32, top: 84, bottom: 76 };
+/** On a phone the tools take two rows. */
+const NARROW = { x: 16, top: 124, bottom: 76 };
+const edgeOf = (width: number) => (width < 560 ? NARROW : EDGE);
 
 type Props = {
   label: string;
-  /** What is drawn, for "see everything" and the minimap. */
+  /** What is drawn, for "see everything" and the minimap; the first one is where it begins. */
   rects: (Rect & { id: string; active?: boolean })[];
   children: (zoom: number) => React.ReactNode;
   onBackground?: () => void;
@@ -51,14 +54,19 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }, []);
   const seeAll = () => setView(fit(rects, size));
+  const opened = useRef(false);
+  /** What was asked to show before the board knew its size. */
+  const first = useRef<Rect | null>(null);
 
   useImperativeHandle(ref, () => ({
     at: (e) => toWorld(view, local(e)),
-    show: (rect) => setView((v) => reveal(v, rect, size, EDGE)),
+    show: (rect) => {
+      if (opened.current) setView((v) => reveal(v, rect, size, edgeOf(size.w)));
+      else first.current = rect;
+    },
   }));
 
   // Measured before the first paint, so it opens already fitted.
-  const opened = useRef(false);
   useLayoutEffect(() => {
     const el = box.current!;
     const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
@@ -71,7 +79,8 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
   useLayoutEffect(() => {
     if (opened.current || !size.w || !rects.length) return;
     opened.current = true;
-    setView(fit(rects, size, READABLE));
+    const all = fit(rects, size, READABLE);
+    setView(reveal(all, first.current ?? rects[0]!, size, edgeOf(size.w)));
   }, [rects, size]);
 
   // React listens to the wheel passively, and this one has to stop the page from scrolling.

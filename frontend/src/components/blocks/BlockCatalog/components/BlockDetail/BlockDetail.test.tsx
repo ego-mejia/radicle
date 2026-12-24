@@ -45,4 +45,12 @@ describe('BlockDetail', () => {
     fireEvent.click(within(detail).getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('says how to ask for it when it comes with the data of a project', async () => {
+    const entry = { ...note, live: true, tool: 'compose_view', prompt: 'Sum up the shop' };
+    renderWithProviders(<BlockDetail entry={entry} onClose={vi.fn()} />);
+    const detail = await screen.findByRole('region', { name: 'Note' });
+    expect(detail).toHaveTextContent('Ask for itSum up the shop');
+    expect(within(detail).getByRole('heading', { name: 'With your data' })).toBeInTheDocument();
+  });
 });

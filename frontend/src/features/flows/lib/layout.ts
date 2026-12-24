@@ -4,6 +4,9 @@ import { waysOut, type Definition, type Stage } from './definition';
 export const NODE_W = 248;
 export const HEAD = 58;
 export const PORT_ROW = 28;
+/** What starts the flow, on the left of its first step. */
+export const START_W = 190;
+export const START_GAP = 48;
 export const GAP_X = 92;
 const GAP_Y = 64;
 /** From a node's top to the middle of its way in and of its only way out. */
@@ -14,6 +17,11 @@ export const nodeHeight = (s: Stage) =>
   HEAD + (s.ports.out.length > 1 ? s.ports.out.length * PORT_ROW + 6 : 0);
 
 export const nodeRect = (s: Stage): Rect => ({ ...s.position, w: NODE_W, h: nodeHeight(s) });
+
+export const startAt = (first: Stage): Point => ({
+  x: first.position.x - START_W - START_GAP,
+  y: first.position.y,
+});
 
 export const wayIn = (s: Stage): Point => ({ x: s.position.x, y: s.position.y + MIDDLE });
 

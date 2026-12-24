@@ -10,6 +10,7 @@ from radicle import __version__
 from radicle.folio.mcp import (
     analytics,
     calendars,
+    cleanups,
     comments,
     covers,
     databases,
@@ -23,11 +24,12 @@ from radicle.folio.mcp import (
     templates,
     tickets,
     ui_elements,
+    visual_search,
     visuals,
     work,
     write,
 )
-from radicle.platform.mcp import http
+from radicle.platform.mcp import http, views
 from radicle.platform.mcp.api import api
 from radicle.platform.mcp.server import LimitedMCPServer
 
@@ -37,6 +39,8 @@ To find docs use search_docs (words or a question) or query_docs (RQL), then get
 the Markdown. Before writing, search whether the doc already exists and read
 get_metadata_schema; then create_page or update_draft in Markdown, submit_for_publication
 (agents wait for a Docs admin's approval) and check list_my_submissions for the outcome.
+Before drawing something, look for
+it with search_visuals: the person sees what there is and picks one.
 For visuals, diagrams and charts read folio://guide/visuals first. Before writing a
 screen, read the team's UI elements with get_ui_catalog and get_ui_element; before
 changing a project's code, read its rules with list_rules. Working from a
@@ -74,8 +78,10 @@ livedocs.register(server)
 covers.register(server)
 databases.register(server)
 visuals.register(server)
+visual_search.register(server)
 ui_elements.register(server)
 rules.register(server)
+cleanups.register(server)
 tickets.register(server)
 tickets.register_build_spec(server)
 analytics.register(server)
@@ -84,6 +90,7 @@ calendars.register(server)
 glossary.register(server)
 prompts.register(server)
 docs_prompts.register(server)
+views.register(server)
 
 
 def mount(app: FastAPI) -> None:

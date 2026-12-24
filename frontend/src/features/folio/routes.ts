@@ -4,9 +4,9 @@ import { rootRoute, str } from '../../routerRoot';
 import { authKeys, fetchMe } from '../../services/api/auth';
 import { isApiError } from '../../services/api/client';
 import { fetchFolioMe, folioKeys } from '../../services/api/folio';
+import type { SpaceSectionKey } from '../../services/api/folioSpaces';
 import { FolioAdminView } from './views/FolioAdminView';
 import { FolioApprovalsView } from './views/FolioApprovalsView';
-import { FolioBlockKitView } from './views/FolioBlockKitView';
 import { FolioCalendarView } from './views/FolioCalendarView';
 import { FolioEditView } from './views/FolioEditView';
 import { FolioFavoritesView } from './views/FolioFavoritesView';
@@ -70,7 +70,7 @@ const folioSpaceRoute = createRoute({
 });
 
 /** A space's sections (RAD-57): pages of one doc type, each with its own view. */
-const sectionRoute = (section: 'specs' | 'decisions' | 'guides' | 'docs' | 'ui') =>
+const sectionRoute = (section: SpaceSectionKey) =>
   createRoute({
     getParentRoute: () => folioLayout,
     path: `/folio/s/$key/${section}`,
@@ -81,6 +81,7 @@ const folioDecisionsRoute = sectionRoute('decisions');
 const folioGuidesRoute = sectionRoute('guides');
 const folioDocsRoute = sectionRoute('docs');
 const folioUiRoute = sectionRoute('ui');
+const folioVisualsRoute = sectionRoute('visuals');
 
 /** "Manage": the space's admin mode, with its pages, permissions, sections and settings. */
 const folioSpaceAdminRoute = createRoute({
@@ -123,6 +124,8 @@ export type FolioSearchParams = {
   mode?: 'hybrid' | 'text' | 'semantic';
   rql?: string;
   space?: string;
+  /** What to look for; documents without it. */
+  show?: 'visuals';
 };
 
 const folioSearchRoute = createRoute({
@@ -137,6 +140,7 @@ const folioSearchRoute = createRoute({
         : undefined,
     rql: str(search.rql),
     space: str(search.space),
+    show: search.show === 'visuals' ? 'visuals' : undefined,
   }),
 });
 
@@ -161,7 +165,10 @@ const folioFavoritesRoute = createRoute({
 const folioBlockKitRoute = createRoute({
   getParentRoute: () => folioLayout,
   path: '/folio/kit',
-  component: FolioBlockKitView,
+  // The kit moved out of Docs to UI components (RAD-202).
+  beforeLoad: () => {
+    throw redirect({ to: '/components' });
+  },
 });
 
 const folioTasksRoute = createRoute({
@@ -180,6 +187,7 @@ export const folioRouteTree = folioLayout.addChildren([
   folioGuidesRoute,
   folioDocsRoute,
   folioUiRoute,
+  folioVisualsRoute,
   folioSpaceAdminRoute,
   folioCalendarRoute,
   folioReadRoute,

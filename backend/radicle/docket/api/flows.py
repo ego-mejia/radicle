@@ -4,21 +4,29 @@ Pass ?project=KEY to work in a project: its own flows plus the templates it has 
 overridden. Without it, the calls are about the global templates.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
+from radicle.docket.api.schemas.flow_runs import FlowRunOut
 from radicle.docket.api.schemas.flows import (
+    FlowCopy,
+    FlowCostOut,
     FlowCreate,
     FlowDetail,
     FlowDraft,
     FlowOut,
+    FlowPromptOut,
+    FlowRunNow,
+    FlowTriggerIn,
+    FlowTriggerOut,
     FlowVersionDetail,
     FlowVersionOut,
     FlowWorkflowOut,
 )
-from radicle.docket.services import flows
-from radicle.platform.api.deps import CurrentPrincipal, Db
+from radicle.docket.services import flow_costs, flow_prompt, flow_triggers, flows
+from radicle.docket.services.access import project_access
+from radicle.platform.api.deps import CurrentPrincipal, Db, LinkBase
 from radicle.platform.services import audit
 
 router = APIRouter(tags=["flows"])
@@ -26,6 +34,7 @@ router = APIRouter(tags=["flows"])
 ProjectKey = Annotated[
     str | None, Query(description="Project key; leave out for the global templates")
 ]
+InProject = Annotated[str, Query(description="The project it runs in")]
 
 
 @router.get("/flows", response_model=list[FlowOut])
@@ -57,6 +66,103 @@ async def get_flow(
 ) -> FlowDetail:
     """The project's own flow, or else the global template with that slug."""
     return FlowDetail.build(await flows.get_flow(db, principal.user, slug, project))
+
+
+@router.post("/flows/{slug}/copy", response_model=FlowDetail, status_code=201)
+async def copy_flow(
+    slug: str, body: FlowCopy, principal: CurrentPrincipal, db: Db, project: ProjectKey = None
+) -> FlowDetail:
+    """The same steps as another flow: in a project, or as a template everyone can use (only
+    instance admins make those)."""
+    source = await flows.get_flow(db, principal.user, slug, project)
+    view = await flows.copy_flow(
+        db, principal.user, source, name=body.name, to=body.to, live=body.publish
+    )
+    audit.record(
+        db,
+        principal.user,
+        "flow.create",
+        target_type="flow",
+        target_id=view.flow.slug,
+        project_id=view.flow.project_id,
+        copy_of=slug,
+    )
+    return FlowDetail.build(view)
+
+
+@router.get("/flows/{slug}/prompt", response_model=FlowPromptOut)
+async def get_flow_prompt(
+    slug: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    base: LinkBase,
+    ticket: Annotated[str, Query(description="The ticket to work on, e.g. PA-4")],
+    lang: Literal["en", "es"] = "en",
+) -> FlowPromptOut:
+    """The flow with a ticket in it, as a prompt for your Claude, Codex or agent."""
+    text = await flow_prompt.for_ticket(db, principal.user, slug, ticket, base_url=base, lang=lang)
+    return FlowPromptOut(text=text)
+
+
+@router.get("/flows/{slug}/trigger", response_model=FlowTriggerOut)
+async def get_flow_trigger(
+    slug: str, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowTriggerOut:
+    """What starts the flow in the project: a person, a time or something on GitHub."""
+    return FlowTriggerOut.build(await flow_triggers.get(db, principal.user, slug, project))
+
+
+@router.put("/flows/{slug}/trigger", response_model=FlowTriggerOut)
+async def set_flow_trigger(
+    slug: str, body: FlowTriggerIn, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowTriggerOut:
+    """Say what starts the flow. A project admin does it, and what it starts, it starts with
+    their permissions: a ticket with the flow running, for its agent to take."""
+    user = principal.user
+    trigger = await flow_triggers.save(db, user, slug, project, body.wanted())
+    access = await project_access(db, user, project)
+    audit.record(
+        db,
+        user,
+        "flow.trigger",
+        target_type="flow",
+        target_id=slug,
+        project_id=access.project.id,
+        kind=body.kind,
+    )
+    return FlowTriggerOut.build(trigger)
+
+
+@router.post("/flows/{slug}/run", response_model=FlowRunOut, status_code=201)
+async def run_flow_now(
+    slug: str, body: FlowRunNow, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowRunOut:
+    """Start the flow by hand, on a ticket or on a new one. Its first stage waits for its
+    agent, who takes it over MCP."""
+    view = await flow_triggers.run_now(
+        db,
+        principal.user,
+        slug,
+        project,
+        ticket=body.ticket,
+        title=body.title,
+        area=body.area,
+        changes={stage: change.patch() for stage, change in body.changes.items()},
+    )
+    return FlowRunOut.build(view)
+
+
+@router.get("/flows/{slug}/cost", response_model=FlowCostOut)
+async def get_flow_cost(
+    slug: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    project: InProject,
+    ticket: Annotated[str | None, Query(description="The ticket it would run on")] = None,
+) -> FlowCostOut:
+    """What running it may take, in minutes of your agents and in tokens."""
+    cost = await flow_costs.estimate(db, principal.user, slug, project, ticket)
+    return FlowCostOut.build(cost)
 
 
 @router.get("/flows/{slug}/versions/{number}", response_model=FlowVersionDetail)

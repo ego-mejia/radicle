@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import type { Flow } from '../../../../services/api/flows';
@@ -31,10 +31,13 @@ describe('the flows page', () => {
   it("lists the project's flows apart from the templates", async () => {
     setup([flow(), template]);
     const own = await screen.findByRole('link', { name: /Ship a feature/ });
-    expect(own).toHaveAttribute('href', '/flows/ship?project=PA');
-    expect(own).toHaveTextContent('v1 published');
-    expect(own).toHaveTextContent('Draft v2');
     expect(screen.getByRole('region', { name: 'Templates' })).toHaveTextContent('Fix it well');
+    expect(own).toHaveAttribute('href', '/flows/ship?project=PA');
+    const card = own.closest('article')!;
+    expect(card).toHaveTextContent('v1 published');
+    expect(card).toHaveTextContent('Draft v2');
+    fireEvent.click(within(card).getByRole('button', { name: 'Use' }));
+    expect(await screen.findByRole('dialog', { name: 'Run Ship a feature' })).toBeInTheDocument();
   });
 
   it('starts one from a ready-made flow, without repeating a slug', async () => {

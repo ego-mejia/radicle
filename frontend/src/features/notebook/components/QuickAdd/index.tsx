@@ -28,6 +28,7 @@ export function QuickAdd({ today }: { today: string }) {
 
   return (
     <S.Form
+      data-tour="notebook.add"
       onSubmit={(e) => {
         e.preventDefault();
         if (quick.text) add.mutate();

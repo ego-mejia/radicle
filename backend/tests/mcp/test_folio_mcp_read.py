@@ -59,8 +59,12 @@ async def test_an_agent_reads_docs(client: AsyncClient, db: AsyncSession, team: 
 
 VISUAL_CALLS = {
     "insert_visual": {"format": "svg", "code": "<svg/>", "title": "x", "description": "Un dibujo"},
-    "insert_diagram": {"source": "flowchart LR; A-->B"},
-    "insert_chart": {"kind": "bar", "data": [["Mes", "Abiertos"], ["Ene", 4]]},
+    "insert_diagram": {"source": "flowchart LR; A-->B", "description": "De A a B"},
+    "insert_chart": {
+        "kind": "bar",
+        "data": [["Mes", "Abiertos"], ["Ene", 4]],
+        "description": "Por mes",
+    },
     "insert_timeline": {"items": [{"title": "Lanzamiento"}]},
 }
 
@@ -121,8 +125,16 @@ EXEMPT = {
     # Only UI elements, a restricted one too: test_folio_ui_elements.py
     "get_ui_catalog",
     "get_ui_element",
+    # Only the visuals of pages you can see: test_folio_visual_search.py; and save_visual
+    # makes a new page
+    "search_visuals",
+    "get_visual",
+    "save_visual",
     # Rules and their tickets, a restricted one too: test_folio_rules.py
     "list_rules",
+    # What a plan may name and what it hides: test_folio_cleanups.py
+    "scan_space",
+    "propose_cleanup",
 }
 
 
@@ -251,6 +263,11 @@ async def test_every_tool_explains_missing_access(
         "save_ui_element": {"id": some_id, "use": ["x"]},
         "list_rules": {},
         "save_rule": {"id": some_id, "why": "x"},
+        "scan_space": {"space": "docs"},
+        "propose_cleanup": {
+            "space": "docs",
+            "changes": [{"action": "trash", "page": some_id, "reason": "x"}],
+        },
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:

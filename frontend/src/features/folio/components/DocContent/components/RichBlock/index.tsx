@@ -16,6 +16,7 @@ import { tableData } from '../../tableData';
 import { PageList } from '../../../PageList';
 import { TicketTable } from '../../../TicketTable';
 import { TicketProgress } from '../../../TicketProgress';
+import { ViewEmbed } from '../../../ViewEmbed';
 import { WavesEmbed } from '../../../WavesEmbed';
 import { WhiteboardEmbed } from '../../../WhiteboardEmbed';
 import { CalendarEmbed } from '../../../CalendarEmbed';
@@ -33,6 +34,7 @@ const ACCOUNT_ONLY = new Set([
   'ticketTable',
   'ticketProgress',
   'milestoneWaves',
+  'customView',
 ]);
 
 type Props = {
@@ -204,6 +206,14 @@ export function RichBlock({ node: n, previous, headings, childPages, children }:
           project={String(a.project ?? '')}
           milestone={String(a.milestone ?? '')}
           view={a.view === 'load' ? 'load' : 'waves'}
+        />
+      );
+    case 'customView':
+      return (
+        <ViewEmbed
+          id={String(a.customView ?? '')}
+          range={a.range === 'week' || a.range === 'month' ? a.range : null}
+          title={a.title ? String(a.title) : null}
         />
       );
     case 'comparison':

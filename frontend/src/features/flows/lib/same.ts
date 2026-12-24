@@ -1,6 +1,4 @@
-import type { Definition } from './definition';
-
-/** JSON with its keys in order, so two copies of a flow compare whatever wrote them. */
+/** JSON with its keys in order, so two copies compare whatever wrote them. */
 const ordered = (value: unknown): unknown =>
   Array.isArray(value)
     ? value.map(ordered)
@@ -12,5 +10,5 @@ const ordered = (value: unknown): unknown =>
         )
       : value;
 
-export const same = (a: Definition | null, b: Definition | null): boolean =>
+export const same = (a: unknown, b: unknown): boolean =>
   a === b || JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));

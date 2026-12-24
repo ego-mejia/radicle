@@ -45,12 +45,20 @@ async def test_an_agent_adds_visual_blocks(client: AsyncClient, team: Team) -> N
         md = out["content_md"]
         assert md.index("# Flujo") < md.index("```visual") < md.index("# Cifras")
         args = {"id": page, "source": "flowchart LR; A-->B", "caption": "Flujo"}
+        args |= {"description": "De A a B", "tags": ["#Flujo"], "project": "pa"}
         md = payload(await folio.call_tool("insert_diagram", args | {"after_heading": "Flujo"}))[
             "content_md"
         ]
         assert md.index("```visual") < md.index("```mermaid") < md.index("# Cifras")
+        assert 'description="De A a B" tags=flujo project=PA' in md
         data = [["Mes", "Abiertos", "Cerrados"], ["Ene", 4, 9], ["Feb", 2, 1.5]]
-        args = {"id": page, "kind": "bar", "data": data, "title": "Tickets"}
+        args = {
+            "id": page,
+            "kind": "bar",
+            "data": data,
+            "title": "Tickets",
+            "description": "Por mes",
+        }
         md = payload(await folio.call_tool("insert_chart", args))["content_md"]
         assert md.rstrip().endswith("```") and "| Feb | 2 | 1.5 |" in md
         items = [{"date": "2026-01", "title": "Beta"}, {"title": "Lanzamiento", "text": "GA"}]
@@ -90,12 +98,14 @@ async def test_errors_say_what_to_fix(client: AsyncClient, team: Team) -> None:
         }
         text = error_text(await folio.call_tool("insert_visual", args))
         assert "fetch() needs the network" in text
-        args = {"id": page, "source": "graph TD", "after_heading": "Nada"}
+        args = {"id": page, "source": "graph TD", "description": "Nada", "after_heading": "Nada"}
         text = error_text(await folio.call_tool("insert_diagram", args))
         assert "There is no heading 'Nada'" in text and "Flujo, Cifras" in text
         bad = [["Mes", "Abiertos"], ["Ene", "cuatro"]]
         text = error_text(
-            await folio.call_tool("insert_chart", {"id": page, "kind": "bar", "data": bad})
+            await folio.call_tool(
+                "insert_chart", {"id": page, "kind": "bar", "data": bad, "description": "Mal"}
+            )
         )
         assert "must be a number" in text
         text = error_text(await folio.call_tool("insert_timeline", {"id": page, "items": []}))

@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Field } from '../../../../../../components/ui/Field';
 import { Input, Select } from '../../../../../../components/ui/Input';
 import type { ChartData, TimelineItem } from '../../../../../../components/blocks/types';
+import { AboutFields } from '../AboutFields';
+import { ViewFields } from './components/ViewFields';
 import { WavesFields } from './components/WavesFields';
 import { chartToText, textToChart, textToTimeline, timelineToText } from './text';
 import * as S from './style';
@@ -10,7 +12,7 @@ import * as S from './style';
 type Attrs = Record<string, unknown>;
 type Props = { type: string; attrs: Attrs; onChange: (next: Attrs) => void };
 
-/** The fields of a diagram, formula, chart, timeline, page list or live block in the side
+/** The fields of a diagram, image, formula, chart, timeline, page list or live block in the side
  * panel. */
 export function BlockFields({ type, attrs, onChange }: Props) {
   const { t } = useTranslation();
@@ -29,6 +31,16 @@ export function BlockFields({ type, attrs, onChange }: Props) {
           <Field label={k('source')} hint={k('sourceHint')}>
             <S.Code rows={14} value={str('source')} onChange={set('source')} />
           </Field>
+          <Field label={k('caption')}>
+            <Input value={str('caption')} onChange={set('caption')} />
+          </Field>
+          <AboutFields attrs={attrs} onChange={onChange} />
+        </>
+      );
+    case 'image':
+      return (
+        <>
+          <AboutFields attrs={attrs} onChange={onChange} says="alt" withKind />
           <Field label={k('caption')}>
             <Input value={str('caption')} onChange={set('caption')} />
           </Field>
@@ -85,6 +97,7 @@ export function BlockFields({ type, attrs, onChange }: Props) {
               />
             </Field>
           )}
+          <AboutFields attrs={attrs} onChange={onChange} />
         </>
       );
     case 'timeline':
@@ -143,6 +156,8 @@ export function BlockFields({ type, attrs, onChange }: Props) {
       );
     case 'milestoneWaves':
       return <WavesFields attrs={attrs} onChange={onChange} />;
+    case 'customView':
+      return <ViewFields attrs={attrs} onChange={onChange} />;
     case 'ticketTable':
       return (
         <>

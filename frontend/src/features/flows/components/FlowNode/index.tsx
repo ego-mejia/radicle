@@ -1,10 +1,11 @@
-import { Bot, UserCheck, Users } from 'lucide-react';
+import { Bot, Check, UserCheck, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Agent } from '../../../../services/api/agents';
 import type { Skill } from '../../../../services/api/skills';
 import { AgentFigure } from '../../../agents/components/AgentFigure';
 import type { Stage } from '../../lib/definition';
 import { portAt } from '../../lib/layout';
+import type { Look } from '../../lib/progress';
 import { NodeFields } from '../NodeFields';
 import * as S from './style';
 
@@ -12,7 +13,6 @@ export type NodeProps = {
   stage: Stage;
   agents: Agent[];
   skills: Skill[];
-  start: boolean;
   /** Nothing comes after it. */
   end: boolean;
   selected: boolean;
@@ -23,6 +23,8 @@ export type NodeProps = {
   /** The ways out that already go somewhere. */
   used: string[];
   readOnly: boolean;
+  /** Where a ticket that runs the flow is in this step. */
+  look?: Look;
   onSelect: () => void;
   onGrab: (e: React.PointerEvent) => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
@@ -35,7 +37,7 @@ export type NodeProps = {
 /** A step on the board, like in n8n or Langflow: its way in on the left, its ways out on the
  * right, and its own fields inside once selected. */
 export function FlowNode(props: NodeProps) {
-  const { stage, agents, start, end, selected, target, wrong, used, readOnly } = props;
+  const { stage, agents, end, selected, target, wrong, used, readOnly, look } = props;
   const { t } = useTranslation();
   const agent = agents.find((a) => a.handle === stage.agent);
   const several = stage.ports.out.length > 1;
@@ -49,9 +51,9 @@ export function FlowNode(props: NodeProps) {
       $selected={selected}
       $target={target}
       $wrong={wrong}
+      $look={look}
     >
-      {start && <S.Tag>{t('flows.node.start')}</S.Tag>}
-      {end && <S.Tag $right>{t('flows.node.end')}</S.Tag>}
+      {end && <S.Tag>{t('flows.node.end')}</S.Tag>}
       <S.Head
         type="button"
         aria-expanded={selected}
@@ -77,6 +79,15 @@ export function FlowNode(props: NodeProps) {
           </S.Gate>
         )}
       </S.Head>
+      {look === 'done' && (
+        <S.Done>
+          <Check aria-hidden />
+          <S.Hidden>{t('flows.live.look.done')}</S.Hidden>
+        </S.Done>
+      )}
+      {look && look !== 'done' && !selected && (
+        <S.Now $look={look}>{t(`flows.live.look.${look}`)}</S.Now>
+      )}
       {several && (
         <S.Ways>
           {stage.ports.out.map((port) => (

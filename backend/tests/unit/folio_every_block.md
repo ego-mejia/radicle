@@ -44,22 +44,22 @@ derecha
 
 [[children]]
 
-![Diagrama](/api/v1/folio/assets/1 "El flujo"){size=large align=center}
+![Diagrama](/api/v1/folio/assets/1 "El flujo"){size=large align=center kind=diagram tags=flujo}
 
 ::file{asset=a1 name=spec.pdf type=application/pdf size=1024}
 
 ::video{src=https://example.com/v.mp4 caption=Demo}
 
-```visual{format=svg title="Raíz" description="Un círculo lima: la semilla de Radicle."}
+```visual{format=svg title="Raíz" kind=image description="Un círculo lima: la semilla de Radicle." tags="marca, logo" project=PA}
 <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="var(--accent)"/></svg>
 ```
 
-```mermaid{caption=Flujo}
+```mermaid{caption=Flujo description="De la A a la B." tags=flujo}
 graph TD
   A-->B
 ```
 
-```chart{kind=bar title="Tickets por área"}
+```chart{kind=bar title="Tickets por área" description="Lo que falta por área." project=PA}
 | Área | Abiertos | Cerrados |
 |---|---|---|
 | Legal | 3 | 5 |
@@ -105,6 +105,8 @@ más rápido
 ::progress{title="Avance de la fase"}
 
 ::waves{project=PA milestone=V1 view=load}
+
+::view{id=7c9e6679-7425-40de-944b-e07fc1f90ae7 range=month title="Mi avance"}
 
 ::embed{url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="La demo"}
 

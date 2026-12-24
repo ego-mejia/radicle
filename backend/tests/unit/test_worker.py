@@ -29,6 +29,7 @@ def test_periodic_jobs_are_scheduled() -> None:
     assert sorted(periodic) == [
         "audit_retention",
         "daily_snapshot",
+        "docket_flow_schedule",
         "folio_outdate",
         "folio_reembed_catch_up",
         "folio_view_counts",

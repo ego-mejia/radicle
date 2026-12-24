@@ -19,7 +19,8 @@ from radicle.docket.db.models import (
     TicketLink,
     User,
 )
-from radicle.docket.services import search
+from radicle.docket.services import search, ticket_flows
+from radicle.docket.services.ticket_flows import TicketFlow
 
 
 @dataclass
@@ -42,6 +43,16 @@ class WaveTicket:
     moved: bool  # someone put it in this wave; its links did not
     blocked_by: list[str]
     early: list[str]  # blockers that are not in an earlier wave
+    flow: TicketFlow | None = None  # the last run of the flow that solves it
+
+
+@dataclass(frozen=True)
+class Block:
+    """One ticket of the milestone blocks another: an arrow of the map."""
+
+    link: uuid.UUID
+    source: str
+    target: str
 
 
 @dataclass
@@ -57,6 +68,7 @@ class Waves:
     current: int | None
     total: Load
     waves: list[Wave]
+    links: list[Block] = field(default_factory=list)
 
 
 def is_done(ticket: Ticket) -> bool:
@@ -133,15 +145,21 @@ async def milestone_waves(
     )
     by_id = {t.id: t for t in rows}
     blockers: dict[uuid.UUID, set[uuid.UUID]] = {t.id: set() for t in rows}
-    links = await db.execute(
-        select(TicketLink.source_id, TicketLink.target_id).where(
+    links = await db.scalars(
+        select(TicketLink)
+        .where(
             TicketLink.type == LinkType.blocks,
             TicketLink.source_id.in_(by_id),
             TicketLink.target_id.in_(by_id),
         )
+        .order_by(TicketLink.created_at, TicketLink.id)
     )
-    for source, target in links:
-        blockers[target].add(source)
+    keys = {t.id: f"{project.key}-{t.number}" for t in rows}
+    arrows: list[Block] = []
+    for link in links:
+        blockers[link.target_id].add(link.source_id)
+        arrows.append(Block(link.id, keys[link.source_id], keys[link.target_id]))
+    flows = await ticket_flows.latest(db, by_id)
     placed = place({t.id: t.wave for t in rows if t.wave is not None}, blockers)
 
     waves: dict[int, Wave] = defaultdict(lambda: Wave(0))
@@ -154,11 +172,12 @@ async def milestone_waves(
         wave.tickets.append(
             WaveTicket(
                 ticket=t,
-                key=f"{project.key}-{t.number}",
+                key=keys[t.id],
                 moved=t.wave is not None,
-                blocked_by=[f"{project.key}-{b.number}" for b in before],
-                early=[f"{project.key}-{b.number}" for b in before if placed[b.id] >= number],
+                blocked_by=[keys[b.id] for b in before],
+                early=[keys[b.id] for b in before if placed[b.id] >= number],
+                flow=flows.get(t.id),
             )
         )
     ordered = [waves[n] for n in sorted(waves)]
-    return Waves(current=current_wave(ordered), total=_total(ordered), waves=ordered)
+    return Waves(current=current_wave(ordered), total=_total(ordered), waves=ordered, links=arrows)

@@ -12,7 +12,7 @@ BARS = {"type": "bars", "x": ["Mon", "Tue"], "series": [{"name": "Mónica", "val
 
 def test_the_kit_has_fifteen_blocks_in_five_groups() -> None:
     assert view_blocks.IDS == (
-        "tiles", "bars", "line", "barlist", "table", "list", "timeline",
+        "tiles", "bars", "line", "barlist", "table", "list", "timeline", "visuals",
         "stepper", "tree", "diff", "pipeline", "waves", "note", "confirm", "tabs",
     )  # fmt: skip
     assert {s.group for s in view_blocks.SPECS} == set(view_blocks.GROUPS)

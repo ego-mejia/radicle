@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { FlowStep } from '../../../services/api/flowRuns';
+import { line as drawn, runStep } from '../test/fixtures';
 import { addAfter, dropBlock, duplicate, extend, type Words } from './blocks';
+import { changesOf } from './changes';
 import { check } from './check';
 import {
   addPort,
@@ -13,6 +16,7 @@ import {
   type Definition,
 } from './definition';
 import { arrange, nodeRect, placed } from './layout';
+import { progressOf } from './progress';
 import { freeSlug, fromSteps, STARTERS, starterSteps } from './starters';
 
 const W: Words = {
@@ -170,5 +174,33 @@ describe('placing a flow', () => {
   it('makes slugs the server takes', () => {
     expect(slugify('  ¡Añadir una función! ')).toBe('anadir-una-funcion');
     expect(slugify('日本')).toBe('');
+  });
+});
+
+describe('a run on the board', () => {
+  const steps = (...all: [string, FlowStep['status']][]) => ({
+    steps: all.map(([stage, status], i) => runStep(i + 1, stage, status)),
+  });
+
+  it('paints what is done and the way it took', () => {
+    const { looks, passed } = progressOf(steps(['a', 'done'], ['b', 'done'], ['c', 'approval']));
+    expect(looks).toEqual({ a: 'done', b: 'done', c: 'approval' });
+    expect([...passed]).toEqual(['a>b', 'b>c']);
+  });
+
+  it('takes back what comes after a step it returned to', () => {
+    const back = steps(['a', 'done'], ['b', 'done'], ['c', 'done'], ['b', 'running']);
+    expect(progressOf(back).looks).toEqual({ a: 'done', b: 'running' });
+    // Sent back by a person: the same step, once more.
+    const again = steps(['a', 'done'], ['b', 'returned'], ['b', 'ready']);
+    expect(progressOf(again).looks).toEqual({ a: 'done', b: 'ready' });
+  });
+
+  it('sends only what changed for the ticket', () => {
+    const { stages } = drawn('Build', 'Test');
+    expect(changesOf(stages, { build: { agent: 'agent-qa', role: 'QA', skills: [] } })).toEqual({
+      build: { agent: 'agent-qa' },
+    });
+    expect(changesOf(stages, { build: { agent: 'agent-backend' } })).toEqual({});
   });
 });

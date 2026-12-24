@@ -185,3 +185,23 @@ def test_milestone_waves_round_trip_and_need_a_milestone() -> None:
     assert convert.to_markdown(doc).strip() == '::waves{project=RAD milestone="Fase 2" view=load}'
     assert "RAD Fase 2" in convert.to_text(doc)
     assert from_markdown("::waves{project=RAD}")["content"] == []
+
+
+def test_a_saved_view_round_trips() -> None:
+    from radicle.folio.services import convert
+    from radicle.folio.services.parse_markdown import from_markdown
+
+    md = '::view{id=7c9e6679-7425-40de-944b-e07fc1f90ae7 range=month title="Mi avance"}'
+    doc = from_markdown(md)
+    attrs = {
+        "customView": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "range": "month",
+        "title": "Mi avance",
+    }
+    assert doc["content"] == [{"type": "customView", "attrs": attrs}]
+    assert convert.to_markdown(doc).strip() == md and "Mi avance" in convert.to_text(doc)
+    bare = from_markdown("::view{id=7c9e6679-7425-40de-944b-e07fc1f90ae7 range=year}")["content"]
+    assert bare == [
+        {"type": "customView", "attrs": {"customView": "7c9e6679-7425-40de-944b-e07fc1f90ae7"}}
+    ]
+    assert from_markdown("::view{title=X}")["content"] == []

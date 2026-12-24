@@ -20,6 +20,7 @@ from radicle.docket.db.models.boards import (
     Swimlane,
     WipMode,
 )
+from radicle.docket.db.models.custom_views import CustomView, CustomViewShare
 from radicle.docket.db.models.dashboards import Dashboard, DashboardWidget
 from radicle.docket.db.models.discussion import (
     LINK_LABELS,
@@ -38,6 +39,7 @@ from radicle.docket.db.models.flow_runs import (
     FlowStep,
     FlowStepStatus,
 )
+from radicle.docket.db.models.flow_triggers import FlowTrigger
 from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
 from radicle.docket.db.models.github import (
     GitHubConnection,
@@ -133,6 +135,8 @@ __all__ = [
     "CommentReaction",
     "CustomFieldDefinition",
     "CustomFieldType",
+    "CustomView",
+    "CustomViewShare",
     "DailyStatusCount",
     "Dashboard",
     "DashboardWidget",
@@ -144,6 +148,7 @@ __all__ = [
     "FlowRunStatus",
     "FlowStep",
     "FlowStepStatus",
+    "FlowTrigger",
     "FlowVersion",
     "FlowVersionStatus",
     "GitHubConnection",

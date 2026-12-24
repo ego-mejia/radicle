@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Play, Upload } from 'lucide-react';
+import { Copy, LayoutTemplate, Play, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../../../components/ui/Badge';
@@ -12,10 +12,13 @@ import {
   publishFlowVersion,
   type FlowDetail,
 } from '../../../../../../services/api/flows';
+import { useCopyTargets } from '../../../../hooks/useCopyTargets';
 import type { useFlowDraft } from '../../../../hooks/useFlowDraft';
 import type { Problem } from '../../../../lib/check';
 import type { Definition } from '../../../../lib/definition';
-import { TryFlow } from '../../../TryFlow';
+import { CopyFlow } from '../../../CopyFlow';
+import { FlowPrompt } from '../../../FlowPrompt';
+import { UseFlow } from '../../../UseFlow';
 import * as S from './style';
 
 type Props = {
@@ -30,14 +33,20 @@ type Props = {
   onReview: () => void;
 };
 
-/** The flow's name, whether it is saved, and what to do with it: try it and publish it. */
+/** The flow's name, whether it is saved, and what to do with it: save it as a template,
+ * use it with a ticket or as a prompt, and publish it. */
 export function EditorHead(props: Props) {
   const { flow, project, problems, draft, canEdit, canPublish, onReview } = props;
   const { t } = useTranslation();
   const client = useQueryClient();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const [trying, setTrying] = useState(false);
+  const [open, setOpen] = useState<'copy' | 'prompt' | 'use' | null>(null);
+  const targets = useCopyTargets();
+  // Everyone's templates are made by the instance's admins; the rest copy it for themselves.
+  const template = Boolean(flow.project) && targets[0]?.to === null;
+  const close = () => setOpen(null);
+  const unready = flow.published_version ? undefined : t('flows.try.publishFirst');
   const latest = flow.latest;
   const publish = useMutation({
     mutationFn: () => publishFlowVersion(flow.slug, project, latest!.number),
@@ -82,16 +91,24 @@ export function EditorHead(props: Props) {
       }
       actions={
         <S.Actions>
-          {project && (
-            <Button
-              disabled={!flow.published_version}
-              title={flow.published_version ? undefined : t('flows.try.publishFirst')}
-              onClick={() => setTrying(true)}
-            >
-              <Play aria-hidden />
-              {t('flows.try.button')}
+          {targets.length > 0 && (
+            <Button onClick={() => setOpen('copy')}>
+              <LayoutTemplate aria-hidden />
+              {t(template ? 'flows.copy.asTemplate' : 'flows.copy.button')}
             </Button>
           )}
+          <Button
+            disabled={!flow.published_version}
+            title={unready}
+            onClick={() => setOpen('prompt')}
+          >
+            <Copy aria-hidden />
+            {t('flows.prompt.button')}
+          </Button>
+          <Button disabled={!flow.published_version} title={unready} onClick={() => setOpen('use')}>
+            <Play aria-hidden />
+            {t('flows.try.button')}
+          </Button>
           {canEdit && (
             <Button
               variant="primary"
@@ -110,9 +127,17 @@ export function EditorHead(props: Props) {
               {t(isDraft ? 'flows.publish' : 'flows.publishDone', { number: latest?.number })}
             </Button>
           )}
-          {trying && project && (
-            <TryFlow flow={flow} project={project} onClose={() => setTrying(false)} />
+          {open === 'copy' && (
+            <CopyFlow
+              flow={flow}
+              project={project}
+              targets={targets}
+              template={template}
+              onClose={close}
+            />
           )}
+          {open === 'prompt' && <FlowPrompt flow={flow} project={project} onClose={close} />}
+          {open === 'use' && <UseFlow flow={flow} project={project} onClose={close} />}
         </S.Actions>
       }
     />

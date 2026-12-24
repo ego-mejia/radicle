@@ -25,3 +25,23 @@ async def test_waves_with_their_view_and_a_move(
         assert payload(await mcp.call_tool("get_milestone_waves", plan))["current"] == 2
         wrong = await mcp.call_tool("get_milestone_waves", {**plan, "milestone": "V9"})
         assert "V9" in error_text(wrong)
+
+
+async def test_a_plan_makes_its_tickets(client: AsyncClient, board: Team, mcp_for: McpFor) -> None:
+    async with mcp_for(board.member) as mcp:
+        plan = {"project": "PA", "milestone": "V1"}
+        rows = [
+            {"title": "Save the theme", "area": "Backend", "agent_minutes": 20},
+            {"title": "Check the theme", "area": "Backend", "parallel": True},
+            {"title": "Clean up", "area": "Backend", "description": "- [ ] Gone"},
+        ]
+        made = payload(await mcp.call_tool("plan_tickets", {**plan, "tickets": rows}))["tickets"]
+        a, b, c = (t["key"] for t in made)
+        assert [t["wave"] for t in made] == [1, 1, 2] and made[2]["blocked_by"] == [a, b]
+        found = payload(await mcp.call_tool("get_milestone_waves", plan))
+        last = found["waves"][1]["tickets"][0]
+        assert last["key"] == c and last["flow"] is None
+        ticket = payload(await mcp.call_tool("get_ticket", {"key": c}))
+        assert [i["text"] for i in ticket["checklist"]] == ["Gone"]
+        wrong = await mcp.call_tool("plan_tickets", {**plan, "tickets": [{"title": "No area"}]})
+        assert "Ticket 1 of the plan (No area): Area" in error_text(wrong)

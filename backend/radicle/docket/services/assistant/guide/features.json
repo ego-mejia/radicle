@@ -1,0 +1,214 @@
+[
+  {
+    "key": "projects",
+    "guide": "create-project",
+    "admin": true,
+    "en": {
+      "title": "Create a project",
+      "what": "One place for the tickets, docs and planning of something.",
+      "how": "In Projects, click Create project and give it a name."
+    },
+    "es": {
+      "title": "Crear un proyecto",
+      "what": "Un lugar para los tickets, los docs y la planeación de algo.",
+      "how": "En Proyectos, da clic en Crear proyecto y ponle nombre."
+    }
+  },
+  {
+    "key": "tickets",
+    "guide": "create-ticket",
+    "en": {
+      "title": "Create a ticket",
+      "what": "A task or a bug, with its owner, its steps and its history.",
+      "how": "Click Create ticket on any page, or press c."
+    },
+    "es": {
+      "title": "Crear un ticket",
+      "what": "Una tarea o un bug, con su responsable, sus pasos y su historia.",
+      "how": "Da clic en Crear ticket en cualquier página, o presiona c."
+    }
+  },
+  {
+    "key": "board",
+    "guide": "board",
+    "en": {
+      "title": "Board",
+      "what": "Your tickets in columns, from to do to done.",
+      "how": "Drag a card to the next column."
+    },
+    "es": {
+      "title": "Board",
+      "what": "Tus tickets en columnas, de pendiente a terminado.",
+      "how": "Arrastra una tarjeta a la siguiente columna."
+    }
+  },
+  {
+    "key": "planning",
+    "guide": "planning",
+    "en": {
+      "title": "Planning",
+      "what": "The milestones of all your projects and what blocks what.",
+      "how": "Choose projects at the top and save the view to share it."
+    },
+    "es": {
+      "title": "Planeación",
+      "what": "Los milestones de todos tus proyectos y qué bloquea a qué.",
+      "how": "Elige proyectos arriba y guarda la vista para compartirla."
+    }
+  },
+  {
+    "key": "notebook",
+    "guide": "notebook",
+    "en": {
+      "title": "Notebook",
+      "what": "Your own list of pending things, only for you.",
+      "how": "Write a line, press Enter and check it off when it is done."
+    },
+    "es": {
+      "title": "Libreta",
+      "what": "Tu propia lista de pendientes, solo para ti.",
+      "how": "Escribe una línea, presiona Enter y palomea lo que termines."
+    }
+  },
+  {
+    "key": "docs",
+    "guide": "docs",
+    "en": {
+      "title": "Docs",
+      "what": "Guides, specs and decisions, next to the tickets.",
+      "how": "Go into a space and click Write. With / you add diagrams and tables."
+    },
+    "es": {
+      "title": "Docs",
+      "what": "Guías, especificaciones y decisiones, junto a los tickets.",
+      "how": "Entra a un espacio y da clic en Escribir. Con / agregas diagramas y tablas."
+    }
+  },
+  {
+    "key": "connect",
+    "guide": "connect",
+    "en": {
+      "title": "Connect your Claude",
+      "what": "Your chat reads and moves your tickets and docs, with your permissions.",
+      "how": "Create a token and paste the steps for Orca or Claude."
+    },
+    "es": {
+      "title": "Conectar tu Claude",
+      "what": "Tu chat lee y mueve tus tickets y docs, con tus permisos.",
+      "how": "Crea un token y pega los pasos para Orca o Claude."
+    }
+  },
+  {
+    "key": "approvals",
+    "guide": "approvals",
+    "en": {
+      "title": "To approve",
+      "what": "Everything your agents propose, before it changes anything.",
+      "how": "Read what changes and approve it, or ask for something else."
+    },
+    "es": {
+      "title": "Por aprobar",
+      "what": "Todo lo que proponen tus agentes, antes de que cambie algo.",
+      "how": "Lee qué cambia y apruébalo, o pide otra cosa."
+    }
+  },
+  {
+    "key": "agents",
+    "guide": "builtin-agents",
+    "en": {
+      "title": "Agents",
+      "what": "Roles for your Claude: one finds patterns in bugs, another corrects estimates.",
+      "how": "Turn one on and ask your Claude to work as that agent."
+    },
+    "es": {
+      "title": "Agentes",
+      "what": "Papeles para tu Claude: uno busca patrones en los bugs, otro corrige estimados.",
+      "how": "Enciende uno y pídele a tu Claude que trabaje como él."
+    }
+  },
+  {
+    "key": "skills",
+    "guide": "skills",
+    "en": {
+      "title": "Skills",
+      "what": "What your agents know how to do, with its steps written down.",
+      "how": "In Packs, install the ones you want."
+    },
+    "es": {
+      "title": "Skills",
+      "what": "Lo que saben hacer tus agentes, con sus pasos escritos.",
+      "how": "En Paquetes, instala las que quieras."
+    }
+  },
+  {
+    "key": "flows",
+    "guide": "flows",
+    "en": {
+      "title": "Flows",
+      "what": "The steps to solve a ticket, who does each one and who approves.",
+      "how": "Copy the flow as a prompt and your Claude follows it."
+    },
+    "es": {
+      "title": "Flujos",
+      "what": "Los pasos para resolver un ticket, quién hace cada uno y quién aprueba.",
+      "how": "Copia el flujo como prompt y tu Claude lo sigue."
+    }
+  },
+  {
+    "key": "ui-kit",
+    "guide": "ui-kit",
+    "en": {
+      "title": "UI components",
+      "what": "Charts, tables and waves drawn in your chat with your data.",
+      "how": "Copy the prompt of a block and paste it in the chat."
+    },
+    "es": {
+      "title": "Componentes UI",
+      "what": "Gráficas, tablas y olas dibujadas en tu chat con tus datos.",
+      "how": "Copia el prompt de un bloque y pégalo en el chat."
+    }
+  },
+  {
+    "key": "views",
+    "guide": "views",
+    "en": {
+      "title": "Views",
+      "what": "Reports made for you that stay up to date.",
+      "how": "Tell your Claude what you want to see, and save it."
+    },
+    "es": {
+      "title": "Vistas",
+      "what": "Reportes a tu medida que siempre están al día.",
+      "how": "Dile a tu Claude qué quieres ver y guárdalo."
+    }
+  },
+  {
+    "key": "github",
+    "guide": "github",
+    "en": {
+      "title": "GitHub",
+      "what": "The issues and PRs of your repo next to the tickets.",
+      "how": "Add the repo in Context and connect it in GitHub."
+    },
+    "es": {
+      "title": "GitHub",
+      "what": "Los issues y PRs de tu repo junto a los tickets.",
+      "how": "Agrega el repo en Contexto y conéctalo en GitHub."
+    }
+  },
+  {
+    "key": "people",
+    "guide": "accounts",
+    "admin": true,
+    "en": {
+      "title": "Invite people",
+      "what": "An account for each person, and what each one can do.",
+      "how": "In Admin, People, create the account and send the link."
+    },
+    "es": {
+      "title": "Invitar personas",
+      "what": "Una cuenta para cada quien, y lo que puede hacer.",
+      "how": "En Admin, Personas, crea la cuenta y manda el link."
+    }
+  }
+]

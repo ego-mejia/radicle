@@ -50,7 +50,16 @@ async def get_node(db: AsyncSession, user: User, node_id: uuid.UUID) -> FolioNod
     restricted alike."""
     node = await db.get(FolioNode, node_id)
     if node is None or not await access.can_view(db, user, node_id):
-        raise NotFound(f"Page {node_id} not found.", code="node_not_found")
+        # Its links lead to the page it was merged into (RAD-195), if they can see that one.
+        into = node.merged_into if node else None
+        moved = into if into and await access.can_view(db, user, into) else None
+        raise NotFound(
+            f"Page {node_id} not found."
+            if moved is None
+            else f"Page {node_id} was merged into {moved}: open that one.",
+            code="node_not_found",
+            extra={"merged_into": str(moved)} if moved else None,
+        )
     return node
 
 
