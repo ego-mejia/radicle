@@ -52,6 +52,17 @@ describe('NodeMenu', () => {
     expect(calls.some((c) => c.path.endsWith('/archive'))).toBe(true);
   });
 
+  it('sends a page to the trash after confirming', async () => {
+    const calls = mockFetch({
+      'DELETE /api/v1/folio/nodes/n1': { status: 204, body: undefined },
+    });
+    renderWithProviders(<NodeMenu node={NODE} />);
+    await open(/trash/);
+    await userEvent.click(await screen.findByRole('button', { name: 'Send to trash' }));
+    expect(await screen.findByText('In the trash')).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
+  });
+
   it('offers only Copy when you may not delete', async () => {
     mockFetch({});
     renderWithProviders(<NodeMenu node={{ ...NODE, can_delete: false }} />);
