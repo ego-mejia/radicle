@@ -4111,6 +4111,7 @@
       "prompt": "Prompt",
       "permissions": "Permissions",
       "tasks": "Tasks",
+      "work": "What it does",
       "tickets": "Tickets"
     },
     "prompt": {
@@ -4159,6 +4160,9 @@
       "what": "What it does",
       "whatHint": "For example: check the blocked tickets",
       "add": "Add"
+    },
+    "work": {
+      "noProjects": "Add yourself to a project to see its estimates."
     },
     "builtins": {
       "rayo": {
