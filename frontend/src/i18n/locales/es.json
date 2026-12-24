@@ -852,7 +852,18 @@
     "notAToken": "Eso no parece un token de GitHub. Empieza con github_pat_ y no lleva espacios.",
     "connect": "Conectar",
     "connecting": "Leyendo el repo…",
+    "connected": "Conectado",
+    "withProblem": "Con un problema",
     "connectedToast": "{{repo}} quedó conectado.",
+    "whose": "con el token de {{login}}",
+    "read": "leído {{when}}",
+    "readNow": "Leer ahora",
+    "changeToken": "Cambiar token",
+    "disconnect": "Desconectar",
+    "disconnectTitle": "¿Desconectar {{repo}}?",
+    "disconnectText": "Radicle borra el token, los issues y PRs que trajo y sus ligas con los tickets. En GitHub no cambia nada: si ya no usas ese token, bórralo también allá.",
+    "broad": "Este token abre todos los repos de {{login}}. Es mejor uno que solo abra este: cámbialo con los pasos de Cambiar token.",
+    "triesAgain": "Radicle lo intenta cada dos minutos.",
     "problems": {
       "github_token": "GitHub ya no acepta el token: venció, lo borraron o está incompleto. Crea otro y cámbialo.",
       "github_access": "El token no puede leer este repo. Revisa que el repo exista, que el token lo incluya y que tenga los permisos de los pasos.",
@@ -863,7 +874,16 @@
       "github_no_issues": "El repo tiene los issues apagados en GitHub.",
       "github_failed": "GitHub contestó con un error.",
       "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
-    }
+    },
+    "webhookTitle": "Webhook de GitHub",
+    "webhookHelp": "Pega estos dos datos en GitHub. En <0>Content type</0> escoge application/json, y en los eventos marca <1>Issues</1>, <2>Pull requests</2> y <3>Pushes</3>.",
+    "webhookOpen": "Abrir los webhooks del repo",
+    "webhook": {
+      "url": "Payload URL",
+      "secret": "Secret"
+    },
+    "webhookOnce": "El secreto solo se ve esta vez. Si lo pierdes, crea otro.",
+    "webhookDone": "Ya los pegué"
   },
   "tagCatalog": {
     "title": "Catálogo de tags",
