@@ -15,6 +15,7 @@ ACTIONS = [
     ("GET", f"{P}/members", None, "viewer"),
     ("GET", f"{P}/areas", None, "viewer"),
     ("GET", f"{P}/milestones", None, "viewer"),
+    ("GET", f"{P}/context", None, "viewer"),
     ("GET", f"{P}/repos", None, "viewer"),
     ("PATCH", P, {"name": "Renamed"}, "admin"),
     ("POST", f"{P}/archive", None, "admin"),

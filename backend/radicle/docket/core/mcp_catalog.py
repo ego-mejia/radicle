@@ -3,7 +3,13 @@
 from radicle.platform.mcp_tools import Tool
 
 GROUPS: dict[str, tuple[str, ...]] = {
-    "context": ("whoami", "list_projects", "get_project", "get_ticket_schema"),
+    "context": (
+        "whoami",
+        "list_projects",
+        "get_project",
+        "get_ticket_schema",
+        "get_project_context",
+    ),
     "find_work": (
         "search_tickets",
         "my_tickets",
@@ -44,6 +50,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "planning": (
         "create_area",
         "update_area",
+        "add_repo",
+        "update_repo",
+        "remove_repo",
         "create_milestone",
         "update_milestone",
         "list_boards",
@@ -96,6 +105,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "list_projects",
         "get_project",
         "get_ticket_schema",
+        "get_project_context",
         "search_tickets",
         "my_tickets",
         "list_filters",
