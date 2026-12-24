@@ -119,6 +119,11 @@ async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatc
             json={"repo": "shop", "number": 1},
         )
         assert r.status_code == 200, r.text
+    branches = [{"branch": "feat/deal", "title": f"{SECRET} PA-2"}]
+    r = await client.put(
+        f"{API}/tickets/PA-2/branches", headers=team.admin.headers, json={"branches": branches}
+    )
+    assert r.status_code == 200, r.text
     r = await restrict(client, team, "PA-2")
     assert r.status_code == 200 and r.json()["security_level"] == "Legal confidencial", r.text
 

@@ -9,6 +9,7 @@ from tests.conftest import Team, new_ticket
 from tests.fake_github_api import FakeGitHubAPI
 from tests.integration.test_github import P, connect, read_again
 from tests.integration.test_github import gh as gh  # the fixture
+from tests.integration.test_restricted import restrict
 
 B = f"{P}/branches"
 
@@ -189,6 +190,27 @@ async def test_the_stage_comes_from_the_pull_request_and_the_ticket(
     assert await after(mergeable="dirty") == "dev"
     part = (await tree(client, board))[0]["rows"][0]["parts"][0]
     assert part["conflicts"] and part["checks"] == "passing" and part["review"] == "approved"
+
+
+async def test_a_restricted_ticket_does_not_show(
+    client: AsyncClient, board: Team, gh: FakeGitHubAPI
+) -> None:
+    await new_ticket(client, board.admin, title="The secret deal")
+    gh.commit("feat/pa-1-deal", "feat: something")
+    await connect(client, board)
+    told = {"branches": [{"branch": "feat/not-pushed", "title": "The secret form"}]}
+    url = "/api/v1/tickets/PA-1/branches"
+    assert (await client.put(url, headers=board.admin.headers, json=told)).status_code == 200
+    level = {"name": "Legal confidencial", "include_participants": False}
+    r = await client.post(f"{P}/security-levels", headers=board.admin.headers, json=level)
+    assert r.status_code == 201, r.text
+    r = await restrict(client, board, "PA-1")
+    assert r.status_code == 200, r.text
+    text = (await client.get(B, headers=board.viewer.headers)).text
+    assert "secret" not in text and "not-pushed" not in text
+    (row,) = (await tree(client, board))[0]["rows"]
+    assert row["ticket"] is None and row["parts"][0]["branch"] == "feat/pa-1-deal"
+    assert "The secret form" in (await client.get(B, headers=board.admin.headers)).text
 
 
 async def test_only_members_see_them(client: AsyncClient, board: Team, gh: FakeGitHubAPI) -> None:
