@@ -7,6 +7,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { ReactNodeViewRenderer } from '@tiptap/react';
 import { ComparisonSideView } from '../components/ComparisonSideView';
 import { SuiteNodeView } from '../components/SuiteNodeView';
+import { caption, source } from './nodes';
 
 const htmlName = (key: string) => `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
@@ -53,22 +54,49 @@ function suiteAtom(name: string, attrs: Record<string, ReturnType<typeof attr>>)
   });
 }
 
+/** What people and agents find a visual by, besides its description (RAD-204). */
+const about = { tags: attr('tags', 'json'), project: attr('project') };
+
 export const Visual = suiteAtom('visual', {
   format: attr('format', 'text', 'svg'),
   code: attr('code', 'text', ''),
   title: attr('title'),
   description: attr('description', 'text', ''),
+  kind: attr('kind'),
+  ...about,
 });
 export const Diagram = suiteAtom('diagram', {
   language: attr('language', 'text', 'mermaid'),
   source: attr('source', 'text', ''),
   caption: attr('caption'),
+  description: attr('description'),
+  ...about,
 });
 export const Chart = suiteAtom('chart', {
   kind: attr('kind', 'text', 'bar'),
   title: attr('title'),
   data: attr('data', 'json'),
   source: attr('source'),
+  description: attr('description'),
+  ...about,
+});
+export const Image = suiteAtom('image', {
+  assetId: attr('assetId'),
+  src: attr('src'),
+  alt: attr('alt'),
+  caption: attr('caption'),
+  size: attr('size'),
+  align: attr('align'),
+  kind: attr('kind'),
+  ...about,
+}).extend({
+  // Copied somewhere else it is still a picture.
+  renderHTML: ({ node, HTMLAttributes }) => [
+    'div',
+    mergeAttributes(HTMLAttributes, { 'data-folio': 'image' }),
+    ['img', { src: source(node.attrs), alt: String(node.attrs.alt ?? '') }],
+    ...caption(node.attrs),
+  ],
 });
 export const Timeline = suiteAtom('timeline', { items: attr('items', 'json', []) });
 export const Formula = suiteAtom('formula', { latex: attr('latex', 'text', '') });
@@ -173,6 +201,7 @@ export const VISUAL_NODES = [
   Visual,
   Diagram,
   Chart,
+  Image,
   Timeline,
   Formula,
   PageList,

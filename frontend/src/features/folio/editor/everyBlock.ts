@@ -80,6 +80,8 @@ export const EVERY_BLOCK: JSONContent = {
       caption: 'El flujo',
       size: 'large',
       align: 'center',
+      kind: 'diagram',
+      tags: ['flujo'],
     }),
     node('file', { assetId: 'a1', name: 'spec.pdf', mimeType: 'application/pdf', size: 1024 }),
     node('video', { src: 'https://example.com/v.mp4', caption: 'Demo' }),
@@ -97,8 +99,17 @@ export const EVERY_BLOCK: JSONContent = {
       code: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="var(--accent)"/></svg>',
       title: 'Raíz',
       description: 'Un círculo lima: la semilla de Radicle.',
+      kind: 'image',
+      tags: ['marca', 'logo'],
+      project: 'PA',
     }),
-    node('diagram', { language: 'mermaid', source: 'graph TD\n  A-->B', caption: 'Flujo' }),
+    node('diagram', {
+      language: 'mermaid',
+      source: 'graph TD\n  A-->B',
+      caption: 'Flujo',
+      description: 'De la A a la B.',
+      tags: ['flujo'],
+    }),
     node('chart', {
       kind: 'bar',
       title: 'Tickets por área',
@@ -107,6 +118,8 @@ export const EVERY_BLOCK: JSONContent = {
         ['Legal', 3, 5],
         ['Backend', 7, 2.5],
       ],
+      description: 'Lo que falta por área.',
+      project: 'PA',
     }),
     node('timeline', {
       items: [
