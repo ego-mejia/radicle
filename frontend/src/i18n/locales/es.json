@@ -1905,6 +1905,30 @@
       "done": "Terminado"
     }
   },
+  "customViews": {
+    "details": {
+      "name": "Nombre",
+      "nameHint": "Tu Claude la abre con este nombre: muéstrame mi progreso.",
+      "about": "Para qué sirve",
+      "range": "Se abre en",
+      "query": "Qué tickets mira",
+      "queryHint": "RQL para toda la vista, por ejemplo project = RAD. Vacío: todos los que puedes ver."
+    },
+    "share": {
+      "button": "Compartir",
+      "title": "Compartir {{name}}",
+      "done": "Listo",
+      "who": "Proyecto o persona",
+      "pick": "Agrega un proyecto o una persona…",
+      "projects": "Todos los de un proyecto",
+      "people": "Personas",
+      "seenBy": "Quién la puede abrir",
+      "owner": "la armó",
+      "everyone": "todos los de {{key}}",
+      "remove": "Dejar de compartir con {{name}}",
+      "note": "Cada quien la ve con los tickets que puede ver, así que sus cifras pueden ser distintas de las tuyas. Tus títulos, notas y consultas se ven como los escribiste."
+    }
+  },
   "dashboards": {
     "title": "Dashboards",
     "all": "Todos los dashboards",
