@@ -367,6 +367,8 @@ EXEMPT = {
     "/api/v1/folio/plugin-blocks",
     # The cover catalog, the same for everyone (RAD-186): test_folio_covers.py.
     "/api/v1/folio/covers",
+    # Photos from Unsplash, never Docs or Docket content: test_folio_unsplash_covers.py.
+    "/api/v1/folio/covers/unsplash",
     # Folio pages hold no Docket tickets beyond a key (ticket chips aren't resolved there).
     "/api/v1/folio/public-links",
     # Without an account, by token: no Docket data at all; test_folio_public_links_api.py
