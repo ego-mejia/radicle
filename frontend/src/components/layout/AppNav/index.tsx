@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useRouterState } from '@tanstack/react-router';
 import {
+  Blocks,
   Bot,
   BookOpen,
   CalendarRange,
@@ -160,6 +161,10 @@ export function AppNav({ open, onClose }: Props) {
           <NavLink to="/me/tickets" search={{ t: undefined }} data-tour="nav.my-tickets">
             <Inbox />
             <span>{t('nav.myTickets')}</span>
+          </NavLink>
+          <NavLink to="/views">
+            <Blocks />
+            <span>{t('nav.customViews')}</span>
           </NavLink>
           <NavLink to="/dashboards" data-tour="nav.dashboards">
             <LayoutDashboard />

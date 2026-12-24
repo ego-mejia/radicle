@@ -53,6 +53,7 @@
     "timeline": "Timeline",
     "reports": "Reports",
     "context": "Context",
+    "customViews": "Views",
     "dashboards": "Dashboards",
     "summary": "Summary",
     "inbox": "Inbox",
@@ -1906,6 +1907,14 @@
     }
   },
   "customViews": {
+    "title": "Views",
+    "intro": "Put together with blocks, always with today's data",
+    "none": "You have no views yet",
+    "noneHelp": "Ask your Claude for one, like your week or how a project is going, and save it. Or start a new one here.",
+    "by": "Made by {{name}}",
+    "private": "Only you",
+    "shared_one": "Shared with {{count}}",
+    "shared_other": "Shared with {{count}}",
     "details": {
       "name": "Name",
       "nameHint": "Your Claude opens it by this name: show me my progress.",
@@ -1927,6 +1936,17 @@
       "everyone": "everyone in {{key}}",
       "remove": "Stop sharing with {{name}}",
       "note": "Each person sees it with the tickets they can see, so its figures can be different from yours. Your titles, notes and queries show as you wrote them."
+    },
+    "ask": {
+      "label": "Ask your Claude to change this view",
+      "labelNew": "Ask your Claude for a view",
+      "hint": "Ask your Claude: add the hours of each project…",
+      "hintNew": "What do you want to see? For example: what each agent closed this month",
+      "copy": "Copy prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "notCopied": "It couldn't be copied. Try again.",
+      "create": "With Radicle's MCP, put together a view of this: {{text}}\n\nUse compose_view and show it to me. If I like it, ask me before you save it with save_view.",
+      "change": "With Radicle's MCP, change my saved view \"{{title}}\" (id {{id}}): {{text}}\n\nOpen it with show_view to read its spec, put the change together with compose_view and show it to me. Ask me before you save it with update_view."
     }
   },
   "dashboards": {
