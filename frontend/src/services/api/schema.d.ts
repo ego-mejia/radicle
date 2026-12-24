@@ -4295,6 +4295,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Planning
+         * @description Milestones and open sprints of several projects, for the Planning page. Projects you
+         *     cannot see never show, even when asked for by key.
+         */
+        get: operations["get_planning_api_v1_planning_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -11425,6 +11446,99 @@ export interface components {
             viewer?: {
                 [key: string]: boolean;
             };
+        };
+        /** PlanningMilestone */
+        PlanningMilestone: {
+            /** Done */
+            done: number;
+            /**
+             * End Date
+             * @description Target date, else the forecast, else the last date among its tickets
+             */
+            end_date: string | null;
+            /** Forecast Date */
+            forecast_date: string | null;
+            /** Name */
+            name: string;
+            /** Percent By Count */
+            percent_by_count: number;
+            /** Percent By Hours */
+            percent_by_hours: number;
+            /** Project Key */
+            project_key: string;
+            /**
+             * Start Date
+             * Format: date
+             * @description First start or due date among its tickets you can see; the day it was created when none has dates
+             */
+            start_date: string;
+            /**
+             * State
+             * @description on_track, at_risk, no_forecast or done
+             */
+            state: string;
+            status: components["schemas"]["MilestoneStatus"];
+            /** Target Date */
+            target_date: string | null;
+            /** Tickets */
+            tickets: number;
+        };
+        /** PlanningOut */
+        PlanningOut: {
+            /**
+             * Milestones
+             * @description By project, open before closed, soonest target first
+             */
+            milestones: components["schemas"]["PlanningMilestone"][];
+            /**
+             * Projects
+             * @description The projects shown: the ones you asked for that you can see, or all yours
+             */
+            projects: components["schemas"]["PlanningProject"][];
+            /**
+             * Sprints
+             * @description Active first, then future by start date
+             */
+            sprints: components["schemas"]["PlanningSprint"][];
+        };
+        /** PlanningProject */
+        PlanningProject: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** PlanningSprint */
+        PlanningSprint: {
+            /** Board Id */
+            board_id: string;
+            /** Board Name */
+            board_name: string;
+            /** Done Count */
+            done_count: number;
+            /** End Date */
+            end_date: string | null;
+            /** Estimate Hours */
+            estimate_hours: number;
+            /** Goal */
+            goal: string | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Project Key */
+            project_key: string;
+            /** Remaining Hours */
+            remaining_hours: number;
+            /** Start Date */
+            start_date: string | null;
+            /** @description active or future */
+            state: components["schemas"]["SprintState"];
+            /**
+             * Ticket Count
+             * @description Tickets you can see
+             */
+            ticket_count: number;
         };
         /** PluginBlockField */
         PluginBlockField: {
@@ -23850,6 +23964,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_planning_api_v1_planning_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated project keys, like RAD,VG. Leave it out for all yours. */
+                projects?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanningOut"];
+                };
             };
             /** @description Validation Error */
             422: {

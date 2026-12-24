@@ -64,6 +64,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "start_sprint",
         "complete_sprint",
         "get_milestone_progress",
+        "get_planning",
         "get_report",
     ),
     "inbox": (
@@ -132,6 +133,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "list_sprints",
         "get_sprint",
         "get_milestone_progress",
+        "get_planning",
         "get_report",
         "list_inbox",
         "list_approvals",
