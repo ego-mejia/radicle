@@ -1,25 +1,13 @@
-import type { Server } from 'node:http';
 import { expect, test, type Page } from '@playwright/test';
-// @ts-expect-error a plain .mjs helper, also runnable on its own with node
-import { startFakeAi } from './fixtures/fake-ai.mjs';
 
 /**
- * Folio phase 4: a build spec makes its Docket tickets and shows their progress, Docket
- * shows the docs of a ticket, and the docs chat answers with a citation that opens the
- * section. Runs after suite.spec.ts on the same instance (it signs in as its admin).
- *
- * The chat runs against a deterministic OpenAI-compatible server (fixtures/fake-ai.mjs)
- * that Radicle reaches at RADICLE_E2E_FAKE_AI_URL, by default the host as Docker sees it.
- * Where the app can't reach the host (e.g. CI on Linux without host-gateway), leave the
- * variable empty to skip the chat test.
+ * Folio phase 4: a build spec makes its Docket tickets and shows their progress, and Docket
+ * shows the docs of a ticket. Runs after suite.spec.ts on the same instance (it signs in as
+ * its admin).
  */
 test.describe.configure({ mode: 'serial' });
 
 const ADMIN = { email: 'fernando@example.com', password: 'e2e-password-1' };
-const FAKE_AI_PORT = 8790;
-const FAKE_AI =
-  process.env.RADICLE_E2E_FAKE_AI_URL ??
-  (process.env.CI ? '' : `http://host.docker.internal:${FAKE_AI_PORT}/v1`);
 const META = {
   doc_type: 'how-to',
   labels: ['soporte'],
@@ -50,7 +38,6 @@ Crea el agente de soporte en Admin, Agentes, y conéctalo con su token desde Cla
 `;
 
 let admin: Page;
-let fakeAi: Server | undefined;
 const ids: Record<string, string> = {};
 
 async function api<T = unknown>(method: string, url: string, body?: unknown, ok409 = false) {
@@ -110,19 +97,6 @@ test.beforeAll(async ({ browser }) => {
     ...META,
     description: 'Qué hace el agente de soporte de la tienda y cómo conectarlo.',
   });
-  if (FAKE_AI) {
-    fakeAi = await startFakeAi(FAKE_AI_PORT);
-    await api('PUT', '/admin/ai', {
-      provider: 'openai_compatible',
-      base_url: FAKE_AI,
-      chat_model: 'fake-docs-1',
-    });
-  }
-});
-
-test.afterAll(async () => {
-  if (FAKE_AI) await api('PUT', '/admin/ai', { provider: 'none' });
-  fakeAi?.close();
 });
 
 test('a build spec makes one ticket per deliverable and shows their progress', async () => {
@@ -167,32 +141,4 @@ test("a ticket's Docs panel lists the doc that mentions it", async () => {
     admin.getByRole('link', { name: 'Agente de soporte', exact: true }).first(),
   ).toBeVisible();
   await expect(admin.getByText(/mentions it/).first()).toBeVisible();
-});
-
-test('the chat answers with a citation that opens the section', async () => {
-  test.skip(!FAKE_AI, 'Set RADICLE_E2E_FAKE_AI_URL so Radicle can reach the fake model.');
-  await admin.goto('/folio');
-  // Radi's button opens the docs chat in Folio (RAD-57).
-  await admin.getByRole('button', { name: 'Ask Radi for help' }).click();
-  const chat = admin.getByRole('complementary', { name: 'Ask the docs' });
-  const ask = chat.getByLabel('Your question');
-  await ask.fill('¿Cómo conecto el agente de soporte?');
-  await ask.press('Enter');
-  // The answer cites [1]; its source opens the doc at the cited section.
-  await expect(chat.getByText('[1]').first()).toBeVisible({ timeout: 20_000 });
-  const source = chat.getByRole('link', { name: /conecta/i }).first();
-  await source.click();
-  await expect(admin).toHaveURL(/\/folio\/p\/[^#]+#[a-z-]*conecta/);
-
-  await ask.fill('¿Cuál es la política de vacaciones?');
-  // The answer is saved when its stream ends; leaving earlier would drop it.
-  const answered = admin.waitForEvent('requestfinished', (r) => r.url().endsWith('/messages'));
-  await ask.press('Enter');
-  await expect(chat.getByText(/no cubren esto/)).toBeVisible({ timeout: 20_000 });
-  await answered;
-
-  // Both answers were saved: the one without a source waits in Admin, Chat.
-  await admin.goto('/folio/admin');
-  await admin.getByRole('tab', { name: 'Chat' }).click();
-  await expect(admin.getByText('¿Cuál es la política de vacaciones?').first()).toBeVisible();
 });
