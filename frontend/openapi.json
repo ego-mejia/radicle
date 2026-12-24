@@ -2296,7 +2296,8 @@
             "enum": [
               "agent",
               "prompt",
-              "skill"
+              "skill",
+              "view"
             ],
             "title": "Kind",
             "type": "string"
@@ -2377,7 +2378,8 @@
             "enum": [
               "agent",
               "prompt",
-              "skill"
+              "skill",
+              "view"
             ],
             "title": "Kind",
             "type": "string"
@@ -34050,7 +34052,7 @@
     },
     "/api/v1/bundles/import": {
       "post": {
-        "description": "Import the file: every skill and prompt version waits in To approve. Importing it twice\nchanges nothing the second time.",
+        "description": "Import the file: every skill and prompt version waits in To approve, and a view is yours\nat once. Importing it twice changes nothing the second time.",
         "operationId": "import_bundle_api_v1_bundles_import_post",
         "requestBody": {
           "content": {
@@ -55768,6 +55770,46 @@
         "summary": "Update Custom View",
         "tags": [
           "custom-views"
+        ]
+      }
+    },
+    "/api/v1/views/{view_id}/bundle": {
+      "get": {
+        "description": "A saved view you can open as a .radicle file: its blocks and what each one asks for,\nnever its numbers nor who sees it.",
+        "operationId": "export_view_bundle_api_v1_views__view_id__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export View Bundle",
+        "tags": [
+          "bundles"
         ]
       }
     },
