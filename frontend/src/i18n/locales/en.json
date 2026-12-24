@@ -3513,6 +3513,16 @@
     "working": "working",
     "free": "Free",
     "inactive": "Deactivated",
+    "builtin": "Comes with Radicle",
+    "builtinNote": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. Turn it on, add it to the projects it should read and give your Claude a token from Admin › Agents: your Claude does the work.",
+    "builtinTools": "It comes with Radicle, so it can only have tools that read, comment or propose.",
+    "switch": {
+      "label": "Turn {{name}} on or off",
+      "on": "On",
+      "off": "Off",
+      "turnedOn": "{{name}} is on. Your Claude works as it over MCP with a token from Admin › Agents.",
+      "turnedOff": "{{name}} is off. Its tokens stop working until you turn it on again."
+    },
     "workingOn": "Working on",
     "allTools": "All",
     "promptPending_one": "{{count}} version to approve",
