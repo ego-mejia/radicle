@@ -536,6 +536,18 @@
     "emptyTitle": "Nothing assigned to you",
     "emptyText": "Enjoy the quiet. New work shows up here when someone assigns you."
   },
+  "notebook": {
+    "due": {
+      "none": "No date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "late": "Was due {{day}}"
+    },
+    "closedOn": "Validated {{day}}",
+    "closedToday": "Validated today",
+    "closedYesterday": "Validated yesterday",
+    "started": "In progress"
+  },
   "ticketsView": {
     "title": "Tickets",
     "subtitle_one": "{{count}} open ticket",
