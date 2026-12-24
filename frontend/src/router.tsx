@@ -7,6 +7,7 @@ import { AgentsView } from './features/agents/views/AgentsView';
 import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
+import { PublicPlanView } from './features/planning/views/PublicPlanView';
 import { PromptsView } from './features/prompts/views/PromptsView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
@@ -411,6 +412,12 @@ const publicPageRoute = createRoute({
   component: FolioPublicView,
 });
 
+const publicPlanRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/plan/$token',
+  component: PublicPlanView,
+});
+
 /** An export being printed to PDF by the worker's browser, by a short-lived token. */
 const printRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -421,6 +428,7 @@ const printRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   publicRoute,
   publicPageRoute,
+  publicPlanRoute,
   printRoute,
   authLayout.addChildren([setupRoute, loginRoute]),
   appLayout.addChildren([
