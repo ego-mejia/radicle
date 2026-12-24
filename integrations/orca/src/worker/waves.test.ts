@@ -1,6 +1,7 @@
 import { afterEach, assert, mockHost, mountWorker, test } from 'orca/testing';
 import * as main from '../worker';
 import { fakeRadicle, type FakeRadicle } from './fakeRadicle';
+import { place } from './olderWaves';
 
 const page = (items: unknown[]) => ({ body: { items, next_cursor: null } });
 const load = { tickets: 1, done: 0, hours: 12, minutes: 35, minutes_max: 80, without_minutes: 0 };
@@ -27,7 +28,7 @@ test('lists the open milestones of every project', async () => {
     'GET /projects/PA/milestones': page([{ name: 'V2', target_date: '2027-02-28', counts }]),
     'GET /projects/WEB/milestones': page([]),
   });
-  const v2 = { project: 'PA', name: 'V2', target: '2027-02-28', done: 2, total: 8 };
+  const v2 = { project: 'PA', name: 'V2', target: '2027-02-28', done: 2, total: 8, active: 1 };
   assert.deepEqual(await worker.request('milestones.list', { project: null }), {
     ok: true,
     data: [v2],
@@ -92,26 +93,87 @@ test('gives the waves of a milestone, whatever its name', async () => {
   });
 });
 
-test('an older Radicle says it has to be updated, and what it does have still works', async () => {
-  const older = {
-    status: 404,
-    body: { detail: 'No API route /api/v1/flow-approvals. See /api/docs.' },
-  };
+const older = {
+  status: 404,
+  body: { detail: 'No API route /api/v1/flow-approvals. See /api/docs.' },
+};
+
+/** A ticket as Radicle 0.1.0 gives it. */
+const detail = (key: string, category: string, blockers: string[], description_md = '') => ({
+  body: {
+    key,
+    title: `Ticket ${key}`,
+    status: { name: category, category },
+    description_md,
+    estimate_hours: 4,
+    links: blockers.map((blocker) => ({ label: 'is blocked by', ticket: { key: blocker } })),
+  },
+});
+
+test('an older Radicle does not know about waves: they come from what blocks what', async () => {
+  let asked = '';
   const worker = await connected({
     'GET /projects/PA/milestones/V2/waves': older,
     'GET /projects/PA/milestones/V9/waves': { status: 404, body: { detail: 'No milestone V9.' } },
+    'GET /tickets': ({ query }) => {
+      asked = query.get('q') ?? '';
+      return page([{ key: 'PA-10' }, { key: 'PA-2' }, { key: 'PA-3' }]);
+    },
+    'GET /tickets/PA-2': detail('PA-2', 'done', ['PA-99'], 'Con agentes: ~20 min (hasta 45)'),
+    'GET /tickets/PA-3': detail('PA-3', 'in_progress', ['PA-2'], 'With agents: ~9 min (up to 20)'),
+    'GET /tickets/PA-10': detail('PA-10', 'todo', ['PA-2']),
+  });
+  const answer = await worker.request('milestone.waves', { project: 'PA', name: 'V2' });
+  assert.ok(answer.ok);
+  assert.equal(asked, 'project = "PA" AND milestone = "V2"');
+  const { waves, total } = answer.data;
+  assert.deepEqual(
+    waves.map(({ number, current, tickets }) => [number, current, tickets.map((t) => t.key)]),
+    [
+      [1, false, ['PA-2']],
+      [2, true, ['PA-3', 'PA-10']],
+    ],
+  );
+  assert.deepEqual(waves[1]?.tickets[0], {
+    key: 'PA-3',
+    title: 'Ticket PA-3',
+    status: { name: 'in_progress', category: 'in_progress' },
+    hours: 4,
+    minutes: 9,
+    minutesMax: 20,
+    waitsFor: ['PA-2'],
+  });
+  assert.deepEqual(
+    total,
+    { tickets: 3, done: 1, hours: 12, minutes: 29, minutesMax: 65 },
+    'a wave takes as long as its longest ticket',
+  );
+  assert.deepEqual(await worker.request('milestone.waves', { project: 'PA', name: 'V9' }), {
+    ok: false,
+    problem: { kind: 'refused', detail: 'No milestone V9.' },
+  });
+});
+
+test('links that go around in a circle do not hang the waves', () => {
+  const waves = place(
+    new Map([
+      ['A', ['C']],
+      ['B', ['A']],
+      ['C', ['B']],
+      ['D', []],
+    ]),
+  );
+  assert.equal(waves.get('D'), 1);
+  assert.equal(waves.size, 4);
+  assert.ok([...waves.values()].every((wave) => wave >= 1 && wave <= 4));
+});
+
+test('approvals of an older Radicle leave out the ones it does not have', async () => {
+  const worker = await connected({
     'GET /agents': { body: [] },
     'GET /skills': { body: [] },
     'GET /flow-approvals': older,
     'GET /folio/me': { body: { role: 'member' } },
-  });
-  assert.deepEqual(await worker.request('milestone.waves', { project: 'PA', name: 'V2' }), {
-    ok: false,
-    problem: { kind: 'older', url: radicle?.url },
-  });
-  assert.deepEqual(await worker.request('milestone.waves', { project: 'PA', name: 'V9' }), {
-    ok: false,
-    problem: { kind: 'refused', detail: 'No milestone V9.' },
   });
   assert.deepEqual(await worker.request('approvals.list'), { ok: true, data: [] });
 });

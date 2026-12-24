@@ -17,6 +17,7 @@ const milestone = (name: string, done: number): Milestone => ({
   target: '2027-02-28',
   done,
   total: 2,
+  active: 0,
 });
 const ticket = (key: string, category: 'todo' | 'done', minutes: number | null): WaveTicket => ({
   key,
@@ -51,6 +52,11 @@ test('opens the milestone with work left and its wave under way', () => {
   assert.equal(pickMilestone(all, null)?.name, 'V2');
   assert.equal(pickMilestone(all, milestoneId(milestone('V1', 2)))?.name, 'V1');
   assert.equal(pickMilestone([milestone('V1', 2)], 'gone')?.name, 'V1');
+  const busy = [...all, { ...milestone('V3', 0), active: 2 }, { ...milestone('V4', 0), active: 1 }];
+  assert.equal(pickMilestone(busy, null)?.name, 'V3');
+  const web = { ...milestone('Sitio', 0), project: 'WEB' };
+  assert.equal(pickMilestone([...busy, web], null, 'WEB')?.name, 'Sitio');
+  assert.equal(pickMilestone(busy, null, 'WEB')?.name, 'V3');
 
   const answer = { ok: true as const, data: all };
   const waves = { ok: true as const, data: WAVES };

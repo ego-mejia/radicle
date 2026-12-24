@@ -34,7 +34,7 @@ type LinkOut = {
   ticket: { key: string | null; title: string | null; status: Status | null };
 };
 
-type DetailOut = TicketOut & {
+export type DetailOut = TicketOut & {
   project: string;
   milestone: string | null;
   wave?: number | null;

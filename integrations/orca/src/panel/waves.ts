@@ -9,10 +9,22 @@ import type { State } from './state';
 export const milestoneId = ({ project, name }: Pick<Milestone, 'project' | 'name'>): string =>
   JSON.stringify([project, name]);
 
-/** The one someone picked; otherwise the first with work left. */
-export function pickMilestone(all: Milestone[], picked: string | null): Milestone | undefined {
-  return all.find((m) => milestoneId(m) === picked) ?? all.find((m) => m.done < m.total) ?? all[0];
+/** Among those of the project on screen, or of all when it has none: the one with the most tickets
+ * in progress; if nobody works on any, the first with work left. */
+function currentMilestone(all: Milestone[], project: string | null): Milestone | undefined {
+  const mine = all.filter((m) => m.project === project);
+  const some = mine.length ? mine : all;
+  const [busiest] = some.filter((m) => m.active > 0).sort((a, b) => b.active - a.active);
+  return busiest ?? some.find((m) => m.done < m.total) ?? some[0];
 }
+
+/** The one someone picked; otherwise the one in progress. */
+export const pickMilestone = (
+  all: Milestone[],
+  picked: string | null,
+  project: string | null = null,
+): Milestone | undefined =>
+  all.find((m) => milestoneId(m) === picked) ?? currentMilestone(all, project);
 
 export function wavesSection(
   state: State,

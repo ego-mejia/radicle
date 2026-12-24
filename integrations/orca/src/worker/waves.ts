@@ -1,5 +1,6 @@
 import type { Load, Milestone, Status, Waves } from '../protocol';
-import { call, type Connection } from './client';
+import { call, RadicleError, type Connection } from './client';
+import { wavesFromTickets } from './olderWaves';
 import { everything, listProjects, statusOf } from './tickets';
 
 type MilestoneOut = {
@@ -57,6 +58,7 @@ export async function listMilestones(
         name: m.name,
         target: m.target_date,
         done: m.counts.done,
+        active: m.counts.in_progress,
         total: m.counts.todo + m.counts.in_progress + m.counts.done,
       }));
     }),
@@ -70,7 +72,14 @@ export async function getWaves(
   name: string,
 ): Promise<Waves> {
   const path = `/projects/${encodeURIComponent(project)}/milestones/${encodeURIComponent(name)}/waves`;
-  const out = await call<WavesOut>(connection, path);
+  let out: WavesOut;
+  try {
+    out = await call<WavesOut>(connection, path);
+  } catch (error) {
+    const older = error instanceof RadicleError && error.problem.kind === 'older';
+    if (older) return wavesFromTickets(connection, project, name);
+    throw error;
+  }
   return {
     project: out.project,
     milestone: out.milestone,
