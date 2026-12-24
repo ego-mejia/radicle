@@ -24,12 +24,12 @@ export function PackSkills({ pack }: { pack: SkillPackDetail }) {
   const { data: agents = [] } = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const rows = pack.here.map((skill) => ({
     skill,
-    // One the package got after the review isn't in the catalog.
+    // One the package got after the review: nobody checked it.
     known: pack.skills.find((s) => s.slug === skill.pack_slug) ?? {
       slug: skill.pack_slug,
-      kind: skill.kind ?? 'code',
+      kind: skill.kind,
       files: 0,
-      risk: 'low',
+      risk: 'unknown',
       found: [],
     },
   }));
