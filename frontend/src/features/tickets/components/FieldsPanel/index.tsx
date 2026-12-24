@@ -12,6 +12,7 @@ import { fetchSchema, screenKeys } from '../../../../services/api/screens';
 import { useTicketCommand } from '../../../../hooks/useTicketCommand';
 import type { TicketActions } from '../../hooks/useTicket';
 import { TimeTracking } from '../TimeTracking';
+import { AgentTime } from './components/AgentTime';
 import { CustomFieldRows } from './components/CustomFieldRows';
 import { FieldRow, InlineInput, InlineSelect } from './components/FieldRow';
 import { PersonChip, PersonSelect } from './components/PeopleField';
@@ -166,6 +167,7 @@ export function FieldsPanel({ ticket, project, actions, canEdit }: Props) {
           onCommit={(value) => patch({ estimate_hours: value === '' ? null : Number(value) })}
         />
       </FieldRow>
+      <AgentTime ticket={ticket} patch={patch} can={can} />
       <S.Time>
         <TimeTracking ticket={ticket} actions={actions} canEdit={can('estimate_hours')} />
       </S.Time>

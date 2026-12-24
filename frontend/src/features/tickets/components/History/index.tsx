@@ -126,6 +126,8 @@ const FIELD_KEYS: Record<string, string> = {
   due_date: 'due',
   start_date: 'start',
   estimate_hours: 'estimate',
+  agent_minutes: 'agentMinutes',
+  agent_minutes_max: 'agentMinutesMax',
 };
 
 function fieldKey(field: string): string {

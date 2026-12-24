@@ -24,14 +24,16 @@ export function BoardWave({ number, column, children }: Props) {
   );
 }
 
-/** Dropping here opens one more wave at the end. */
-export function NewWave({ number }: { number: number }) {
+type EmptyProps = { number: number; isNew?: boolean };
+
+/** A wave with no tickets: one a move left empty, or a new one at the end. */
+export function EmptyWave({ number, isNew = false }: EmptyProps) {
   const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({ id: `wave:${number}`, data: { wave: number } });
   return (
-    <S.New ref={setNodeRef} $over={isOver}>
-      <Plus aria-hidden />
-      {t('milestones.waves.dropNew', { wave: number })}
-    </S.New>
+    <S.Empty ref={setNodeRef} $over={isOver}>
+      {isNew && <Plus aria-hidden />}
+      {t(isNew ? 'milestones.waves.dropNew' : 'milestones.waves.empty', { wave: number })}
+    </S.Empty>
   );
 }

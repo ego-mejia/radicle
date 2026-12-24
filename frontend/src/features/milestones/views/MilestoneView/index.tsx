@@ -1,23 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ChevronLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlockView } from '../../../../components/blocks/BlockView';
 import { Badge } from '../../../../components/ui/Badge';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { Tabs } from '../../../../components/ui/Tabs';
 import { formatDate } from '../../../../lib/format';
 import { can } from '../../../../lib/permissions';
 import { fetchMilestoneWaves, waveKeys, wavesView } from '../../../../services/api/milestoneWaves';
 import { ProjectHeader } from '../../../projects/components/ProjectHeader';
 import { useProject } from '../../../projects/hooks/useProject';
+import { LoadPanel } from '../../components/LoadPanel';
 import { WavesBoard } from '../../components/WavesBoard';
 import * as S from './style';
 
-/** One milestone: its figures and its tickets in waves. */
+/** One milestone: its figures, its tickets in waves and how long each one takes. */
 export function MilestoneView() {
   const { t, i18n } = useTranslation();
   const { key, name } = useParams({ from: '/app/p/$key/milestones/$name' });
+  const { tab = 'waves' } = useSearch({ from: '/app/p/$key/milestones/$name' });
+  const navigate = useNavigate();
   const projectKey = key.toUpperCase();
   const { data: project } = useProject(projectKey);
   const plan = useQuery({
@@ -33,7 +37,7 @@ export function MilestoneView() {
         onRetry={() => void plan.refetch()}
       />
     );
-  const { figures, waves } = wavesView(plan.data);
+  const { figures, waves, load } = wavesView(plan.data);
   const milestone = project.milestones.find((m) => m.name === plan.data.milestone);
   return (
     <>
@@ -54,7 +58,28 @@ export function MilestoneView() {
       <BlockView block={figures} />
       <S.Body>
         {waves && (
-          <WavesBoard plan={plan.data} block={waves} canMove={can(project, 'ticket.edit')} />
+          <>
+            <Tabs
+              label={t('milestones.waves.tabs')}
+              value={tab}
+              tabs={[
+                { id: 'waves', label: t('milestones.waves.tab'), count: plan.data.waves.length },
+                { id: 'load', label: t('milestones.waves.load') },
+              ]}
+              onChange={(next) =>
+                void navigate({
+                  to: '/p/$key/milestones/$name',
+                  params: { key, name },
+                  search: next === 'load' ? { tab: next } : {},
+                })
+              }
+            />
+            {tab === 'load' ? (
+              <LoadPanel plan={plan.data} blocks={load} />
+            ) : (
+              <WavesBoard plan={plan.data} block={waves} canMove={can(project, 'ticket.edit')} />
+            )}
+          </>
         )}
       </S.Body>
     </>
