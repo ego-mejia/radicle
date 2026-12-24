@@ -65,7 +65,7 @@ export const Result = styled.td<{ $passed?: boolean }>`
     $passed === undefined
       ? theme.color.textMuted
       : $passed
-        ? theme.color.accent
+        ? theme.color.green
         : theme.color.danger};
 
   svg {

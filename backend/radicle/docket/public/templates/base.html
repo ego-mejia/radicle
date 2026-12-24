@@ -8,14 +8,15 @@
   <style>
     :root {
       --bg: #F5F6F8; --surface: #FFFFFF; --border: #E5E7EB; --text: #111827;
-      --muted: #6B7280; --accent: #4D7C0F; --fill: #C6F432; --on-fill: #1A2E05;
-      --soft: #ECF8C8; --danger: #DC2626;
+      --muted: #6B7280; --accent: #C6F432; --accent-text: #111827; --fill: #C6F432;
+      --on-fill: #000000; --soft: #ECF8C8; --danger: #DC2626;
       color-scheme: light dark;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #0E0F11; --surface: #17191C; --border: #2A2D31; --text: #E6E6E6;
-        --muted: #7C8591; --accent: #C6F432; --soft: #2A3311; --danger: #F87171;
+        --muted: #7C8591; --accent: #C6F432; --accent-text: #C6F432; --soft: #2A3311;
+        --danger: #F87171;
       }
     }
     * { box-sizing: border-box; }
@@ -64,9 +65,12 @@
       font: 600 28px/1.2 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em;
       background: var(--soft); padding: 10px 14px; border-radius: 8px; align-self: flex-start;
     }
-    .state { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .state { font-size: 20px; font-weight: 700; color: var(--accent-text); }
     .muted { color: var(--muted); }
-    a { color: var(--accent); }
+    a {
+      color: var(--accent-text); text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px; text-underline-offset: 3px;
+    }
     footer { margin-top: 24px; color: var(--muted); font-size: 12px; text-align: center; }
   </style>
 </head>
