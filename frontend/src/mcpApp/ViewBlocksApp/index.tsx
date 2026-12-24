@@ -9,7 +9,7 @@ import { GlobalStyle } from '../../styles/GlobalStyle';
 import { themes } from '../../styles/theme';
 import { ChatView, type ChatViewData } from '../ChatView';
 import { ChatVisuals } from '../ChatVisuals';
-import { useHost } from '../useHost';
+import { openLink, useHost } from '../useHost';
 import * as S from './style';
 
 const systemMode = () =>
@@ -30,6 +30,15 @@ export function ViewBlocksApp() {
     if (lang) void i18n.changeLanguage(lang.slice(0, 2));
   }, [lang, i18n]);
 
+  /** A link to another page: this frame can't open it, and the chat can. */
+  const outside = (e: React.MouseEvent) => {
+    if (e.defaultPrevented) return;
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[target="_blank"]');
+    if (!link || !can.links) return;
+    e.preventDefault();
+    void openLink(link.href).catch(() => undefined);
+  };
+
   const data = result?.structuredContent as
     (Kit & View & Partial<ChatViewData> & { result?: Kit }) | undefined;
   const kit = data?.result ?? data;
@@ -38,7 +47,7 @@ export function ViewBlocksApp() {
     <ThemeProvider theme={themes[mode]}>
       <GlobalStyle />
       <S.Frame />
-      <S.Root data-mode={mode}>
+      <S.Root data-mode={mode} onClick={outside}>
         {result?.isError ? (
           <S.Message role="alert">{result.content?.[0]?.text}</S.Message>
         ) : can.tools && view?.spec ? (
