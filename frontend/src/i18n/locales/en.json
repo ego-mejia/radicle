@@ -1720,6 +1720,16 @@
       "forbidden": "Only Docs admins can manage global roles."
     },
     "searchModels": {
+      "tab": "Search models",
+      "title": "Model to search by meaning",
+      "help": "Embedding models from Hugging Face. They download and run on this machine: your docs stay here and Radicle calls no LLM. Once downloaded they work without internet.",
+      "forbidden": "Only instance admins manage the search models.",
+      "columns": {
+        "model": "Model",
+        "size": "Size",
+        "languages": "Languages",
+        "license": "License"
+      },
       "languages_one": "{{count}} language",
       "languages_other": "{{count}} languages",
       "notes": {
@@ -1739,7 +1749,18 @@
       "deleteActive": "It is the model in use: search by meaning turns off until you pick another one.",
       "downloadStarted": "Downloading {{name}}. Every file is checked before it is used.",
       "used": "Search now uses {{name}}. The docs are re-embedded in the background.",
-      "deleted": "{{name}} deleted."
+      "deleted": "{{name}} deleted.",
+      "trialTitle": "Try {{name}}",
+      "trialLabel": "What to search for",
+      "trialExample": "the Docker guidelines",
+      "trialSubmit": "Search",
+      "trialNone": "There are no published docs to compare with yet.",
+      "trialTime": "Ranked by title and description in {{ms}} ms.",
+      "similarity": "Similarity, from -1 to 1",
+      "reembedding": "Recalculating vectors",
+      "upToDate": "Vectors up to date",
+      "progress": "{{done}} of {{total}} sections",
+      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model."
     },
     "homeEditor": {
       "title": "Home",

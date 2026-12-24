@@ -1720,6 +1720,16 @@
       "forbidden": "Solo los admins de Docs pueden gestionar los roles globales."
     },
     "searchModels": {
+      "tab": "Modelos para buscar",
+      "title": "Modelo para buscar por significado",
+      "help": "Modelos de embeddings de Hugging Face. Se descargan y corren en esta máquina: tus docs no salen de aquí y Radicle no llama a ningún LLM. Una vez descargados funcionan sin internet.",
+      "forbidden": "Solo los admins de la instancia manejan los modelos para buscar.",
+      "columns": {
+        "model": "Modelo",
+        "size": "Tamaño",
+        "languages": "Idiomas",
+        "license": "Licencia"
+      },
       "languages_one": "{{count}} idioma",
       "languages_other": "{{count}} idiomas",
       "notes": {
@@ -1739,7 +1749,18 @@
       "deleteActive": "Es el modelo en uso: la búsqueda por significado se apaga hasta que elijas otro.",
       "downloadStarted": "Descargando {{name}}. Cada archivo se revisa antes de usarlo.",
       "used": "La búsqueda ya usa {{name}}. Los docs se recalculan en segundo plano.",
-      "deleted": "{{name}} borrado."
+      "deleted": "{{name}} borrado.",
+      "trialTitle": "Probar {{name}}",
+      "trialLabel": "Qué buscar",
+      "trialExample": "las directivas de Docker",
+      "trialSubmit": "Buscar",
+      "trialNone": "Todavía no hay docs publicados para comparar.",
+      "trialTime": "Ordenados por título y descripción en {{ms}} ms.",
+      "similarity": "Parecido, de -1 a 1",
+      "reembedding": "Recalculando vectores",
+      "upToDate": "Vectores al día",
+      "progress": "{{done}} de {{total}} secciones",
+      "switchNote": "Cambiar de modelo recalcula los vectores en segundo plano. Mientras tanto la búsqueda sigue con el modelo anterior."
     },
     "homeEditor": {
       "title": "Home",
