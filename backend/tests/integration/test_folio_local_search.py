@@ -50,6 +50,7 @@ async def docs(client: AsyncClient, db: AsyncSession, team: Team) -> dict[str, s
     await client.post(f"{API}/spaces", headers=i, json={"key": "docs", "name": "Docs"})
     ids = {t: await _publish(client, team, t, md, p) for t, (md, p) in DOCS.items()}
     await run_jobs(db)
+    await db.commit()  # a request that fails rolls back to here, not past the index
     return ids
 
 
@@ -140,3 +141,29 @@ async def test_an_agent_gets_the_k_closest_docs_with_their_description(
         assert payload(await folio.call_tool("search_docs", dated)) == []
     assert hit["title"] == "Facturas" and hit["description"] == METADATA["description"]
     assert hit["matched_by"] == ["semantic"] and hit["score"] > 0
+
+
+async def test_search_keeps_the_previous_model_while_the_next_re_embeds(
+    client: AsyncClient, db: AsyncSession, team: Team, docs: dict[str, str]
+) -> None:
+    db.add(EmbeddingModel(model_id=BASE, state="ready"))
+    await db.flush()
+    await embeddings.activate(db, BASE, None)  # the re-embedding job hasn't run yet
+    [first, *_] = await _search(client, team, q="factura vencida", mode="semantic")
+    assert first["title"] == "Facturas"
+
+
+async def test_trying_a_model_ranks_docs_by_description(
+    client: AsyncClient, db: AsyncSession, team: Team, docs: dict[str, str]
+) -> None:
+    i, url = team.instance.headers, f"{API}/search/try"
+    body = {"model": BASE, "q": "riego de rosas", "limit": 1}
+    r = await client.post(url, headers=i, json=body)
+    assert r.status_code == 409 and "Download it first" in r.json()["detail"]
+    db.add(EmbeddingModel(model_id=BASE, state="ready"))
+    await db.flush()
+    r = await client.post(url, headers=i, json=body)
+    assert r.status_code == 200, r.text
+    [hit] = r.json()["items"]
+    assert hit["title"] == "Jardín" and 0 < hit["score"] <= 1
+    assert (await client.post(url, headers=team.member.headers, json=body)).status_code == 403
