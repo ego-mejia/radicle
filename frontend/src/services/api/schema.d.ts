@@ -5584,7 +5584,7 @@ export interface paths {
         /**
          * Report
          * @description burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,
-         *     distribution, milestone_progress or time. Only tickets you can see count.
+         *     distribution, milestone_progress, time or estimates. Only tickets you can see count.
          */
         get: operations["report_api_v1_reports__kind__get"];
         put?: never;
@@ -29401,7 +29401,7 @@ export interface operations {
                 field?: string | null;
                 /** @description created_resolved: day or week */
                 interval?: string;
-                /** @description time: ticket, milestone, area or assignee */
+                /** @description time and estimates: ticket, milestone, area... */
                 by?: string;
                 /** @description velocity: how many closed sprints */
                 count?: number;
