@@ -75,10 +75,20 @@ async def _restricted(db: AsyncSession, chain: list[FolioNode]) -> bool:
 
 
 async def ensure_index(db: AsyncSession, dims: int) -> None:
-    """One HNSW index per embedding dimension (ADR 0037)."""
+    """One HNSW index per embedding dimension (ADR 0037). Call it before writing chunks:
+    making an index waits for whoever is writing them, so two jobs that made it after
+    writing would wait for each other."""
+    name = f"ix_folio_chunks_embedding_{dims}"
+    # Not to_regclass: it can keep answering what it saw before waiting for the lock.
+    here = text("SELECT EXISTS (SELECT FROM pg_indexes WHERE indexname = :name)")
+    if await db.scalar(here, {"name": name}):
+        return
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtext(name))))
+    if await db.scalar(here, {"name": name}):
+        return  # another job made it meanwhile
     await db.execute(
         text(
-            f"CREATE INDEX IF NOT EXISTS ix_folio_chunks_embedding_{dims} ON folio_chunks "
+            f"CREATE INDEX IF NOT EXISTS {name} ON folio_chunks "
             f"USING hnsw ((embedding::vector({dims})) vector_cosine_ops) "
             f"WHERE embedding_dims = {dims}"
         )
@@ -123,6 +133,8 @@ async def _source(db: AsyncSession, node: FolioNode) -> _Source | None:
 
 async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
     """Rebuild the node's chunks; returns how many there are now."""
+    if dims := await vectors.dims(db):
+        await ensure_index(db, dims)
     await db.execute(delete(FolioChunk).where(FolioChunk.node_id == node_id))
     node = await db.get(FolioNode, node_id)
     if node is None:
@@ -181,8 +193,6 @@ async def index_node(db: AsyncSession, node_id: uuid.UUID) -> int:
             )
         )
     await db.flush()
-    if found and found.vectors:
-        await ensure_index(db, len(found.vectors[0]))
     return len(chunks)
 
 
@@ -213,6 +223,7 @@ async def reembed_missing(db: AsyncSession, *, commit: bool = False) -> int:
         found = await vectors.passages(db, inputs)
         if found is None or found.model != model:
             break
+        await ensure_index(db, len(found.vectors[0]))
         for c, vector in zip(batch, found.vectors, strict=True):
             await db.execute(
                 update(FolioChunk)
@@ -226,7 +237,6 @@ async def reembed_missing(db: AsyncSession, *, commit: bool = False) -> int:
                 )
             )
             done += 1
-        await ensure_index(db, len(found.vectors[0]))
         if commit:
             await db.commit()
     return done
