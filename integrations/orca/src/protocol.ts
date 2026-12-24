@@ -56,6 +56,8 @@ export type Milestone = {
   name: string;
   target: string | null;
   done: number;
+  /** Tickets someone is working on. */
+  active: number;
   total: number;
 };
 

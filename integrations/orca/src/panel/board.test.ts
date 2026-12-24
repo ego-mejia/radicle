@@ -20,7 +20,7 @@ test('an empty board says what goes there and offers to add it', () => {
   const { text } = boardSection([], queries, still);
   assert.match(text, /Tu Pizarrón está vacío.*data-a="add"/s);
   assert.ok(!text.includes('data-a="wall"'));
-  const milestone = { project: 'PA', name: 'V2', target: null, done: 0, total: 1 };
+  const milestone = { project: 'PA', name: 'V2', target: null, done: 0, total: 1, active: 0 };
   assert.match(addable(milestone).text, /Olas de V2.*Carga de V2.*Tickets abiertos por proyecto/s);
   assert.ok(!addable(undefined).text.includes('Olas'));
 });
