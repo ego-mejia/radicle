@@ -14,6 +14,7 @@ import { commitUrl, inLanguage } from '../../lib/packs';
 import { PackChoose } from '../PackChoose';
 import { PackPicture } from '../PackPicture';
 import { PackSample } from '../PackSample';
+import { PackSkills } from '../PackSkills';
 import type { SkillPackDetail } from '../../../../services/api/skillPacks';
 import * as S from './style';
 
@@ -39,6 +40,7 @@ function Detail({ pack }: { pack: SkillPackDetail }) {
   const { t, i18n } = useTranslation();
   const [sample, setSample] = useState(false);
   const commit = pack.installed?.commit ?? pack.commit;
+  const high = pack.skills.filter((s) => s.risk === 'high' || s.risk === 'critical').length;
 
   return (
     <>
@@ -65,6 +67,9 @@ function Detail({ pack }: { pack: SkillPackDetail }) {
         <p>{inLanguage(pack.about, i18n.language)}</p>
         <Badge>{pack.license}</Badge>
         <Badge>{t('skills.count', { count: pack.skills.length })}</Badge>
+        <Badge tone={high ? 'warning' : 'accent'}>
+          {high ? t('skills.packs.flagged', { count: high }) : t('skills.packs.clean')}
+        </Badge>
         {pack.off && <Badge tone="warning">{t('skills.packs.off')}</Badge>}
       </S.About>
       {pack.needs && (
@@ -82,8 +87,9 @@ function Detail({ pack }: { pack: SkillPackDetail }) {
           })}
         </span>
       </Note>
+      {pack.installed && <PackSkills pack={pack} />}
       <PackChoose key={pack.here.length} pack={pack} />
-      <ViaMcp tools={['list_skill_packs', 'install_skill_pack']} />
+      <ViaMcp tools={['install_skill_pack', 'allow_skill']} />
       {sample && <PackSample pack={pack} onClose={() => setSample(false)} />}
     </>
   );
