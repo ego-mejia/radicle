@@ -4762,15 +4762,38 @@
       "option": "Opción",
       "agent": "Agente"
     },
+    "start": {
+      "pick": "Elige"
+    },
+    "cost": {
+      "time": "~{{likely}} de tu Claude, hasta {{most}}",
+      "timeOnly": "~{{likely}} de tu Claude",
+      "timeMost": "Hasta {{most}} de tu Claude",
+      "tokens": "~{{likely}} tokens, hasta {{most}}",
+      "tokensOnly": "~{{likely}} tokens",
+      "tokensMost": "hasta {{most}} tokens",
+      "basis": {
+        "runs_one": "Según la última corrida.",
+        "runs_other": "Según las últimas {{count}} corridas.",
+        "ticket": "Según el estimado del ticket.",
+        "budget": "Según los límites de sus pasos.",
+        "none": "Todavía no hay corridas terminadas para saber cuánto toma."
+      }
+    },
     "try": {
-      "button": "Usar con un ticket",
-      "publishFirst": "Publica una versión para usarla.",
-      "title": "Usar {{name}}",
+      "button": "Correr ahora",
+      "publishFirst": "Publica una versión para correrla.",
+      "title": "Correr {{name}}",
       "ticket": "Ticket",
       "start": "Empezar",
       "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP.",
       "changes": "Solo para este ticket",
-      "changed": "Cambiado"
+      "changed": "Cambiado",
+      "where": "Dónde",
+      "existing": "En un ticket",
+      "new": "En un ticket nuevo",
+      "what": "Qué hay que hacer",
+      "example": "Revisar quién puede entrar a la tienda"
     },
     "prompt": {
       "button": "Copiar como prompt",
