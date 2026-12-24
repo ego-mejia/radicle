@@ -4,6 +4,9 @@
   (`planning_sharing.py`).
 - A view keeps the projects chosen when it was saved. Each person sees only the rows of
   projects they can see, and nothing says that there are others.
+- The public link shows only projects its owner administers, checked every time it opens.
+  Someone who can change the view can't add a project to the link: only the owner does
+  (`planning_links.py`).
 """
 
 import uuid
@@ -15,7 +18,7 @@ from typing import Any
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.db.models import PlanningView, PlanningViewShare, Project, User
+from radicle.docket.db.models import PlanningView, PlanningViewShare, Project, ProjectRole, User
 from radicle.docket.services import planning_table, projects
 from radicle.platform.db.models import GroupMember, utcnow
 from radicle.platform.errors import Forbidden, NotFound, ValidationFailed
@@ -194,6 +197,13 @@ async def create(db: AsyncSession, user: User, name: str, table: Table) -> Plann
     return view
 
 
+async def set_public(db: AsyncSession, user: User, view: PlanningView) -> None:
+    """The projects its link shows: the chosen ones the owner administers."""
+    allowed = {str(p.id) for p in await administered(db, user)}
+    chosen = [i for i in view.config.get("projects", []) if i in allowed]
+    view.config = view.config | {"public": chosen}
+
+
 async def update(
     db: AsyncSession, user: User, view_id: uuid.UUID, name: str | None, table: Table
 ) -> PlanningView:
@@ -206,6 +216,8 @@ async def update(
     if name is not None:
         view.name = _name(name)
     view.config = await _config(db, user, table, view.config)
+    if view.public_token and level == "owner":
+        await set_public(db, user, view)
     view.updated_at = utcnow()
     await db.flush()
     return view
@@ -214,3 +226,16 @@ async def update(
 async def delete(db: AsyncSession, user: User, view_id: uuid.UUID) -> None:
     await db.delete(await owned(db, user, view_id))
     await db.flush()
+
+
+async def administered(db: AsyncSession, user: User) -> list[Project]:
+    """The projects a public link of theirs may show."""
+    found = await projects.list_projects(db, user)
+    return [s.project for s in found if s.role is ProjectRole.admin]
+
+
+async def left_out(db: AsyncSession, user: User, view: PlanningView) -> list[str]:
+    """Projects of the view that its public link doesn't show, among the ones the user sees."""
+    hidden = set(view.config.get("projects", [])) - set(view.config.get("public", []))
+    seen = [s.project for s in await projects.list_projects(db, user)]
+    return [p.key for p in seen if str(p.id) in hidden]

@@ -49,6 +49,11 @@ def generate_session_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def new_public_token() -> str:
+    """For a link that opens without an account: 32 random bytes."""
+    return secrets.token_urlsafe(32)
+
+
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 

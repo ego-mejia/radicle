@@ -36,7 +36,7 @@ async def test_save_change_and_delete_a_view(client: AsyncClient, plan: Team) ->
         "2026-12-20",
         ["start", "end"],
     )
-    assert row["lead"]["handle"] == "ana"
+    assert row["lead"]["handle"] == "ana" and view["public_link"] is None
 
     url = f"{API}/views/{view['id']}"
     r = await client.patch(

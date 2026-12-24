@@ -15,6 +15,14 @@ class PlanShareOut(Output):
     can_edit: bool
 
 
+class PlanLinkOut(Output):
+    url: str = Field(description="Opens without an account until it is revoked")
+    left_out: list[str] = Field(
+        description="Keys of the view's projects it doesn't show: you don't administer them"
+    )
+    created_at: datetime
+
+
 class PlanViewSummary(Output):
     id: uuid.UUID
     name: str
@@ -33,6 +41,7 @@ class PlanViewOut(PlanViewSummary):
     columns: list[Column]
     states: list[State] = Field(description="Only rows in these states; empty for all")
     rows: list[PlanRowOut] = Field(description="Only of projects you can see")
+    public_link: PlanLinkOut | None = Field(description="Only its owner sees it")
 
 
 class PlanRowIn(Input):
