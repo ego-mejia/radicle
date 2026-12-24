@@ -1,7 +1,7 @@
 from pydantic import Field
 
 from radicle.docket.api.schemas.skills import SkillOut
-from radicle.docket.core.skill_packs import about, catalog
+from radicle.docket.core.skill_packs import catalog
 from radicle.docket.services.skill_packs import Change, Changes, PackView
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -55,7 +55,7 @@ class SkillPackOut(Output):
             skills=[
                 PackSkillOut(
                     slug=s.slug,
-                    description=about(p.id, s.slug),
+                    description=s.description,
                     kind=s.kind,
                     files=len(s.files),
                     risk=s.risk,

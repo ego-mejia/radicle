@@ -2,8 +2,6 @@
 To approve, and removed whole (ADR 0066)."""
 
 import hashlib
-import json
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
@@ -15,6 +13,7 @@ from radicle.docket.core import skill_packs as catalog
 from radicle.docket.core.skill_packs import Files, Pack
 from radicle.docket.db.models import Skill, SkillPack, SkillStatus, SkillVersion, User, UserKind
 from radicle.docket.services import pack_source, skills
+from radicle.docket.services.pack_frontmatter import frontmatter
 from radicle.docket.services.skills import SkillView
 from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 
@@ -71,32 +70,6 @@ async def _installed(db: AsyncSession, pack_id: str) -> tuple[PackView, SkillPac
     if view.installed is None:
         raise Conflict(f"{view.pack.name} is not installed.", code="skill_pack_not_installed")
     return view, view.installed
-
-
-_KEY = re.compile(r"^([A-Za-z_-]+):[ \t]*(.*)$")
-
-
-def frontmatter(text: str) -> dict[str, str]:
-    """The texts at the top of a SKILL.md: plain, quoted, or a block after | or >."""
-    if not text.startswith("---\n") or (end := text.find("\n---", 4)) == -1:
-        return {}
-    out: dict[str, str] = {}
-    block: str | None = None
-    for line in text[4:end].splitlines():
-        if block and (line.startswith(" ") or not line.strip()):
-            out[block] = f"{out[block]} {line.strip()}".strip()
-        elif found := _KEY.match(line):
-            key, value = found[1], found[2].strip()
-            block = key if value[:1] in ("|", ">") or not value else None
-            if value.startswith('"'):
-                try:
-                    value = str(json.loads(value))
-                except ValueError:
-                    value = value.strip('"')
-            out[key] = "" if block else value.strip("'")
-        else:
-            block = None
-    return out
 
 
 async def _free_slug(db: AsyncSession, pack: Pack, slug: str) -> str:

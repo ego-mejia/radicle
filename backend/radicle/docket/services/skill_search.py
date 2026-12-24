@@ -76,11 +76,10 @@ async def entries(db: AsyncSession) -> list[Entry]:
         for offer in pack.skills:
             if (pack.id, offer.slug) in here:
                 continue
-            about = catalog.about(pack.id, offer.slug)
-            passages = skill_index.passages(offer.slug, about)
+            passages = skill_index.passages(offer.slug, offer.description)
             ref = f"{pack.id}/{offer.slug}"
-            entry = Entry(ref, offer.slug, about, offer.kind, passages, None, pack, offer)
-            out.append(entry)
+            says = offer.description
+            out.append(Entry(ref, offer.slug, says, offer.kind, passages, None, pack, offer))
     return out
 
 
