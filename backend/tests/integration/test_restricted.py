@@ -574,6 +574,7 @@ READ_TOOLS = {
     "get_prompt": {"agent": "agent-backend"},
     "list_agent_tasks": {"agent": "agent-backend"},
     "export_agent": {"agent": "agent-backend"},
+    "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
     "list_flows": {"project": "PA"},
