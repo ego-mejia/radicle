@@ -171,6 +171,7 @@ async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatc
 
 # GET routes -> the URLs to try as a member outside the level. {x} come from the world.
 COVERED: dict[str, list[str]] = {
+    "/api/v1/corrections": ["/corrections?used=true"],
     "/api/v1/projects/{key}/view-blocks": [
         "/projects/PA/view-blocks",
         "/projects/PA/view-blocks?group=lists",
