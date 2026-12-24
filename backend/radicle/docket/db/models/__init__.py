@@ -83,6 +83,7 @@ from radicle.docket.db.models.skills import (
     SkillAssignment,
     SkillPack,
     SkillStatus,
+    SkillVector,
     SkillVersion,
 )
 from radicle.docket.db.models.sprints import (
@@ -198,6 +199,7 @@ __all__ = [
     "SkillAssignment",
     "SkillPack",
     "SkillStatus",
+    "SkillVector",
     "SkillVersion",
     "Sprint",
     "SprintCommitment",

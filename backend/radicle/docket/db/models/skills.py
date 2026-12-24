@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     Boolean,
     DateTime,
@@ -133,6 +134,19 @@ class SkillVersion(Base):
 
     created_by: Mapped[User | None] = relationship(foreign_keys=[created_by_id], lazy="joined")
     decided_by: Mapped[User | None] = relationship(foreign_keys=[decided_by_id], lazy="joined")
+
+
+class SkillVector(Base):
+    """One passage of a skill as a vector of the local search model (ADR 0080). `ref` is the
+    slug of a skill, or `package/slug` if it comes from one, installed or not."""
+
+    __tablename__ = "skill_vectors"
+
+    ref: Mapped[str] = mapped_column(Text, primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    text_hash: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    vector: Mapped[Any] = mapped_column(Vector())
 
 
 class SkillAssignment(Base):
