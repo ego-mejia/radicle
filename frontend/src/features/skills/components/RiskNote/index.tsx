@@ -6,7 +6,7 @@ import * as S from './style';
 const TONE = { medium: 'neutral', high: 'warning', critical: 'danger' } as const;
 
 /** What the automatic review found in a skill; nothing when it found little. */
-export function RiskNote({ skill }: { skill: PackSkill }) {
+export function RiskNote({ skill }: { skill: Pick<PackSkill, 'risk' | 'found'> }) {
   const { t } = useTranslation();
   if (!(skill.risk in TONE)) return null;
   const risk = skill.risk as keyof typeof TONE;
