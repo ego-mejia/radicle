@@ -20,6 +20,8 @@ const item = (status: string, question: string | null = null): FlowApproval =>
       status,
       assignee: 'bolt',
       notice: '',
+      minutes: null,
+      tokens: null,
       outcome: 'Tests pass',
       summary: 'Deployed to staging',
       questions: [],

@@ -1289,6 +1289,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flow-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Runs
+         * @description The runs of the flows, newest first: what started each, how far it is, and the time
+         *     and tokens it has taken.
+         */
+        get: operations["list_runs_api_v1_flow_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flow-runs/{run_id}": {
         parameters: {
             query?: never;
@@ -1368,6 +1389,26 @@ export interface paths {
          *     instance admins make those).
          */
         post: operations["copy_flow_api_v1_flows__slug__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flows/{slug}/cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Cost
+         * @description What running it may take, in minutes of your agents and in tokens.
+         */
+        get: operations["get_flow_cost_api_v1_flows__slug__cost_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10201,6 +10242,11 @@ export interface components {
              * @default
              */
             summary?: string;
+            /**
+             * Tokens
+             * @description The tokens it took, if you know them
+             */
+            tokens?: number | null;
         };
         /** FixOut */
         FixOut: {
@@ -10277,6 +10323,32 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * FlowCauseOut
+         * @description What started a run: a person (manual), a time or something on GitHub.
+         */
+        FlowCauseOut: {
+            /** At */
+            at: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Every */
+            every: string | null;
+            /**
+             * Kind
+             * @description manual, schedule, or the event: github.push, ...
+             */
+            kind: string;
+            /**
+             * Number
+             * @description The issue's or pull request's
+             */
+            number: number | null;
+            /** Repo */
+            repo: string | null;
+            /** Url */
+            url: string | null;
+        };
         /** FlowCopy */
         FlowCopy: {
             /** Name */
@@ -10292,6 +10364,31 @@ export interface components {
              * @description Project key; leave out to save it as a template for everyone
              */
             to?: string | null;
+        };
+        /**
+         * FlowCostOut
+         * @description What the next run may take: the likely, and what nine in ten stay under.
+         */
+        FlowCostOut: {
+            /**
+             * Basis
+             * @description runs: the finished ones; ticket: its own estimate; budget: the limits of its stages; none: nothing to go by yet
+             * @enum {string}
+             */
+            basis: "runs" | "ticket" | "budget" | "none";
+            /** Minutes */
+            minutes: number | null;
+            /** Minutes Max */
+            minutes_max: number | null;
+            /**
+             * Runs
+             * @description How many earlier runs it comes from
+             */
+            runs: number;
+            /** Tokens */
+            tokens: number | null;
+            /** Tokens Max */
+            tokens_max: number | null;
         };
         /** FlowCreate */
         FlowCreate: {
@@ -10464,6 +10561,19 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** FlowRowStage */
+        FlowRowStage: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+        };
+        /** FlowRowStep */
+        FlowRowStep: {
+            /** Stage */
+            stage: string;
+            status: components["schemas"]["FlowStepStatus"];
+        };
         /**
          * FlowRunDetail
          * @description A run with the steps as this ticket follows them, to draw it.
@@ -10486,6 +10596,11 @@ export interface components {
             /** Id */
             id: string;
             /**
+             * Minutes
+             * @description How long its agents worked, without the waits
+             */
+            minutes: number | null;
+            /**
              * Outcomes
              * @description What finish_step accepts as outcome now
              */
@@ -10507,6 +10622,12 @@ export interface components {
              * @description The ticket's title
              */
             title: string;
+            /**
+             * Tokens
+             * @description What its agents said they used
+             */
+            tokens: number | null;
+            trigger: components["schemas"]["FlowCauseOut"];
             /** Version */
             version: number;
         };
@@ -10525,6 +10646,11 @@ export interface components {
             /** Id */
             id: string;
             /**
+             * Minutes
+             * @description How long its agents worked, without the waits
+             */
+            minutes: number | null;
+            /**
              * Outcomes
              * @description What finish_step accepts as outcome now
              */
@@ -10541,8 +10667,62 @@ export interface components {
             steps: components["schemas"]["FlowStepOut"][];
             /** Ticket */
             ticket: string;
+            /**
+             * Tokens
+             * @description What its agents said they used
+             */
+            tokens: number | null;
+            trigger: components["schemas"]["FlowCauseOut"];
             /** Version */
             version: number;
+        };
+        /**
+         * FlowRunRow
+         * @description A run in a list: what started it, how far it is and what it has taken.
+         */
+        FlowRunRow: {
+            /**
+             * Assignee
+             * @description Who has the current stage
+             */
+            assignee: string | null;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Flow */
+            flow: string;
+            /** Flow Name */
+            flow_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Minutes
+             * @description How long its agents worked, without the waits
+             */
+            minutes: number | null;
+            /**
+             * Stage
+             * @description The current stage's key; null once the run ends
+             */
+            stage: string | null;
+            /** Stages */
+            stages: components["schemas"]["FlowRowStage"][];
+            /** Started By */
+            started_by: string | null;
+            status: components["schemas"]["FlowRunStatus"];
+            /** Steps */
+            steps: components["schemas"]["FlowRowStep"][];
+            /** Ticket */
+            ticket: string;
+            /** Title */
+            title: string;
+            /**
+             * Tokens
+             * @description What its agents said they used
+             */
+            tokens: number | null;
+            trigger: components["schemas"]["FlowCauseOut"];
         };
         /** FlowRunStart */
         FlowRunStart: {
@@ -10617,6 +10797,11 @@ export interface components {
             finished_at: string | null;
             gate: components["schemas"]["Gate"];
             /**
+             * Minutes
+             * @description How long its agent worked; null when it's unknown
+             */
+            minutes: number | null;
+            /**
              * Notice
              * @description Why nobody is assigned, if so
              */
@@ -10636,6 +10821,11 @@ export interface components {
             status: components["schemas"]["FlowStepStatus"];
             /** Summary */
             summary: string;
+            /**
+             * Tokens
+             * @description What its agent said it used
+             */
+            tokens: number | null;
         };
         /**
          * FlowStepStatus
@@ -13406,6 +13596,13 @@ export interface components {
         Page_FilterOut_: {
             /** Items */
             items: components["schemas"]["FilterOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[FlowRunRow] */
+        Page_FlowRunRow_: {
+            /** Items */
+            items: components["schemas"]["FlowRunRow"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -21276,6 +21473,44 @@ export interface operations {
             };
         };
     };
+    list_runs_api_v1_flow_runs_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; leave out for all */
+                project?: string | null;
+                /** @description Slug of a flow; leave out for all */
+                flow?: string | null;
+                /** @description Only the ones that have not ended */
+                active?: boolean;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_FlowRunRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_flow_run_api_v1_flow_runs__run_id__get: {
         parameters: {
             query?: never;
@@ -21431,6 +21666,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_cost_api_v1_flows__slug__cost_get: {
+        parameters: {
+            query: {
+                /** @description The project it runs in */
+                project: string;
+                /** @description The ticket it would run on */
+                ticket?: string | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowCostOut"];
                 };
             };
             /** @description Validation Error */

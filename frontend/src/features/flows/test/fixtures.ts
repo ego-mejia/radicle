@@ -1,5 +1,5 @@
 import type { Agent } from '../../../services/api/agents';
-import type { FlowStep } from '../../../services/api/flowRuns';
+import type { FlowCause, FlowStep } from '../../../services/api/flowRuns';
 import type { Flow, FlowDetail } from '../../../services/api/flows';
 import type { Definition } from '../lib/definition';
 import { fromSteps } from '../lib/starters';
@@ -38,6 +38,17 @@ export const agent = (handle: string, display_name: string, role: string): Agent
   prompts_pending: 0,
   sprout: '',
   tasks_enabled: 0,
+});
+
+export const cause = (over: Partial<FlowCause> = {}): FlowCause => ({
+  kind: 'manual',
+  every: null,
+  at: null,
+  repo: null,
+  branch: null,
+  number: null,
+  url: null,
+  ...over,
 });
 
 const version = (number: number, status: 'draft' | 'published') => ({
@@ -87,6 +98,8 @@ export const runStep = (
   notice: '',
   outcome: null,
   summary,
+  minutes: null,
+  tokens: null,
   questions: [],
   decided_by: null,
   decision_note: '',

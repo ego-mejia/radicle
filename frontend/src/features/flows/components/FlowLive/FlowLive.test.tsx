@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { FlowRunDetail } from '../../../../services/api/flowRuns';
 import { flowRunKeys } from '../../../../services/api/flowRuns';
 import { makeClient, mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
-import { line, runStep } from '../../test/fixtures';
+import { cause, line, runStep } from '../../test/fixtures';
 import { FlowLive } from '.';
 
 const run = (...steps: FlowRunDetail['steps']): FlowRunDetail => ({
@@ -20,6 +20,9 @@ const run = (...steps: FlowRunDetail['steps']): FlowRunDetail => ({
   started_by: 'luis',
   created_at: '2026-12-24T09:00:00Z',
   finished_at: null,
+  trigger: cause({ kind: 'github.push', branch: 'main' }),
+  minutes: 38,
+  tokens: 71_000,
   steps,
   definition: line('Build', 'Test', 'Ship'),
 });
