@@ -374,6 +374,10 @@ const skillsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/skills',
   component: SkillsView,
+  validateSearch: (search: Record<string, unknown>): { tab?: string; pack?: string } => ({
+    tab: str(search.tab),
+    pack: str(search.pack),
+  }),
 });
 
 const skillRoute = createRoute({
