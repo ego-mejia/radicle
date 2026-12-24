@@ -3633,6 +3633,7 @@
         "prompt": "Descarga el prompt en uso de {{name}} como archivo .radicle para importarlo en otro Radicle"
       },
       "open": "Importar .radicle",
+      "drop": "Suelta el archivo .radicle para importarlo",
       "openHint": "Importa un agente, un skill o un prompt de otro Radicle. También puedes soltar el archivo en la app.",
       "title": "Importar {{file}}",
       "kind": { "agent": "Agente", "skill": "Skill", "prompt": "Prompt" },

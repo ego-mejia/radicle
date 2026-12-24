@@ -3633,6 +3633,7 @@
         "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
       },
       "open": "Import .radicle",
+      "drop": "Drop the .radicle file to import it",
       "openHint": "Import an agent, a skill or a prompt from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
       "kind": { "agent": "Agent", "skill": "Skill", "prompt": "Prompt" },

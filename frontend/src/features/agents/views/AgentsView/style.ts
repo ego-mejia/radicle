@@ -100,3 +100,9 @@ export const Note = styled.p`
     color: ${({ theme }) => theme.color.textMuted};
   }
 `;
+
+export const Actions = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.space.sm};
+  flex-wrap: wrap;
+`;
