@@ -5837,6 +5837,128 @@
         "title": "EntryPatch",
         "type": "object"
       },
+      "EstimateDecide": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "EstimateDecide",
+        "type": "object"
+      },
+      "EstimateProposalOut": {
+        "properties": {
+          "agent_minutes": {
+            "title": "Agent Minutes",
+            "type": "integer"
+          },
+          "agent_minutes_max": {
+            "title": "Agent Minutes Max",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "from_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Hours"
+          },
+          "proposed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed By"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to_hours": {
+            "title": "To Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ticket",
+          "title",
+          "from_hours",
+          "to_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "reason",
+          "status",
+          "proposed_by",
+          "created_at"
+        ],
+        "title": "EstimateProposalOut",
+        "type": "object"
+      },
+      "EstimatePropose": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate_hours": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The new estimate, in hours of hand work",
+            "title": "Estimate Hours"
+          },
+          "reason": {
+            "description": "Why, with the closed tickets that show it",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estimate_hours",
+          "reason"
+        ],
+        "title": "EstimatePropose",
+        "type": "object"
+      },
       "EvalCaseCreate": {
         "additionalProperties": false,
         "properties": {
@@ -32067,6 +32189,32 @@
         ]
       }
     },
+    "/api/v1/estimate-proposals": {
+      "get": {
+        "description": "Proposed estimates that wait for you, newest first.",
+        "operationId": "list_estimate_proposals_api_v1_estimate_proposals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstimateProposalOut"
+                  },
+                  "title": "Response List Estimate Proposals Api V1 Estimate Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Estimate Proposals",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
     "/api/v1/filters": {
       "get": {
         "description": "Filters you can see: yours, your projects' and the instance's. With `project`,\nonly project filters of that project.",
@@ -49681,6 +49829,112 @@
         "summary": "Create Comment",
         "tags": [
           "links and comments"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/estimate-proposal": {
+      "post": {
+        "description": "Propose another estimate. The ticket keeps its own until a person approves it.",
+        "operationId": "propose_estimate_api_v1_tickets__key__estimate_proposal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimatePropose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/estimate-proposal/decide": {
+      "post": {
+        "description": "Approve or reject the estimate that waits on a ticket.",
+        "operationId": "decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateDecide"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Estimate",
+        "tags": [
+          "estimates"
         ]
       }
     },

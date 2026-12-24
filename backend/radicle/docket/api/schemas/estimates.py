@@ -1,9 +1,10 @@
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field
 
-from radicle.docket.services.estimates import Reading
-from radicle.platform.api.schemas import Output
+from radicle.docket.services.estimates import Reading, Waiting
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
 class SimilarOut(Output):
@@ -51,4 +52,44 @@ class CalibratedEstimateOut(Output):
             if g
             else None,
             suggested_hours=float(r.suggested_hours) if r.suggested_hours is not None else None,
+        )
+
+
+class EstimatePropose(Input):
+    estimate_hours: Decimal = Field(gt=0, description="The new estimate, in hours of hand work")
+    reason: str = Field(
+        min_length=1, max_length=1000, description="Why, with the closed tickets that show it"
+    )
+
+
+class EstimateDecide(Input):
+    approve: bool
+
+
+class EstimateProposalOut(Output):
+    ticket: str
+    title: str
+    from_hours: float | None
+    to_hours: float
+    agent_minutes: int
+    agent_minutes_max: int
+    reason: str
+    status: Literal["proposed", "approved", "rejected"]
+    proposed_by: str | None
+    created_at: UtcDatetime
+
+    @classmethod
+    def build(cls, w: Waiting) -> "EstimateProposalOut":
+        p = w.proposal
+        return cls(
+            ticket=w.key,
+            title=w.title,
+            from_hours=float(p.from_hours) if p.from_hours is not None else None,
+            to_hours=float(p.to_hours),
+            agent_minutes=p.agent_minutes,
+            agent_minutes_max=p.agent_minutes_max,
+            reason=p.reason,
+            status=p.status.value,
+            proposed_by=p.proposed_by.handle if p.proposed_by else None,
+            created_at=p.created_at,
         )

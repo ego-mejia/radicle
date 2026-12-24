@@ -1,11 +1,14 @@
-"""RAD-190 (ADR 0069): estimated against real."""
+"""RAD-190 (ADR 0069): estimated against real and proposed estimates."""
 
 from datetime import UTC, datetime
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.conftest import Actor, Clock, Team, new_ticket
+from radicle.docket.db.models import EstimateProposal
+from tests.conftest import Actor, Clock, Team, new_ticket, patch_ticket
 
 API = "/api/v1"
 # Estimated hours and real minutes: four times the estimate takes twice the time.
@@ -173,3 +176,97 @@ async def test_another_project_borrows_the_curve(client: AsyncClient, history: T
     url = f"{API}/projects/PB/calibrated-estimate?hours=4"
     out = (await client.get(url, headers=history.instance.headers)).json()
     assert (out["source"], out["tickets"], out["similar"]) == ("instance", 10, None)
+
+
+# --- proposals --------------------------------------------------------------------------
+
+
+async def waiting(client: AsyncClient, actor: Actor) -> list[dict]:
+    r = await client.get(f"{API}/estimate-proposals", headers=actor.headers)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+async def propose(client: AsyncClient, actor: Actor, key: str, hours: float, why: str = "Why"):  # type: ignore[no-untyped-def]
+    return await client.post(
+        f"{API}/tickets/{key}/estimate-proposal",
+        headers=actor.headers,
+        json={"estimate_hours": hours, "reason": why},
+    )
+
+
+async def decide(client: AsyncClient, actor: Actor, key: str, approve: bool):  # type: ignore[no-untyped-def]
+    return await client.post(
+        f"{API}/tickets/{key}/estimate-proposal/decide",
+        headers=actor.headers,
+        json={"approve": approve},
+    )
+
+
+async def test_a_person_approves_a_new_estimate(client: AsyncClient, board: Team) -> None:
+    key = (await new_ticket(client, board.member, estimate_hours=2))["key"]
+    r = await propose(client, board.agent, key, 8, "Docs took 4 times as long.")
+    assert r.status_code == 201, r.text
+    assert (r.json()["agent_minutes"], r.json()["agent_minutes_max"]) == (25, 56)
+    r = await propose(client, board.agent, key, 6, "Better.")
+    assert r.status_code == 201
+    [w] = await waiting(client, board.member)
+    assert (w["to_hours"], w["reason"]) == (6, "Better."), "the newest replaces the one waiting"
+    # Only people who can edit the ticket are asked, and only people decide.
+    assert await waiting(client, board.viewer) == await waiting(client, board.agent) == []
+    assert (await decide(client, board.viewer, key, True)).status_code == 403
+    r = await decide(client, board.agent, key, True)
+    assert r.status_code == 403 and "Only a person" in r.json()["detail"]
+
+    r = await decide(client, board.member, key, True)
+    assert r.status_code == 200 and r.json()["status"] == "approved"
+    ticket = (await client.get(f"{API}/tickets/{key}", headers=board.viewer.headers)).json()
+    assert (ticket["estimate_hours"], ticket["agent_minutes"]) == (6, 22)
+    events = (
+        await client.get(f"{API}/tickets/{key}/history", headers=board.viewer.headers)
+    ).json()["items"]
+    changed = next(e for e in events if e["field"] == "estimate_hours")
+    assert changed["actor"]["handle"] == "luis" and changed["new_value"] == 6
+    assert await waiting(client, board.member) == []
+    assert (await decide(client, board.member, key, True)).status_code == 404
+
+
+async def test_a_rejected_estimate_is_not_asked_again(client: AsyncClient, board: Team) -> None:
+    key = (await new_ticket(client, board.member, estimate_hours=2))["key"]
+    await propose(client, board.agent, key, 4)
+    r = await decide(client, board.member, key, False)
+    assert r.json()["status"] == "rejected"
+    ticket = (await client.get(f"{API}/tickets/{key}", headers=board.viewer.headers)).json()
+    assert ticket["estimate_hours"] == 2
+    r = await propose(client, board.agent, key, 4)
+    assert r.status_code == 409 and "already rejected" in r.json()["detail"]
+    assert (await propose(client, board.agent, key, 3)).status_code == 201
+
+
+async def test_a_proposal_that_is_late(
+    client: AsyncClient, board: Team, clock: Clock, db: AsyncSession
+) -> None:
+    key = (await new_ticket(client, board.member, estimate_hours=2))["key"]
+    await propose(client, board.agent, key, 4)
+    await patch_ticket(client, board.member, key, estimate_hours=3)
+    assert await waiting(client, board.member) == [], "someone changed the estimate first"
+    r = await decide(client, board.member, key, True)
+    assert r.status_code == 409 and "changed after" in r.json()["detail"]
+    await propose(client, board.agent, key, 4)
+    await move(client, board.member, key, "In Progress")
+    await move(client, board.member, key, "In Review")
+    await move(client, board.member, key, "Done")
+    assert await waiting(client, board.member) == [], "closed"
+    assert (await propose(client, board.agent, key, 5)).status_code == 409
+    assert len(list(await db.scalars(select(EstimateProposal)))) == 1
+
+
+async def test_who_and_what_can_be_proposed(client: AsyncClient, board: Team) -> None:
+    key = (await new_ticket(client, board.member, estimate_hours=2))["key"]
+    assert (await propose(client, board.viewer, key, 4)).status_code == 403
+    assert (await propose(client, board.outsider, key, 4)).status_code == 404
+    assert (await propose(client, board.agent, key, 0)).status_code == 422
+    assert (await propose(client, board.agent, key, 4, "  ")).status_code == 422
+    r = await propose(client, board.agent, key, 2)
+    assert r.status_code == 409 and "already at 2 h" in r.json()["detail"]
+    assert (await decide(client, board.member, key, True)).status_code == 404
