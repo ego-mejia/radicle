@@ -116,6 +116,7 @@ Others can use the Radicle on your Mac too. Create their account in **Admin → 
 Radi answers questions about using Radicle and shows you where things are.
 
 - Radi answers from the built-in usage guide (English and Spanish) and offers a ready-made tour for the main topics: click **Show me** and a white cursor with a green glow moves to each button, opens pages and dialogs, highlights each field and explains it. It never clicks **Create**, **Save** or **Add** for you; it only points at them.
+- **Help**, at the bottom of the left menu, shows what Radicle does: a card per feature that says what it is and how it is used. **Ask Radi for help** starts its tour, and the ones you finish stay marked.
 - Radi calls no language model, and neither does the rest of Radicle: there is no key to paste. To ask about your own tickets and docs, connect Claude or any MCP client (see [Folio's MCP](#15-folio-your-teams-docs)); it reads them with your permissions.
 - After each answer Radi shows the suggested questions again, so you can keep asking.
 

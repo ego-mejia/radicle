@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Ayuda con recorridos (RAD-184)
+
+Del 24 de diciembre de 2026, con la maqueta S.
+
+- **Ayuda** (`/help`), abajo en el menú y en el menú del perfil: una tarjeta por función con su dibujo, qué es y cómo se usa. Lo que solo puede hacer quien administra la instancia no le sale a los demás.
+- **Pídele ayuda a Radi** corre el recorrido de esa función en la pantalla real. Al terminarlo la tarjeta queda como **Vista**; si se detiene antes, no.
+- **Una sola fuente**: los textos están en `guide/features.json` y los recorridos en `guide/tours.json`, que también usa el chat de Radi. La guía ganó once temas.
+- Lo visto se guarda con las preferencias de cada persona, así que sale igual en la app de Mac y en el navegador. No hay migración.
+- **Probado**: los 15 recorridos de principio a fin, y cada paso encontró su lugar. De día, de noche y en 390 px.
+- **Falta** probarlo en la app de Mac 0.2.0.
+- Que tu Claude arme recorridos a la medida es RAD-211.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "help_features or assistant"` y `cd frontend && pnpm vitest run src/features/help src/features/assistant`.
+- En la app: Ayuda › Planeación › Pídele ayuda a Radi.
+
 ## Visuales que se encuentran por lo que muestran (RAD-204)
 
 Del 24 de diciembre de 2026, con la maqueta S y la ADR 0076.
