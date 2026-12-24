@@ -12,12 +12,14 @@ import { DecisionsTable } from '../../components/DecisionsTable';
 import { DocsSection } from '../../components/DocsSection';
 import { NewElementDialog } from '../../components/NewElementDialog';
 import { NewNodeDialog } from '../../components/NewNodeDialog';
+import { NewVisualDialog } from '../../components/NewVisualDialog';
 import { GuidesSection } from '../../components/GuidesSection';
 import { SectionDocs } from '../../components/SectionDocs';
 import { SpaceHero } from '../../components/SpaceHero';
 import { SpecsTable } from '../../components/SpecsTable';
 import { StaleDocsNotice } from '../../components/StaleDocsNotice';
 import { UiCatalog } from '../../components/UiCatalog';
+import { VisualGallery } from '../../components/VisualGallery';
 import * as S from './style';
 
 /** One section of a space (RAD-57): its hero and its pages. Specs and architecture
@@ -65,6 +67,8 @@ export function FolioSectionView({ section }: { section: SpaceSectionKey }) {
           />
         ) : section === 'ui' ? (
           <UiCatalog space={key} q={q} canStart={canCreate} />
+        ) : section === 'visuals' ? (
+          <VisualGallery space={key} q={q} />
         ) : section === 'guides' && !q ? (
           <GuidesSection space={key} />
         ) : section === 'docs' && !q ? (
@@ -79,7 +83,10 @@ export function FolioSectionView({ section }: { section: SpaceSectionKey }) {
       {writing && section === 'ui' && (
         <NewElementDialog space={key} onClose={() => setWriting(false)} />
       )}
-      {writing && section !== 'ui' && (
+      {writing && section === 'visuals' && (
+        <NewVisualDialog space={key} onClose={() => setWriting(false)} />
+      )}
+      {writing && section !== 'ui' && section !== 'visuals' && (
         <NewNodeDialog space={key} kind="page" open onOpenChange={(open) => setWriting(open)} />
       )}
     </>

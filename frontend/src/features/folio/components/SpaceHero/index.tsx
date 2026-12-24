@@ -37,7 +37,8 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
     queryFn: () => fetchSpaceOverview(space.key),
   });
   const sections = (overview.data?.sections ?? []).filter((s) => s.visible);
-  const all = sections.reduce((n, s) => n + s.count, 0);
+  // Visuals live inside the pages the other sections count.
+  const all = sections.reduce((n, s) => n + (s.key === 'visuals' ? 0 : s.count), 0);
   const isSection = active !== 'all';
   const title = isSection ? t(`folio.sections.${active}.title`) : space.name;
   const description = isSection ? t(`folio.sections.${active}.description`) : space.description;

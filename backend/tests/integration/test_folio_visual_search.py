@@ -81,9 +81,12 @@ async def test_finds_a_visual_by_what_it_shows(client: AsyncClient, team: Team, 
     assert len((await find(client, v, kind="chart"))["items"]) == 1
     assert len((await find(client, v, tag="#docker"))["items"]) == 1
     assert (await find(client, v, space="otro"))["items"] == []
-    # The pages' own search still answers once per page.
+    # The pages' own search still answers once per page, and the space counts them.
     r = await client.get(f"{API}/search", headers=v, params={"q": "docker"})
     assert len(r.json()["items"]) == 1
+    r = await client.get(f"{API}/spaces/docs/overview", headers=v)
+    count = {s["key"]: s["count"] for s in r.json()["sections"]}
+    assert count["visuals"] == 2
 
 
 async def test_by_meaning_and_without_the_model(

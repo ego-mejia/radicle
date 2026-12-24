@@ -13,7 +13,7 @@ from radicle.platform.api.schemas import Input, Output
 
 router = APIRouter(tags=["folio"])
 
-SectionKey = Literal["specs", "decisions", "guides", "docs", "ui"]
+SectionKey = Literal["specs", "decisions", "guides", "docs", "ui", "visuals"]
 Role = Literal["admin", "editor", "reader"]
 
 

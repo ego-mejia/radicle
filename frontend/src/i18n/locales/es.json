@@ -3599,6 +3599,13 @@
         "cta": "Nuevo elemento",
         "search": "Busca un elemento, un uso o un token"
       },
+      "visuals": {
+        "label": "Visuales",
+        "title": "Visuales",
+        "description": "Todos los diagramas, imágenes y gráficas de las páginas de este espacio, con lo que muestran. Tus agentes los encuentran desde el chat.",
+        "cta": "Subir visual",
+        "search": "¿Qué muestra?"
+      },
       "crumbLabel": "Ruta"
     },
     "nav": {
@@ -3684,6 +3691,15 @@
       }
     },
     "visuals": {
+      "error": "No se pudieron cargar los visuales",
+      "empty": "Todavía no hay visuales",
+      "emptyHint": "Aquí se ven los diagramas, imágenes y gráficas de las páginas. También puedes subir uno solo.",
+      "noMatch": "Ningún visual coincide con “{{q}}”",
+      "noMatchHint": "Dilo de otra forma, o pídele a tu agente que lo dibuje.",
+      "filter": "Filtrar por tipo",
+      "all": "Todos",
+      "label": "Visuales",
+      "more": "Se ven {{shown}} de {{total}}. Busca para encontrar los demás.",
       "new": {
         "file": "Elegir archivo",
         "drop": "Suelta aquí un SVG, una imagen o un HTML, o pega su código.",
