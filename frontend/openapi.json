@@ -4665,6 +4665,194 @@
         "title": "CopyIn",
         "type": "object"
       },
+      "CorrectionEstimate": {
+        "description": "What it costs the agent of whoever asks. Approximate.",
+        "properties": {
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_max": {
+            "title": "Minutes Max",
+            "type": "integer"
+          },
+          "tokens": {
+            "title": "Tokens",
+            "type": "integer"
+          },
+          "tokens_max": {
+            "title": "Tokens Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "CorrectionEstimate",
+        "type": "object"
+      },
+      "CorrectionList": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/CorrectionEstimate"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items",
+          "estimate"
+        ],
+        "title": "CorrectionList",
+        "type": "object"
+      },
+      "CorrectionOut": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "title": "By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "kind": {
+            "enum": [
+              "ticket",
+              "page",
+              "review"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Read for a skill version, and it left no rule",
+            "title": "Left Out",
+            "type": "boolean"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "rewrites": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionRewrite"
+            },
+            "title": "Rewrites",
+            "type": "array"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "used_in": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionUse"
+            },
+            "title": "Used In",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "key",
+          "link",
+          "by",
+          "at",
+          "rewrites",
+          "said",
+          "used_in",
+          "left_out"
+        ],
+        "title": "CorrectionOut",
+        "type": "object"
+      },
+      "CorrectionRewrite": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "sentence": {
+            "title": "Sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "before",
+          "after",
+          "sentence"
+        ],
+        "title": "CorrectionRewrite",
+        "type": "object"
+      },
+      "CorrectionUse": {
+        "properties": {
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SkillStatus"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill",
+          "version",
+          "status"
+        ],
+        "title": "CorrectionUse",
+        "type": "object"
+      },
       "Count": {
         "properties": {
           "count": {
@@ -23418,6 +23606,31 @@
         "title": "SkillStatus",
         "type": "string"
       },
+      "SkillSubmit": {
+        "additionalProperties": false,
+        "properties": {
+          "corrections": {
+            "description": "Ids from GET /corrections its rules come from",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Corrections",
+            "type": "array"
+          },
+          "left_out": {
+            "description": "Ids that were read and leave no rule: they are not offered again",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Left Out",
+            "type": "array"
+          }
+        },
+        "title": "SkillSubmit",
+        "type": "object"
+      },
       "SkillTestResult": {
         "additionalProperties": false,
         "properties": {
@@ -23448,6 +23661,11 @@
       },
       "SkillVersionDetail": {
         "properties": {
+          "corrections": {
+            "description": "How many corrections of people its rules come from",
+            "title": "Corrections",
+            "type": "integer"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -23559,6 +23777,7 @@
           "tests_passed",
           "tests_total",
           "tested_at",
+          "corrections",
           "files",
           "test_log"
         ],
@@ -23567,6 +23786,11 @@
       },
       "SkillVersionOut": {
         "properties": {
+          "corrections": {
+            "description": "How many corrections of people its rules come from",
+            "title": "Corrections",
+            "type": "integer"
+          },
           "created_at": {
             "title": "Created At",
             "type": "string"
@@ -23659,7 +23883,8 @@
           "decided_at",
           "tests_passed",
           "tests_total",
-          "tested_at"
+          "tested_at",
+          "corrections"
         ],
         "title": "SkillVersionOut",
         "type": "object"
@@ -35680,6 +35905,78 @@
         "summary": "Add Reaction",
         "tags": [
           "links and comments"
+        ]
+      }
+    },
+    "/api/v1/corrections": {
+      "get": {
+        "description": "Texts an agent wrote and a person changed, and pages sent back with a comment: only what\nyou can see, newest first, with what it costs to learn from them.",
+        "operationId": "list_corrections_api_v1_corrections_get",
+        "parameters": [
+          {
+            "description": "How far back",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "description": "How far back",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Also the ones already read for a skill version",
+            "in": "query",
+            "name": "used",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also the ones already read for a skill version",
+              "title": "Used",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Corrections",
+        "tags": [
+          "corrections"
         ]
       }
     },
@@ -53862,6 +54159,62 @@
         ]
       }
     },
+    "/api/v1/skills/{slug}/versions/{number}/corrections": {
+      "get": {
+        "description": "The corrections a version's rules come from, of the ones you can see.",
+        "operationId": "list_version_corrections_api_v1_skills__slug__versions__number__corrections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CorrectionOut"
+                  },
+                  "title": "Response List Version Corrections Api V1 Skills  Slug  Versions  Number  Corrections Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Version Corrections",
+        "tags": [
+          "corrections"
+        ]
+      }
+    },
     "/api/v1/skills/{slug}/versions/{number}/reject": {
       "post": {
         "operationId": "reject_skill_version_api_v1_skills__slug__versions__number__reject_post",
@@ -53915,7 +54268,7 @@
     },
     "/api/v1/skills/{slug}/versions/{number}/submit": {
       "post": {
-        "description": "Send a draft to To approve.",
+        "description": "Send a draft to To approve, with the corrections its rules come from if any.",
         "operationId": "submit_skill_version_api_v1_skills__slug__versions__number__submit_post",
         "parameters": [
           {
@@ -53937,6 +54290,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SkillSubmit"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {

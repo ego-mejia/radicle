@@ -2,7 +2,14 @@
 
 from httpx import AsyncClient
 
-from tests.conftest import Actor, bearer_for_new_human, new_agent
+from tests.conftest import (
+    Actor,
+    Team,
+    bearer_for_new_human,
+    new_agent,
+    new_ticket,
+    patch_ticket,
+)
 from tests.mcp.conftest import McpFor, error_text, payload
 
 SKILL_MD = "---\nname: import-jira\ndescription: Reads a Jira CSV.\n---\n\n# Import\n1. Read it."
@@ -158,3 +165,26 @@ async def test_export_agent_tool(client: AsyncClient, admin: Actor, mcp_for: Mcp
     r = await client.get("/api/v1/agents/bolt/folder", headers=admin.headers)
     permissions = next(f for f in r.json()["files"] if f["path"] == "permissions.md")
     assert "Only these MCP tools:\n\n- `whoami`" in permissions["content"]
+
+
+async def test_corrections_become_a_skill_version(
+    client: AsyncClient, board: Team, mcp_for: McpFor
+) -> None:
+    ticket = await new_ticket(client, board.agent, description_md="The interface is decoupled.")
+    await patch_ticket(client, board.instance, ticket["key"], description_md="The screen is apart.")
+    async with mcp_for(board.agent) as mcp:
+        found = payload(await mcp.call_tool("list_corrections"))
+        [one] = found["corrections"]
+        assert found["total"] == 1 and one["key"] == ticket["key"]
+        assert one["rewrites"][0]["before"].startswith("interface")
+        assert "title" not in one and "said" not in one  # only what helps to write a rule
+
+        sent = {"slug": "clear-writing", "name": "Clear writing", "skill_md": SKILL_MD}
+        payload(await mcp.call_tool("create_skill", sent))
+        sent = {"slug": "clear-writing", "number": 1}
+        wrong = await mcp.call_tool("submit_skill_version", sent | {"corrections": ["ticket:0"]})
+        assert "list_corrections" in error_text(wrong)
+        done = await mcp.call_tool("submit_skill_version", sent | {"corrections": [one["id"]]})
+        assert payload(done) == {"number": 1, "status": "in_review", "corrections": 1}
+        assert payload(await mcp.call_tool("list_corrections"))["total"] == 0
+        assert payload(await mcp.call_tool("list_corrections", {"used": True}))["total"] == 1
