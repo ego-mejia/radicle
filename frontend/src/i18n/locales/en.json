@@ -837,6 +837,19 @@
     "noPath": "Not set",
     "noReads": "None yet"
   },
+  "github": {
+    "problems": {
+      "github_token": "GitHub no longer accepts the token: it expired, was deleted or is incomplete. Create another one and change it.",
+      "github_access": "The token can't read this repo. Check that the repo exists, that the token includes it and that it has the permissions in the steps.",
+      "github_moved": "The repo has another name on GitHub. Change its address in Context and connect it again.",
+      "github_other_repo": "Its address in Context is another repo now. Connect it with a token for that one.",
+      "github_limited": "GitHub is limiting how much it answers. Wait a little.",
+      "github_unavailable": "GitHub didn't answer.",
+      "github_no_issues": "The repo has its issues turned off on GitHub.",
+      "github_failed": "GitHub answered with an error.",
+      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
+    }
+  },
   "tagCatalog": {
     "title": "Tag catalog",
     "help": "Each tag says what it is and when it goes. A ticket can take several. Radi and agents read these rules over MCP.",
