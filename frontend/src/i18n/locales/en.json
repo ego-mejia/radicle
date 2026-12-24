@@ -4933,6 +4933,10 @@
       }
     },
     "link": {
+      "label": "Paste a GitHub link",
+      "help": "A public repository, a branch or a folder. Radicle reads its skills and shows them to you before installing anything.",
+      "read": "Read",
+      "asking": "Looking on GitHub…",
       "added": "From a link",
       "reading": "Reading the repository…",
       "reviewing": "Reviewing the skills: {{done}} of {{total}}",
