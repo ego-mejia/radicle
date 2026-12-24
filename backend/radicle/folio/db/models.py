@@ -114,7 +114,9 @@ class FolioSpace(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
     )
     icon: Mapped[str | None] = mapped_column(Text)
+    # An uploaded image, or else `cover`: a preset or an Unsplash photo (RAD-186, ADR 0060).
     cover_asset_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    cover: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # Days a Verified page stays verified before it turns Outdated (Folio 2.7).
     verify_days: Mapped[int] = mapped_column(BigInteger, default=90, server_default="90")
     # Whether a page's analytics name its readers or only count them (Folio 5.9).
@@ -155,7 +157,9 @@ class FolioNode(Base):
     # Derived from the title and not unique: URLs use <id>-<slug>.
     slug: Mapped[str] = mapped_column(Text)
     icon: Mapped[str | None] = mapped_column(Text)
+    # As the space's: an uploaded image, or else `cover` (RAD-186).
     cover_asset_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    cover: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # Byte order, as fractional ranks expect, whatever the database locale.
     rank: Mapped[str] = mapped_column(Text(collation="C"))
     published_version_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -234,6 +238,10 @@ class FolioAsset(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     node_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("folio_nodes.id", ondelete="SET NULL"), index=True
+    )
+    # A space's own image, like its cover, with no page (RAD-186).
+    space_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("folio_spaces.id", ondelete="CASCADE"), index=True
     )
     uploader_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")

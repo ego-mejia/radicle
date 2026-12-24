@@ -208,9 +208,9 @@ async def update_node(db: AsyncSession, user: User, node: FolioNode, ch: NodeCha
     elif ch.icon is not None:
         node.icon = ch.icon.strip() or None
     if ch.clear_cover:
-        node.cover_asset_id = None
+        node.cover_asset_id = node.cover = None
     elif ch.cover_asset_id is not None:
-        node.cover_asset_id = ch.cover_asset_id
+        node.cover_asset_id, node.cover = ch.cover_asset_id, None
     node.updated_at = utcnow()
     await db.flush()
     return node
