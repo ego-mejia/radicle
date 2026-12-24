@@ -2,6 +2,7 @@ import { useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageSpinner } from '../../../../components/ui/Spinner';
+import { can } from '../../../../lib/permissions';
 import { ProjectHeader } from '../../../projects/components/ProjectHeader';
 import { useProject } from '../../../projects/hooks/useProject';
 import { RepoList } from '../../components/RepoList';
@@ -21,7 +22,10 @@ export function ContextView() {
     <>
       <ProjectHeader project={project} />
       <S.Page>
-        <RepoList project={project} />
+        <RepoList
+          project={project}
+          editable={can(project, 'project.settings') && !project.archived}
+        />
       </S.Page>
     </>
   );
