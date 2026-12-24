@@ -3363,7 +3363,8 @@
       "showChart": "Show chart"
     },
     "barlist": {
-      "label": "Ranking"
+      "label": "Ranking",
+      "upTo": "up to {{most}}"
     },
     "timeline": {
       "label": "Timeline",
@@ -3413,6 +3414,11 @@
       "flows": "Flows",
       "actions": "Actions"
     },
+    "waves": {
+      "label": "Waves",
+      "current": "Now",
+      "done": "{{done}} of {{total}} done"
+    },
     "names": {
       "tiles": "Figures",
       "bars": "Bars",
@@ -3425,6 +3431,7 @@
       "tree": "Tree",
       "diff": "Changes",
       "pipeline": "Pipeline",
+      "waves": "Waves",
       "note": "Note",
       "confirm": "Confirm",
       "tabs": "Tabs"
@@ -3441,6 +3448,7 @@
       "tree": "A hierarchy, like an epic and its tickets.",
       "diff": "Two versions of a text, line by line.",
       "pipeline": "What goes in, the steps it goes through and what comes out.",
+      "waves": "Tickets in waves: what goes at the same time and what waits.",
       "note": "A short remark: information, good news or a warning.",
       "confirm": "Asks before an action; nothing happens until you say yes.",
       "tabs": "Other blocks behind tabs, one tab at a time."

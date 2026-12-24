@@ -13,6 +13,7 @@ import { TicketList } from '../TicketList';
 import { Tiles } from '../Tiles';
 import { Timeline } from '../Timeline';
 import { Tree } from '../Tree';
+import { Waves } from '../Waves';
 import type { Block, ConfirmBlock, LeafBlock } from '../types';
 import * as S from './style';
 
@@ -48,6 +49,8 @@ function body(block: LeafBlock, onConfirm: Props['onConfirm']): ReactNode {
       );
     case 'pipeline':
       return <Pipeline input={block.input} steps={block.steps} output={block.output} />;
+    case 'waves':
+      return <Waves waves={block.waves} />;
     case 'note':
       return <Note tone={block.tone} text={block.text} />;
     case 'confirm':
