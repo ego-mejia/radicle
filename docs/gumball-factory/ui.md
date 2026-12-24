@@ -27,16 +27,17 @@ Todo sale de `src/styles/theme.ts` (ADR 0001). Ningún color suelto.
 Barra lateral (opción A), de arriba a abajo:
 
 1. Por aprobar, con el número pendiente.
-2. Radi.
-3. Planeación.
-4. Tickets.
-5. Docs, con las páginas que esperan aprobación.
-6. **Agentes:** Agentes, Skills (con versiones pendientes), Prompts (con propuestas) y Equipos y flujos.
-7. **Proyectos:** uno por proyecto, con su letra.
-8. **Vistas guardadas.**
-9. Abajo: Radi y MCP, y la persona con su rol.
+2. Planeación.
+3. Tickets.
+4. Docs, con las páginas que esperan aprobación.
+5. **Agentes:** Agentes, Skills (con versiones pendientes), Prompts (con propuestas) y Equipos y flujos.
+6. **Proyectos:** uno por proyecto, con su letra.
+7. **Vistas guardadas.**
+8. Abajo: Radi y MCP, y la persona con su rol.
 
-En móvil: barra inferior con Por aprobar, Radi, Planeación, Tickets y Más.
+En móvil: barra inferior con Por aprobar, Planeación, Tickets y Más.
+
+Radi no va en la barra lateral ni en la barra del teléfono: su chat se abre con su botón abajo a la derecha o con Hablar con Radi en ⌘K (RAD-185, pedido del dueño el 23 de diciembre de 2026).
 
 ## Por aprobar (home)
 

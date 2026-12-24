@@ -158,3 +158,15 @@ class EvalScore(Output):
     version: int
     passed: int
     total: int = Field(description="Cases with a result for this version")
+
+
+class FolderFileOut(Output):
+    path: str = Field(description="Path inside the folder, e.g. prompt/PROMPT.md")
+    content: str
+
+
+class AgentFolderOut(Output):
+    """The agent as an ICM folder (ADR 0052). Write each file under `root/`."""
+
+    root: str = Field(description="Folder name: the agent's handle")
+    files: list[FolderFileOut] = Field(description="AGENTS.md first; agent.json last")

@@ -1,6 +1,6 @@
 # 0047. La UI de Gumball Factory sale de las maquetas
 
-Fecha: 2026-12-20 · Estado: aceptada (D13 y D17 reemplazadas por la ADR 0050) · RAD-96, RAD-97 · cambia el plan de RAD-96 a RAD-148
+Fecha: 2026-12-20 · Estado: aceptada (D13 y D17 reemplazadas por la ADR 0050; D14 corregida por la ADR 0053) · RAD-96, RAD-97 · cambia el plan de RAD-96 a RAD-148
 
 ## Contexto
 
@@ -29,7 +29,7 @@ Entre el 2026-11-02 y el 2026-12-20 diseñamos la app completa en maquetas HTML 
 ### Identidad
 
 - **D13. Nombre.** Gumball Factory (ADR 0046). La organización de ejemplo es Ego Machina. Las secciones se llaman Tickets y Docs (RAD-109).
-- **D14. Color.** Primario lima `#C6F432` con texto negro encima. Cuando el lima es texto sobre fondo claro, se oscurece hasta contraste 4.5:1. Fondos de tono frío, sidebar tinta (oscura) y esquinas medianas. Tema claro por defecto, con oscuro.
+- **D14. Color.** Primario lima `#C6F432` con texto negro encima. Cuando el lima es texto sobre fondo claro, se oscurece hasta contraste 4.5:1 (corregido por la ADR 0053: ese texto va en tinta junto a una marca lima). Fondos de tono frío, sidebar tinta (oscura) y esquinas medianas. Tema claro por defecto, con oscuro.
 - **D15. Tipos.** Títulos en Bricolage Grotesque 800 y texto en Figtree.
 - **D16. Gráficas.** Paleta Suave, validada en claro y oscuro.
 - **D17. Agentes y Radi.** Los agentes se ven en 3D con acabado cel, con el render real de Radi (RAD-102). El ícono de la app es Radi como esfera cel, sin fondo y mirando al frente. En la app de Mac va sobre un cuadro blanco.

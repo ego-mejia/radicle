@@ -12,9 +12,11 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
 import { Tabs } from '../../../../components/ui/Tabs';
+import { authKeys, fetchMe } from '../../../../services/api/auth';
 import { GlossaryAdmin } from '../../components/GlossaryAdmin';
 import { HomeEditor } from '../../components/HomeEditor';
 import { ImportWizard } from '../../components/ImportWizard';
+import { SearchModels } from '../../components/SearchModels';
 import { TemplatesAdmin } from '../../components/TemplatesAdmin';
 import { UnansweredQuestions } from '../../components/UnansweredQuestions';
 
@@ -156,14 +158,24 @@ function AddGrant() {
 }
 
 type Section =
-  'roles' | 'templates' | 'home' | 'glossary' | 'chat' | 'analytics' | 'import' | FolioCatalog;
+  | 'roles'
+  | 'templates'
+  | 'home'
+  | 'glossary'
+  | 'chat'
+  | 'analytics'
+  | 'import'
+  | 'models'
+  | FolioCatalog;
 const CATALOGS: FolioCatalog[] = ['doc-types', 'audiences', 'languages'];
 
 /** Folio, Admin: global roles (Folio 0.5), the metadata catalogs (Folio 1.3), templates
- * (Folio 3.1), the home (Folio 3.2), the glossary (Folio 4.6) and analytics (Folio 5.9). */
+ * (Folio 3.1), the home (Folio 3.2), the glossary (Folio 4.6), analytics (Folio 5.9) and,
+ * for instance admins, the search models (RAD-203). */
 export function FolioAdminView() {
   const { t } = useTranslation();
   const { data: me } = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe });
+  const { data: account } = useQuery({ queryKey: authKeys.me, queryFn: fetchMe });
   const isAdmin = me?.role === 'admin';
   const [section, setSection] = useState<Section>('roles');
   if (me && !isAdmin) return <EmptyState plant="seed" title={t('folio.admin.forbidden')} />;
@@ -183,6 +195,9 @@ export function FolioAdminView() {
           { id: 'chat', label: t('folio.chat.unanswered.tab') },
           { id: 'import', label: t('folio.imports.tab') },
           { id: 'analytics', label: t('folio.analytics.site.tab') },
+          ...(account?.is_instance_admin
+            ? [{ id: 'models' as const, label: t('folio.searchModels.tab') }]
+            : []),
         ]}
       />
       <F.Section>
@@ -198,6 +213,8 @@ export function FolioAdminView() {
           <UnansweredQuestions />
         ) : section === 'import' ? (
           <ImportWizard />
+        ) : section === 'models' ? (
+          <SearchModels />
         ) : section === 'analytics' ? (
           <Suspense fallback={<PageSpinner />}>
             <SiteAnalytics />

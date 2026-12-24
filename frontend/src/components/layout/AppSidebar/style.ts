@@ -115,7 +115,7 @@ export const ProjectKey = styled.code`
   flex: none;
   min-width: 34px;
   font-size: ${({ theme }) => theme.fontSize.xs};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Spacer = styled.div`

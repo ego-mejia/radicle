@@ -59,7 +59,7 @@ export const Row = styled.li`
   }
 
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-family: ${({ theme }) => theme.fonts.mono};
     font-size: ${({ theme }) => theme.fontSize.sm};
     font-weight: 600;

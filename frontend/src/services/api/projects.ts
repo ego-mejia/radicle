@@ -1,5 +1,5 @@
 import { api, unwrap } from './client';
-import type { ProjectRole } from './types';
+import type { ProjectRole, RepoCreate, RepoPatch } from './types';
 
 export const projectKeys = {
   all: ['projects'] as const,
@@ -74,6 +74,25 @@ export async function patchArea(
       params: { path: { key, name } },
       body,
     }),
+  );
+}
+
+export async function createRepo(key: string, body: RepoCreate) {
+  return unwrap(await api.POST('/api/v1/projects/{key}/repos', { ...path(key), body }));
+}
+
+export async function patchRepo(key: string, name: string, body: RepoPatch) {
+  return unwrap(
+    await api.PATCH('/api/v1/projects/{key}/repos/{name}', {
+      params: { path: { key, name } },
+      body,
+    }),
+  );
+}
+
+export async function removeRepo(key: string, name: string) {
+  unwrap(
+    await api.DELETE('/api/v1/projects/{key}/repos/{name}', { params: { path: { key, name } } }),
   );
 }
 

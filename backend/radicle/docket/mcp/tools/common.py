@@ -119,6 +119,15 @@ def project_schema(p: dict[str, Any]) -> dict[str, Any]:
         ),
         "blocked_policy": p.get("blocked_policy"),
         "areas": [a["name"] for a in p["areas"]],
+        "repos": [
+            {
+                "name": r["name"],
+                "url": r["url"],
+                "default_branch": r["default_branch"],
+                "note": r["note"],
+            }
+            for r in p.get("repos", [])
+        ],
         "milestones": [
             {"name": m["name"], "target_date": m["target_date"], "counts": m["counts"]}
             for m in p["milestones"]

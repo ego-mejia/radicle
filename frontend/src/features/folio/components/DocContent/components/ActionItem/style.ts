@@ -31,7 +31,7 @@ export const Text = styled.span`
 export const Who = styled.span`
   font-size: ${({ theme }) => theme.fontSize.md};
   font-weight: 600;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const When = styled.span<{ $late: boolean }>`

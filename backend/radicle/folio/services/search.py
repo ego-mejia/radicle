@@ -1,5 +1,6 @@
-"""Searching Folio (Folio 1.6): full text in English and Spanish, semantic with the AI
-provider's embeddings, and hybrid (the default) fusing both with Reciprocal Rank Fusion.
+"""Searching Folio (Folio 1.6): full text in English and Spanish, semantic with the local
+search model or the AI provider's embeddings (RAD-203), and hybrid (the default) fusing
+both with Reciprocal Rank Fusion.
 
 The visibility rule goes into the SQL of every query, before ranking: a page you may not
 see never takes a slot, a rank or a snippet.
@@ -17,10 +18,9 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioChunk, FolioNode
-from radicle.folio.services import access
+from radicle.folio.services import access, vectors
 from radicle.platform.db.models import User
 from radicle.platform.errors import ValidationFailed
-from radicle.platform.services import ai
 
 Mode = Literal["hybrid", "text", "semantic"]
 RRF_K = 60
@@ -40,6 +40,7 @@ class Filters:
     label: str | None = None
     author: str | None = None
     owner: str | None = None
+    project: str | None = None  # the Docket project a doc belongs to (RAD-203)
     audience: str | None = None
     language: str | None = None
     published_from: date | None = None
@@ -71,6 +72,8 @@ def _where(f: Filters) -> list[ColumnElement[bool]]:
     clauses: list[ColumnElement[bool]] = []
     exact = {"space": f.space, "doc_type": f.doc_type, "language": f.language, "node_kind": f.kind}
     clauses += [_meta(key) == value for key, value in exact.items() if value]
+    if f.project:
+        clauses.append(_meta("project") == f.project.strip().upper())
     people = {"author": f.author, "owner": f.owner}
     clauses += [_meta(key) == value.lstrip("@").lower() for key, value in people.items() if value]
     lists = {"labels": f.label and f.label.lstrip("#").lower(), "audiences": f.audience}
@@ -171,14 +174,13 @@ async def _matching(
     return _best_per_document([(c, s, r) for c, s, r in rows.all()])
 
 
-async def _semantic(
-    db: AsyncSession, visible: ColumnElement[bool], q: str, f: Filters
-) -> list[Hit] | None:
-    """None when there is no provider to embed the question with."""
-    cfg = await ai.load(db)
-    if not cfg.enabled or not cfg.embedding_model:
-        return None
-    vector = (await ai.embed(cfg, q)).vector
+async def _nearest(
+    db: AsyncSession,
+    visible: ColumnElement[bool],
+    model: str,
+    vector: list[float],
+    f: Filters,
+) -> list[Hit]:
     dims = len(vector)
     as_dims = Vector(dims)
     distance = cast(FolioChunk.embedding, as_dims).op("<=>", return_type=Float)(
@@ -188,11 +190,27 @@ async def _semantic(
         select(FolioChunk, distance)
         .join(FolioNode, FolioNode.id == FolioChunk.node_id)
         .where(visible, FolioChunk.embedding_dims == dims, *_where(f))
+        .where(FolioChunk.embedding_model == model)
         .order_by(distance, FolioChunk.id)
         .limit(SEMANTIC_TOP)
     )
-    found = rows.all()
-    return _best_per_document([(c, _lead(c.text), 1.0 - float(d)) for c, d in found])
+    return _best_per_document([(c, _lead(c.text), 1.0 - float(d)) for c, d in rows.all()])
+
+
+async def _semantic(
+    db: AsyncSession, visible: ColumnElement[bool], q: str, f: Filters
+) -> list[Hit] | None:
+    """None when there is no model to embed the question with. While a new model
+    re-embeds, the previous one's results are fused in."""
+    lists = [await _nearest(db, visible, m, v, f) for m, v in await vectors.queries(db, q)]
+    if not lists:
+        return None
+    if len(lists) == 1:
+        return lists[0]
+    fused = fuse({f"semantic-{i}": hits for i, hits in enumerate(lists)})
+    for h in fused:
+        h.matched_by = ["semantic"]
+    return fused
 
 
 def _lead(text: str, words: int = 30) -> str:
@@ -243,15 +261,15 @@ async def search(
         return boosted(hits)[:limit]
     try:
         semantic = await _semantic(db, visible, q, f)
-    except ai.AiUnavailable:
+    except vectors.Unavailable:
         if mode == "semantic":
             raise
-        semantic = None  # the provider is down: hybrid still answers with text
+        semantic = None  # the model can't answer: hybrid still answers with text
     if mode == "semantic":
         if semantic is None:
             raise ValidationFailed(
-                "Semantic search needs an AI provider with an embedding model. An instance "
-                "admin sets it in Admin, Settings, AI provider; meanwhile use mode=text.",
+                "Semantic search needs a search model or an AI provider. An instance admin "
+                "downloads a model in Admin, Search models; meanwhile use mode=text.",
                 code="no_embeddings",
                 errors=[{"field": "mode", "message": "no provider"}],
             )

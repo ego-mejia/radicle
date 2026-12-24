@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Page = styled.div`
   display: flex;
@@ -92,7 +93,7 @@ export const Posts = styled.ul`
   }
 
   a:hover {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
 
@@ -109,7 +110,7 @@ export const SideLink = styled.div`
   }
 
   a:hover {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
   }
 
   svg {

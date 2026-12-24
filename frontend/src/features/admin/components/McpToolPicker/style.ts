@@ -97,6 +97,6 @@ export const Read = styled.span`
   padding: 0 6px;
   border-radius: 999px;
   background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
   font-size: ${({ theme }) => theme.fontSize.xs};
 `;
