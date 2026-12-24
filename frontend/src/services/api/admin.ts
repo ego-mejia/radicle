@@ -8,6 +8,7 @@ export const adminKeys = {
   users: ['admin', 'users'] as const,
   tokens: (handle: string) => ['admin', 'tokens', handle] as const,
   mcpTools: ['admin', 'mcp-tools'] as const,
+  network: ['admin', 'local-network'] as const,
 };
 
 export type McpTool = S['McpToolOut'];
@@ -38,6 +39,18 @@ export async function createUser(body: {
   is_instance_admin?: boolean;
 }) {
   return unwrap(await api.POST('/api/v1/users', { body }));
+}
+
+export type LocalNetwork = S['LocalNetworkOut'];
+
+/** Whether others on this Mac's network can enter; null on a server, which has no such door. */
+export async function fetchLocalNetwork(): Promise<LocalNetwork | null> {
+  const result = await api.GET('/api/v1/desktop/network');
+  return result.response.status === 404 ? null : unwrap(result);
+}
+
+export async function setLocalNetwork(enabled: boolean): Promise<LocalNetwork> {
+  return unwrap(await api.PUT('/api/v1/desktop/network', { body: { enabled } }));
 }
 
 export async function createAgent(body: {
