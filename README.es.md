@@ -336,7 +336,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
   --header "Authorization: Bearer rdc_xxxxxxxx"
 ```
 
-**Clientes con configuración JSON** (Claude Desktop, Cursor, VS Code...)
+**Clientes con configuración JSON** (Orca, Cursor, VS Code...)
 
 ```json
 {
@@ -350,13 +350,28 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 }
 ```
 
-Los clientes que solo hablan stdio pueden usar [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) como puente: `npx -y mcp-remote http://localhost:8000/mcp --header "Authorization: Bearer rdc_xxxxxxxx"`.
+**Claude Desktop.** Su archivo de configuración solo arranca programas, así que [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) hace de puente (necesita Node). Abre **Settings → Developer → Edit Config**, pega esto y reinícialo:
+
+```json
+{
+  "mcpServers": {
+    "radicle": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:8000/mcp", "--header", "Authorization: Bearer rdc_xxxxxxxx"]
+    }
+  }
+}
+```
+
+**Componentes UI** enseña estos pasos con la dirección de tu propio Radicle. En Orca se agrega en **Settings → Skills & MCP → MCP servers**.
 
 **Tu libreta.** Dile a tu Claude lo que tienes pendiente ("apunta que mañana reviso PA-4, te paso el link y una captura") y, cuando confirmas, queda en **Libreta** con su fecha. "¿Dónde me quedé?" trae el resumen del día al chat. Lo que validas pasa a **Cerrado**, y al empezar algo puedes crear su ticket. Tu libreta solo la ves tú.
 
 **GitHub.** Conecta un repo del Contexto en la pestaña **GitHub** del proyecto y ve sus issues y PRs junto a tus tickets. El que nombra un ticket en su título o su rama (`PA-7`, `feat/pa-7-tarjeta`) se liga solo; los demás, con un clic. Abre un issue desde un ticket después de leer qué se va a publicar, y deja que los issues nuevos entren al Buzón como borradores. La pestaña te lleva paso a paso para sacar un token que solo abre ese repo y no puede cambiar tu código; Radicle lo guarda cifrado, no lo vuelve a mostrar y lo borra al desconectar. Lee GitHub cada dos minutos, o al momento con un webhook si tu Radicle tiene dirección pública. Los push, los PRs y los issues nuevos también son eventos para las automatizaciones, los chats y los webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
 
 **Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
+
+**Componentes UI.** Los bloques con los que tu agente dibuja en el chat, llenos con los datos del proyecto que elijas: cifras, gráficas, tablas, olas, un árbol, pasos y más. Cada uno dice qué tool lo arma y te da un prompt para copiar, con los nombres de tu milestone, tu ticket o tu flujo. Pégalo en Orca o en Claude y el bloque se dibuja ahí mismo.
 
 **Vistas a tu medida.** Pídele a tu Claude lo que quieres ver, como "mi progreso de la semana: qué cerramos, quién lo hizo y qué se atrasó", y arma la vista con los bloques de Radicle: cifras, barras, una línea, una clasificación, una tabla, tickets, olas o una nota. En el chat cambias entre semana y mes, agregas o quitas bloques y la guardas. Queda en **Vistas**, siempre con los datos del día, y "muéstrame mi progreso" la vuelve a traer. Compártela con personas o con todo un proyecto (cada quien la ve con los tickets que puede ver), pégala en una página de Docs, o llévala a otro Radicle en un archivo `.radicle` sin tus datos ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
 
