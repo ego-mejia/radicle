@@ -15,7 +15,6 @@ const SPACE = {
   created_at: '2026-10-20T10:00:00Z',
   permissions: ['view', 'admin'],
   verify_days: 90,
-  ai_enabled: true,
   show_readers: false,
 } as FolioSpace;
 
