@@ -8,6 +8,7 @@ import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
+import { FlowsView } from './features/flows/views/FlowsView';
 import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
@@ -381,6 +382,14 @@ const skillRoute = createRoute({
   component: SkillView,
 });
 
+const flowsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/flows',
+  component: FlowsView,
+  // p: the project whose flows show, or `templates` for the ones everyone sees (RAD-115).
+  validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
+});
+
 const flowRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/flows/$slug',
@@ -439,6 +448,7 @@ const routeTree = rootRoute.addChildren([
     promptsRoute,
     skillsRoute,
     skillRoute,
+    flowsRoute,
     flowRoute,
     adminRoute,
     templateRoute,

@@ -69,7 +69,8 @@
     "radiMcp": "Radi y MCP",
     "mobileNav": "Navegación inferior",
     "more": "Más",
-    "notebook": "Libreta"
+    "notebook": "Libreta",
+    "flows": "Flujos"
   },
   "theme": {
     "label": "Tema",
@@ -4119,6 +4120,8 @@
     "fit": "Ver todo"
   },
   "flows": {
+    "title": "Flujos",
+    "subtitle": "Los pasos que sigue el trabajo de un ticket: quién hace cada uno, qué entrega y quién lo aprueba.",
     "board": "Lienzo del flujo",
     "undo": "Deshacer",
     "redo": "Rehacer",
@@ -4285,6 +4288,18 @@
       "asTemplate": "de las plantillas de todos",
       "change": "Cambia el flujo “{{name}}” ({{slug}}) {{where}} en Radicle. Léelo con get_flow, aplica esto y guárdalo con update_flow. No lo publiques: lo publico yo.\n\nLo que quiero:\n{{text}}",
       "create": "Crea un flujo {{where}} en Radicle con create_flow. Mira antes los agentes con list_agents y los skills con list_skills, y usa los que ya existen. Déjalo como borrador: lo publico yo.\n\nLo que quiero:\n{{text}}"
+    },
+    "list": {
+      "templates": "Plantillas",
+      "templatesHelp": "Sirven en cualquier proyecto. Cópialas para cambiarlas.",
+      "noTemplates": "Todavía no hay plantillas. La administración de la instancia las crea.",
+      "own": "Flujos de {{project}}",
+      "none": "{{project}} todavía no tiene flujos",
+      "noneHelp": "Empieza con uno ya armado o en blanco.",
+      "failed": "No se pudieron cargar los flujos.",
+      "published": "v{{number}} publicada",
+      "unpublished": "Sin publicar",
+      "draft": "Borrador v{{number}}"
     },
     "new": {
       "button": "Nuevo flujo",
