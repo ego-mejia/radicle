@@ -6986,6 +6986,20 @@
             "maxLength": 4000,
             "title": "Summary",
             "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "maximum": 1000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The tokens it took, if you know them",
+            "title": "Tokens"
           }
         },
         "title": "FinishStep",
@@ -7176,6 +7190,94 @@
         "title": "FlowApprovalOut",
         "type": "object"
       },
+      "FlowCauseOut": {
+        "description": "What started a run: a person (manual), a time or something on GitHub.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "every": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every"
+          },
+          "kind": {
+            "description": "manual, schedule, or the event: github.push, ...",
+            "title": "Kind",
+            "type": "string"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The issue's or pull request's",
+            "title": "Number"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repo"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "at",
+          "repo",
+          "branch",
+          "number",
+          "url"
+        ],
+        "title": "FlowCauseOut",
+        "type": "object"
+      },
       "FlowCopy": {
         "additionalProperties": false,
         "properties": {
@@ -7208,6 +7310,81 @@
           "name"
         ],
         "title": "FlowCopy",
+        "type": "object"
+      },
+      "FlowCostOut": {
+        "description": "What the next run may take: the likely, and what nine in ten stay under.",
+        "properties": {
+          "basis": {
+            "description": "runs: the finished ones; ticket: its own estimate; budget: the limits of its stages; none: nothing to go by yet",
+            "enum": [
+              "runs",
+              "ticket",
+              "budget",
+              "none"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Max"
+          },
+          "runs": {
+            "description": "How many earlier runs it comes from",
+            "title": "Runs",
+            "type": "integer"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "tokens_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Max"
+          }
+        },
+        "required": [
+          "basis",
+          "runs",
+          "minutes",
+          "minutes_max",
+          "tokens",
+          "tokens_max"
+        ],
+        "title": "FlowCostOut",
         "type": "object"
       },
       "FlowCreate": {
@@ -7643,6 +7820,41 @@
         "title": "FlowQuestionOut",
         "type": "object"
       },
+      "FlowRowStage": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "FlowRowStage",
+        "type": "object"
+      },
+      "FlowRowStep": {
+        "properties": {
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowStepStatus"
+          }
+        },
+        "required": [
+          "stage",
+          "status"
+        ],
+        "title": "FlowRowStep",
+        "type": "object"
+      },
       "FlowRunDetail": {
         "description": "A run with the steps as this ticket follows them, to draw it.",
         "properties": {
@@ -7688,6 +7900,18 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
           },
           "outcomes": {
             "description": "What finish_step accepts as outcome now",
@@ -7739,6 +7963,21 @@
             "title": "Title",
             "type": "string"
           },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -7754,9 +7993,12 @@
           "stage",
           "outcomes",
           "brief",
+          "trigger",
           "started_by",
           "created_at",
           "finished_at",
+          "minutes",
+          "tokens",
           "steps",
           "title",
           "definition"
@@ -7804,6 +8046,18 @@
             "title": "Id",
             "type": "string"
           },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
+          },
           "outcomes": {
             "description": "What finish_step accepts as outcome now",
             "items": {
@@ -7849,6 +8103,21 @@
             "title": "Ticket",
             "type": "string"
           },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -7864,12 +8133,154 @@
           "stage",
           "outcomes",
           "brief",
+          "trigger",
           "started_by",
           "created_at",
           "finished_at",
+          "minutes",
+          "tokens",
           "steps"
         ],
         "title": "FlowRunOut",
+        "type": "object"
+      },
+      "FlowRunRow": {
+        "description": "A run in a list: what started it, how far it is and what it has taken.",
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who has the current stage",
+            "title": "Assignee"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "flow": {
+            "title": "Flow",
+            "type": "string"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agents worked, without the waits",
+            "title": "Minutes"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The current stage's key; null once the run ends",
+            "title": "Stage"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRowStage"
+            },
+            "title": "Stages",
+            "type": "array"
+          },
+          "started_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started By"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlowRunStatus"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRowStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agents said they used",
+            "title": "Tokens"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/FlowCauseOut"
+          }
+        },
+        "required": [
+          "id",
+          "ticket",
+          "title",
+          "flow",
+          "flow_name",
+          "status",
+          "stage",
+          "assignee",
+          "trigger",
+          "started_by",
+          "created_at",
+          "finished_at",
+          "minutes",
+          "tokens",
+          "stages",
+          "steps"
+        ],
+        "title": "FlowRunRow",
         "type": "object"
       },
       "FlowRunStart": {
@@ -8077,6 +8488,18 @@
           "gate": {
             "$ref": "#/components/schemas/Gate"
           },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long its agent worked; null when it's unknown",
+            "title": "Minutes"
+          },
           "notice": {
             "description": "Why nobody is assigned, if so",
             "title": "Notice",
@@ -8129,6 +8552,18 @@
           "summary": {
             "title": "Summary",
             "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What its agent said it used",
+            "title": "Tokens"
           }
         },
         "required": [
@@ -8141,6 +8576,8 @@
           "notice",
           "outcome",
           "summary",
+          "minutes",
+          "tokens",
           "questions",
           "decided_by",
           "decision_note",
@@ -15306,6 +15743,34 @@
           "next_cursor"
         ],
         "title": "Page[FilterOut]",
+        "type": "object"
+      },
+      "Page_FlowRunRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FlowRunRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[FlowRunRow]",
         "type": "object"
       },
       "Page_FolioPersonOut_": {
@@ -33535,6 +34000,116 @@
         ]
       }
     },
+    "/api/v1/flow-runs": {
+      "get": {
+        "description": "The runs of the flows, newest first: what started each, how far it is, and the time\nand tokens it has taken.",
+        "operationId": "list_runs_api_v1_flow_runs_get",
+        "parameters": [
+          {
+            "description": "Project key; leave out for all",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; leave out for all",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "Slug of a flow; leave out for all",
+            "in": "query",
+            "name": "flow",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Slug of a flow; leave out for all",
+              "title": "Flow"
+            }
+          },
+          {
+            "description": "Only the ones that have not ended",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Only the ones that have not ended",
+              "title": "Active",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FlowRunRow_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runs",
+        "tags": [
+          "flow runs"
+        ]
+      }
+    },
     "/api/v1/flow-runs/{run_id}": {
       "get": {
         "description": "One run with its steps and the flow it follows, to draw it.",
@@ -33802,6 +34377,78 @@
           }
         },
         "summary": "Copy Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/cost": {
+      "get": {
+        "description": "What running it may take, in minutes of your agents and in tokens.",
+        "operationId": "get_flow_cost_api_v1_flows__slug__cost_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The project it runs in",
+            "in": "query",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "description": "The project it runs in",
+              "title": "Project",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ticket it would run on",
+            "in": "query",
+            "name": "ticket",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The ticket it would run on",
+              "title": "Ticket"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowCostOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Cost",
         "tags": [
           "flows"
         ]
