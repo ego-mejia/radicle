@@ -13,6 +13,7 @@ from radicle.folio.api import calendars as calendars_api
 from radicle.folio.api import catalogs as catalogs_api
 from radicle.folio.api import collab as collab_api
 from radicle.folio.api import comments as comments_api
+from radicle.folio.api import covers as covers_api
 from radicle.folio.api import databases as databases_api
 from radicle.folio.api import drafts as drafts_api
 from radicle.folio.api import exports as exports_api
@@ -153,6 +154,7 @@ router.include_router(spaces_api.router)
 router.include_router(space_overview_api.router)
 router.include_router(drafts_api.router)
 router.include_router(assets_api.router)
+router.include_router(covers_api.router)
 router.include_router(catalogs_api.router)
 router.include_router(publishing_api.router)
 router.include_router(sharing_api.router)
