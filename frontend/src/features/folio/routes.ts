@@ -70,7 +70,7 @@ const folioSpaceRoute = createRoute({
 });
 
 /** A space's sections (RAD-57): pages of one doc type, each with its own view. */
-const sectionRoute = (section: 'specs' | 'decisions' | 'guides' | 'docs') =>
+const sectionRoute = (section: 'specs' | 'decisions' | 'guides' | 'docs' | 'ui') =>
   createRoute({
     getParentRoute: () => folioLayout,
     path: `/folio/s/$key/${section}`,
@@ -80,6 +80,7 @@ const folioSpecsRoute = sectionRoute('specs');
 const folioDecisionsRoute = sectionRoute('decisions');
 const folioGuidesRoute = sectionRoute('guides');
 const folioDocsRoute = sectionRoute('docs');
+const folioUiRoute = sectionRoute('ui');
 
 /** "Manage": the space's admin mode, with its pages, permissions, sections and settings. */
 const folioSpaceAdminRoute = createRoute({
@@ -178,6 +179,7 @@ export const folioRouteTree = folioLayout.addChildren([
   folioDecisionsRoute,
   folioGuidesRoute,
   folioDocsRoute,
+  folioUiRoute,
   folioSpaceAdminRoute,
   folioCalendarRoute,
   folioReadRoute,

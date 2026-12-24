@@ -27,6 +27,7 @@ SECTION_DOC_TYPES: dict[str, tuple[str, ...]] = {
     "decisions": ("decision-log",),
     "guides": ("how-to", "guide"),
     "docs": ("reference",),
+    "ui": ("ui-element",),
 }
 ROLE_ORDER = {"admin": 0, "editor": 1, "reader": 2}
 

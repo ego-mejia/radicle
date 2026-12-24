@@ -67,6 +67,9 @@ async def test_an_element_shows_when_it_is_published(
     assert e["code"] == [{"language": "tsx", "code": "<Button>Save</Button>"}]
     assert e["preview"]["code"] == PREVIEW and e["tokens"] == BUTTON["tokens"]
     assert e["notes"] is None
+    # It is a page like any other: search finds it and the space has it in its UI section.
+    r = await client.get(f"{API}/spaces/eng/overview", headers=i)
+    assert {s["key"]: s["count"] for s in r.json()["sections"]}["ui"] == 1
 
 
 async def test_finds_elements_by_space_category_and_words(
