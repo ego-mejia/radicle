@@ -419,6 +419,9 @@ EXEMPT = {
     "/api/v1/folio/rules",
     # Pages of type report and closed tickets, a restricted one too: test_report_list.py.
     "/api/v1/folio/reports",
+    # The page of a milestone's plan and its open tickets, a restricted one too:
+    # test_milestone_plans.py.
+    "/api/v1/folio/plans/{project}/{milestone}",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
