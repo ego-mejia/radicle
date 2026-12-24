@@ -4,7 +4,7 @@ Pass ?project=KEY to work in a project: its own flows plus the templates it has 
 overridden. Without it, the calls are about the global templates.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
@@ -14,12 +14,13 @@ from radicle.docket.api.schemas.flows import (
     FlowDetail,
     FlowDraft,
     FlowOut,
+    FlowPromptOut,
     FlowVersionDetail,
     FlowVersionOut,
     FlowWorkflowOut,
 )
-from radicle.docket.services import flows
-from radicle.platform.api.deps import CurrentPrincipal, Db
+from radicle.docket.services import flow_prompt, flows
+from radicle.platform.api.deps import CurrentPrincipal, Db, LinkBase
 from radicle.platform.services import audit
 
 router = APIRouter(tags=["flows"])
@@ -80,6 +81,20 @@ async def copy_flow(
         copy_of=slug,
     )
     return FlowDetail.build(view)
+
+
+@router.get("/flows/{slug}/prompt", response_model=FlowPromptOut)
+async def get_flow_prompt(
+    slug: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    base: LinkBase,
+    ticket: Annotated[str, Query(description="The ticket to work on, e.g. PA-4")],
+    lang: Literal["en", "es"] = "en",
+) -> FlowPromptOut:
+    """The flow with a ticket in it, as a prompt for your Claude, Codex or agent."""
+    text = await flow_prompt.for_ticket(db, principal.user, slug, ticket, base_url=base, lang=lang)
+    return FlowPromptOut(text=text)
 
 
 @router.get("/flows/{slug}/versions/{number}", response_model=FlowVersionDetail)

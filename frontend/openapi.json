@@ -7575,6 +7575,20 @@
         "title": "FlowOut",
         "type": "object"
       },
+      "FlowPromptOut": {
+        "properties": {
+          "text": {
+            "description": "Paste it into Claude, Codex or your agent",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "FlowPromptOut",
+        "type": "object"
+      },
       "FlowQuestionOut": {
         "properties": {
           "answer": {
@@ -33788,6 +33802,74 @@
           }
         },
         "summary": "Copy Flow",
+        "tags": [
+          "flows"
+        ]
+      }
+    },
+    "/api/v1/flows/{slug}/prompt": {
+      "get": {
+        "description": "The flow with a ticket in it, as a prompt for your Claude, Codex or agent.",
+        "operationId": "get_flow_prompt_api_v1_flows__slug__prompt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The ticket to work on, e.g. PA-4",
+            "in": "query",
+            "name": "ticket",
+            "required": true,
+            "schema": {
+              "description": "The ticket to work on, e.g. PA-4",
+              "title": "Ticket",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "es"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowPromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Flow Prompt",
         "tags": [
           "flows"
         ]
