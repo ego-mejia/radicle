@@ -118,6 +118,8 @@ Las **Vistas** son reportes hechos de bloques, siempre con los datos de hoy. Dil
 ## GitHub {#github}
 Agrega el repositorio en la pestaña **Contexto** del proyecto y conéctalo en **GitHub** con un token que solo pueda leer y escribir issues. Sus issues y PRs salen junto a los tickets, y se ligan solos cuando el título o la rama nombran un ticket.
 
+**Ramas** enseña las que tienen trabajo: de cuál sale cada una, su ticket, su etapa y qué tan lejos va de su base. Da clic en una fila para ver sus últimos commits, actualizarla desde su base o abrir su PR; esas dos cosas piden un token que también escriba, y eso se escoge al crearlo. **Pedirle a tu agente** te da qué pegar para que tu Claude avise cómo van sus ramas, desde antes de subirlas.
+
 ## Conectar tu Claude {#connect}
 Tu chat usa Radicle por MCP, con tus permisos. Crea un token personal en **Radi y MCP**, abajo en el menú de la izquierda; se enseña una sola vez. Después sigue los pasos para Orca, Claude Desktop o Claude Code en **Componentes UI**. Desde ahí pídele cosas como "¿qué está pendiente?".
 

@@ -118,6 +118,8 @@ A flow is the steps a ticket follows: who does each one, what they hand in and w
 ## GitHub {#github}
 Add the repository in the project's **Context** tab, then connect it in **GitHub** with a token that can only read and write issues. Its issues and PRs show up next to the tickets, and they are linked by themselves when the title or the branch names a ticket.
 
+**Branches** shows the ones with work in them: which one each comes from, its ticket, its stage and how far it is from its base. Click a row to see its last commits, update it from its base or open its pull request; those two need a token that can also write, which you choose when you create it. **Ask your agent** gives you what to paste so your Claude tells how its branches go, even before it pushes them.
+
 ## Connect your Claude {#connect}
 Your chat uses Radicle over MCP, with your permissions. Create a personal token in **Radi and MCP**, at the bottom of the left menu; it is shown once. Then follow the steps for Orca, Claude Desktop or Claude Code in **UI components**. After that ask it things like "what is pending?".
 

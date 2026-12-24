@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Ramas y PRs con su etapa (RAD-171)
+
+**Qué se hizo**
+
+- Pestaña **Ramas** en cada proyecto: de la rama principal salen las que juntan trabajo, como la de una ola, y de ellas una fila por ticket con sus entregables. Arriba, las cifras; al abrir una fila, sus commits, su base, sus pruebas y qué se puede hacer. Filtro **Todas** o **Mías**.
+- La lectura de GitHub trae ahora la base de cada rama, cuánto va adelante y atrás, sus líneas, si choca, su revisión y sus pruebas (`docket/services/branch_sync.py`, migración 0107). La etapa se deduce en `branch_stage.py` y el árbol se arma en `branch_tree.py`.
+- Un agente avisa sus ramas desde antes de subirlas, con o sin GitHub. **Pedirle a tu agente** da el texto para pegar.
+- Dos acciones en GitHub, con confirmación: actualizar desde la base y abrir el PR. Piden un token que escriba, que se escoge en los pasos para conectarlo.
+- Bloque `branches`, el 17 del kit: el mismo dibujo en la app, en el chat, en una vista guardada y en Componentes UI.
+- REST: `GET`, `PATCH` y `DELETE /projects/{key}/branches`, `POST …/update`, `POST …/pull`, `PUT /tickets/{key}/branches`. MCP: `list_branches`, `report_branches`, `link_branch`, `update_branch` y `open_pull_request` (146 tools de Docket, 203 en total).
+- ADR 0084.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_branches.py tests/integration/test_branch_actions.py tests/mcp/test_branch_tools.py` y `pnpm vitest run src/features/branches src/components/blocks/Branches src/features/github`.
+- En la app: conecta un repo en **GitHub** y abre **Ramas**. En un Claude conectado pregunta "¿Qué ramas hay en PA?".
+
 ## El plan de un milestone (RAD-212)
 
 **Qué se hizo**
