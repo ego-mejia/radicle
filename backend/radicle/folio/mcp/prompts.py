@@ -48,7 +48,8 @@ covering the commits from {since} to {until}, in the Folio space "{space}".
    - one section per area with what changed and why, in plain words;
    - each ticket written as `:ticket[KEY]`, so readers see its live status.
 2. Add a Mermaid diagram of what changed (the modules touched and how they connect) with
-   `insert_diagram`, after the summary heading. Keep it under 15 nodes.
+   `insert_diagram`, after the summary heading, with a description and tags so people find it
+   later. Keep it under 15 nodes.
 3. Link each ticket to its section with `link_ticket` (use the heading's anchor).
 {_ENDING}"""
 

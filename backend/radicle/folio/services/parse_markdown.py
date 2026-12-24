@@ -227,6 +227,19 @@ def _merge(nodes: list[Node]) -> list[Node]:
 # --- blocks ---------------------------------------------------------------------------------
 
 
+def _about(attrs: dict[str, str]) -> dict[str, Any]:
+    """The tags and project of a visual, from `tags="docker, ports" project=PA` (RAD-204).
+    What isn't a tag is left out, so a typo doesn't turn the block into code."""
+    out: dict[str, Any] = {}
+    tags = [t.strip().lower().lstrip("#") for t in attrs.get("tags", "").split(",")]
+    good = list(dict.fromkeys(t for t in tags if schema.TAG_RE.fullmatch(t)))
+    if good:
+        out["tags"] = good[: schema.MAX_VISUAL_TAGS]
+    if attrs.get("project"):
+        out["project"] = attrs["project"].strip().upper()[:10]
+    return out
+
+
 def _image(inline_tokens: list[Token]) -> Node | None:
     """A paragraph that is only an image (and its {size align}) is an image block."""
     parts = [t for t in inline_tokens if not (t.type == "text" and not t.content.strip())]
@@ -252,7 +265,9 @@ def _image(inline_tokens: list[Token]) -> Node | None:
         attrs["size"] = options["size"]
     if options.get("align") in schema.ALIGNS:
         attrs["align"] = options["align"]
-    return {"type": "image", "attrs": attrs}
+    if options.get("kind") in schema.VISUAL_KINDS:
+        attrs["kind"] = options["kind"]
+    return {"type": "image", "attrs": attrs | _about(options)}
 
 
 def _paragraph(inline_tokens: list[Token]) -> Node:
@@ -301,7 +316,7 @@ class _Blocks:
             return {"type": "blockquote", "content": self.until("blockquote_close") or [_empty()]}
         if kind in ("fence", "code_block"):
             code = tok.content[:-1] if tok.content.endswith("\n") else tok.content
-            special = _fenced_block(tok.info.strip(), code) if kind == "fence" else None
+            special = fenced_block(tok.info.strip(), code) if kind == "fence" else None
             if special is not None:
                 return special
             block: Node = {"type": "codeBlock", "attrs": {"language": tok.info.strip() or None}}
@@ -391,11 +406,10 @@ def _number(text: str) -> float | int | None:
 
 def _chart(attrs: dict[str, str], body: str) -> Node | None:
     kind = attrs.get("kind") if attrs.get("kind") in schema.CHART_KINDS else "bar"
+    about = _about(attrs)
+    about |= {k: attrs[k] for k in ("title", "description") if attrs.get(k)}
     if attrs.get("source") == "table":
-        chart: Node = {"type": "chart", "attrs": {"kind": kind, "source": "table"}}
-        if attrs.get("title"):
-            chart["attrs"]["title"] = attrs["title"]
-        return chart
+        return {"type": "chart", "attrs": {"kind": kind, "source": "table", **about}}
     lines = [ln for ln in body.split("\n") if ln.strip() and not re.fullmatch(r"[\s|:-]+", ln)]
     if len(lines) < 2:
         return None
@@ -406,10 +420,7 @@ def _chart(attrs: dict[str, str], body: str) -> Node | None:
         cells += [""] * (len(header) - len(cells))
         values = [_number(c) for c in cells[1:]]
         rows.append([cells[0], *[v if v is not None else 0 for v in values]])
-    chart = {"type": "chart", "attrs": {"kind": kind, "data": rows}}
-    if attrs.get("title"):
-        chart["attrs"]["title"] = attrs["title"]
-    return chart
+    return {"type": "chart", "attrs": {"kind": kind, "data": rows, **about}}
 
 
 def _timeline(body: str) -> Node | None:
@@ -430,7 +441,7 @@ def _timeline(body: str) -> Node | None:
     return {"type": "timeline", "attrs": {"items": items}} if items else None
 
 
-def _fenced_block(info: str, body: str) -> Node | None:
+def fenced_block(info: str, body: str) -> Node | None:
     """Fences named mermaid, math, chart, timeline or visual are Folio blocks (3.3, 3.4);
     one that doesn't make a valid block stays a code block."""
     match = _INFO.match(info)
@@ -439,9 +450,11 @@ def _fenced_block(info: str, body: str) -> Node | None:
     name, attrs = match.group("name").lower(), _attrs(match.group("attrs"))
     node: Node | None = None
     if name == "mermaid" and body.strip():
-        node = {"type": "diagram", "attrs": {"language": "mermaid", "source": body}}
-        if attrs.get("caption"):
-            node["attrs"]["caption"] = attrs["caption"]
+        about = {k: attrs[k] for k in ("caption", "description") if attrs.get(k)}
+        node = {
+            "type": "diagram",
+            "attrs": {"language": "mermaid", "source": body, **about, **_about(attrs)},
+        }
     elif name == "math" and body.strip():
         node = {"type": "formula", "attrs": {"latex": body}}
     elif name == "chart":
@@ -452,10 +465,17 @@ def _fenced_block(info: str, body: str) -> Node | None:
         fmt = attrs.get("format") if attrs.get("format") in schema.VISUAL_FORMATS else "svg"
         node = {
             "type": "visual",
-            "attrs": {"format": fmt, "code": body, "description": attrs["description"]},
+            "attrs": {
+                "format": fmt,
+                "code": body,
+                "description": attrs["description"],
+                **_about(attrs),
+            },
         }
         if attrs.get("title"):
             node["attrs"]["title"] = attrs["title"]
+        if attrs.get("kind") in schema.VISUAL_KINDS:
+            node["attrs"]["kind"] = attrs["kind"]
     if node is None:
         return None
     try:

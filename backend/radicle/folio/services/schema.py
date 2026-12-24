@@ -57,6 +57,11 @@ CHART_KINDS = ("bar", "line", "area", "pie")
 TIMELINE_STATUSES = ("done", "in_progress", "planned")
 PAGE_LIST_ORDERS = ("newest", "title")
 DIAGRAM_LANGUAGES = ("mermaid",)
+# What a visual is, to look for it (RAD-204). A Visual block and an image may say it: an
+# image can be of a diagram. The other blocks already do with their type.
+VISUAL_KINDS = ("diagram", "image", "chart", "interactive")
+MAX_VISUAL_TAGS = 10
+TAG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,49}$")  # like a page's labels
 MAX_VISUAL = 512 * 1024  # bytes of SVG or HTML (UTF-8)
 MAX_CHART_ROWS = 200
 MAX_CHART_COLUMNS = 10
@@ -67,9 +72,27 @@ def _number(value: Any) -> bool:
     return isinstance(value, int | float) and not isinstance(value, bool)
 
 
+# What people and agents look for in a visual besides its description (RAD-204).
+_ABOUT = {
+    "tags": Attr((list, type(None))),
+    "project": Attr((str, type(None)), max_length=10),
+}
+
+
+def _check_about(path: str, attrs: dict[str, Any]) -> None:
+    tags = attrs.get("tags") or []
+    good = all(isinstance(t, str) and TAG_RE.fullmatch(t) for t in tags)
+    if len(tags) > MAX_VISUAL_TAGS or not good:
+        raise SchemaError(
+            f"{path}.attrs.tags",
+            f"is up to {MAX_VISUAL_TAGS} tags in lowercase letters, digits, - and _",
+        )
+
+
 def _check_chart(path: str, attrs: dict[str, Any]) -> None:
     """data is rows: the first names the columns, the others hold a label and numbers.
     With source "table" the chart draws the table just before it and keeps no data."""
+    _check_about(path, attrs)
     rows = attrs.get("data")
     here = f"{path}.attrs.data"
     if attrs.get("source") == "table":
@@ -160,6 +183,7 @@ def _check_plugin_block(path: str, attrs: dict[str, Any]) -> None:
 
 
 def _check_visual(path: str, attrs: dict[str, Any]) -> None:
+    _check_about(path, attrs)
     if not str(attrs.get("description", "")).strip():
         raise SchemaError(
             f"{path}.attrs.description",
@@ -229,7 +253,10 @@ NODES: dict[str, NodeSpec] = {
             "caption": _OPT_STR,
             "size": Attr(str, IMAGE_SIZES),
             "align": Attr(str, ALIGNS),
+            "kind": Attr((str, type(None)), (*VISUAL_KINDS, None)),
+            **_ABOUT,
         },
+        check=_check_about,
     ),
     "file": NodeSpec(
         BLOCK,
@@ -249,6 +276,8 @@ NODES: dict[str, NodeSpec] = {
             "code": Attr(str, required=True, max_length=MAX_VISUAL),
             "title": Attr((str, type(None)), max_length=200),
             "description": Attr(str, required=True, max_length=1000),
+            "kind": Attr((str, type(None)), (*VISUAL_KINDS, None)),
+            **_ABOUT,
         },
         check=_check_visual,
     ),
@@ -259,7 +288,10 @@ NODES: dict[str, NodeSpec] = {
             "language": Attr(str, DIAGRAM_LANGUAGES, required=True),
             "source": Attr(str, required=True, max_length=20_000),
             "caption": Attr((str, type(None)), max_length=300),
+            "description": Attr((str, type(None)), max_length=1000),
+            **_ABOUT,
         },
+        check=_check_about,
     ),
     "chart": NodeSpec(
         BLOCK,
@@ -268,6 +300,8 @@ NODES: dict[str, NodeSpec] = {
             "title": Attr((str, type(None)), max_length=200),
             "data": Attr((list, type(None))),
             "source": Attr((str, type(None)), ("table", None)),
+            "description": Attr((str, type(None)), max_length=1000),
+            **_ABOUT,
         },
         check=_check_chart,
     ),

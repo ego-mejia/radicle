@@ -59,8 +59,12 @@ async def test_an_agent_reads_docs(client: AsyncClient, db: AsyncSession, team: 
 
 VISUAL_CALLS = {
     "insert_visual": {"format": "svg", "code": "<svg/>", "title": "x", "description": "Un dibujo"},
-    "insert_diagram": {"source": "flowchart LR; A-->B"},
-    "insert_chart": {"kind": "bar", "data": [["Mes", "Abiertos"], ["Ene", 4]]},
+    "insert_diagram": {"source": "flowchart LR; A-->B", "description": "De A a B"},
+    "insert_chart": {
+        "kind": "bar",
+        "data": [["Mes", "Abiertos"], ["Ene", 4]],
+        "description": "Por mes",
+    },
     "insert_timeline": {"items": [{"title": "Lanzamiento"}]},
 }
 
