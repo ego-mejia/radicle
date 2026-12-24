@@ -17,7 +17,7 @@ Sigue el idioma de Orca (español o inglés) y su tema.
 
 ## Instálalo
 
-Necesitas Orca 1.4.274 o más nuevo y una copia de este repositorio en tu computadora.
+Necesitas Orca 1.4.274 o más nuevo y una copia de este repositorio en tu computadora. Las olas y la carga piden Radicle 0.2.0 o más nuevo.
 
 1. En Orca, abre **Settings › Plugins** y prende los plugins.
 2. En una terminal, desde la raíz de este repositorio:

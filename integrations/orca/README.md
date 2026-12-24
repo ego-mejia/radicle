@@ -17,7 +17,7 @@ It follows Orca's language (English or Spanish) and theme.
 
 ## Install it
 
-You need Orca 1.4.274 or newer and a copy of this repository on your computer.
+You need Orca 1.4.274 or newer and a copy of this repository on your computer. Waves and load need Radicle 0.2.0 or newer.
 
 1. In Orca, open **Settings › Plugins** and turn plugins on.
 2. In a terminal, from the root of this repository:

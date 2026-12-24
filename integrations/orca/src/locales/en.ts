@@ -18,6 +18,8 @@ export default {
       'It may have expired or been deleted. Create another in your profile and paste it here.',
     address: 'That address does not work',
     addressHelp: 'Outside your local network it has to start with https://',
+    older: 'Your Radicle does not have this yet',
+    olderHelp: 'Update the app or the server that answers at {url} to version 0.2.0 or newer.',
     refused: 'Radicle did not allow it',
     retry: 'Try again',
     change: 'Change the connection',

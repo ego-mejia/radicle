@@ -20,6 +20,9 @@ const es: Messages = {
       'Puede que haya vencido o que lo hayan borrado. Crea otro en tu perfil y pégalo aquí.',
     address: 'Esa dirección no sirve',
     addressHelp: 'Fuera de tu red local tiene que empezar con https://',
+    older: 'Tu Radicle todavía no tiene esto',
+    olderHelp:
+      'Actualiza a la versión 0.2.0 o más nueva la app o el servidor que responde en {url}.',
     refused: 'Radicle no lo permitió',
     retry: 'Reintentar',
     change: 'Cambiar la conexión',
