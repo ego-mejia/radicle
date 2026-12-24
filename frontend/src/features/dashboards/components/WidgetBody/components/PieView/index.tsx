@@ -31,6 +31,7 @@ export function PieView({ rows }: { rows: Row[] }) {
         </Pie>
         <Tooltip
           contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+          itemStyle={{ color: theme.color.text }}
         />
         <Legend formatter={(v) => <span style={{ color: theme.color.text }}>{v}</span>} />
       </PieChart>

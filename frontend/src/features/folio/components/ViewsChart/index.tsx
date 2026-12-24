@@ -29,9 +29,10 @@ export function ViewsChart({ days, height = 220 }: { days: AnalyticsDay[]; heigh
           <YAxis stroke={theme.color.textMuted} fontSize={11} allowDecimals={false} />
           <Tooltip
             contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+            itemStyle={{ color: theme.color.text }}
             cursor={{ fill: theme.color.surface2 }}
           />
-          <Legend />
+          <Legend formatter={(name) => <span style={{ color: theme.color.text }}>{name}</span>} />
           <Bar
             dataKey="views"
             name={t('folio.analytics.views')}

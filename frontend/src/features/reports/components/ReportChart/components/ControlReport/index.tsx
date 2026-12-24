@@ -33,6 +33,7 @@ export function ControlReport({ report }: { report: ReportData }) {
         <YAxis stroke={theme.color.textMuted} fontSize={11} unit={t('reports.daysUnit')} />
         <Tooltip
           contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+          itemStyle={{ color: theme.color.text }}
         />
         {lines.map(([key, label]) =>
           report.summary[key] != null ? (

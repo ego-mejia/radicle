@@ -34,6 +34,7 @@ export function FlowReport({
         <YAxis stroke={theme.color.textMuted} fontSize={11} allowDecimals={false} />
         <Tooltip
           contentStyle={{ background: theme.color.surface, borderColor: theme.color.border }}
+          itemStyle={{ color: theme.color.text }}
         />
         <Legend formatter={(value) => <span style={{ color: theme.color.text }}>{value}</span>} />
         {statuses.map((s) => {
