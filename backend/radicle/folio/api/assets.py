@@ -1,4 +1,5 @@
-"""Folio assets over REST (Folio 1.2): upload to a page, then show or download."""
+"""Folio assets over REST (Folio 1.2): upload to a page, or a cover to a space (RAD-186),
+then show or download."""
 
 import uuid
 from typing import Annotated
@@ -9,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import Field
 
 from radicle.folio.db.models import FolioAsset
-from radicle.folio.services import assets, nodes
+from radicle.folio.services import assets, nodes, spaces
 from radicle.platform import authz
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Output, UtcDatetime
@@ -70,6 +71,24 @@ async def upload_asset(
     data = await _read_limited(file, assets.max_bytes())
     asset = await assets.upload(
         db, principal.user, node, filename=file.filename or "file", data=data, resize=resize
+    )
+    return _out(asset)
+
+
+@router.post("/spaces/{key}/assets", response_model=AssetOut, status_code=201)
+async def upload_space_asset(
+    key: str,
+    file: Annotated[UploadFile, File(description="A PNG, JPEG, WebP or GIF image")],
+    principal: CurrentPrincipal,
+    db: Db,
+) -> AssetOut:
+    """Upload an image to the space itself, to make it its cover (space admins). Whoever sees
+    the space sees it."""
+    (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
+    space = await spaces.get_space(db, principal.user, key)
+    data = await _read_limited(file, assets.max_bytes())
+    asset = await assets.upload_to_space(
+        db, principal.user, space, filename=file.filename or "cover", data=data
     )
     return _out(asset)
 
