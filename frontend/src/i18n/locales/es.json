@@ -3366,6 +3366,13 @@
         "cta": "Documentar un módulo",
         "search": "Busca un módulo, endpoint o tool"
       },
+      "ui": {
+        "label": "UI",
+        "title": "Catálogo de UI",
+        "description": "Cómo se ven los botones, tarjetas, formularios y colores del producto, con su código y cuándo usarlos. Los agentes lo leen antes de escribir una pantalla.",
+        "cta": "Nuevo elemento",
+        "search": "Busca un elemento, un uso o un token"
+      },
       "crumbLabel": "Ruta"
     },
     "nav": {
@@ -3396,6 +3403,16 @@
       "clear": "Limpiar"
     },
     "ui": {
+      "error": "No se pudo cargar el catálogo",
+      "empty": "Todavía no hay elementos",
+      "emptyHint": "Empieza con los ocho de Radicle, para ver cómo funciona y cambiarlos, o agrega el primero.",
+      "noMatch": "Ningún elemento coincide con “{{q}}”",
+      "noMatchHint": "La búsqueda ve nombres, descripciones, usos y tokens.",
+      "start": "Empezar con los de Radicle",
+      "started_one": "{{count}} elemento publicado",
+      "started_other": "{{count}} elementos publicados",
+      "filter": "Filtrar por categoría",
+      "all": "Todos",
       "category": "Categoría",
       "categories": {
         "actions": "Acciones",

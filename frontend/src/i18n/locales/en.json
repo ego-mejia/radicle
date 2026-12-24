@@ -3366,6 +3366,13 @@
         "cta": "Document a module",
         "search": "Search a module, endpoint or tool"
       },
+      "ui": {
+        "label": "UI",
+        "title": "UI catalog",
+        "description": "How the buttons, cards, forms and colors of the product look, with their code and when to use them. Agents read it before they write a screen.",
+        "cta": "New element",
+        "search": "Search an element, a use or a token"
+      },
       "crumbLabel": "Path"
     },
     "nav": {
@@ -3396,6 +3403,16 @@
       "clear": "Clear"
     },
     "ui": {
+      "error": "The catalog couldn't load",
+      "empty": "No elements yet",
+      "emptyHint": "Start with the eight of Radicle, to see how it works and change them, or add your first one.",
+      "noMatch": "No element matches “{{q}}”",
+      "noMatchHint": "The search looks at names, descriptions, uses and tokens.",
+      "start": "Start with Radicle's elements",
+      "started_one": "{{count}} element published",
+      "started_other": "{{count}} elements published",
+      "filter": "Filter by category",
+      "all": "All",
       "category": "Category",
       "categories": {
         "actions": "Actions",

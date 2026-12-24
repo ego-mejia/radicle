@@ -88,6 +88,7 @@ describe('ReadPage', () => {
     renderWithProviders(<ReadPage nodeId="n1" />);
     expect(await screen.findByRole('region', { name: 'Preview' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'When to use it' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'UI' })).toHaveAttribute('href', '/folio/s/docs/ui');
     // Its sections are not read twice, as a page and as an element.
     expect(screen.queryByText('Necesitas ser admin.')).toBeNull();
   });

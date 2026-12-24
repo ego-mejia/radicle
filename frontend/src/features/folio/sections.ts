@@ -7,6 +7,7 @@ export const SECTIONS: Record<SpaceSectionKey, { path: string; docTypes: string[
   decisions: { path: 'decisions', docTypes: ['decision-log'] },
   guides: { path: 'guides', docTypes: ['how-to', 'guide'] },
   docs: { path: 'docs', docTypes: ['reference'] },
+  ui: { path: 'ui', docTypes: ['ui-element'] },
 };
 
 /** The RQL that lists a section's published pages in a space, newest first. */

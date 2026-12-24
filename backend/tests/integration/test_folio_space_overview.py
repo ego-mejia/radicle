@@ -54,8 +54,8 @@ async def test_the_overview_counts_and_lists_people(
     body = r.json()
     assert body["pages"] == 4 and body["folders"] == 1  # the unpublished draft is not theirs
     counts = {s["key"]: s["count"] for s in body["sections"]}
-    assert counts == {"specs": 2, "decisions": 1, "guides": 1, "docs": 0}
-    assert [s["key"] for s in body["sections"]] == ["specs", "decisions", "guides", "docs"]
+    assert counts == {"specs": 2, "decisions": 1, "guides": 1, "docs": 0, "ui": 0}
+    assert [s["key"] for s in body["sections"]] == ["specs", "decisions", "guides", "docs", "ui"]
     roles = [(p["handle"], p["role"]) for p in body["participants"]]
     assert {h for h, role in roles[:2]} == {team.instance.handle, team.admin.handle}
     assert all(role == "admin" for _, role in roles[:2])
@@ -74,6 +74,7 @@ async def test_an_admin_hides_and_reorders_sections(
         ("docs", False),
         ("specs", True),
         ("decisions", True),
+        ("ui", True),
     ]
     r = await client.get(f"{API}/spaces/{space}/overview", headers=team.viewer.headers)
     assert [s["key"] for s in r.json()["sections"]][:2] == ["guides", "docs"]
