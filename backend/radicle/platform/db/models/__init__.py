@@ -23,7 +23,7 @@ from radicle.platform.db.models.notifications import (
 )
 from radicle.platform.db.models.plugins import Plugin
 from radicle.platform.db.models.sso import AuthSource, InstanceSetting, SsoProvider
-from radicle.platform.db.models.users import ApiToken, Session, User, UserKind
+from radicle.platform.db.models.users import ApiToken, Session, User, UserInvite, UserKind
 
 __all__ = [
     "ApiToken",
@@ -53,6 +53,7 @@ __all__ = [
     "Session",
     "SsoProvider",
     "User",
+    "UserInvite",
     "UserKind",
     "Webhook",
     "WebhookDelivery",

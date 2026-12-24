@@ -11645,6 +11645,63 @@
         "title": "IntegrationTestOut",
         "type": "object"
       },
+      "InviteAccept": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "InviteAccept",
+        "type": "object"
+      },
+      "InviteFor": {
+        "description": "Who a link is for, before they make their password.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "expires_at"
+        ],
+        "title": "InviteFor",
+        "type": "object"
+      },
+      "InviteOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "url": {
+            "description": "Shown only now. It works once",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "title": "InviteOut",
+        "type": "object"
+      },
       "JobOut": {
         "properties": {
           "created_at": {
@@ -15761,34 +15818,6 @@
         "title": "Page[TokenOut]",
         "type": "object"
       },
-      "Page_UserOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/UserOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[UserOut]",
-        "type": "object"
-      },
       "Page_UserRef_": {
         "properties": {
           "items": {
@@ -15815,6 +15844,34 @@
           "next_cursor"
         ],
         "title": "Page[UserRef]",
+        "type": "object"
+      },
+      "Page_UserRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[UserRow]",
         "type": "object"
       },
       "Page_VersionOut_": {
@@ -27142,18 +27199,107 @@
             "type": "boolean"
           },
           "password": {
-            "description": "Temporary password the user should change",
-            "title": "Password",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Leave it out: `invite` lets them make their own",
+            "title": "Password"
           }
         },
         "required": [
           "handle",
           "display_name",
-          "email",
-          "password"
+          "email"
         ],
         "title": "UserCreate",
+        "type": "object"
+      },
+      "UserCreated": {
+        "properties": {
+          "auth_source": {
+            "default": "local",
+            "title": "Auth Source",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "invite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InviteOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When no password was sent"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_instance_admin": {
+            "title": "Is Instance Admin",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "mcp_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agents: the MCP tools it may call; null means all of them",
+            "title": "Mcp Tools"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "kind",
+          "email",
+          "is_instance_admin",
+          "is_active",
+          "auth_source",
+          "created_at",
+          "mcp_tools",
+          "invite"
+        ],
+        "title": "UserCreated",
         "type": "object"
       },
       "UserKind": {
@@ -27334,6 +27480,90 @@
           "kind"
         ],
         "title": "UserRef",
+        "type": "object"
+      },
+      "UserRow": {
+        "properties": {
+          "auth_source": {
+            "default": "local",
+            "title": "Auth Source",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "invite_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "They have a link and have not used it",
+            "title": "Invite Expires At"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_instance_admin": {
+            "title": "Is Instance Admin",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "mcp_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agents: the MCP tools it may call; null means all of them",
+            "title": "Mcp Tools"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "kind",
+          "email",
+          "is_instance_admin",
+          "is_active",
+          "auth_source",
+          "created_at",
+          "mcp_tools",
+          "invite_expires_at"
+        ],
+        "title": "UserRow",
         "type": "object"
       },
       "ValidationError": {
@@ -42302,6 +42532,100 @@
         ]
       }
     },
+    "/api/v1/invites/{token}": {
+      "get": {
+        "description": "Who the link is for. No account needed.",
+        "operationId": "get_invite_api_v1_invites__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteFor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Invite",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Makes the password and signs them in. The link works once.",
+        "operationId": "accept_invite_api_v1_invites__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Invite",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/jobs/{job_id}": {
       "get": {
         "description": "Progress and result of a background job you started.",
@@ -52255,7 +52579,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_UserOut_"
+                  "$ref": "#/components/schemas/Page_UserRow_"
                 }
               }
             },
@@ -52278,6 +52602,7 @@
         ]
       },
       "post": {
+        "description": "A person's account. Without a password, `invite` is the link to send them.",
         "operationId": "create_user_api_v1_users_post",
         "requestBody": {
           "content": {
@@ -52294,7 +52619,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "$ref": "#/components/schemas/UserCreated"
                 }
               }
             },
@@ -52404,6 +52729,49 @@
           }
         },
         "summary": "Patch User",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{handle}/invite": {
+      "post": {
+        "description": "Another link, for someone who lost theirs or forgot their password. The one before\nstops working; their password stays until they make a new one.",
+        "operationId": "invite_user_api_v1_users__handle__invite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Invite User",
         "tags": [
           "users"
         ]

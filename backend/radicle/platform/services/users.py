@@ -151,15 +151,17 @@ async def create_human(
     handle: str,
     display_name: str,
     email: str,
-    password: str,
+    password: str | None,
     is_instance_admin: bool = False,
 ) -> User:
+    """Without a password they make their own with a link (see the invites service)."""
+    hashed = None if password is None else security.hash_password(check_password(password))
     user = User(
         handle=normalize_handle(handle),
         display_name=normalize_display_name(display_name),
         email=email.strip(),
         kind=UserKind.human,
-        password_hash=security.hash_password(check_password(password)),
+        password_hash=hashed,
         is_instance_admin=is_instance_admin,
     )
     return await _insert(db, user)
