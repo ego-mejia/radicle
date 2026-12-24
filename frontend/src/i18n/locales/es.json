@@ -245,6 +245,10 @@
     "filesOnCreate_one": "Se sube al crear el ticket",
     "filesOnCreate_other": "{{count}} archivos se suben al crear el ticket",
     "removeFile": "Quitar {{name}}",
+    "estimate": {
+      "minutes": "Con agentes: ~{{likely}}, hasta {{most}}.",
+      "rayo": "{{name}} lo comenta al crear el ticket."
+    },
     "setup": {
       "noProject": {
         "title": "Primero crea un proyecto",
