@@ -38,6 +38,7 @@ TARGETS: dict[str, Target] = {
     "nav.my-tickets": _t("/me/tickets", "My tickets, in the left menu"),
     "nav.views": _t("/views", "Views, in the left menu"),
     "nav.dashboards": _t("/dashboards", "Dashboards, in the left menu"),
+    "nav.help": _t("/help", "Help, in the left menu"),
     "nav.radi-mcp": _t("/me", "Radi and MCP, in the left menu: the profile and its tokens"),
     "nav.admin": _t("/admin", "Admin, in the left menu (instance admins)"),
     "topbar.search": _t(None, "Search bar at the top: ticket keys or RQL"),
