@@ -336,6 +336,10 @@ ul {
 }
 .toast {
   position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   right: 8px;
   bottom: 10px;
   left: 8px;
@@ -346,6 +350,12 @@ ul {
   border-radius: 9px;
   background: var(--fg);
   color: var(--bg);
+}
+.toast button {
+  flex: none;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
   * {
