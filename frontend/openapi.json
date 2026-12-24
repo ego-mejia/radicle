@@ -1903,6 +1903,112 @@
         "title": "Body_preview_bundle_api_v1_bundles_preview_post",
         "type": "object"
       },
+      "Body_save_visual_api_v1_folio_spaces__key__visuals_post": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Or its source: SVG, HTML, or a ```mermaid or ```chart block",
+            "title": "Code"
+          },
+          "description": {
+            "description": "What it shows and what for: 40 to 400 characters",
+            "title": "Description",
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SVG, HTML or an image",
+            "title": "File"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "diagram",
+                  "image",
+                  "chart",
+                  "interactive"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is, if not its format",
+            "title": "Kind"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A key of languages",
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of a person; you if not",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Docket project key",
+            "title": "Project"
+          },
+          "tags": {
+            "default": "",
+            "description": "Separated by commas",
+            "title": "Tags",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "Body_save_visual_api_v1_folio_spaces__key__visuals_post",
+        "type": "object"
+      },
       "Body_upload_asset_api_v1_folio_nodes__node_id__assets_post": {
         "properties": {
           "file": {
@@ -10686,6 +10792,162 @@
           "fields"
         ],
         "title": "FormSchemaOut",
+        "type": "object"
+      },
+      "FoundVisualOut": {
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who wrote that version",
+            "title": "Author"
+          },
+          "block": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to draw (TipTap); null in a list when it is over 64 KB",
+            "title": "Block"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "Send it to GET /visuals/{id}; it changes when the visual does",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "diagram",
+              "image",
+              "chart",
+              "interactive"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "description": "Title of the page it is in",
+            "title": "Page",
+            "type": "string"
+          },
+          "page_id": {
+            "format": "uuid",
+            "title": "Page Id",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Docket project key",
+            "title": "Project"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "To the question, up to 1; null without a search model",
+            "title": "Similarity"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "in_review",
+              "verified",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With thumbnail=true, an uploaded image as data:",
+            "title": "Thumbnail"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "description": "The page, at its section",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "description",
+          "tags",
+          "project",
+          "space",
+          "page_id",
+          "page",
+          "url",
+          "author",
+          "published_at",
+          "status",
+          "similarity",
+          "block",
+          "thumbnail"
+        ],
+        "title": "FoundVisualOut",
         "type": "object"
       },
       "Gate": {
@@ -20940,6 +21202,25 @@
         "title": "SaveAsTemplateIn",
         "type": "object"
       },
+      "SavedVisualOut": {
+        "properties": {
+          "node": {
+            "$ref": "#/components/schemas/NodeRef",
+            "description": "The page it lives in"
+          },
+          "published": {
+            "description": "False when an agent sent it: a Docs admin approves it",
+            "title": "Published",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "node",
+          "published"
+        ],
+        "title": "SavedVisualOut",
+        "type": "object"
+      },
       "SchemaFieldOut": {
         "properties": {
           "areas": {
@@ -29716,6 +29997,55 @@
           "warnings"
         ],
         "title": "VisualCheckOut",
+        "type": "object"
+      },
+      "VisualKindCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "enum": [
+              "diagram",
+              "image",
+              "chart",
+              "interactive"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "VisualKindCount",
+        "type": "object"
+      },
+      "VisualsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FoundVisualOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kinds": {
+            "description": "How many of each, before that filter",
+            "items": {
+              "$ref": "#/components/schemas/VisualKindCount"
+            },
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "kinds"
+        ],
+        "title": "VisualsOut",
         "type": "object"
       },
       "VoteOut": {
@@ -43251,6 +43581,60 @@
         ]
       }
     },
+    "/api/v1/folio/spaces/{key}/visuals": {
+      "post": {
+        "description": "Keep a visual on its own page of the space, ready to be found. The author and the date\nare filled in.",
+        "operationId": "save_visual_api_v1_folio_spaces__key__visuals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_save_visual_api_v1_folio_spaces__key__visuals_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedVisualOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Visual",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/submissions": {
       "get": {
         "description": "The approval queue for admins; their own submissions for agents.",
@@ -43979,6 +44363,140 @@
         ]
       }
     },
+    "/api/v1/folio/visuals": {
+      "get": {
+        "description": "The diagrams, images, charts and SVGs of the pages you can see that are most like what\nyou ask for, by meaning and by words.",
+        "operationId": "find_visuals_api_v1_folio_visuals_get",
+        "parameters": [
+          {
+            "description": "What it shows; the newest if empty",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "What it shows; the newest if empty",
+              "maxLength": 500,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Space key",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key",
+              "title": "Space"
+            }
+          },
+          {
+            "description": "Docket project key, e.g. PA",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Docket project key, e.g. PA",
+              "title": "Project"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "diagram",
+                    "image",
+                    "chart",
+                    "interactive"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisualsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Find Visuals",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/visuals/check": {
       "post": {
         "description": "What the sandbox would block in a visual, and how to make it follow the theme.",
@@ -44016,6 +44534,62 @@
           }
         },
         "summary": "Check Visual",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/visuals/{ref}": {
+      "get": {
+        "description": "One visual with its source, to draw it or to use it in another page.",
+        "operationId": "get_visual_api_v1_folio_visuals__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Also an uploaded image, small",
+            "in": "query",
+            "name": "thumbnail",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Also an uploaded image, small",
+              "title": "Thumbnail",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundVisualOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Visual",
         "tags": [
           "folio",
           "folio"

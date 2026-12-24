@@ -58,6 +58,8 @@ def _urls(s: dict) -> dict[str, list[str]]:
         "/api/v1/folio/spaces/{key}/decisions": [f"{API}/spaces/docs/decisions?status=all"],
         "/api/v1/folio/ui-elements": [f"{API}/ui-elements", f"{API}/ui-elements?space=docs"],
         "/api/v1/folio/ui-elements/{ref}": [f"{API}/ui-elements/{p}"],
+        "/api/v1/folio/visuals": [f"{API}/visuals", f"{API}/visuals?space=docs&q=a"],
+        "/api/v1/folio/visuals/{ref}": [f"{API}/visuals/{p}.0123456789ab"],
         "/api/v1/folio/rules": [f"{API}/rules", f"{API}/rules?project=PA"],
         "/api/v1/folio/spaces/{key}/posts": [f"{API}/spaces/docs/posts"],
         "/api/v1/folio/spaces/{key}/grants": [f"{API}/spaces/docs/grants"],

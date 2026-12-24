@@ -44,7 +44,7 @@ def _out(a: FolioAsset) -> AssetOut:
     )
 
 
-async def _read_limited(file: UploadFile, limit: int) -> bytes:
+async def read_limited(file: UploadFile, limit: int) -> bytes:
     chunks: list[bytes] = []
     size = 0
     while chunk := await file.read(CHUNK):
@@ -68,7 +68,7 @@ async def upload_asset(
     """Upload an image, file or video to a page. Images lose EXIF and shrink to `resize`."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     node = await nodes.get_node(db, principal.user, node_id)
-    data = await _read_limited(file, assets.max_bytes())
+    data = await read_limited(file, assets.max_bytes())
     asset = await assets.upload(
         db, principal.user, node, filename=file.filename or "file", data=data, resize=resize
     )
@@ -86,7 +86,7 @@ async def upload_space_asset(
     the space sees it."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     space = await spaces.get_space(db, principal.user, key)
-    data = await _read_limited(file, assets.max_bytes())
+    data = await read_limited(file, assets.max_bytes())
     asset = await assets.upload_to_space(
         db, principal.user, space, filename=file.filename or "cover", data=data
     )
