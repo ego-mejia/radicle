@@ -4120,6 +4120,23 @@
   },
   "flows": {
     "board": "Flow board",
+    "publish": "Publish v{{number}}",
+    "publishDone": "v{{number}} published",
+    "publishWho": "A person who is a project admin publishes it.",
+    "published": "You published v{{number}}. Tickets that start the flow follow it.",
+    "state": {
+      "failed": "Not saved.",
+      "saving": "Saving…",
+      "waiting": "Not saved: the flow is missing something.",
+      "draft": "Draft v{{number}} saved, not published",
+      "live": "v{{number}} published"
+    },
+    "template": {
+      "badge": "Template",
+      "shared": "This is everyone's template. To change it in {{project}}, make its copy.",
+      "copy": "Make {{project}}'s copy",
+      "copied": "{{project}} now has its own copy. Change it as you like."
+    },
     "gate": {
       "automatic": "Goes on by itself",
       "automaticHelp": "Moves to the next step as soon as it is delivered.",
@@ -4230,6 +4247,14 @@
       "again": "Again",
       "option": "Option",
       "agent": "Agent"
+    },
+    "try": {
+      "button": "Try it on a ticket",
+      "publishFirst": "Publish a version to try it.",
+      "title": "Try {{name}}",
+      "ticket": "Ticket",
+      "start": "Start",
+      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
     },
     "starter": {
       "blank": {
