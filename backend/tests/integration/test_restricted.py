@@ -648,6 +648,8 @@ READ_TOOLS = {
     "list_flow_runs": {"project": "PA"},
     "run_flow_now": {"flow": "nope", "project": "PA", "title": "Check it"},
     "list_view_blocks": {},
+    "list_views": {},
+    "show_view": {"view": "nope"},
     "list_notes": {},
     "get_notebook_summary": {},
     "get_skill": {"slug": "nope"},

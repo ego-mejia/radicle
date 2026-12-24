@@ -151,7 +151,15 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "delete_note",
         "attach_note_image",
     ),
-    "views": ("list_view_blocks",),
+    "views": (
+        "list_view_blocks",
+        "compose_view",
+        "save_view",
+        "update_view",
+        "show_view",
+        "list_views",
+        "share_view",
+    ),
 }
 
 TOOLS: tuple[str, ...] = tuple(name for names in GROUPS.values() for name in names)
@@ -207,6 +215,9 @@ READ_ONLY: frozenset[str] = frozenset(
         "list_notes",
         "get_notebook_summary",
         "list_view_blocks",
+        "compose_view",
+        "show_view",
+        "list_views",
     }
 )
 
