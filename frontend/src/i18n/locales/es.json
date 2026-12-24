@@ -68,7 +68,8 @@
     "agentsGroup": "Agentes",
     "radiMcp": "Radi y MCP",
     "mobileNav": "Navegación inferior",
-    "more": "Más"
+    "more": "Más",
+    "notebook": "Libreta"
   },
   "theme": {
     "label": "Tema",
@@ -546,7 +547,82 @@
     "closedOn": "Validado {{day}}",
     "closedToday": "Validado hoy",
     "closedYesterday": "Validado ayer",
-    "started": "En curso"
+    "started": "En curso",
+    "title": "Libreta",
+    "subtitle": "Lo que tienes pendiente y lo que ya cerraste. Solo tú la ves.",
+    "tab": {
+      "pending": "Pendientes",
+      "closed": "Cerrado"
+    },
+    "order": {
+      "label": "Orden",
+      "due": "Por fecha",
+      "added": "Como las anoté"
+    },
+    "group": {
+      "started": "En curso",
+      "late": "Atrasado",
+      "today": "Hoy",
+      "week": "Esta semana",
+      "later": "Más adelante",
+      "none": "Sin fecha"
+    },
+    "add": {
+      "label": "Nuevo pendiente",
+      "placeholder": "Escribe un pendiente, por ejemplo: mañana revisar PA-4",
+      "button": "Anotar",
+      "links_one": "{{count}} link",
+      "links_other": "{{count}} links"
+    },
+    "validate": "Marcar validado",
+    "isClosed": "Validado",
+    "validated": "Pasó a Cerrado",
+    "reopen": "Reabrir",
+    "reopened": "De vuelta en Pendientes",
+    "postpone": "Posponer",
+    "postponed": "Pospuesto para {{day}}",
+    "undated": "Quedó sin fecha",
+    "addImage": "Agregar imagen",
+    "options": "Opciones de: {{text}}",
+    "saidOn": "Lo dijiste el {{day}} desde el chat:",
+    "writtenOn": "Anotado el {{day}}",
+    "deleted": "Pendiente borrado",
+    "more": "Ver anteriores",
+    "delete": {
+      "title": "Borrar pendiente",
+      "message": "\"{{text}}\" se borra para siempre. Si ya quedó, mejor márcalo como validado."
+    },
+    "start": {
+      "button": "Empezar",
+      "title": "Empezar",
+      "project": "Crear su ticket en",
+      "noTicket": "Sin ticket, solo marcarlo en curso",
+      "area": "Área",
+      "pickArea": "Elige un área",
+      "type": "Tipo",
+      "task": "Tarea",
+      "bug": "Bug",
+      "branch": "Rama",
+      "branchHint": "Opcional. La rama donde vas a trabajar, para encontrarla después.",
+      "withTicket": "Crear ticket y empezar",
+      "created": "Se creó {{key}} y quedó asignado a ti",
+      "done": "En curso"
+    },
+    "edit": {
+      "title": "Editar pendiente",
+      "text": "Texto",
+      "due": "Para cuándo",
+      "links": "Links",
+      "linksHint": "Uno por línea, empezando con https://",
+      "tags": "Etiquetas",
+      "tagsHint": "Separadas por comas",
+      "ticket": "Ticket"
+    },
+    "empty": {
+      "pending": "No tienes pendientes",
+      "closed": "Todavía no cierras nada",
+      "hint": "Escribe arriba, o dile a tu Claude: \"anota que mañana reviso PA-4\"."
+    }
   },
   "ticketsView": {
     "title": "Tickets",
