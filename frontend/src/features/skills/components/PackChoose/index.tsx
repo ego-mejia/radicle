@@ -82,6 +82,7 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
               <code>{skill.slug}</code>
             </label>
             <small>{t('skills.packs.files', { count: skill.files })}</small>
+            <p title={skill.description}>{skill.description}</p>
             <RiskNote skill={skill} />
           </S.Item>
         ))}
