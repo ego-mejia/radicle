@@ -25,7 +25,8 @@ export function sourceId(source: Source): string {
     : JSON.stringify([source.kind, source.project, source.milestone]);
 }
 
-function readSource(value: unknown): Source | null {
+/** null when it is not something this version draws. */
+export function readSource(value: unknown): Source | null {
   const { kind, project, milestone, ticket } = (value ?? {}) as Record<string, unknown>;
   if (kind === 'projects') return { kind };
   if ((kind === 'waves' || kind === 'load') && typeof project === 'string') {

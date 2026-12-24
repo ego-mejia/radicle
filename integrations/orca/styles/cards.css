@@ -1,0 +1,68 @@
+/* A saved view, in the panel's list and on the wall. */
+.card {
+  position: relative;
+  margin-bottom: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.card.moving {
+  z-index: 4;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.22);
+}
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  min-height: 34px;
+  padding: 4px 5px 2px 3px;
+}
+.card h3 {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+.card .tool {
+  width: 26px;
+  height: 26px;
+}
+.card .tool[aria-pressed='true'] {
+  color: var(--fg);
+}
+.card .tool[aria-pressed='true'] path:last-child {
+  fill: currentColor;
+}
+.grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--mut);
+  cursor: grab;
+  touch-action: none;
+}
+.grip:hover {
+  color: var(--fg);
+}
+.card.moving .grip {
+  cursor: grabbing;
+}
+.card header input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--bg);
+  font-weight: 600;
+}
+.preview {
+  padding: 3px 12px 11px;
+  cursor: pointer;
+}
+.preview .empty {
+  padding: 14px 6px;
+}
