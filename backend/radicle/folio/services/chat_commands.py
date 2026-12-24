@@ -1,5 +1,5 @@
-"""Folio's `/radicle` commands in Slack and Teams (Folio 5.4): search the docs, or ask the
-docs chat (4.5) and get its answer with citations, with the asker's permissions."""
+"""Folio's `/radicle` commands in Slack and Teams (Folio 5.4): search the docs with the
+asker's permissions."""
 
 import re
 import uuid
@@ -7,7 +7,7 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioNode, FolioVersion
-from radicle.folio.services import access, chat, search
+from radicle.folio.services import access, search
 from radicle.platform.config import get_settings
 from radicle.platform.db.models import User
 from radicle.platform.services.chat_commands import command
@@ -30,25 +30,6 @@ async def search_docs(db: AsyncSession, user: User, text: str) -> str:
     return "\n".join(lines)
 
 
-async def ask_docs(db: AsyncSession, user: User, text: str) -> str:
-    unavailable = await chat.unavailable(db)
-    if unavailable:
-        return unavailable
-    session = await chat.create_session(db, user, title=text[: chat.TITLE_LENGTH])
-    answer, sources = "", []
-    async for event in await chat.ask(db, user, session, text):
-        if event.name == "error":
-            return str(event.data["detail"])
-        if event.name == "done":
-            answer = event.data["message"]["content"]
-            sources = event.data["message"]["citations"]
-    lines = [answer]
-    for c in sources:
-        outdated = " (outdated)" if c.get("outdated") else ""
-        lines.append(f"[{c['n']}] {c['title']}{outdated}: {_absolute(c['url'])}")
-    return "\n".join(lines)
-
-
 async def preview_page(db: AsyncSession, user: User, url: str) -> Preview | None:
     """A Folio page link of this instance, if the person who pasted it can see the page."""
     base = get_settings().base_url.rstrip("/")
@@ -68,8 +49,7 @@ async def preview_page(db: AsyncSession, user: User, url: str) -> Preview | None
 
 def register() -> None:
     command("search", "finds the 5 best pages")(search_docs)
-    command("ask", "answers from the docs, with sources", slow=True)(ask_docs)
     previewer(preview_page)
 
 
-register()  # the worker imports this module to run slow commands
+register()
