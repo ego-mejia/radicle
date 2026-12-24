@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Radicle</title>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/views.css" />
+    <link rel="stylesheet" href="styles/ticket.css" />
+    <link rel="stylesheet" href="styles/cards.css" />
+    <link rel="stylesheet" href="styles/board.css" />
+  </head>
+  <body>
+    <div id="bar"></div>
+    <main id="wall" hidden>
+      <div id="cards"></div>
+    </main>
+    <main id="view" hidden><div id="large"></div></main>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script type="module" src="src/board/page.ts"></script>
+  </body>
+</html>
