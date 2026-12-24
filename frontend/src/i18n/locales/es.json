@@ -1201,6 +1201,7 @@
     "all": "Todos",
     "tabs": "Vistas de planeación",
     "tab": {
+      "roadmap": "Roadmap",
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
@@ -1215,6 +1216,8 @@
     "doneOf": "{{done}} de {{total}}",
     "span": "{{start}} a {{end}}",
     "noDate": "Sin fecha",
+    "barTip": "{{project}} · {{name}}: {{start}} a {{end}}, {{percent}}% hecho",
+    "roadmapHelp": "La línea lima es hoy. Una barra punteada todavía no tiene fecha objetivo. Da clic en una barra para abrir los milestones del proyecto.",
     "state": {
       "active": "Activo",
       "future": "Siguiente"

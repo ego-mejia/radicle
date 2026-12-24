@@ -29,6 +29,6 @@ describe('planning projects', () => {
 
   it('reads the tab from the URL, or starts on the first one', () => {
     expect(planningTab('sprints')).toBe('sprints');
-    expect(planningTab('nope')).toBe('milestones');
+    expect(planningTab('nope')).toBe('roadmap');
   });
 });
