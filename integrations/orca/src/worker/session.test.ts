@@ -1,6 +1,6 @@
 import { afterEach, assert, mockHost, mountWorker, test } from 'orca/testing';
+import { parseAddress } from '../address';
 import * as main from '../worker';
-import { parseAddress } from './client';
 import { fakeRadicle, type FakeRadicle } from './fakeRadicle';
 
 const ME = { handle: 'monica', display_name: 'Mónica', is_instance_admin: true };
