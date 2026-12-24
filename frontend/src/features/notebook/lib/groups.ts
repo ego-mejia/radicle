@@ -1,16 +1,10 @@
+import { localDay } from '../../../lib/format';
 import type { Note, NotebookOrder } from '../../../services/api/notebook';
 
 export type DueKey = 'late' | 'today' | 'week' | 'later' | 'none';
 export type Group = { id: string; kind: 'started' | DueKey | 'day'; day?: string; items: Note[] };
 
 const DUE_ORDER: DueKey[] = ['late', 'today', 'week', 'later', 'none'];
-
-/** YYYY-MM-DD of a moment, in this browser's time zone. */
-export function localDay(at: Date | string = new Date()): string {
-  const d = typeof at === 'string' ? new Date(at) : at;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 export function addDays(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number);
