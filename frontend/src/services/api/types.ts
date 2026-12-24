@@ -13,6 +13,7 @@ export type Project = S['ProjectOut'];
 export type ProjectDetail = S['ProjectDetail'];
 export type ProjectRole = Project['role'];
 export type Area = S['AreaOut'];
+export type Repo = S['RepoOut'];
 export type Milestone = S['MilestoneOut'];
 export type MilestoneRecap = S['MilestoneRecapOut'];
 export type Member = S['MemberOut'];
