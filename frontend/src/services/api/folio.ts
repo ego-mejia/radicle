@@ -339,6 +339,7 @@ export type SearchFilters = {
   owner?: string;
   audience?: string;
   language?: string;
+  project?: string;
   from?: string;
   to?: string;
 };
