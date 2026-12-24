@@ -1,6 +1,7 @@
 import type { OrcaWorkerApi } from 'orca/worker';
+import { parseAddress } from '../address';
 import type { Session } from '../protocol';
-import { call, parseAddress, RadicleError, type Connection } from './client';
+import { call, RadicleError, type Connection } from './client';
 
 /** The address is kept with its token, so a token never goes to another address. */
 const KEY = 'connection';
