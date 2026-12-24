@@ -875,6 +875,12 @@
       "github_failed": "GitHub contestó con un error.",
       "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
     },
+    "items": "Issues y PRs",
+    "item": "Issue o PR",
+    "state": "Estado",
+    "ticket": "Ticket",
+    "noItems": "No hay issues ni PRs con estos filtros.",
+    "more": "Ver más",
     "draft": "Borrador",
     "states": {
       "issue": {
@@ -888,6 +894,11 @@
         "merged": "Fusionado"
       }
     },
+    "link": "Ligar",
+    "linkOne": "Ligar #{{number}} a un ticket",
+    "linkAnother": "Ligar #{{number}} a otro ticket",
+    "linkedToast": "#{{number}} quedó ligado a {{key}}.",
+    "searchTicket": "Busca por clave o título",
     "nothingFound": "No encontré nada con eso.",
     "newIssues": "Issues nuevos",
     "toInbox": "Entran al Buzón del proyecto",
