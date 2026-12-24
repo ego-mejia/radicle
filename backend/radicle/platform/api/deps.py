@@ -10,6 +10,7 @@ from radicle.platform.db.models import User
 from radicle.platform.db.session import get_db
 from radicle.platform.errors import Forbidden, Unauthorized
 from radicle.platform.local_network import LocalNetwork
+from radicle.platform.request_context import by_token
 from radicle.platform.services import auth
 
 SESSION_COOKIE = "radicle_session"
@@ -91,6 +92,7 @@ async def get_principal(
         if scheme.lower() != "bearer" or not credentials.strip():
             raise Unauthorized("Use 'Authorization: Bearer rdc_...'.", code="invalid_token")
         user = await auth.resolve_api_token(db, credentials.strip())
+        by_token.set(True)
         return auth.Principal(user=user, via="token")
 
     cookie = session_cookie(request.cookies)
@@ -108,6 +110,7 @@ async def get_principal(
         response.delete_cookie(LEGACY_SESSION_COOKIE, path="/")
         response.delete_cookie(LEGACY_CSRF_COOKIE, path="/")
     set_session_cookies(response, cookie, settings)
+    by_token.set(False)
     return auth.Principal(user=session.user, via="session", session_token=cookie)
 
 

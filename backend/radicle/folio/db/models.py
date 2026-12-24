@@ -16,6 +16,7 @@ from sqlalchemy import (
     Index,
     Text,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -23,6 +24,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, CITEXT, JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from radicle.platform.db.models.base import Base, _enum, utcnow
+from radicle.platform.request_context import by_token
 
 
 class GranteeType(enum.StrEnum):
@@ -305,6 +307,10 @@ class FolioVersion(Base):
     restored_from: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("folio_versions.id"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+    # Through an API token: an agent, or a person's own Claude (RAD-196).
+    by_token: Mapped[bool] = mapped_column(
+        Boolean, default=lambda: by_token.get(), server_default=false()
     )
 
 
