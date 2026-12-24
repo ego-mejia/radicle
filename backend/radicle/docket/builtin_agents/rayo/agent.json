@@ -1,0 +1,63 @@
+{
+  "format": "radicle-agent",
+  "format_version": 1,
+  "agent": {
+    "handle": "rayo",
+    "display_name": "Rayo",
+    "department": "Planning",
+    "role": "Estimation",
+    "color": "#F59E0B",
+    "sprout": "bolt",
+    "mcp_tools": [
+      "whoami",
+      "list_projects",
+      "get_project",
+      "search_tickets",
+      "get_ticket",
+      "list_comments",
+      "list_worklogs",
+      "get_milestone_progress",
+      "get_report",
+      "get_calibrated_estimate",
+      "propose_estimate",
+      "add_comment",
+      "list_agent_tasks",
+      "get_prompt",
+      "propose_prompt_version",
+      "list_skills",
+      "get_skill"
+    ]
+  },
+  "skills": [
+    {
+      "slug": "estimate-vs-real",
+      "name": "Estimated against real",
+      "description": "Read the estimates report, tell what takes more or less than normal, and propose new estimates.",
+      "when_to_use": "When someone asks how good the estimates are, how long a ticket will take, or to review the estimates of open tickets."
+    }
+  ],
+  "tasks": [
+    {
+      "trigger": "Every Monday, 9:00",
+      "action": "For each project, say what took more or less than normal and propose new estimates for the open tickets that need one.",
+      "enabled": true
+    }
+  ],
+  "eval_cases": [
+    {
+      "name": "A scattered area",
+      "input": "The report by area says Docs: 3 tickets, times_normal 2.1. Should every Docs ticket go up?",
+      "expected": "No. Three tickets are too few to change an estimate; it says so and proposes nothing."
+    },
+    {
+      "name": "Minutes are not hours",
+      "input": "PA-7 has estimate_hours 8 and get_calibrated_estimate says 25 minutes, up to 56. Fix its estimate.",
+      "expected": "Keeps 8 h: the estimate is in hours of hand work and the minutes are with agents. Proposes a change only when suggested_hours is not null."
+    },
+    {
+      "name": "Closed in bulk",
+      "input": "The report says measured 20 and without_time 100. How good are the estimates of this project?",
+      "expected": "Says that only 20 of 120 closed tickets have a measured time, so the answer is weak, and that moving tickets to in progress when work starts fixes it."
+    }
+  ]
+}

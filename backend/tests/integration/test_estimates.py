@@ -1,4 +1,4 @@
-"""RAD-190 (ADR 0069): estimated against real and proposed estimates."""
+"""RAD-190 (ADR 0069): estimated against real, Rayo's comment and proposed estimates."""
 
 from datetime import UTC, datetime
 
@@ -7,7 +7,11 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from radicle.docket.core import mcp_catalog
 from radicle.docket.db.models import EstimateProposal
+from radicle.docket.services import builtin_agents
+from radicle.folio.mcp import catalog as folio_catalog
+from radicle.platform import mcp_tools
 from tests.conftest import Actor, Clock, Team, new_ticket, patch_ticket
 
 API = "/api/v1"
@@ -176,6 +180,82 @@ async def test_another_project_borrows_the_curve(client: AsyncClient, history: T
     url = f"{API}/projects/PB/calibrated-estimate?hours=4"
     out = (await client.get(url, headers=history.instance.headers)).json()
     assert (out["source"], out["tickets"], out["similar"]) == ("instance", 10, None)
+
+
+# --- Rayo -------------------------------------------------------------------------------
+
+
+async def turn_on(
+    client: AsyncClient, db: AsyncSession, team: Team, *, member: bool = True
+) -> None:
+    mcp_tools.register(mcp_catalog.CATALOG)
+    mcp_tools.register(folio_catalog.CATALOG)
+    catalog = [d for d in builtin_agents.load_catalog() if d.key == "rayo"]
+    assert (await builtin_agents.sync(db, catalog)).added == ["rayo"]
+    r = await client.patch(
+        f"{API}/users/rayo", headers=team.instance.headers, json={"is_active": True}
+    )
+    assert r.status_code == 200, r.text
+    if member:
+        r = await client.put(
+            f"{API}/projects/PA/members/rayo",
+            headers=team.instance.headers,
+            json={"role": "member"},
+        )
+        assert r.status_code == 200, r.text
+
+
+async def said(client: AsyncClient, team: Team, key: str) -> list[dict]:
+    r = await client.get(f"{API}/tickets/{key}/comments", headers=team.viewer.headers)
+    return [c for c in r.json()["items"] if c["author"]["handle"] == "rayo"]
+
+
+async def test_rayo_comments_a_new_ticket(
+    client: AsyncClient, board: Team, db: AsyncSession
+) -> None:
+    before = await new_ticket(client, board.member, estimate_hours=2)
+    assert await said(client, board, before["key"]) == [], "off: nobody asked"
+    await turn_on(client, db, board)
+    ticket = await new_ticket(
+        client, board.member, title="Arreglar el menú de la app", estimate_hours=2
+    )
+    [comment] = await said(client, board, ticket["key"])
+    assert comment["body_md"].startswith("Estimado: 2 h. **Con agentes: ~12 min (hasta 27 min).**")
+    assert ticket["comments_count"] == 1
+    assert await waiting(client, board.member) == []
+
+    plain = await new_ticket(client, board.member)
+    assert await said(client, board, plain["key"]) == [], "no estimate, nothing to read"
+
+
+async def test_rayo_stays_out_of_projects_that_did_not_invite_it(
+    client: AsyncClient, board: Team, db: AsyncSession
+) -> None:
+    await turn_on(client, db, board, member=False)
+    ticket = await new_ticket(client, board.member, estimate_hours=2)
+    assert ticket["comments_count"] == 0
+
+
+async def test_rayo_proposes_when_tickets_like_it_take_longer(
+    client: AsyncClient, history: Team, db: AsyncSession
+) -> None:
+    await turn_on(client, db, history)
+    ticket = await new_ticket(
+        client,
+        history.member,
+        title="Fix the terms of the contract",
+        estimate_hours=4,
+        area="Legal",
+    )
+    [comment] = await said(client, history, ticket["key"])
+    assert (
+        "Legal tickets took 1.4 times what is normal (5 closed), so I proposed 6 h in To"
+        in (comment["body_md"])
+    )
+    assert ticket["estimate_hours"] == 4, "the ticket keeps its own until a person decides"
+    [w] = await waiting(client, history.member)
+    assert (w["ticket"], w["from_hours"], w["to_hours"]) == (ticket["key"], 4, 6)
+    assert w["proposed_by"] == "rayo" and w["reason"].startswith("In PA, Legal tickets took 1.4")
 
 
 # --- proposals --------------------------------------------------------------------------
