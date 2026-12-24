@@ -30,6 +30,7 @@ class PackSkill:
     dir: str  # where it is in the repository; empty when the repository is the skill
     kind: str
     files: Files
+    description: str = ""  # its author's words, shortened, to choose it before installing it
     risk: str = "low"
     found: list[str] = field(default_factory=list)  # the kinds of finding, most severe first
 
@@ -69,23 +70,17 @@ def read(data: Mapping[str, Any]) -> Catalog:
     return Catalog(data["reviewed_at"], data["reviewer"], packs)
 
 
+def _json(name: str) -> Any:
+    return json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
+
+
 @cache
 def catalog() -> Catalog:
-    text = Path(__file__).with_name("skill_packs.json").read_text(encoding="utf-8")
-    return read(json.loads(text))
-
-
-@cache
-def _abouts() -> dict[str, dict[str, str]]:
-    text = Path(__file__).with_name("skill_about.json").read_text(encoding="utf-8")
-    found: dict[str, dict[str, str]] = json.loads(text)
-    return found
-
-
-def about(pack_id: str, slug: str) -> str:
-    """What a skill of a package does, in its author's words and shortened, to find it before
-    installing it (ADR 0080)."""
-    return _abouts().get(pack_id, {}).get(slug, "")
+    data, about = _json("skill_packs.json"), _json("skill_about.json")
+    for p in data["packs"]:
+        for s in p["skills"]:
+            s["description"] = about.get(p["id"], {}).get(s["slug"], "")
+    return read(data)
 
 
 def find(pack_id: str) -> Pack | None:
