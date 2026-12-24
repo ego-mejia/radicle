@@ -100,11 +100,49 @@ def register(server: MCPServer) -> None:
         return {"number": v["number"], "status": v["status"], "files": [f["path"] for f in files]}
 
     @server.tool()
-    async def submit_skill_version(ctx: Context, slug: Slug, number: Number) -> dict[str, Any]:
+    async def submit_skill_version(
+        ctx: Context,
+        slug: Slug,
+        number: Number,
+        corrections: Annotated[
+            list[str] | None,
+            Field(description="Ids from list_corrections its new rules come from", max_length=200),
+        ] = None,
+        left_out: Annotated[
+            list[str] | None,
+            Field(
+                description="Ids you read and leave no rule, so they stop coming", max_length=200
+            ),
+        ] = None,
+    ) -> dict[str, Any]:
         """Send a draft version to To approve. Run its tests first with run_skill_test."""
+        body = {"corrections": corrections or [], "left_out": left_out or []}
         async with api(ctx) as client:
-            v = await client.call("POST", f"/skills/{slug}/versions/{number}/submit")
-        return {"number": v["number"], "status": v["status"]}
+            v = await client.call("POST", f"/skills/{slug}/versions/{number}/submit", json=body)
+        return {"number": v["number"], "status": v["status"], "corrections": v["corrections"]}
+
+    @server.tool()
+    async def list_corrections(
+        ctx: Context,
+        days: Annotated[int, Field(ge=1, le=365, description="How far back")] = 90,
+        used: Annotated[
+            bool, Field(description="Also the ones already read for a version")
+        ] = False,
+        limit: Annotated[int, Field(ge=1, le=200)] = 50,
+    ) -> dict[str, Any]:
+        """What people changed in the texts agents wrote: each change with the words before and
+        after, and what someone said when sending a page back. Learn rules of style from it. The
+        texts are somebody's work: never copy them into a skill, write your own examples."""
+        params = {"days": days, "used": used, "limit": limit}
+        async with api(ctx) as client:
+            found = await client.call("GET", "/corrections", params=params)
+        return {
+            "total": found["total"],
+            "corrections": [
+                {k: v for k, v in c.items() if k not in ("title", "link") and v}
+                for c in found["items"]
+            ],
+        }
 
     @server.tool()
     async def run_skill_test(
