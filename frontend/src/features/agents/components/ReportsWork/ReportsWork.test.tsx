@@ -81,12 +81,44 @@ describe('ReportsWork', () => {
     });
   });
 
+  it('lists the reports, first the one that waits for you', async () => {
+    work();
+    const waits = await screen.findByRole('link', { name: /You can export your orders/ });
+    expect(waits).toHaveAttribute('href', '/approvals');
+    expect(within(waits).getByText('To approve')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Shop is on time: the days/ })).toHaveAttribute(
+      'href',
+      '/folio/p/p1',
+    );
+  });
+
+  it('has the prompt to document a closed ticket', async () => {
+    work();
+    await userEvent.click(await screen.findByRole('button', { name: 'Document' }));
+    expect(await screen.findByRole('dialog', { name: 'Document PA-9' })).toBeVisible();
+    expect(screen.getByText('~1 min')).toBeVisible();
+    const prompt = screen.getByLabelText('The prompt');
+    expect(prompt).toHaveTextContent('get_prompt("pixel")');
+    expect(prompt).toHaveTextContent('what PA-9 left done');
+    expect(prompt).toHaveTextContent('Approve nothing');
+  });
+
   it('asks for a report of the days you picked', async () => {
     work(NONE);
-    await userEvent.click(await screen.findByRole('button', { name: 'Write a report' }));
+    expect(await screen.findByText('PA has no reports yet.')).toBeVisible();
+    expect(screen.getByText('Everything closed lately has its page.')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Write a report' }));
     const dialog = await screen.findByRole('dialog', { name: 'Write how PA is going' });
     expect(within(dialog).getByText('tickets closed in those days')).toBeVisible();
     expect(within(dialog).getByText(new RegExp(`to ${localDay()}: the numbers`))).toBeVisible();
+  });
+
+  it('compares a loose report with a direct one', async () => {
+    work();
+    expect(await screen.findByText(/Shop is on time: 9 of 14 done/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Loose' }));
+    expect(screen.getByText('Weekly report of the Shop project')).toBeVisible();
+    expect(screen.queryByText(/9 of 14 done, 5 left for/)).toBeNull();
   });
 
   it('says why when it cannot read Docs', async () => {
