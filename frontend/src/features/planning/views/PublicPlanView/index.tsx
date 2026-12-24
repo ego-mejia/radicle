@@ -43,7 +43,7 @@ export function PublicPlanView() {
         <ProjectsTable
           rows={rows}
           columns={columns}
-          tones={projectTones(rows.map((r) => r.project_key))}
+          tones={projectTones(rows.map((r) => ({ key: r.project_key, color: r.project_color })))}
         />
       ) : (
         <EmptyState plant="seed" title={t('planning.public.empty')} />

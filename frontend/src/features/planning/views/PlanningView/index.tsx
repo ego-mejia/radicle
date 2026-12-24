@@ -65,7 +65,7 @@ export function PlanningView() {
 
   if (isPending) return <PageSpinner />;
   if (!projects?.length) return <EmptyState plant="seed" title={t('nav.firstProject')} />;
-  const tones = projectTones(available);
+  const tones = projectTones(projects);
   // An open saved view has its own projects: the chips show them, and change them.
   const view = tab === 'table' ? table.view : undefined;
   const chosen = view?.projects ?? selected;

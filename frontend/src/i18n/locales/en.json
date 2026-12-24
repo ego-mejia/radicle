@@ -355,6 +355,8 @@
     "name": "Name",
     "key": "Key",
     "keyHint": "2 to 10 uppercase letters or digits, like PA. It cannot change later.",
+    "color": "Color",
+    "colorHint": "Tells the project apart in the sidebar, in Planning and on its own pages.",
     "description": "Description",
     "archived": "Archived",
     "openTickets_one": "{{count}} open ticket",

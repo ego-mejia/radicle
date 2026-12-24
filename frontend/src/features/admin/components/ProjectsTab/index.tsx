@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, TicketKey } from '../../../../components/ui/Badge';
+import { Badge, ProjectKey } from '../../../../components/ui/Badge';
 import { Button } from '../../../../components/ui/Button';
 import { SettingsCard, SettingsParts as S } from '../../../../components/ui/SettingsCard';
 import { PageSpinner } from '../../../../components/ui/Spinner';
@@ -34,7 +34,7 @@ export function ProjectsTab() {
         {(projects ?? []).map((p) => (
           <S.Row key={p.key}>
             <S.Grow>
-              <TicketKey>{p.key}</TicketKey>
+              <ProjectKey color={p.color}>{p.key}</ProjectKey>
               <Link to="/p/$key/board" params={{ key: p.key }} search={{}}>
                 {p.name}
               </Link>

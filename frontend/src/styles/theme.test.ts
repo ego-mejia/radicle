@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { darkTheme, lightTheme, type Theme } from './theme';
+import { darkTheme, inkTheme, lightTheme, PROJECT_COLOR_NAMES, type Theme } from './theme';
 
 function channel(hex: string, i: number): number {
   const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -32,5 +32,16 @@ describe.each<[string, Theme]>([
       expect(contrast(color.green, surface)).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(color.onAccent, color.accentFill)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe.each<[string, Theme]>([
+  ['light', lightTheme],
+  ['dark', darkTheme],
+  ['sidebar', inkTheme],
+])('the project colors in the %s theme (RAD-207)', (_, { color, project }) => {
+  it.each(PROJECT_COLOR_NAMES)('%s reads at 4.5:1 or more on every surface', (name) => {
+    for (const surface of [color.bg, color.surface, color.surface2])
+      expect(contrast(project[name], surface)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -4,11 +4,12 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { formatDate } from '../../../../lib/format';
 import { dayRange, ticks, toDay } from '../../../../lib/timeline';
 import type { PlanningMilestone } from '../../../../services/api/types';
+import type { Tones } from '../../lib/projects';
 import * as S from './style';
 
 const BarLink = createLink(S.Bar);
 
-type Props = { milestones: PlanningMilestone[]; tones: Map<string, string>; today: string };
+type Props = { milestones: PlanningMilestone[]; tones: Tones; today: string };
 
 /** The milestones of every chosen project on one time line: a bar from its first ticket to
  * its target (or forecast), filled by % done, colored by project, with today marked. */

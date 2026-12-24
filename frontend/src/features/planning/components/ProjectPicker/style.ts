@@ -1,5 +1,7 @@
 import styled from 'styled-components';
 
+export { Dot } from '../SprintsTab/style';
+
 export const Row = styled.div`
   display: flex;
   align-items: center;
@@ -38,13 +40,6 @@ export const Chip = styled.button`
     outline: 2px solid ${({ theme }) => theme.color.accent};
     outline-offset: 2px;
   }
-`;
-
-export const Dot = styled.span<{ $tone?: string }>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: ${({ theme, $tone }) => $tone ?? theme.color.textMuted};
 `;
 
 export const Key = styled.span`
