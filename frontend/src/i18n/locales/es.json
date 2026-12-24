@@ -3024,6 +3024,31 @@
       "restoreTitle": "Restaurar {{title}}",
       "restored": "“{{title}}” regresó"
     },
+    "cleanup": {
+      "actions": {
+        "trash": "Papelera",
+        "archive": "Archivar",
+        "merge": "Juntar",
+        "move": "Mover",
+        "rename": "Renombrar"
+      },
+      "cols": {
+        "pick": "Marcar",
+        "change": "Cambio",
+        "page": "Página",
+        "why": "Por qué",
+        "state": "Qué pasó"
+      },
+      "states": {
+        "proposed": "Espera",
+        "applied": "Hecho",
+        "skipped": "Se dejó igual",
+        "failed": "No se pudo",
+        "undone": "Deshecho"
+      },
+      "hidden": "Una página que no puedes ver",
+      "rewrites": "Ver cómo queda {{title}}"
+    },
     "shortcuts": {
       "favorites": "Favoritos",
       "recents": "Recientes"
