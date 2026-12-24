@@ -1,5 +1,6 @@
 """The UI block kit for views in the chat (RAD-177): which blocks there are, each with its
-JSON Schema and an example. A view is made only of these blocks, sent as data."""
+JSON Schema and an example. A view is made only of these blocks, sent as data. Hosts that
+draw MCP Apps show the tool's result as the kit's catalog, inline in the chat."""
 
 import json
 from typing import Annotated, Any, Literal
@@ -8,7 +9,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import Field
 
 from radicle.platform.mcp.api import api
-from radicle.platform.services import view_blocks
+from radicle.platform.services import mcp_apps, view_blocks
 
 GroupArg = Annotated[
     Literal["numbers", "charts", "lists", "flows", "actions"] | None,
@@ -16,10 +17,13 @@ GroupArg = Annotated[
 ]
 BlockArg = Annotated[str | None, Field(description="Only this block, e.g. tiles or pipeline")]
 LangArg = Annotated[Literal["en", "es"], Field(description="Language of the examples")]
+VIEW = "ui://radicle/view-blocks"
+# MCP Apps: the view a host draws for the result. Older hosts read the flat key.
+UI = {"ui": {"resourceUri": VIEW}, "ui/resourceUri": VIEW}
 
 
 def register(server: MCPServer) -> None:
-    @server.tool()
+    @server.tool(meta=UI)
     async def list_view_blocks(
         ctx: Context, group: GroupArg = None, block: BlockArg = None, lang: LangArg = "en"
     ) -> dict[str, Any]:
@@ -41,3 +45,14 @@ def register(server: MCPServer) -> None:
     def schemas() -> str:
         found = {b["id"]: b["schema"] for b in view_blocks.catalog()}
         return json.dumps(found, ensure_ascii=False, indent=1)
+
+    @server.resource(
+        VIEW,
+        name="view-blocks-view",
+        title="UI block kit",
+        description="The block kit's catalog, drawn inline in the chat for list_view_blocks",
+        mime_type=mcp_apps.MIME,
+        meta={"ui": {"prefersBorder": True}},
+    )
+    def view_blocks_view() -> str:
+        return mcp_apps.page("view-blocks")
