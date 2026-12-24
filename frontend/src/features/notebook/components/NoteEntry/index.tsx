@@ -26,7 +26,8 @@ import {
   reopenNote,
   type Note,
 } from '../../../../services/api/notebook';
-import { addDays, localDay, nextMonday, shortDay } from '../../lib/groups';
+import { addDays, nextMonday, shortDay } from '../../lib/groups';
+import { localDay } from '../../../../lib/format';
 import { NoteRow } from '../NoteRow';
 import { EditNote } from './components/EditNote';
 import { StartNote } from './components/StartNote';

@@ -7,7 +7,7 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
-import { formatDate } from '../../../../lib/format';
+import { formatDay } from '../../../../lib/format';
 import { useCitedSection } from '../../hooks/useCitedSection';
 import { useCommentHighlights } from '../../hooks/useCommentHighlights';
 import { useComments } from '../../hooks/useComments';
@@ -221,7 +221,7 @@ export function ReadPage({ nodeId }: { nodeId: string }) {
             {owner && <Avatar handle={owner} size={36} />}
             <span>
               {owner && <strong>@{owner}</strong>}
-              {n.published_at && <> · {formatDate(n.published_at.slice(0, 10))}</>}
+              {n.published_at && <> · {formatDay(n.published_at)}</>}
               {' · '}
               {t('folio.reader.minutes', { count: readingMinutes(page.content) })}
               {page.author && page.author !== owner && (

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { note } from './fixtures';
-import { addDays, closedGroups, dueKey, localDay, pendingGroups, shortDay } from './groups';
+import { addDays, closedGroups, dueKey, pendingGroups, shortDay } from './groups';
+import { localDay } from '../../../lib/format';
 
 const TODAY = '2026-12-22'; // a Tuesday
 

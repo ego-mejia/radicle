@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '../../../../lib/format';
+import { formatDay } from '../../../../lib/format';
 import type { PublicPage } from '../../../../services/api/folioPublic';
 import { DocContent } from '../DocContent';
 import type { DocNode } from '../DocContent/anchors';
@@ -44,7 +44,7 @@ export function PublicArticle({ page, env: links }: Props) {
           {description && <S.Lead>{description}</S.Lead>}
           <S.Byline>
             <span>
-              {page.published_at && <>{formatDate(page.published_at.slice(0, 10))} · </>}
+              {page.published_at && <>{formatDay(page.published_at)} · </>}
               {t('folio.reader.minutes', { count: readingMinutes(doc) })}
             </span>
           </S.Byline>

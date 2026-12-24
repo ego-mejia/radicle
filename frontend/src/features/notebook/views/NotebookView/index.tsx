@@ -20,7 +20,8 @@ import {
 import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { NoteEntry } from '../../components/NoteEntry';
 import { QuickAdd } from '../../components/QuickAdd';
-import { closedGroups, localDay, pendingGroups, shortDay, type Group } from '../../lib/groups';
+import { closedGroups, pendingGroups, shortDay, type Group } from '../../lib/groups';
+import { localDay } from '../../../../lib/format';
 import * as S from './style';
 
 /** /notebook (RAD-166): your own notebook, one endless page of Pending and another of Closed,
