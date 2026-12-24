@@ -4590,7 +4590,8 @@
       "tasks": "Tasks",
       "work": "What it does",
       "tickets": "Tickets",
-      "skills": "Skills"
+      "skills": "Skills",
+      "history": "History"
     },
     "skills": {
       "loads_one": "{{name}} loads {{count}} skill.",
@@ -4603,6 +4604,30 @@
       "off": "Turned off",
       "notApproved": "Not approved yet",
       "more": "See skill packages to install"
+    },
+    "history": {
+      "none": "Nothing has changed yet.",
+      "created": "Created",
+      "imported": "Imported from a file",
+      "updated": "Changed: {{parts}}",
+      "turned_on": "Turned on",
+      "turned_off": "Turned off",
+      "skill_added": "Started loading",
+      "skill_removed": "Stopped loading",
+      "prompt_proposed": "Prompt v{{version}} proposed",
+      "prompt_approved": "Prompt v{{version}} approved",
+      "prompt_rejected": "Prompt v{{version}} rejected",
+      "task_added": "New task: {{task}}",
+      "task_changed": "Task changed: {{task}}",
+      "task_removed": "Task removed: {{task}}",
+      "parts": {
+        "display_name": "name",
+        "department": "department",
+        "role": "role",
+        "color": "color",
+        "sprout": "sprout",
+        "mcp_tools": "permissions"
+      }
     },
     "prompt": {
       "body": "Prompt text",

@@ -4590,7 +4590,8 @@
       "tasks": "Tareas",
       "work": "Lo que hace",
       "tickets": "Tickets",
-      "skills": "Skills"
+      "skills": "Skills",
+      "history": "Historial"
     },
     "skills": {
       "loads_one": "{{name}} carga {{count}} skill.",
@@ -4603,6 +4604,30 @@
       "off": "Apagada",
       "notApproved": "Sin aprobar todavía",
       "more": "Ver paquetes de skills para instalar"
+    },
+    "history": {
+      "none": "Todavía no cambia nada.",
+      "created": "Se creó",
+      "imported": "Se importó de un archivo",
+      "updated": "Cambió: {{parts}}",
+      "turned_on": "Se prendió",
+      "turned_off": "Se apagó",
+      "skill_added": "Empezó a cargar",
+      "skill_removed": "Dejó de cargar",
+      "prompt_proposed": "Prompt v{{version}} propuesto",
+      "prompt_approved": "Prompt v{{version}} aprobado",
+      "prompt_rejected": "Prompt v{{version}} rechazado",
+      "task_added": "Tarea nueva: {{task}}",
+      "task_changed": "Cambió la tarea: {{task}}",
+      "task_removed": "Se quitó la tarea: {{task}}",
+      "parts": {
+        "display_name": "nombre",
+        "department": "área",
+        "role": "rol",
+        "color": "color",
+        "sprout": "brote",
+        "mcp_tools": "permisos"
+      }
     },
     "prompt": {
       "body": "Texto del prompt",
