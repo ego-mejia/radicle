@@ -8,6 +8,7 @@ import { createRepo, patchRepo, removeRepo } from '../../../../services/api/proj
 import type { ProjectDetail, Repo, RepoCreate } from '../../../../services/api/types';
 import { useSettingsMutation } from '../../../settings/hooks/useSettingsMutation';
 import { RepoForm } from '../RepoForm';
+import { RepoGitHub } from '../RepoGitHub';
 import * as S from './style';
 
 type Props = { project: ProjectDetail; editable: boolean };
@@ -91,6 +92,7 @@ export function RepoList({ project, editable }: Props) {
                       ? repo.reads.map((file) => <code key={file}>{file}</code>)
                       : t('context.noReads')}
                   </dd>
+                  <RepoGitHub project={key} repo={repo.name} />
                 </S.Details>
               )}
             </S.Item>
