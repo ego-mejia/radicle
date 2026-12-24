@@ -32,6 +32,7 @@
   "skills": [
     {
       "slug": "tidy-docs",
+      "kind": "write",
       "name": "Tidy docs",
       "description": "Find what is empty, repeated, forgotten or out of place in a Docs space and propose a plan a person approves change by change.",
       "when_to_use": "When someone asks to review, clean up or reorganize their docs."
