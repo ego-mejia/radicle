@@ -1721,6 +1721,28 @@
       "none": "Nobody has a role: Docs is hidden for everyone but instance admins.",
       "forbidden": "Only Docs admins can manage global roles."
     },
+    "searchModels": {
+      "languages_one": "{{count}} language",
+      "languages_other": "{{count}} languages",
+      "notes": {
+        "multilingual-e5-small": "Fast, good in Spanish",
+        "multilingual-e5-base": "More accurate, heavier",
+        "paraphrase-multilingual-minilm": "The lightest, best with short texts"
+      },
+      "download": "Download",
+      "queued": "Queued, it starts in a moment",
+      "downloading": "Downloading… {{percent}}%",
+      "try": "Try",
+      "use": "Use this one",
+      "inUse": "In use",
+      "delete": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteMessage": "Its files are removed from this machine. You can download it again later.",
+      "deleteActive": "It is the model in use: search by meaning turns off until you pick another one.",
+      "downloadStarted": "Downloading {{name}}. Every file is checked before it is used.",
+      "used": "Search now uses {{name}}. The docs are re-embedded in the background.",
+      "deleted": "{{name}} deleted."
+    },
     "homeEditor": {
       "title": "Home",
       "palette": "Add a block",
