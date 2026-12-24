@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-180%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-183%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -414,7 +414,7 @@ Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents f
 
 </details>
 
-**Folio** has its own MCP server at `/mcp/folio`, with the same tokens; its tools are in [Folio's MCP](#15-folio-your-teams-docs).
+**Folio** has its own MCP server at `/mcp/folio`, with the same tokens; its tools are in [Folio's MCP](#15-folio-your-teams-docs). Three of them, `search_visuals`, `get_visual` and `save_visual`, are also on `/mcp`, so your chat finds visuals without a second connection.
 
 ### 14. Keyboard, command palette and themes
 
@@ -505,6 +505,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **Templates.** Start a page from a template (Build spec, Decision log, How-to, Meeting notes, Product requirements, Retrospective) or a whole space from a space template such as **Equipo de ingeniería** (an engineering team), with its folders and pages. Folio admins edit them in **Folio → Admin → Templates**.
 - **The home, your way.** **Folio → Admin → Home** is a 12-column grid: add featured posts, announcements, lists by space or label, RQL queries, For you, the most read and text, then preview and publish. Each reader only sees what they can read.
 - **Visual blocks.** From `/`: Mermaid diagrams, charts (also from the table above them), timelines, side-by-side comparisons, KaTeX formulas, a live list of pages by label, and the **Visual** block for your own animated SVG or HTML, sandboxed and following the light or dark theme. Agents add them over MCP (`insert_visual`, `insert_diagram`, `insert_chart`, `insert_timeline`).
+- **Visuals you can find.** Each space has a **Visuals** section with the diagrams, images, charts and interactive drawings of its pages. Add one from a file or its code (SVG, HTML, Mermaid or a chart), with a description, a type, a project and tags; the date and the author fill themselves in. Search finds them by what they show, like any doc. Ask your agent "do we have a diagram of how an order is paid?" and the closest ones come as a carousel in the chat: pick one and it knows which. In Claude Code the same answer comes as a list. Tools: `search_visuals`, `get_visual` and `save_visual` ([ADR 0076](docs/decisions/0076-los-visuales-se-buscan-por-lo-que-muestran.md)).
 - **UI catalog.** Each space has a **UI** section with the buttons, cards, forms and colors of your product: a live preview by day and by night and in every state, the code to copy, when to use each one and its tokens. Start with eight of Radicle's and change them, or write yours as pages of type `ui-element`. Agents read it over MCP before they write a screen (`get_ui_catalog`, `get_ui_element`) and can propose elements that a person approves (`save_ui_element`) ([ADR 0068](docs/decisions/0068-elementos-de-ui-en-docs.md)).
 - **Whiteboards and databases.** Draw together on an Excalidraw whiteboard and drop it into any page. A database keeps rows with typed columns, seen as a table, cards or a board you drag cards across; embed any view in a page.
 - **Embeds.** Paste a YouTube or Figma link on its own line and it plays in the page; other links become a card with their preview.
