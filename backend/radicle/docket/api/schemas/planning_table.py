@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from radicle.docket.db.models import UserKind
 from radicle.platform.api.schemas import Output
 
 Column = Literal["lead", "start", "end", "progress", "state", "next"]
@@ -12,6 +13,7 @@ State = Literal["on_track", "at_risk", "no_forecast", "done", "no_milestones"]
 class PersonOut(Output):
     handle: str
     display_name: str
+    kind: UserKind
 
 
 class PlanRowOut(Output):

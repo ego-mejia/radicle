@@ -14,7 +14,7 @@ router = APIRouter(prefix="/planning", tags=["planning"])
 
 
 def person_out(user: User) -> PersonOut:
-    return PersonOut(handle=user.handle, display_name=user.display_name)
+    return PersonOut(handle=user.handle, display_name=user.display_name, kind=user.kind)
 
 
 def row_out(r: planning_table.Row) -> PlanRowOut:

@@ -14819,11 +14819,15 @@
           "handle": {
             "title": "Handle",
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
           }
         },
         "required": [
           "handle",
-          "display_name"
+          "display_name",
+          "kind"
         ],
         "title": "PersonOut",
         "type": "object"
@@ -14859,6 +14863,7 @@
       },
       "PlanRowIn": {
         "additionalProperties": false,
+        "description": "Leave a field out to keep it; null goes back to the calculated date, or to no lead.",
         "properties": {
           "end": {
             "anyOf": [
@@ -15243,6 +15248,14 @@
           "owner": {
             "$ref": "#/components/schemas/PersonOut"
           },
+          "projects": {
+            "description": "Its project keys, in order; only ones you can see",
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
           "public_link": {
             "anyOf": [
               {
@@ -15298,6 +15311,7 @@
           "can_edit",
           "shared_with",
           "updated_at",
+          "projects",
           "columns",
           "states",
           "rows",
@@ -15308,7 +15322,7 @@
       },
       "PlanViewPatch": {
         "additionalProperties": false,
-        "description": "Leave a field out to keep it. `rows` replaces every typed date and lead.",
+        "description": "Leave a field out to keep it. `rows` changes only the projects and fields it has.",
         "properties": {
           "columns": {
             "anyOf": [
@@ -40301,6 +40315,28 @@
           }
         },
         "summary": "Get Planning",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/people": {
+      "get": {
+        "description": "Who you can pick to lead a project or to share a view with: the people, agents and\ngroups of your projects, and your own groups.",
+        "operationId": "known_people_api_v1_planning_people_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberCandidates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Known People",
         "tags": [
           "planning"
         ]

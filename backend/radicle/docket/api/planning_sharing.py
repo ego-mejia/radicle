@@ -8,10 +8,25 @@ from radicle.docket.api.planning_table import today_in
 from radicle.docket.api.planning_views import open_view
 from radicle.docket.api.schemas.planning_sharing import PlanShareIn, PlanSharesIn
 from radicle.docket.api.schemas.planning_views import PlanViewOut
+from radicle.docket.api.schemas.projects import CandidateGroup, CandidatePerson, MemberCandidates
 from radicle.docket.services import planning_sharing
 from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
 
 router = APIRouter(prefix="/planning", tags=["planning"])
+
+
+@router.get("/people", response_model=MemberCandidates)
+async def known_people(principal: CurrentPrincipal, db: Db) -> MemberCandidates:
+    """Who you can pick to lead a project or to share a view with: the people, agents and
+    groups of your projects, and your own groups."""
+    found = await planning_sharing.known(db, principal.user)
+    return MemberCandidates(
+        people=[
+            CandidatePerson(handle=u.handle, display_name=u.display_name, kind=u.kind)
+            for u in found.people
+        ],
+        groups=[CandidateGroup(name=g.name, description=g.description) for g in found.groups],
+    )
 
 
 def _wanted(rows: list[PlanShareIn]) -> list[planning_sharing.Share]:
