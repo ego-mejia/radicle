@@ -4145,6 +4145,31 @@
       "instructions": "Instrucciones",
       "instructionsHint": "Qué hace en este paso y cuándo te pregunta"
     },
+    "stage": {
+      "name": "Nombre del paso",
+      "role": "Rol",
+      "roleHint": "Lo toma el agente del proyecto que tenga este rol.",
+      "gate": "Cómo avanza",
+      "deliverable": "Qué entrega",
+      "deliverableHint": "Un PR con pruebas",
+      "limits": "Límites",
+      "minutes": "Minutos",
+      "tokens": "Tokens",
+      "limitsHint": "Vacío es sin límite. Tu Claude los lee; Radicle no detiene su trabajo.",
+      "start": "Empezar aquí",
+      "duplicate": "Duplicar"
+    },
+    "ways": {
+      "title": "A dónde sigue",
+      "name": "Nombre de la salida",
+      "remove": "Quitar la salida {{port}}",
+      "to": "Paso siguiente",
+      "toFrom": "Paso siguiente por {{port}}",
+      "ends": "Aquí termina el flujo",
+      "nowhere": "Elige un paso",
+      "new": "Un paso nuevo",
+      "add": "Otra salida"
+    },
     "edge": {
       "label": "De {{from}} a {{to}}",
       "when": "Cuándo toma este camino",
