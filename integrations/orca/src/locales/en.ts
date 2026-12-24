@@ -81,6 +81,7 @@ export default {
   },
   waves: {
     wave: 'Wave {wave}',
+    now: 'Wave {wave} now',
     done: '{done} of {total}',
     doneTickets: 'tickets done',
     full: 'Done',

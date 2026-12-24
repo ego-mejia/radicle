@@ -10,7 +10,7 @@ Your Radicle beside your agents: projects, tickets, waves, branches and approval
 
 - **Board.** One button builds it from what is in progress: the waves of the milestone, the ticket that unblocks the most, the branches, the load and your projects. Keep any other view too, rename them, pin them and put them in order. The board also opens as a tab in the center: drag each view wherever you want it, or open it wide.
 - **Tickets.** Find them by text, project or status, and read what they wait for and what they unblock. **Copy for the chat** copies "Work on PA-9 in Radicle", ready to paste to your agent.
-- **Waves.** What runs at the same time in a milestone, what waits, and how long it takes with agents.
+- **Waves.** What runs at the same time in a milestone, what waits, and how long it takes with agents. Before Radicle 0.2.0, a tag like `wave-3` puts a ticket in that wave; from 0.2.0 on, move it in the milestone.
 - **Branches.** What is merged, what is ready and what is being written in the project on screen, by ticket. It comes from git on your computer, so it needs no GitHub account.
 - **To approve.** Say yes or no to prompts, skills and flow stages. The status bar shows how many are waiting.
 

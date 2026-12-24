@@ -96,6 +96,7 @@ test('says what to do without milestones or without tickets in one', () => {
 
 test('draws the milestone small and wide', () => {
   assert.match(blocks(WAVES).text, /class="done"\s+style="height:74px".*class="todo"/s);
+  assert.match(blocks(WAVES).text, /Va en la ola 2.*<div class="current">.*Ola 2/s);
   assert.match(columns(WAVES).text, /class="current".*Ola 2.*Ticket PA-2/s);
 });
 
