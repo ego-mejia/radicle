@@ -4951,6 +4951,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/tag-catalog/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suggest Tags
+         * @description Tags whose rules the ticket meets, without a model: a rule written as an RQL
+         *     condition (`estimate_hours <= 4`, `type = bug`, `title ~ error`) is checked; any
+         *     other rule comes back unchecked, for whoever picks the tags to judge.
+         */
+        post: operations["suggest_tags_api_v1_projects__key__tag_catalog_suggest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/tickets": {
         parameters: {
             query?: never;
@@ -13665,6 +13687,11 @@ export interface components {
         SyncStatus: "pending" | "running" | "succeeded" | "failed";
         /** TagCatalogEntryOut */
         TagCatalogEntryOut: {
+            /**
+             * Checked
+             * @description Per rule: Radicle checks it (an RQL condition like estimate_hours <= 4); the others are for people and agents to judge
+             */
+            checked: boolean[];
             /** Description */
             description: string;
             /**
@@ -13721,6 +13748,44 @@ export interface components {
              */
             mode?: "replace" | "merge";
         };
+        /** TagCheckOut */
+        TagCheckOut: {
+            /** Description */
+            description: string;
+            /** Rules */
+            rules: components["schemas"]["TagRuleCheckOut"][];
+            /**
+             * Suggested
+             * @description It has checked rules and every one holds
+             */
+            suggested: boolean;
+            /** Tag */
+            tag: string;
+        };
+        /**
+         * TagDraft
+         * @description The ticket being written or edited; only what the rules can look at.
+         */
+        TagDraft: {
+            /** Area */
+            area?: string | null;
+            /**
+             * Description Md
+             * @default
+             */
+            description_md?: string;
+            /** Estimate Hours */
+            estimate_hours?: number | null;
+            priority?: components["schemas"]["Priority"] | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Title
+             * @default
+             */
+            title?: string;
+            type?: components["schemas"]["TicketType"] | null;
+        };
         /**
          * TagEntry
          * @description One catalog entry, exactly as it is imported and exported.
@@ -13741,6 +13806,34 @@ export interface components {
              * @description Like a ticket tag: lowercase letters, digits, - or _
              */
             tag: string;
+        };
+        /** TagRuleCheckOut */
+        TagRuleCheckOut: {
+            /**
+             * Checked
+             * @description An RQL condition Radicle evaluates
+             */
+            checked: boolean;
+            /**
+             * Holds
+             * @description null: not checked, or the ticket lacks that field
+             */
+            holds: boolean | null;
+            /** Text */
+            text: string;
+        };
+        /** TagSuggestOut */
+        TagSuggestOut: {
+            /**
+             * Suggested
+             * @description Suggested tags the ticket does not have yet
+             */
+            suggested: string[];
+            /**
+             * Tags
+             * @description Every catalog tag, in catalog order
+             */
+            tags: components["schemas"]["TagCheckOut"][];
         };
         /** TemplateConfig */
         TemplateConfig: {
@@ -25722,6 +25815,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TagCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_tags_api_v1_projects__key__tag_catalog_suggest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TagDraft"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagSuggestOut"];
                 };
             };
             /** @description Validation Error */

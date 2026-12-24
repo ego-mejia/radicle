@@ -3,9 +3,18 @@ project admins change the project's own entries (the template's are edited there
 
 from fastapi import APIRouter
 
-from radicle.docket.api.schemas.tags import TagCatalogEntryOut, TagCatalogOut, TagCatalogPut
+from radicle.docket.api.schemas.tags import (
+    TagCatalogEntryOut,
+    TagCatalogOut,
+    TagCatalogPut,
+    TagCheckOut,
+    TagDraft,
+    TagRuleCheckOut,
+    TagSuggestOut,
+)
 from radicle.docket.db.models import Project, User
 from radicle.docket.services import tag_catalog as tags
+from radicle.docket.services import tag_rules
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.services import audit
@@ -23,6 +32,7 @@ async def catalog_out(db: Db, user: User, project: Project, catalog: tags.Catalo
                 tag=e.tag,
                 description=e.description,
                 rules=list(e.rules),
+                checked=[tag_rules.checkable(r) for r in e.rules],
                 source=e.source,
                 tickets=counts.get(e.tag, 0),
             )
@@ -62,3 +72,39 @@ async def put_tag_catalog(
         after={"entries": project.tag_catalog},
     )
     return await catalog_out(db, principal.user, project, catalog)
+
+
+@router.post("/suggest", response_model=TagSuggestOut)
+async def suggest_tags(
+    key: str, body: TagDraft, principal: CurrentPrincipal, db: Db
+) -> TagSuggestOut:
+    """Tags whose rules the ticket meets, without a model: a rule written as an RQL
+    condition (`estimate_hours <= 4`, `type = bug`, `title ~ error`) is checked; any
+    other rule comes back unchecked, for whoever picks the tags to judge."""
+    project = (await project_access(db, principal.user, key)).project
+    catalog = await tags.catalog(db, project)
+    draft = tag_rules.Draft(
+        title=body.title,
+        description=body.description_md,
+        type=body.type.value if body.type else None,
+        priority=body.priority.value if body.priority else None,
+        area=body.area,
+        estimate_hours=body.estimate_hours,
+        tags=tuple(t.lstrip("#").lower() for t in body.tags),
+    )
+    checks = tag_rules.check(((e.tag, e.rules) for e in catalog.entries), draft)
+    descriptions = {e.tag: e.description for e in catalog.entries}
+    return TagSuggestOut(
+        suggested=[c.tag for c in checks if c.suggested and c.tag not in draft.tags],
+        tags=[
+            TagCheckOut(
+                tag=c.tag,
+                description=descriptions[c.tag],
+                suggested=c.suggested,
+                rules=[
+                    TagRuleCheckOut(text=r.text, checked=r.checked, holds=r.holds) for r in c.rules
+                ],
+            )
+            for c in checks
+        ],
+    )
