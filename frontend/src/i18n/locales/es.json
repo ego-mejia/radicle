@@ -4933,6 +4933,10 @@
       }
     },
     "link": {
+      "label": "Pega un link de GitHub",
+      "help": "Un repositorio público, una rama o una carpeta. Radicle lee sus skills y te las enseña antes de instalar nada.",
+      "read": "Leer",
+      "asking": "Buscando en GitHub…",
       "added": "De un link",
       "reading": "Leyendo el repositorio…",
       "reviewing": "Revisando las skills: {{done}} de {{total}}",
