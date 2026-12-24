@@ -202,6 +202,27 @@
         "build_spec_item": "deliverable",
         "manual": "linked"
       }
+    },
+    "flowRun": {
+      "title": "Flow",
+      "summary": "{{flow}} · v{{version}}",
+      "steps": "Flow stages",
+      "nobody": "Nobody",
+      "run": {
+        "active": "Running",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "step": {
+        "ready": "Ready",
+        "running": "In progress",
+        "asking": "Asking a person",
+        "review": "In review",
+        "approval": "To approve",
+        "done": "Done",
+        "returned": "Sent back",
+        "cancelled": "Cancelled"
+      }
     }
   },
   "create": {
