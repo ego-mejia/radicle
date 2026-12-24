@@ -2923,6 +2923,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/ui-element": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Ui Element
+         * @description Changes only the sections you send, in the element's draft.
+         */
+        patch: operations["update_ui_element_api_v1_folio_nodes__node_id__ui_element_patch"];
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/unarchive": {
         parameters: {
             query?: never;
@@ -3549,6 +3569,26 @@ export interface paths {
         get: operations["get_tree_api_v1_folio_spaces__key__tree_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/ui-elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Ui Element
+         * @description A new element as a draft page of the space, to finish in the editor or publish.
+         */
+        post: operations["create_ui_element_api_v1_folio_spaces__key__ui_elements_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -16387,6 +16427,21 @@ export interface components {
              */
             token: string;
         };
+        /** TokenIn */
+        TokenIn: {
+            /**
+             * Dark
+             * @default
+             */
+            dark?: string;
+            /**
+             * Light
+             * @default
+             */
+            light?: string;
+            /** Name */
+            name: string;
+        };
         /** TokenOut */
         TokenOut: {
             /** Created At */
@@ -16635,6 +16690,102 @@ export interface components {
              */
             area?: string | null;
             type: components["schemas"]["TicketType"];
+        };
+        /** UiElementDraftOut */
+        UiElementDraftOut: {
+            /**
+             * Missing
+             * @description Metadata and sections it still needs to be published
+             */
+            missing: string[];
+            node: components["schemas"]["NodeRef"];
+        };
+        /** UiElementIn */
+        UiElementIn: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid?: string[] | null;
+            /** Category */
+            category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | null;
+            /**
+             * Code
+             * @description What people copy
+             */
+            code?: string | null;
+            /** Code Language */
+            code_language?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Preview
+             * @description HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state="hover"] in its CSS adds that state
+             */
+            preview?: string | null;
+            /** Title */
+            title: string;
+            /** Tokens */
+            tokens?: components["schemas"]["TokenIn"][] | null;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use?: string[] | null;
+            /** Variants */
+            variants?: string[] | null;
+        };
+        /**
+         * UiElementPatch
+         * @description The sections to change; what is left out stays as it was written.
+         */
+        UiElementPatch: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid?: string[] | null;
+            /** Category */
+            category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | null;
+            /**
+             * Code
+             * @description What people copy
+             */
+            code?: string | null;
+            /** Code Language */
+            code_language?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Preview
+             * @description HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state="hover"] in its CSS adds that state
+             */
+            preview?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Tokens */
+            tokens?: components["schemas"]["TokenIn"][] | null;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use?: string[] | null;
+            /** Variants */
+            variants?: string[] | null;
         };
         /** UnsplashPhotoOut */
         UnsplashPhotoOut: {
@@ -23328,6 +23479,41 @@ export interface operations {
             };
         };
     };
+    update_ui_element_api_v1_folio_nodes__node_id__ui_element_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UiElementPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     unarchive_node_api_v1_folio_nodes__node_id__unarchive_post: {
         parameters: {
             query?: never;
@@ -24551,6 +24737,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TreeItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ui_element_api_v1_folio_spaces__key__ui_elements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UiElementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementDraftOut"];
                 };
             };
             /** @description Validation Error */
