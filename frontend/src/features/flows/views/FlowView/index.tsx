@@ -104,6 +104,7 @@ function Editor({ slug, project }: { slug: string; project?: string }) {
       canEdit={access.edit}
       canPublish={access.publish}
       trigger={trigger.data}
+      canStart={access.trigger}
       onCopy={access.copy ? () => copy.mutate() : undefined}
     />
   );

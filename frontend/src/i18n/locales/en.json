@@ -4763,11 +4763,19 @@
     },
     "start": {
       "title": "Start",
+      "about": "What starts it in {{project}}.",
+      "what": "What starts it",
+      "help": "Radicle does not run the flow: it leaves a ticket with the first step assigned, and your connected Claude takes it.",
+      "noProject": "A template starts by hand. Open it from a project to give it a schedule or a GitHub event.",
       "way": {
         "manual": "By hand",
         "schedule": "On a schedule",
         "github": "GitHub event"
       },
+      "when": "When",
+      "days": "Days",
+      "time": "Time",
+      "zone": "{{place}} time",
       "scheduled": "{{every}}, {{at}}",
       "every": {
         "day": "Every day",
@@ -4787,7 +4795,22 @@
         "issue_opened": "New issue"
       },
       "pushTo": "Push to {{branch}}",
-      "pick": "Pick one"
+      "pick": "Pick one",
+      "area": "Each time it creates a ticket there.",
+      "saved": "Done: the flow now starts by itself.",
+      "savedManual": "The flow starts by hand.",
+      "next": "Next: {{when}}",
+      "last": "The last one: {{when}}",
+      "by": "Runs with @{{who}}'s permissions",
+      "who": "A person who administers the project changes it.",
+      "problem": {
+        "flow_untaken": "It did not start again: nobody had taken the run before it.",
+        "flow_too_many": "It did not start: too many runs had not ended.",
+        "flow_trigger_owner": "It did not start: whoever set it is gone. Save it again to run it with your permissions.",
+        "insufficient_role": "It did not start: whoever set it no longer administers the project. Save it again to run it with your permissions.",
+        "flow_not_published": "It did not start: the flow had no published version.",
+        "other": "It did not start the last time. Check the area and the required fields of new tickets."
+      }
     },
     "cost": {
       "time": "~{{likely}} of your Claude, up to {{most}}",

@@ -16,7 +16,8 @@ import { BLOCK_TYPE } from '../Palette';
 import { StartNode } from '../StartNode';
 import { Wires } from './components/Wires';
 
-export type Selection = { stage: string } | { edge: number } | null;
+/** A step, a connection or what starts the flow. */
+export type Selection = { stage: string } | { edge: number } | { start: true } | null;
 const MANUAL: FlowCause = {
   kind: 'manual',
   every: null,
@@ -84,6 +85,7 @@ export function FlowBoard(props: Props) {
       : definition;
   const selected = selection && 'stage' in selection ? selection.stage : null;
   const first = stageOf(shown, shown.start);
+  const starting = Boolean(selection && 'start' in selection);
   const cause = props.cause ?? MANUAL;
 
   // A step just opened or added may be out of sight.
@@ -208,9 +210,12 @@ export function FlowBoard(props: Props) {
             <StartNode
               at={startAt(first)}
               cause={cause}
-              selected={false}
+              selected={starting}
               passed={Boolean(props.progress)}
               wrong={'problem' in cause && Boolean(cause.problem)}
+              onSelect={
+                props.progress ? undefined : () => onSelect(starting ? null : { start: true })
+              }
             />
           )}
           {shown.stages.map((s) => (
