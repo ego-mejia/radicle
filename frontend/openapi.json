@@ -21486,6 +21486,91 @@
         "title": "TreeItem",
         "type": "object"
       },
+      "TrialHitOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "score": {
+            "description": "From -1 to 1; closer to 1 means closer meaning",
+            "title": "Score",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "title",
+          "description",
+          "score"
+        ],
+        "title": "TrialHitOut",
+        "type": "object"
+      },
+      "TrialIn": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "model": {
+            "description": "A downloaded search model, active or not",
+            "title": "Model",
+            "type": "string"
+          },
+          "q": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "q"
+        ],
+        "title": "TrialIn",
+        "type": "object"
+      },
+      "TrialOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrialHitOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "items",
+          "latency_ms"
+        ],
+        "title": "TrialOut",
+        "type": "object"
+      },
       "TypeChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -33805,6 +33890,49 @@
           }
         },
         "summary": "Search",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/search/try": {
+      "post": {
+        "description": "Search the docs' titles and descriptions with a downloaded model before switching\nto it (RAD-203). Instance admins, who manage the search models.",
+        "operationId": "try_model_api_v1_folio_search_try_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Try Model",
         "tags": [
           "folio",
           "folio"
