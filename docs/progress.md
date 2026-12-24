@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Paquetes con un link de GitHub (RAD-210)
+
+**Qué se hizo**
+
+- **Pega un link de GitHub** en **Skills › Paquetes**: un repositorio público, una rama o una carpeta. Se lee en el worker, con su avance a la vista, y queda en la lista sin instalar nada (`docket/services/linked_packs.py` y `pack_link.py`, migración 0104).
+- Su página enseña la licencia, la imagen, el commit fijo y qué hace cada skill. Lo que no cabe en una skill se queda fuera y se dice cuál.
+- Revisión con SkillSpector si está en la computadora (`skill_review.py`), sin modelos de lenguaje. Si no está, la página trae el comando para instalarlo.
+- Sin licencia, sin revisión completa o con avisos, instalar pide un sí, en la app, en la API (`accept`) y por MCP.
+- REST: `POST /skill-packs`, `DELETE /skill-packs/{id}/link`, `GET /skill-packs/{id}/picture`. MCP: `add_skill_pack` (136 tools de Docket, 191 en total).
+- ADR 0081.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/unit/test_pack_link.py tests/unit/test_skill_review.py tests/integration/test_linked_packs.py` y `pnpm vitest run src/features/skills`.
+- En la app: pega `https://github.com/ego-mejia/skills` en **Skills › Paquetes**. Salen 6 skills con licencia MIT. Sin SkillSpector dicen que nadie las revisó y, al instalar, pregunta. Con `uv tool install --python 3.13 skillspector`, **Volver a leer** las revisa.
+
 ## Buscar skills por lo que hacen (RAD-209)
 
 **Qué se hizo**
