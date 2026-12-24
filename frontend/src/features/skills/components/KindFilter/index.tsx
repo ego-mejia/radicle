@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Group } from '../../../../components/ui/Segmented/style';
 import type { PackSkill } from '../../../../services/api/skillPacks';
 import { kindsOf, type Kind } from '../../lib/packs';
 import { KindIcon } from '../KindIcon';
-import { Group } from '../SkillList/style';
 
 type Props = { skills: PackSkill[]; value: Kind | null; onChange: (kind: Kind | null) => void };
 
