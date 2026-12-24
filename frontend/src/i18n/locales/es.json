@@ -4125,6 +4125,7 @@
     "arrange": "Acomodar los pasos",
     "changed": "Alguien más cambió este flujo. Ya ves su versión; puedes deshacerla.",
     "readOnly": "Puedes ver este flujo, pero no cambiarlo.",
+    "notFound": "No hay un flujo “{{slug}}” aquí.",
     "publish": "Publicar v{{number}}",
     "publishDone": "v{{number}} publicada",
     "publishWho": "Lo publica una persona que administra el proyecto.",
