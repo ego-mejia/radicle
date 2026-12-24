@@ -40,6 +40,8 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
   const rows = body.map((r) =>
     Object.fromEntries([['label', String(r[0])], ...series.map((s, i) => [s, r[i + 1]])]),
   );
+  // Three tickets have no 2.25 in between.
+  const whole = body.every((r) => r.slice(1).every((v) => Number.isInteger(Number(v))));
   // Text keeps the text color; the swatch next to it carries the series color (lime text on
   // white is unreadable, ADR 0053).
   const tooltip = (
@@ -53,7 +55,7 @@ export default function ChartView({ kind, data, stacked = false, goal = null }: 
     <>
       <CartesianGrid stroke={c.border} strokeDasharray="3 3" />
       <XAxis dataKey="label" stroke={c.textMuted} fontSize={11} />
-      <YAxis stroke={c.textMuted} fontSize={11} />
+      <YAxis stroke={c.textMuted} fontSize={11} allowDecimals={!whole} />
       {tooltip}
       {series.length > 1 ? legend : null}
       {goal !== null ? (

@@ -1,44 +1,9 @@
-import {
-  ChartBarBig,
-  ChartColumn,
-  ChartLine,
-  CircleHelp,
-  FileDiff,
-  Hash,
-  ListChecks,
-  ListOrdered,
-  Milestone,
-  Network,
-  PanelTop,
-  StickyNote,
-  Table2,
-  Waves,
-  Workflow,
-  type LucideIcon,
-} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BLOCK_ICONS } from '../icons';
 import type { BlockGroup, BlockType, KitEntry } from '../types';
 import { BlockDetail } from './components/BlockDetail';
 import * as S from './style';
-
-const ICONS: Record<BlockType, LucideIcon> = {
-  tiles: Hash,
-  bars: ChartColumn,
-  line: ChartLine,
-  barlist: ChartBarBig,
-  table: Table2,
-  list: ListChecks,
-  timeline: Milestone,
-  stepper: ListOrdered,
-  tree: Network,
-  diff: FileDiff,
-  pipeline: Workflow,
-  waves: Waves,
-  note: StickyNote,
-  confirm: CircleHelp,
-  tabs: PanelTop,
-};
 
 type Props = { items: KitEntry[]; groups: BlockGroup[] };
 
@@ -61,7 +26,7 @@ export function BlockCatalog({ items, groups }: Props) {
       </S.Chips>
       <S.Grid aria-label={t('blocks.catalog.label')}>
         {shown.map((b) => {
-          const Icon = ICONS[b.id];
+          const Icon = BLOCK_ICONS[b.id];
           return (
             <li key={b.id}>
               <S.Card
