@@ -3221,6 +3221,64 @@
     },
     "tabs": {
       "label": "Tabs"
+    },
+    "groups": {
+      "all": "All",
+      "numbers": "Numbers",
+      "charts": "Charts",
+      "lists": "Lists",
+      "flows": "Flows",
+      "actions": "Actions"
+    },
+    "names": {
+      "tiles": "Figures",
+      "bars": "Bars",
+      "line": "Line",
+      "barlist": "Ranking",
+      "table": "Table",
+      "list": "Ticket list",
+      "timeline": "Timeline",
+      "stepper": "Steps",
+      "tree": "Tree",
+      "diff": "Changes",
+      "pipeline": "Pipeline",
+      "note": "Note",
+      "confirm": "Confirm",
+      "tabs": "Tabs"
+    },
+    "about": {
+      "tiles": "Up to four key figures, each with its change and a hint.",
+      "bars": "Bars by label, side by side or stacked, with an optional goal line.",
+      "line": "A trend over time, with an optional goal line.",
+      "barlist": "A ranking, longest bar first.",
+      "table": "Rows and columns the reader can sort.",
+      "list": "Tickets with key, status, owner and due date.",
+      "timeline": "Milestones in order, each with its date and status.",
+      "stepper": "Where a process is: done, current, next or blocked.",
+      "tree": "A hierarchy, like an epic and its tickets.",
+      "diff": "Two versions of a text, line by line.",
+      "pipeline": "What goes in, the steps it goes through and what comes out.",
+      "note": "A short remark: information, good news or a warning.",
+      "confirm": "Asks before an action; nothing happens until you say yes.",
+      "tabs": "Other blocks behind tabs, one tab at a time."
+    },
+    "catalog": {
+      "label": "Blocks",
+      "groups": "Groups",
+      "pick": "Pick a block to see its fields and its example.",
+      "rule": "Rule:",
+      "ruleText": "agents send only data that passes these schemas, never HTML or code.",
+      "close": "Close",
+      "fields": "Fields",
+      "field": "Field",
+      "type": "Type",
+      "required": "Required",
+      "yes": "Yes",
+      "example": "Example",
+      "data": "Example data",
+      "usedIn": "Used in",
+      "docs": "Docs pages",
+      "chat": "Views in the chat"
     }
   },
   "notifications": {
