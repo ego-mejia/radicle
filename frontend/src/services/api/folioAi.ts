@@ -3,7 +3,6 @@ import type { components } from './schema';
 
 type S = components['schemas'];
 export type AiAvailability = S['AiAvailabilityOut'];
-export type RewriteMode = S['RewriteIn']['mode'];
 export type MetadataSuggestion = S['MetadataSuggestionOut'];
 export type GlossaryTerm = S['GlossaryTermOut'];
 export type GlossaryStatus = GlossaryTerm['status'];
@@ -23,16 +22,6 @@ export async function fetchAiAvailability(space: string): Promise<AiAvailability
 export async function summarizePage(nodeId: string): Promise<string> {
   const out = unwrap(await api.POST('/api/v1/folio/ai/summarize', { body: { node_id: nodeId } }));
   return out.summary;
-}
-
-export async function rewriteText(
-  nodeId: string,
-  text: string,
-  mode: RewriteMode,
-  language?: string,
-): Promise<string> {
-  const body = { node_id: nodeId, text, mode, language: language || null };
-  return unwrap(await api.POST('/api/v1/folio/ai/rewrite', { body })).text;
 }
 
 export async function suggestMetadata(nodeId: string): Promise<MetadataSuggestion> {
