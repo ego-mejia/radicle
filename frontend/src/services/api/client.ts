@@ -52,6 +52,8 @@ export type Problem = {
   failed_rules?: { rule: string; message: string }[];
   blocked_by?: string[];
   can_force?: boolean;
+  /** Where the content of a page that isn't there any more went (RAD-195). */
+  merged_into?: string;
 };
 
 export class ApiError extends Error {

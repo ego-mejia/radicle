@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Archive, Copy, FolderInput, MoreHorizontal } from 'lucide-react';
+import { Archive, Copy, FolderInput, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '../../../../components/ui/ConfirmDialog';
@@ -8,6 +8,7 @@ import { Menu } from '../../../../components/ui/Menu';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
 import { moveNode, nodePath } from '../../../../services/api/folio';
+import { trashNode } from '../../../../services/api/folioCleanups';
 import { archiveNode, copyNode } from '../../../../services/api/folioSocial';
 import { PlaceDialog, type Place } from './components/PlaceDialog';
 import * as S from './style';
@@ -16,7 +17,7 @@ type Props = {
   node: { id: string; title: string; kind: string; space: string; can_delete?: boolean };
 };
 
-/** Move, Copy and Archive for a page, folder or post. Move and Archive need delete, so
+/** Move, Copy, Archive and Trash for a page, folder or post. All but Copy need delete, so
  * they only show with can_delete; the API still has the last word. */
 export function NodeMenu({ node }: Props) {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export function NodeMenu({ node }: Props) {
   const errorMessage = useErrorMessage();
   const navigate = useNavigate();
   const client = useQueryClient();
-  const [dialog, setDialog] = useState<'move' | 'copy' | 'archive' | null>(null);
+  const [dialog, setDialog] = useState<'move' | 'copy' | 'archive' | 'trash' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = () => client.invalidateQueries({ queryKey: ['folio'] });
@@ -52,12 +53,15 @@ export function NodeMenu({ node }: Props) {
     },
     onError: (e) => setError(errorMessage(e)),
   });
-  const archive = useMutation({
-    mutationFn: () => archiveNode(node.id),
-    onSuccess: () => {
+  const leave = useMutation({
+    mutationFn: async (how: 'archive' | 'trash') => {
+      await (how === 'archive' ? archiveNode(node.id) : trashNode(node.id));
+      return how;
+    },
+    onSuccess: (how) => {
       close();
       void refresh();
-      toast(t('folio.organize.archived'));
+      toast(t(how === 'archive' ? 'folio.organize.archived' : 'folio.organize.trashed'));
       void navigate({ to: '/folio/s/$key', params: { key: node.space } });
     },
     onError: (e) => {
@@ -100,8 +104,14 @@ export function NodeMenu({ node }: Props) {
                   key: 'archive',
                   label: t('folio.organize.archive'),
                   icon: <Archive />,
-                  danger: true,
                   onSelect: () => setDialog('archive'),
+                },
+                {
+                  key: 'trash',
+                  label: t('folio.organize.trash'),
+                  icon: <Trash2 />,
+                  danger: true,
+                  onSelect: () => setDialog('trash'),
                 },
               ]),
         ]}
@@ -117,15 +127,17 @@ export function NodeMenu({ node }: Props) {
           onSubmit={(place) => (dialog === 'move' ? move.mutate(place) : copy.mutate(place))}
         />
       )}
-      <ConfirmDialog
-        open={dialog === 'archive'}
-        title={t('folio.organize.archiveTitle', { title: node.title })}
-        message={t('folio.organize.archiveMessage')}
-        confirmLabel={t('folio.organize.archive')}
-        onConfirm={() => archive.mutate()}
-        onCancel={close}
-        danger
-      />
+      {(dialog === 'archive' || dialog === 'trash') && (
+        <ConfirmDialog
+          open
+          title={t(`folio.organize.${dialog}Title`, { title: node.title })}
+          message={t(`folio.organize.${dialog}Message`)}
+          confirmLabel={t(`folio.organize.${dialog}`)}
+          onConfirm={() => leave.mutate(dialog)}
+          onCancel={close}
+          danger
+        />
+      )}
     </>
   );
 }
