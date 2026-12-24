@@ -1374,6 +1374,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flows/{slug}/prompt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flow Prompt
+         * @description The flow with a ticket in it, as a prompt for your Claude, Codex or agent.
+         */
+        get: operations["get_flow_prompt_api_v1_flows__slug__prompt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flows/{slug}/versions": {
         parameters: {
             query?: never;
@@ -10422,6 +10442,14 @@ export interface components {
             ticket_type: string | null;
             /** Updated At */
             updated_at: string;
+        };
+        /** FlowPromptOut */
+        FlowPromptOut: {
+            /**
+             * Text
+             * @description Paste it into Claude, Codex or your agent
+             */
+            text: string;
         };
         /** FlowQuestionOut */
         FlowQuestionOut: {
@@ -21403,6 +21431,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlowDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_prompt_api_v1_flows__slug__prompt_get: {
+        parameters: {
+            query: {
+                /** @description The ticket to work on, e.g. PA-4 */
+                ticket: string;
+                lang?: "en" | "es";
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowPromptOut"];
                 };
             };
             /** @description Validation Error */
