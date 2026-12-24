@@ -1,4 +1,5 @@
-"""Planning tools: areas, milestones, boards, milestone progress and reports."""
+"""Planning tools: areas, milestones, boards, milestone progress, planning across projects
+and reports."""
 
 from datetime import date
 from typing import Annotated, Any, Literal
@@ -56,6 +57,32 @@ def _milestone(m: dict[str, Any]) -> dict[str, Any]:
         "position": m["position"],
         "counts": m["counts"],
     }
+
+
+_PLAN_MILESTONE = (
+    "project_key",
+    "name",
+    "status",
+    "target_date",
+    "forecast_date",
+    "state",
+    "tickets",
+    "done",
+    "percent_by_count",
+)
+_PLAN_SPRINT = (
+    "project_key",
+    "id",
+    "board_name",
+    "name",
+    "state",
+    "goal",
+    "start_date",
+    "end_date",
+    "ticket_count",
+    "done_count",
+    "remaining_hours",
+)
 
 
 def _changes(changes: BaseModel) -> dict[str, Any]:
@@ -195,6 +222,25 @@ def register(server: MCPServer) -> None:
                 params={"project": project, "milestone": milestone},
             )
         return dict(report["summary"])
+
+    @server.tool()
+    async def get_planning(
+        ctx: Context,
+        projects: Annotated[
+            list[str] | None,
+            Field(description='Project keys, e.g. ["RAD", "VG"]; leave it out for all yours'),
+        ] = None,
+    ) -> dict[str, Any]:
+        """Milestones (% done, forecast, dates) and active and future sprints of several
+        projects at once, like the Planning page. Projects you cannot see never show."""
+        params = {"projects": ",".join(projects)} if projects else None
+        async with api(ctx) as client:
+            data = await client.call("GET", "/planning", params=params)
+        return {
+            "projects": [p["key"] for p in data["projects"]],
+            "milestones": [{k: m[k] for k in _PLAN_MILESTONE} for m in data["milestones"]],
+            "sprints": [{k: s[k] for k in _PLAN_SPRINT} for s in data["sprints"]],
+        }
 
     @server.tool()
     async def get_report(

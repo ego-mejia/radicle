@@ -13726,6 +13726,251 @@
         "title": "PermissionsPut",
         "type": "object"
       },
+      "PlanningMilestone": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Target date, else the forecast, else the last date among its tickets",
+            "title": "End Date"
+          },
+          "forecast_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast Date"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "percent_by_count": {
+            "title": "Percent By Count",
+            "type": "number"
+          },
+          "percent_by_hours": {
+            "title": "Percent By Hours",
+            "type": "number"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "start_date": {
+            "description": "First start or due date among its tickets you can see; the day it was created when none has dates",
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "state": {
+            "description": "on_track, at_risk, no_forecast or done",
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MilestoneStatus"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_key",
+          "name",
+          "status",
+          "target_date",
+          "start_date",
+          "end_date",
+          "forecast_date",
+          "state",
+          "tickets",
+          "done",
+          "percent_by_count",
+          "percent_by_hours"
+        ],
+        "title": "PlanningMilestone",
+        "type": "object"
+      },
+      "PlanningOut": {
+        "properties": {
+          "milestones": {
+            "description": "By project, open before closed, soonest target first",
+            "items": {
+              "$ref": "#/components/schemas/PlanningMilestone"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "projects": {
+            "description": "The projects shown: the ones you asked for that you can see, or all yours",
+            "items": {
+              "$ref": "#/components/schemas/PlanningProject"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "sprints": {
+            "description": "Active first, then future by start date",
+            "items": {
+              "$ref": "#/components/schemas/PlanningSprint"
+            },
+            "title": "Sprints",
+            "type": "array"
+          }
+        },
+        "required": [
+          "projects",
+          "milestones",
+          "sprints"
+        ],
+        "title": "PlanningOut",
+        "type": "object"
+      },
+      "PlanningProject": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "PlanningProject",
+        "type": "object"
+      },
+      "PlanningSprint": {
+        "properties": {
+          "board_id": {
+            "title": "Board Id",
+            "type": "string"
+          },
+          "board_name": {
+            "title": "Board Name",
+            "type": "string"
+          },
+          "done_count": {
+            "title": "Done Count",
+            "type": "integer"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "estimate_hours": {
+            "title": "Estimate Hours",
+            "type": "number"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goal"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "remaining_hours": {
+            "title": "Remaining Hours",
+            "type": "number"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SprintState",
+            "description": "active or future"
+          },
+          "ticket_count": {
+            "description": "Tickets you can see",
+            "title": "Ticket Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "project_key",
+          "board_id",
+          "board_name",
+          "name",
+          "goal",
+          "state",
+          "start_date",
+          "end_date",
+          "ticket_count",
+          "done_count",
+          "estimate_hours",
+          "remaining_hours"
+        ],
+        "title": "PlanningSprint",
+        "type": "object"
+      },
       "PluginBlockField": {
         "properties": {
           "default": {
@@ -37134,6 +37379,58 @@
         "summary": "Revoke My Token",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/planning": {
+      "get": {
+        "description": "Milestones and open sprints of several projects, for the Planning page. Projects you\ncannot see never show, even when asked for by key.",
+        "operationId": "get_planning_api_v1_planning_get",
+        "parameters": [
+          {
+            "description": "Comma-separated project keys, like RAD,VG. Leave it out for all yours.",
+            "in": "query",
+            "name": "projects",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated project keys, like RAD,VG. Leave it out for all yours.",
+              "title": "Projects"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Planning",
+        "tags": [
+          "planning"
         ]
       }
     },
