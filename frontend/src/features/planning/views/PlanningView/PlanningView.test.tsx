@@ -26,6 +26,8 @@ const milestone = (project_key: string, name: string) => ({
   target_date: '2026-12-31',
   forecast_date: null,
   state: 'no_forecast',
+  start_date: '2026-12-01',
+  end_date: '2026-12-31',
   tickets: 2,
   done: 1,
   percent_by_count: 50,
@@ -49,10 +51,11 @@ function setup(path: string) {
 }
 
 describe('PlanningView', () => {
-  it('shows the milestones of every project by default', async () => {
+  it('shows the roadmap of every project by default', async () => {
     const planning = setup('/planning');
-    expect(await screen.findByRole('link', { name: 'v0.2.0' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pagos' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /RAD · v0\.2\.0/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /VG · Pagos/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Roadmap' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText(/All your projects/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
     expect(planning()).toEqual(['/api/v1/planning']);
@@ -61,7 +64,7 @@ describe('PlanningView', () => {
   it('asks only for the projects in the URL, ignoring the ones you cannot see', async () => {
     const planning = setup('/planning?p=vg,SECRET');
     expect(await screen.findByText(/^VitaeGap\./)).toBeInTheDocument();
-    await screen.findByRole('link', { name: 'Pagos' });
+    await screen.findByText('Pagos');
     expect(planning()).toEqual(['/api/v1/planning?projects=VG']);
   });
 

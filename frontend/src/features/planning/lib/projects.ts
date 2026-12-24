@@ -1,7 +1,7 @@
 import { AREA_COLORS } from '../../../styles/theme';
 
-export type PlanningTab = 'milestones' | 'sprints';
-export const PLANNING_TABS: PlanningTab[] = ['milestones', 'sprints'];
+export type PlanningTab = 'roadmap' | 'milestones' | 'sprints';
+export const PLANNING_TABS: PlanningTab[] = ['roadmap', 'milestones', 'sprints'];
 
 /** The tab in the URL, or the first one. */
 export function planningTab(value: string | undefined): PlanningTab {
