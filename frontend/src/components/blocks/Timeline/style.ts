@@ -1,6 +1,7 @@
 import styled, { type DefaultTheme } from 'styled-components';
+import type { MilestoneStatus } from '../types';
 
-type Status = 'done' | 'in_progress' | 'planned' | undefined;
+type Status = MilestoneStatus | undefined;
 
 const tone = (theme: DefaultTheme, status: Status) =>
   status === 'done'

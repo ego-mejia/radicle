@@ -1896,16 +1896,7 @@
       "diagram": "Diagram",
       "diagramError": "This diagram doesn't compile:",
       "formulaError": "This formula doesn't compile",
-      "chart": "Chart",
       "chartEmpty": "This chart has no data yet: put a table with numbers right before it.",
-      "showTable": "Show table",
-      "showChart": "Show chart",
-      "timeline": "Timeline",
-      "milestone": {
-        "done": "Done",
-        "in_progress": "In progress",
-        "planned": "Planned"
-      },
       "pageList": "Pages labeled {{label}}",
       "pageListEmpty": "No published pages you can see have this label yet.",
       "pageListFailed": "The list couldn't load.",
@@ -3175,6 +3166,27 @@
       "open": "Open",
       "writers": "Who writes here",
       "noWriters": "Only the space's admins so far."
+    }
+  },
+  "blocks": {
+    "label": "Block",
+    "tiles": {
+      "label": "Figures"
+    },
+    "chart": {
+      "label": "Chart",
+      "empty": "There is nothing to draw yet.",
+      "showTable": "Show table",
+      "showChart": "Show chart"
+    },
+    "barlist": {
+      "label": "Ranking"
+    },
+    "timeline": {
+      "label": "Timeline",
+      "done": "Done",
+      "in_progress": "In progress",
+      "planned": "Planned"
     }
   },
   "notifications": {

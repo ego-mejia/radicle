@@ -1,6 +1,5 @@
-import type { DocNode } from '../DocContent/anchors';
-
-export type ChartData = (string | number)[][];
+import type { ChartData } from '../../../../components/blocks/types';
+import type { DocNode } from './anchors';
 
 function textOf(node: DocNode): string {
   if (node.type === 'text') return node.text ?? '';
