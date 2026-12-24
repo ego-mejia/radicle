@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Play, Upload } from 'lucide-react';
+import { Copy, Play, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../../../components/ui/Badge';
@@ -15,6 +15,7 @@ import {
 import type { useFlowDraft } from '../../../../hooks/useFlowDraft';
 import type { Problem } from '../../../../lib/check';
 import type { Definition } from '../../../../lib/definition';
+import { FlowPrompt } from '../../../FlowPrompt';
 import { TryFlow } from '../../../TryFlow';
 import * as S from './style';
 
@@ -30,14 +31,17 @@ type Props = {
   onReview: () => void;
 };
 
-/** The flow's name, whether it is saved, and what to do with it: try it and publish it. */
+/** The flow's name, whether it is saved, and what to do with it: try it on a ticket,
+ * copy it as a prompt and publish it. */
 export function EditorHead(props: Props) {
   const { flow, project, problems, draft, canEdit, canPublish, onReview } = props;
   const { t } = useTranslation();
   const client = useQueryClient();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const [trying, setTrying] = useState(false);
+  const [open, setOpen] = useState<'prompt' | 'use' | null>(null);
+  const close = () => setOpen(null);
+  const unready = flow.published_version ? undefined : t('flows.try.publishFirst');
   const latest = flow.latest;
   const publish = useMutation({
     mutationFn: () => publishFlowVersion(flow.slug, project, latest!.number),
@@ -82,11 +86,19 @@ export function EditorHead(props: Props) {
       }
       actions={
         <S.Actions>
+          <Button
+            disabled={!flow.published_version}
+            title={unready}
+            onClick={() => setOpen('prompt')}
+          >
+            <Copy aria-hidden />
+            {t('flows.prompt.button')}
+          </Button>
           {project && (
             <Button
               disabled={!flow.published_version}
-              title={flow.published_version ? undefined : t('flows.try.publishFirst')}
-              onClick={() => setTrying(true)}
+              title={unready}
+              onClick={() => setOpen('use')}
             >
               <Play aria-hidden />
               {t('flows.try.button')}
@@ -110,9 +122,8 @@ export function EditorHead(props: Props) {
               {t(isDraft ? 'flows.publish' : 'flows.publishDone', { number: latest?.number })}
             </Button>
           )}
-          {trying && project && (
-            <TryFlow flow={flow} project={project} onClose={() => setTrying(false)} />
-          )}
+          {open === 'prompt' && <FlowPrompt flow={flow} project={project} onClose={close} />}
+          {open === 'use' && project && <TryFlow flow={flow} project={project} onClose={close} />}
         </S.Actions>
       }
     />

@@ -4769,6 +4769,13 @@
       "start": "Start",
       "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
     },
+    "prompt": {
+      "button": "Copy as prompt",
+      "title": "{{name}} as a prompt",
+      "help": "Paste it in Claude, Codex or your agent. It says what the ticket asks, the steps, who does each and where to stop. While it works, the canvas turns green.",
+      "text": "The prompt",
+      "copied": "Copied. Paste it in your Claude and watch it move here."
+    },
     "ask": {
       "label": "Write to the flow",
       "labelNew": "Describe the flow you want",

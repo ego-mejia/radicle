@@ -52,6 +52,10 @@ function setup(first: FlowDetail, role = 'admin') {
     },
     'POST /api/v1/flows': { status: 201, body: { ...kept, project: 'PA', scope: 'project' } },
     'POST /api/v1/tickets/PA-4/flow-runs': { status: 201, body: { ticket: 'PA-4', steps: [] } },
+    [`GET ${URL}/prompt`]: (request) => ({
+      status: 200,
+      body: { text: `Work on ${new globalThis.URL(request.url).searchParams.get('ticket')}` },
+    }),
   });
   const client = makeClient();
   const root = createRootRoute();
@@ -225,5 +229,17 @@ describe('writing to the flow', () => {
     expect(prompt).toContain('(ship) of the project PA');
     expect(prompt).toContain('update_flow');
     expect(prompt).toContain('Add a "security" review');
+  });
+
+  it('gives the flow with a ticket in it', async () => {
+    setup(detail(line('Build')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy as prompt' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByRole('button', { name: 'Copy' })).toBeDisabled();
+    fireEvent.change(dialog.getByLabelText('Ticket'), { target: { value: 'PA-4' } });
+    expect(await dialog.findByLabelText('The prompt')).toHaveTextContent('Work on PA-4');
+    fireEvent.click(dialog.getByRole('button', { name: 'Copy' }));
+    expect(await screen.findByText(/watch it move here/)).toBeInTheDocument();
+    expect(writeText).toHaveBeenLastCalledWith('Work on PA-4');
   });
 });
