@@ -124,6 +124,12 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "review_step",
         "cancel_flow_run",
     ),
+    "github": (
+        "list_github_items",
+        "link_github_item",
+        "unlink_github_item",
+        "open_github_issue",
+    ),
     "notebook": (
         "list_notes",
         "get_notebook_summary",
@@ -172,6 +178,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "get_planning_table",
         "get_report",
         "list_inbox",
+        "list_github_items",
         "list_approvals",
         "get_prompt",
         "list_agent_tasks",
