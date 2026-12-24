@@ -89,6 +89,20 @@ export function day(date: string): string {
   });
 }
 
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+];
+
+/** How long ago something happened, as `2 h ago`. */
+export function ago(iso: string, now = Date.now()): string {
+  const seconds = Math.max(0, (now - Date.parse(iso)) / 1000);
+  const [unit, size] = STEPS.find(([, step]) => seconds >= step) ?? ['minute', 60];
+  const format = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto', style: 'short' });
+  return format.format(-Math.floor(seconds / size), unit);
+}
+
 export function duration(load: {
   minutes: number | null;
   minutesMax: number | null;
