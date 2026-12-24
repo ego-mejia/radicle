@@ -4120,6 +4120,11 @@
   },
   "flows": {
     "board": "Lienzo del flujo",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "arrange": "Acomodar los pasos",
+    "changed": "Alguien más cambió este flujo. Ya ves su versión; puedes deshacerla.",
+    "readOnly": "Puedes ver este flujo, pero no cambiarlo.",
     "publish": "Publicar v{{number}}",
     "publishDone": "v{{number}} publicada",
     "publishWho": "Lo publica una persona que administra el proyecto.",
@@ -4130,6 +4135,16 @@
       "waiting": "Sin guardar: falta algo en el flujo.",
       "draft": "Borrador v{{number}} guardado, sin publicar",
       "live": "v{{number}} publicada"
+    },
+    "conflict": {
+      "text": "Alguien más cambió este flujo mientras lo editabas.",
+      "theirs": "Ver su versión",
+      "mine": "Quedarme con la mía"
+    },
+    "leave": {
+      "title": "¿Salir sin guardar?",
+      "text": "Al flujo le falta algo y por eso no se ha guardado. Si sales, pierdes los últimos cambios.",
+      "go": "Salir"
     },
     "template": {
       "badge": "Plantilla",
@@ -4255,6 +4270,20 @@
       "ticket": "Ticket",
       "start": "Empezar",
       "hint": "Empieza con la v{{number}}. El primer paso queda asignado a su agente y tu Claude lo toma por MCP."
+    },
+    "ask": {
+      "label": "Escribirle al flujo",
+      "labelNew": "Describe el flujo que quieres",
+      "hint": "Pide un cambio: agrega una revisión…",
+      "hintNew": "Describe un flujo y tu Claude lo arma: revisa cada PR, corre las pruebas…",
+      "copy": "Copiar para tu Claude",
+      "copied": "Copiado. Pégalo en tu Claude y el cambio aparece aquí.",
+      "copiedNew": "Copiado. Pégalo en tu Claude y el flujo aparece aquí.",
+      "notCopied": "No se pudo copiar. Revisa el permiso del portapapeles.",
+      "inProject": "del proyecto {{project}}",
+      "asTemplate": "de las plantillas de todos",
+      "change": "Cambia el flujo “{{name}}” ({{slug}}) {{where}} en Radicle. Léelo con get_flow, aplica esto y guárdalo con update_flow. No lo publiques: lo publico yo.\n\nLo que quiero:\n{{text}}",
+      "create": "Crea un flujo {{where}} en Radicle con create_flow. Mira antes los agentes con list_agents y los skills con list_skills, y usa los que ya existen. Déjalo como borrador: lo publico yo.\n\nLo que quiero:\n{{text}}"
     },
     "starter": {
       "blank": {
