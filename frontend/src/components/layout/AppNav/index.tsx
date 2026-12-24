@@ -71,16 +71,16 @@ export function AppNav({ open, onClose }: Props) {
         </OrgLink>
 
         <S.Section aria-label={t('nav.mainNav')}>
-          <NavLink to="/approvals">
+          <NavLink to="/approvals" data-tour="nav.approvals">
             <CircleCheckBig />
             <span>{t('nav.approvals')}</span>
             {count(approvals.length)}
           </NavLink>
-          <NavLink to="/notebook">
+          <NavLink to="/notebook" data-tour="nav.notebook">
             <NotebookPen />
             <span>{t('nav.notebook')}</span>
           </NavLink>
-          <NavLink to="/planning">
+          <NavLink to="/planning" data-tour="nav.planning">
             <CalendarRange />
             <span>{t('nav.planning')}</span>
           </NavLink>
@@ -100,11 +100,11 @@ export function AppNav({ open, onClose }: Props) {
 
         <S.Section aria-label={t('nav.agentsGroup')}>
           <S.SectionTitle>{t('nav.agentsGroup')}</S.SectionTitle>
-          <NavLink to="/agents">
+          <NavLink to="/agents" data-tour="nav.agents">
             <Bot />
             <span>{t('nav.agents')}</span>
           </NavLink>
-          <NavLink to="/skills">
+          <NavLink to="/skills" data-tour="nav.skills">
             <Puzzle />
             <span>{t('skills.title')}</span>
             {count(waiting('skill'))}
@@ -114,7 +114,7 @@ export function AppNav({ open, onClose }: Props) {
             <span>{t('prompts.title')}</span>
             {count(waiting('prompt'))}
           </NavLink>
-          <NavLink to="/flows" search={{}}>
+          <NavLink to="/flows" search={{}} data-tour="nav.flows">
             <Workflow />
             <span>{t('nav.flows')}</span>
           </NavLink>
@@ -167,7 +167,7 @@ export function AppNav({ open, onClose }: Props) {
             <Inbox />
             <span>{t('nav.myTickets')}</span>
           </NavLink>
-          <NavLink to="/views">
+          <NavLink to="/views" data-tour="nav.views">
             <Blocks />
             <span>{t('nav.customViews')}</span>
           </NavLink>
@@ -179,7 +179,7 @@ export function AppNav({ open, onClose }: Props) {
 
         <S.Spacer />
         <S.Section aria-label={t('nav.settings')}>
-          <NavLink to="/me">
+          <NavLink to="/me" data-tour="nav.radi-mcp">
             <Plug />
             <span>{t('nav.radiMcp')}</span>
           </NavLink>

@@ -34,6 +34,7 @@ export function AskView({ view }: Props) {
   return (
     <Box
       $floating={false}
+      data-tour="views.ask"
       onSubmit={(e) => {
         e.preventDefault();
         if (text.trim()) void copy();

@@ -14,7 +14,7 @@ export function ConnectCard() {
   const [host, setHost] = useState<Host>('orca');
   const text = snippet(host, mcpUrl(), t('uiKit.connect.token'));
   return (
-    <S.Card aria-label={t('uiKit.connect.title')}>
+    <S.Card aria-label={t('uiKit.connect.title')} data-tour="ui-kit.connect">
       <h2>{t('uiKit.connect.title')}</h2>
       <p>{t('uiKit.connect.intro')}</p>
       <Tabs

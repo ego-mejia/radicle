@@ -151,6 +151,7 @@ export function ProfileView() {
           )}
           <TokenList tokens={tokens.data ?? []} onRevoke={(id) => revoke.mutate(id)} />
           <P.Inline
+            data-tour="tokens.new"
             onSubmit={(e) => {
               e.preventDefault();
               createToken.mutate();
