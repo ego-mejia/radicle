@@ -8,7 +8,7 @@ from pydantic import Field
 
 from radicle.folio.api.spaces import NodeOut, NodeRef, _node, _ref
 from radicle.folio.db.models import FolioSpace, NodeStatus
-from radicle.folio.services import archive, copying, nodes, quality, spaces
+from radicle.folio.services import archive, copying, nodes, quality, spaces, trash
 from radicle.platform import authz
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Input, Page, UtcDatetime
@@ -126,3 +126,36 @@ async def list_archived(key: str, principal: CurrentPrincipal, db: Db) -> Page[A
             if n.archived_at is not None
         ]
     )
+
+
+class TrashedOut(NodeRef):
+    deleted_at: UtcDatetime
+    deleted_by: str | None
+    merged_into: NodeRef | None = Field(description="The page that kept its content")
+
+
+@router.get("/spaces/{key}/trash", response_model=Page[TrashedOut])
+async def list_trash(key: str, principal: CurrentPrincipal, db: Db) -> Page[TrashedOut]:
+    """What was deleted from the space and you may put back, newest first. Nothing leaves
+    the trash on its own."""
+    await _reader(db, principal)
+    space = await spaces.get_space(db, principal.user, key)
+    return Page(
+        items=[
+            TrashedOut(
+                **_ref(t.node).model_dump(),
+                deleted_at=t.node.deleted_at,
+                deleted_by=t.by,
+                merged_into=_ref(t.into) if t.into else None,
+            )
+            for t in await trash.listing(db, principal.user, space)
+            if t.node.deleted_at is not None
+        ]
+    )
+
+
+@router.post("/nodes/{node_id}/restore", response_model=NodeOut)
+async def restore_node(node_id: uuid.UUID, principal: CurrentPrincipal, db: Db) -> NodeOut:
+    """Take the page out of the trash, with everything under it, and index it again."""
+    await _reader(db, principal)
+    return await _node(db, principal.user, await trash.restore(db, principal.user, node_id))
