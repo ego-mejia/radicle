@@ -13,6 +13,7 @@ import { AgentFigure } from '../../components/AgentFigure';
 import { AgentSwitch } from '../../components/AgentSwitch';
 import { PermissionsTab } from '../../components/PermissionsTab';
 import { PromptTab } from '../../components/PromptTab';
+import { ShareButton } from '../../components/ShareButton';
 import { SproutPicker } from '../../components/SproutPicker';
 import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
@@ -82,11 +83,10 @@ export function AgentView() {
           {agent.builtin && <S.Builtin>{t('agents.builtinNote')}</S.Builtin>}
           {me.is_instance_admin && <SproutPicker agent={agent} />}
         </div>
-        {me.is_instance_admin && (
-          <S.Switch>
-            <AgentSwitch agent={agent} showState />
-          </S.Switch>
-        )}
+        <S.Actions>
+          {me.is_instance_admin && <AgentSwitch agent={agent} showState />}
+          <ShareButton kind="agent" id={agent.handle} name={agent.display_name} />
+        </S.Actions>
       </S.Head>
       <Tabs<AgentTab>
         label={t('agents.tabs.label')}
