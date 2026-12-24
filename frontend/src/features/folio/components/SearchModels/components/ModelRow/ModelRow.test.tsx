@@ -19,6 +19,8 @@ const SMALL: SearchModel = {
   error: null,
   active: false,
   downloaded_at: null,
+  runner: 'radicle',
+  command: null,
 };
 const URL = '/api/v1/admin/embeddings/multilingual-e5-small';
 const OK = { status: 200, body: { models: [], active: null, embedded: null } };
