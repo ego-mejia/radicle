@@ -17,11 +17,13 @@ import {
   folioKeys,
   rejectSubmission,
 } from '../../../../services/api/folio';
+import { fetchRules, RULE_TYPE, ruleKeys } from '../../../../services/api/folioRules';
 import { Tabs } from '../../../../components/ui/Tabs';
 import { DiffView } from '../DiffView';
 import { DocContent } from '../DocContent';
 import type { DocNode } from '../DocContent/anchors';
 import { valueText } from '../DiffView/text';
+import { RuleParts } from '../RuleParts';
 import * as S from './style';
 
 const SHOWN = ['description', 'doc_type', 'labels', 'owner', 'audiences', 'language'];
@@ -52,6 +54,13 @@ export function SubmissionReview({ id, canDecide }: Props) {
     queryKey: folioKeys.submission(id),
     queryFn: () => fetchSubmission(id),
   });
+  const isRule = s?.metadata.doc_type === RULE_TYPE;
+  const { data: rules } = useQuery({
+    queryKey: ruleKeys.list(),
+    queryFn: () => fetchRules(),
+    enabled: isRule && s?.status === 'pending',
+  });
+  const rule = isRule ? rules?.waiting.find((r) => r.submission_id === id) : undefined;
   const done = (message: string) => {
     void queryClient.invalidateQueries({ queryKey: ['folio', 'submissions'] });
     void queryClient.invalidateQueries({ queryKey: folioKeys.submission(id) });
@@ -74,21 +83,8 @@ export function SubmissionReview({ id, canDecide }: Props) {
   if (!s) return <PageSpinner />;
   const date = (iso: string) =>
     new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
-  return (
-    <S.Panel aria-label={s.title}>
-      <h2>{s.title}</h2>
-      <S.Meta>
-        {t('folio.approvals.sentBy', { who: s.submitted_by, date: date(s.created_at) })}{' '}
-        <Badge tone={s.status === 'pending' ? 'warning' : 'neutral'}>
-          {t(`folio.approvals.status.${s.status}`)}
-        </Badge>
-      </S.Meta>
-      {s.change_note && <S.Note>{s.change_note}</S.Note>}
-      {s.review_comment && (
-        <S.Note>
-          {t('folio.approvals.reviewComment', { who: s.reviewed_by ?? '' })} {s.review_comment}
-        </S.Note>
-      )}
+  const page = (
+    <>
       <S.Fields>
         {SHOWN.map((field) => (
           <Fragment key={field}>
@@ -116,17 +112,49 @@ export function SubmissionReview({ id, canDecide }: Props) {
       ) : (
         <DocContent doc={s.content_json as DocNode} />
       )}
-      {canDecide && s.status === 'pending' && (
-        <S.Actions>
-          <Button variant="primary" onClick={() => approve.mutate()} disabled={approve.isPending}>
-            <Check aria-hidden />
-            {t('folio.approvals.approve')}
-          </Button>
-          <Button variant="danger" onClick={() => setRejecting(true)}>
-            <X aria-hidden />
-            {t('folio.approvals.reject')}
-          </Button>
-        </S.Actions>
+    </>
+  );
+  const decision = canDecide && s.status === 'pending' && (
+    <S.Actions>
+      <Button variant="primary" onClick={() => approve.mutate()} disabled={approve.isPending}>
+        <Check aria-hidden />
+        {t(rule ? 'folio.rules.publish' : 'folio.approvals.approve')}
+      </Button>
+      <Button variant="danger" onClick={() => setRejecting(true)}>
+        <X aria-hidden />
+        {t('folio.approvals.reject')}
+      </Button>
+    </S.Actions>
+  );
+  return (
+    <S.Panel aria-label={s.title}>
+      <h2>{s.title}</h2>
+      <S.Meta>
+        {t('folio.approvals.sentBy', { who: s.submitted_by, date: date(s.created_at) })}{' '}
+        <Badge tone={s.status === 'pending' ? 'warning' : 'neutral'}>
+          {t(`folio.approvals.status.${s.status}`)}
+        </Badge>
+      </S.Meta>
+      {s.change_note && <S.Note>{s.change_note}</S.Note>}
+      {s.review_comment && (
+        <S.Note>
+          {t('folio.approvals.reviewComment', { who: s.reviewed_by ?? '' })} {s.review_comment}
+        </S.Note>
+      )}
+      {rule ? (
+        <>
+          <RuleParts rule={rule} />
+          {decision}
+          <S.Page>
+            <summary>{t('folio.rules.page')}</summary>
+            {page}
+          </S.Page>
+        </>
+      ) : (
+        <>
+          {page}
+          {decision}
+        </>
       )}
       <Modal
         open={rejecting}

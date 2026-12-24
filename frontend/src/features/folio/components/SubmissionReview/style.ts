@@ -46,6 +46,14 @@ export const Fields = styled.dl`
   }
 `;
 
+export const Page = styled.details`
+  summary {
+    margin-bottom: ${({ theme }) => theme.space.md};
+    color: ${({ theme }) => theme.color.textMuted};
+    cursor: pointer;
+  }
+`;
+
 export const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
