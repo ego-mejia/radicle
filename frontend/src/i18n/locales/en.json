@@ -245,6 +245,10 @@
     "filesOnCreate_one": "Uploads when the ticket is created",
     "filesOnCreate_other": "{{count}} files upload when the ticket is created",
     "removeFile": "Remove {{name}}",
+    "estimate": {
+      "minutes": "With agents: ~{{likely}}, up to {{most}}.",
+      "rayo": "{{name}} comments it when you create the ticket."
+    },
     "setup": {
       "noProject": {
         "title": "Create a project first",
