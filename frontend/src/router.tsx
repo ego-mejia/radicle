@@ -35,6 +35,7 @@ import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
 import { TicketsView, type TicketsScope } from './features/mytickets/views/TicketsView';
 import { ProfileView } from './features/profile/views/ProfileView';
+import { UiKitView } from './features/uiKit/views/UiKitView';
 import { ProjectsView } from './features/projects/views/ProjectsView';
 import { SettingsView } from './features/settings/views/SettingsView';
 import { TemplateEditorView } from './features/templates/views/TemplateEditorView';
@@ -155,6 +156,14 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/d/$id',
   component: DashboardView,
+});
+
+const uiKitRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/components',
+  component: UiKitView,
+  // p: the project whose data the blocks show (RAD-202).
+  validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
 });
 
 const customViewsRoute = createRoute({
@@ -429,6 +438,7 @@ const routeTree = rootRoute.addChildren([
     promptsRoute,
     skillsRoute,
     skillRoute,
+    uiKitRoute,
     flowsRoute,
     flowRoute,
     adminRoute,
