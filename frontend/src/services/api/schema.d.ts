@@ -4407,6 +4407,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Table
+         * @description One row per project with its dates, progress, state and next milestone, before saving
+         *     it as a view. Projects you cannot see never show.
+         */
+        get: operations["get_table_api_v1_planning_table_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -12167,6 +12188,60 @@ export interface components {
             viewer?: {
                 [key: string]: boolean;
             };
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Display Name */
+            display_name: string;
+            /** Handle */
+            handle: string;
+        };
+        /** PlanRowOut */
+        PlanRowOut: {
+            /** Done */
+            done: number;
+            /**
+             * End
+             * @description Typed in the view, else the last end among its open milestones
+             */
+            end: string | null;
+            lead: components["schemas"]["PersonOut"] | null;
+            /** Next Date */
+            next_date: string | null;
+            /** Next Milestone */
+            next_milestone: string | null;
+            /** Percent */
+            percent: number;
+            /** Project Key */
+            project_key: string;
+            /** Project Name */
+            project_name: string;
+            /**
+             * Start
+             * @description Typed in the view, else the first start among its open milestones
+             */
+            start: string | null;
+            /**
+             * State
+             * @description The worst of its open milestones
+             * @enum {string}
+             */
+            state: "on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones";
+            /**
+             * Tickets
+             * @description Tickets of its open milestones that you can see
+             */
+            tickets: number;
+            /**
+             * Typed
+             * @description Which dates someone typed
+             */
+            typed: ("start" | "end")[];
+        };
+        /** PlanTableOut */
+        PlanTableOut: {
+            /** Rows */
+            rows: components["schemas"]["PlanRowOut"][];
         };
         /** PlanningMilestone */
         PlanningMilestone: {
@@ -25182,6 +25257,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanningOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_table_api_v1_planning_table_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated project keys, like RAD,VG; default: all yours */
+                projects?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableOut"];
                 };
             };
             /** @description Validation Error */
