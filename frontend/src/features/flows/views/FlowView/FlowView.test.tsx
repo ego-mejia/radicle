@@ -11,7 +11,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeModeProvider } from '../../../../contexts/ThemeModeContext';
 import { ToastProvider } from '../../../../contexts/ToastProvider';
 import { flowKeys, type FlowDetail } from '../../../../services/api/flows';
-import { makeClient, mockFetch } from '../../../../test/renderWithProviders';
+import type { Me } from '../../../../services/api/types';
+import { makeClient, ME, mockFetch } from '../../../../test/renderWithProviders';
 import { SAVE_AFTER } from '../../hooks/useFlowDraft';
 import type { Definition } from '../../lib/definition';
 import { agent, detail, line } from '../../test/fixtures';
@@ -20,7 +21,7 @@ import { FlowView } from '.';
 const URL = '/api/v1/flows/ship';
 
 /** A server that keeps the flow, so what is saved comes back changed. */
-function setup(first: FlowDetail, role = 'admin') {
+function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
   let kept = first;
   let clock = 1;
   const put = (over: Partial<FlowDetail>) => {
@@ -56,8 +57,13 @@ function setup(first: FlowDetail, role = 'admin') {
       status: 200,
       body: { text: `Work on ${new globalThis.URL(request.url).searchParams.get('ticket')}` },
     }),
+    [`POST ${URL}/copy`]: (_, body) => {
+      const { name, to } = body as { name: string; to: string | null };
+      return { status: 201, body: { ...kept, slug: 'copy', name, project: to } };
+    },
+    'GET /api/v1/flows/copy': () => ({ status: 200, body: { ...kept, slug: 'copy' } }),
   });
-  const client = makeClient();
+  const client = makeClient(me);
   const root = createRootRoute();
   const page = (path: string, component: () => React.ReactNode) =>
     createRoute({ getParentRoute: () => root, path, component });
@@ -241,5 +247,49 @@ describe('writing to the flow', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Copy' }));
     expect(await screen.findByText(/watch it move here/)).toBeInTheDocument();
     expect(writeText).toHaveBeenLastCalledWith('Work on PA-4');
+  });
+});
+
+describe('a copy of the flow', () => {
+  const save = async (name: string) => {
+    fireEvent.click(await screen.findByRole('button', { name }));
+    const dialog = within(await screen.findByRole('dialog'));
+    return dialog;
+  };
+
+  it('is a template for everyone when an instance admin saves it', async () => {
+    const { calls, router } = setup(detail(line('Build')), 'admin', {
+      ...ME,
+      is_instance_admin: true,
+    });
+    const dialog = await save('Save as template');
+    fireEvent.change(dialog.getByLabelText('Name'), { target: { value: 'Ship it' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/flows/copy'));
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+      name: 'Ship it',
+      to: null,
+      publish: true,
+    });
+  });
+
+  it('is a draft in a project for who can not publish there', async () => {
+    const { calls } = setup(detail(line('Build')), 'member');
+    const dialog = await save('Duplicate');
+    expect(dialog.getByText(/saved as a draft/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({
+        name: 'Ship a feature (copy)',
+        to: 'PA',
+        publish: false,
+      }),
+    );
+  });
+
+  it('is not offered to who only looks', async () => {
+    setup(detail(line('Build')), 'viewer');
+    expect(await screen.findByRole('button', { name: 'Copy as prompt' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Duplicate' })).toBeNull();
   });
 });

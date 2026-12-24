@@ -4776,6 +4776,19 @@
       "text": "El prompt",
       "copied": "Copiado. Pégalo en tu Claude y mira cómo avanza aquí."
     },
+    "copy": {
+      "button": "Duplicar",
+      "asTemplate": "Guardar como plantilla",
+      "title": "Duplicar {{name}}",
+      "name": "{{name}} (copia)",
+      "where": "Dónde",
+      "everyone": "Plantillas de todos",
+      "ready": "Queda publicado, listo para usar con un ticket.",
+      "draft": "Queda como borrador: lo publica quien pueda hacerlo ahí.",
+      "help": "Guarda los pasos, sus agentes y sus skills. El ticket se elige al usarlo.",
+      "done": "{{name}} está listo.",
+      "doneTemplate": "Plantilla guardada: {{name}}."
+    },
     "ask": {
       "label": "Escribirle al flujo",
       "labelNew": "Describe el flujo que quieres",
