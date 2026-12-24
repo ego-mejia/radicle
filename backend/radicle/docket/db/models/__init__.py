@@ -70,6 +70,7 @@ from radicle.docket.db.models.projects import (
 from radicle.docket.db.models.skills import (
     Skill,
     SkillAssignment,
+    SkillPack,
     SkillStatus,
     SkillVersion,
 )
@@ -173,6 +174,7 @@ __all__ = [
     "Session",
     "Skill",
     "SkillAssignment",
+    "SkillPack",
     "SkillStatus",
     "SkillVersion",
     "Sprint",

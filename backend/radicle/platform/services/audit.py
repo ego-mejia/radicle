@@ -43,6 +43,8 @@ ACTIONS = (
     "skill.test",
     "skill.assign",
     "skill.unassign",
+    "skill.allow",
+    "skill.disallow",
     "bundle.import",
     "flow.create",
     "flow.draft",

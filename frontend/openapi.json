@@ -18898,6 +18898,20 @@
         "title": "SiteAnalyticsOut",
         "type": "object"
       },
+      "SkillAllowed": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "SkillAllowed",
+        "type": "object"
+      },
       "SkillCreate": {
         "additionalProperties": false,
         "properties": {
@@ -18964,6 +18978,11 @@
             "title": "Agents",
             "type": "array"
           },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -18991,6 +19010,18 @@
             "title": "Description",
             "type": "string"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
           "latest": {
             "anyOf": [
               {
@@ -19004,6 +19035,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
           },
           "project": {
             "anyOf": [
@@ -19046,6 +19089,9 @@
           "created_by",
           "approved_version",
           "agents",
+          "allowed",
+          "kind",
+          "pack",
           "latest",
           "updated_at",
           "versions"
@@ -19127,6 +19173,11 @@
             "title": "Agents",
             "type": "array"
           },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -19154,6 +19205,18 @@
             "title": "Description",
             "type": "string"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
           "latest": {
             "anyOf": [
               {
@@ -19167,6 +19230,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
           },
           "project": {
             "anyOf": [
@@ -19202,6 +19277,9 @@
           "created_by",
           "approved_version",
           "agents",
+          "allowed",
+          "kind",
+          "pack",
           "latest",
           "updated_at"
         ],
@@ -44560,6 +44638,59 @@
           }
         },
         "summary": "Assign Skill",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skills/{slug}/allowed": {
+      "put": {
+        "description": "Turn a skill on or off for every agent, without changing who has it assigned.",
+        "operationId": "allow_skill_api_v1_skills__slug__allowed_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillAllowed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Allow Skill",
         "tags": [
           "skills"
         ]
