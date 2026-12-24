@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-169%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-170%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -375,7 +375,7 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 **Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
 
 <details>
-<summary><b>All 120 tools</b></summary>
+<summary><b>All 121 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
@@ -388,7 +388,7 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
 | Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent`, `export_bundle`, `import_bundle` |
 | Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill`, `allow_skill`, `list_skill_packs`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` |
-| Flows | `list_flows`, `get_flow`, `create_flow`, `update_flow`, `publish_flow_version`, `flow_workflow`, `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
+| Flows | `list_flows`, `get_flow`, `create_flow`, `copy_flow`, `update_flow`, `publish_flow_version`, `flow_workflow`, `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
 | GitHub | `list_github_items`, `link_github_item`, `unlink_github_item`, `open_github_issue` |
 | Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
 | Views | `list_view_blocks` |
@@ -554,6 +554,7 @@ The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, 
 - **Share as a .radicle file.** **Share** on an agent, a skill or the Prompts page downloads a `.radicle` file: a zip with `manifest.json` and the files as they are (ADR 0054). Another Radicle imports it with **Import .radicle** on the Agents or Skills page, or by dropping the file anywhere in the app. It first shows what the file brings and what it will create, update or leave as it is; every prompt and skill version then waits in To approve, and importing the same file twice changes nothing. Over MCP: `export_bundle` and `import_bundle`. A file never carries tokens, keys, emails or ticket data, and the reader refuses zip bombs and paths that leave the file.
 - **Flow editor.** Build a flow on a board, like in n8n: add steps, reviews, approvals, conditions and repeats, connect them, and write the agent, skills and instructions inside each node. The draft saves by itself and says what it is missing; publish it and try it on a ticket. Ask your own Claude for a change with the prompt the page makes, and watch it appear on the board ([ADR 0065](docs/decisions/0065-editor-de-flujos.md)).
 - **Flow runs.** A ticket runs a flow's published version and Radicle records each step; it never runs an agent ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Your Claude moves it over MCP: `start_flow`, `start_step`, `finish_step` (with the outcome when a stage has several ways out), `ask_human`, `review_step`, `get_flow_run` and `cancel_flow_run`. Finishing a stage takes the matching edge, honors `max_loops` and applies the stage's gate: automatic hands the next stage to the agent with its role (never to a person), agent waits for another agent's review, human waits in **To approve**. An agent's questions wait there too. Each ready, waiting and finished stage goes through the outbox: a notification wakes the next agent or the project's admins, and webhooks, chat and rules get `flow.step_ready`, `flow.step_waiting` and `flow.run_finished`. The ticket shows its run, read only.
+- **Flows as a prompt, live.** **Copy as prompt** writes a flow with your ticket in it, for Claude, Codex or your agent: the steps, who does each, with which skills, and where to stop. While it works, the board turns green step by step, and what waits for you is approved or answered right there. Use a flow with another agent or other skills for one ticket only, or save it as a template for the next one ([ADR 0072](docs/decisions/0072-un-flujo-como-prompt-y-en-vivo.md)).
 
 ### 17. Radicle in Orca
 
