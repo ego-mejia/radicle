@@ -22,6 +22,7 @@ import { DashboardsView } from './features/dashboards/views/DashboardsView';
 import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
 import { ListView } from './features/list/views/ListView';
+import { ContextView } from './features/context/views/ContextView';
 import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
 import { TicketsView, type TicketsScope } from './features/mytickets/views/TicketsView';
@@ -253,6 +254,12 @@ const milestonesRoute = createRoute({
   component: MilestonesView,
 });
 
+const contextRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/p/$key/context',
+  component: ContextView,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/p/$key/settings',
@@ -401,6 +408,7 @@ const routeTree = rootRoute.addChildren([
     summaryRoute,
     listRoute,
     milestonesRoute,
+    contextRoute,
     settingsRoute,
     ticketRoute,
     ticketsRoute,

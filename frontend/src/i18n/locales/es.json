@@ -51,6 +51,7 @@
     "backlog": "Backlog",
     "timeline": "Timeline",
     "reports": "Reportes",
+    "context": "Contexto",
     "dashboards": "Dashboards",
     "summary": "Resumen",
     "inbox": "Buzón",
@@ -666,6 +667,16 @@
       "agent": "Agente",
       "empty": "No queda nadie por agregar con esa búsqueda."
     }
+  },
+  "context": {
+    "title": "Contexto de {{key}}",
+    "help": "Lo que leen los agentes al trabajar en este proyecto. Radicle guarda dónde vive cada repo, nunca credenciales.",
+    "empty": "Todavía no hay repos ligados. Liga el repo donde vive el código de este proyecto.",
+    "url": "Enlace del repo",
+    "localPath": "Ruta local",
+    "reads": "Archivos que se leen primero",
+    "noPath": "Sin ruta",
+    "noReads": "Ninguno todavía"
   },
   "profile": {
     "details": "Datos",
