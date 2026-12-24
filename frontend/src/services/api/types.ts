@@ -117,6 +117,10 @@ export type SprintDetail = S['SprintDetail'];
 export type SprintReport = S['SprintReport'];
 export type SprintState = Sprint['state'];
 
+export type Planning = S['PlanningOut'];
+export type PlanningMilestone = S['PlanningMilestone'];
+export type PlanningSprint = S['PlanningSprint'];
+
 export type Timeline = S['TimelineOut'];
 export type TimelineTicket = S['TimelineTicket'];
 export type TimelineGroup = S['TimelineGroup'];
