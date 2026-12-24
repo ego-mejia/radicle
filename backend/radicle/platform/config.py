@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     secret_key: str | None = None
     storage: str = "local"  # local or s3
     storage_dir: str = "/data/attachments"
+    # Local embedding models for Docs search (RAD-203). Empty: "models" next to storage_dir.
+    models_dir: str | None = None
     s3_bucket: str = "radicle"
     s3_endpoint: str | None = None  # MinIO, R2...; empty for AWS
     s3_region: str = "us-east-1"

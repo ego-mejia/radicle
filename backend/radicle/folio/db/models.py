@@ -442,6 +442,8 @@ class FolioChunk(Base):
     metadata_: Mapped[dict[str, Any]] = mapped_column("metadata", JSONB)
     embedding: Mapped[Any] = mapped_column(Vector(), nullable=True)
     embedding_dims: Mapped[int | None] = mapped_column(BigInteger)
+    # Which model made the vector: a local model id, or "provider:<model>" (RAD-203).
+    embedding_model: Mapped[str | None] = mapped_column(Text)
     embedded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     search_vector: Mapped[Any] = mapped_column(
         TSVECTOR, Computed(CHUNK_SEARCH_SQL, persisted=True), deferred=True
