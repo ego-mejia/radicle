@@ -99,3 +99,13 @@
   width: calc(100% + 12px);
   margin: 0 -6px;
 }
+.ticket-head {
+  display: flex;
+  align-items: center;
+}
+.ticket-head .back {
+  margin: 3px 0 5px -4px;
+}
+.detail > .btn {
+  margin-top: 12px;
+}

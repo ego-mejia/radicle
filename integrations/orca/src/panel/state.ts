@@ -1,6 +1,6 @@
 import type { Session, TicketFilter } from '../protocol';
 
-export const SECTIONS = ['tickets', 'waves', 'approvals'] as const;
+export const SECTIONS = ['board', 'tickets', 'waves', 'approvals'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 /** What the panel shows. The first group outlives the panel; the rest starts over. */
