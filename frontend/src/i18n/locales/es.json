@@ -4079,6 +4079,7 @@
     "label": "Bloque",
     "ask": {
       "copy": "Copiar prompt",
+      "text": "El prompt",
       "copied": "Copiado. Pégalo en tu Claude.",
       "notCopied": "No se pudo copiar. Intenta otra vez."
     },
@@ -5552,7 +5553,6 @@
       "button": "Copiar como prompt",
       "title": "{{name}} como prompt",
       "help": "Pégalo en Claude, Codex o tu agente. Dice qué pide el ticket, los pasos, quién hace cada uno y dónde parar. Mientras trabaja, el lienzo se pinta de verde.",
-      "text": "El prompt",
       "copied": "Copiado. Pégalo en tu Claude y mira cómo avanza aquí."
     },
     "copy": {
