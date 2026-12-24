@@ -7,7 +7,9 @@
   "description": "Your Radicle projects, tickets, waves and approvals beside your agents, plus a board for the views you keep.",
   "license": "AGPL-3.0-only",
   "icon": "images/icon.png",
-  "engines": { "orca": ">=1.4.274" },
+  "engines": {
+    "orca": ">=1.4.274"
+  },
   "execution": "trusted-worker",
   "pluginApi": 1,
   "main": "src/worker.ts",
@@ -22,7 +24,33 @@
           "mode": "stroke"
         }
       }
+    ],
+    "commands": [
+      {
+        "id": "approvals",
+        "title": "Radicle: what waits for your approval"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "approvals",
+        "icon": "check",
+        "command": "approvals"
+      }
     ]
   },
-  "capabilities": [{ "kind": "secrets:own" }]
+  "capabilities": [
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
 }
