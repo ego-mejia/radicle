@@ -1,0 +1,25 @@
+{
+  "format": "radicle-agent",
+  "format_version": 1,
+  "exported_at": "2026-12-23T00:00:00+00:00",
+  "agent": {
+    "handle": "example",
+    "display_name": "Example",
+    "is_active": true,
+    "department": "Samples",
+    "role": "Reads tickets and comments",
+    "color": "#c6f432",
+    "sprout": "magnifier",
+    "mcp_tools": ["get_ticket", "whoami", "add_comment", "propose_prompt_version"]
+  },
+  "skills": [
+    {"slug": "plain-notes", "name": "Plain notes", "description": "Short, direct comments."}
+  ],
+  "tasks": [
+    {"trigger": "Every Monday, 9:00", "action": "Comment what is blocked", "enabled": true},
+    {"trigger": "When a ticket closes", "action": "Compare estimate and time", "enabled": false}
+  ],
+  "eval_cases": [
+    {"name": "Blocked ticket", "input": "PA-1 waits on PA-2", "expected": "Says PA-2 blocks it"}
+  ]
+}

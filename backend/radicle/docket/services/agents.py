@@ -19,6 +19,7 @@ from radicle.platform.errors import NotFound, ValidationFailed
 
 _COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_TASKS = 30
+DEPARTMENT_MAX, ROLE_MAX = 60, 80
 # The sprouts an agent's figure can wear (ADR 0050). Leaves is Radi's own.
 SPROUTS = ("leaves", "bolt", "pixels", "magnifier", "feather", "fan")
 # A role suggests a sprout, the same rules as suggestSprout() in the web app.
@@ -118,7 +119,7 @@ async def get_agent(db: AsyncSession, handle: str) -> AgentView:
     return _view(row)
 
 
-def _text(value: str, field: str, limit: int) -> str:
+def check_text(value: str, field: str, limit: int) -> str:
     value = value.strip()
     if len(value) > limit:
         raise ValidationFailed(
@@ -129,7 +130,7 @@ def _text(value: str, field: str, limit: int) -> str:
     return value
 
 
-def _color(value: str | None) -> str | None:
+def check_color(value: str | None) -> str | None:
     if value is None:
         return None
     if not _COLOR.match(value):
@@ -141,7 +142,7 @@ def _color(value: str | None) -> str | None:
     return value.upper()
 
 
-def _sprout(value: str | None) -> str | None:
+def check_sprout(value: str | None) -> str | None:
     if value is None or value in SPROUTS:
         return value
     raise ValidationFailed(
@@ -154,13 +155,13 @@ def _sprout(value: str | None) -> str | None:
 async def update_profile(db: AsyncSession, agent: AgentView, changes: ProfileChanges) -> AgentView:
     profile = agent.profile or AgentProfile(user_id=agent.user.id, department="", role="")
     if changes.department is not None:
-        profile.department = _text(changes.department, "department", 60)
+        profile.department = check_text(changes.department, "department", DEPARTMENT_MAX)
     if changes.role is not None:
-        profile.role = _text(changes.role, "role", 80)
+        profile.role = check_text(changes.role, "role", ROLE_MAX)
     if changes.set_color:
-        profile.color = _color(changes.color)
+        profile.color = check_color(changes.color)
     if changes.set_sprout:
-        profile.sprout = _sprout(changes.sprout)
+        profile.sprout = check_sprout(changes.sprout)
     db.add(profile)
     await db.flush()
     return replace(agent, profile=profile)
@@ -194,7 +195,7 @@ async def add_task(db: AsyncSession, agent: User, *, trigger: str, action: str) 
 
 
 def _required(value: str, field: str) -> str:
-    value = _text(value, field, 200)
+    value = check_text(value, field, 200)
     if not value:
         raise ValidationFailed(
             f"Say {'when the task runs' if field == 'trigger' else 'what the agent does'}.",
