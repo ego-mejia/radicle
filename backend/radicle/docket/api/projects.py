@@ -57,6 +57,7 @@ async def create_project(body: ProjectCreate, principal: CurrentPrincipal, db: D
         template_id=body.template_id,
         template_mode=body.template_mode,
         areas=[projects.NewArea(a.name, a.color, a.icon) for a in body.areas],
+        color=body.color,
     )
     audit.record(
         db,
@@ -84,8 +85,11 @@ async def patch_project(
     access = await project_access(
         db, principal.user, key, write=True, permission="project.settings"
     )
-    before = {"name": access.project.name, "description_md": access.project.description_md}
-    await projects.update_project(access, name=body.name, description_md=body.description_md)
+    fields = ("name", "description_md", "color")
+    before = {f: getattr(access.project, f) for f in fields}
+    await projects.update_project(
+        access, name=body.name, description_md=body.description_md, color=body.color
+    )
     audit.record(
         db,
         principal.user,
@@ -94,7 +98,7 @@ async def patch_project(
         target_id=access.project.key,
         project_id=access.project.id,
         before=before,
-        after={"name": access.project.name, "description_md": access.project.description_md},
+        after={f: getattr(access.project, f) for f in fields},
     )
     return await out.project_detail(db, access.project, access.role)
 

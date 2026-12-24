@@ -88,6 +88,7 @@ export const PROJECT: ProjectDetail = {
   key: 'PA',
   name: 'ProyectoA',
   description_md: '',
+  color: 'lime',
   role: 'member',
   archived: false,
   open_tickets: 1,
