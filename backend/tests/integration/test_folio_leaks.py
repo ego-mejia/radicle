@@ -32,6 +32,11 @@ async def secret(client: AsyncClient, team: Team) -> dict:
     ).json()
     await publish(client, team, page["id"], md="Confidencial")
     await publish(client, team, child["id"], md="Confidencial")
+    url = "/api/v1/projects/PA/milestones"
+    r = await client.post(url, headers=i, json={"name": "V1"})
+    assert r.status_code == 201, r.text
+    r = await client.put(f"{API}/plans/PA/V1/page", headers=i, json={"node_id": page["id"]})
+    assert r.json()["state"] == "validated", r.text
     asset = await client.post(
         f"{API}/nodes/{page['id']}/assets",
         headers=i,

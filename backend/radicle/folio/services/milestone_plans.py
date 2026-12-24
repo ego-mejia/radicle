@@ -6,7 +6,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import radicle.docket.public as docket
@@ -19,7 +19,7 @@ from radicle.folio.db.models import (
     NodeKind,
     SubmissionStatus,
 )
-from radicle.folio.services import access, catalogs, drafts, nodes, plan_doc
+from radicle.folio.services import access, catalogs, drafts, nodes, plan_doc, publishing
 from radicle.folio.services import submissions as sent
 from radicle.folio.services import versions as page_versions
 from radicle.folio.services.metadata import can_own
@@ -27,6 +27,7 @@ from radicle.folio.services.plan_doc import DOC_TYPE, Lang
 from radicle.folio.services.reports import project_space
 from radicle.platform.db.models import User, UserKind, utcnow
 from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
+from radicle.platform.request_context import by_token
 
 
 @dataclass
@@ -212,3 +213,68 @@ async def _tie(db: AsyncSession, user: User, milestone: uuid.UUID, node: FolioNo
     else:
         row.node_id, row.created_by, row.created_at = node.id, user.id, utcnow()
     await db.flush()
+
+
+async def use_page(
+    db: AsyncSession, user: User, project: str, name: str, node_id: uuid.UUID
+) -> Plan:
+    """Tie a page that already exists: from now on it is the plan. The one it had stays in
+    Docs as an ordinary page."""
+    plan = await get(db, user, project, name)
+    _require_write(plan)
+    node = await nodes.get_node(db, user, node_id)
+    if node.kind != NodeKind.page:
+        raise _invalid("node_id", f"'{node.title}' is not a page. A plan is a page of Docs.")
+    taken = await db.scalar(
+        select(FolioMilestonePlan.milestone_id).where(FolioMilestonePlan.node_id == node.id)
+    )
+    if taken is not None and taken != plan.milestone.id:
+        raise Conflict(
+            f"'{node.title}' is already the plan of another milestone.", code="plan_elsewhere"
+        )
+    await _tie(db, user, plan.milestone.id, node)
+    return await get(db, user, project, name)
+
+
+async def untie(db: AsyncSession, user: User, project: str, name: str) -> None:
+    """The milestone goes without a plan; its page stays in Docs."""
+    plan = await get(db, user, project, name)
+    _require_write(plan)
+    row = await db.get(FolioMilestonePlan, plan.milestone.id)
+    if row is not None:
+        await db.delete(row)
+        await db.flush()
+
+
+async def validate(
+    db: AsyncSession, user: User, project: str, name: str, *, note: str | None = None
+) -> Plan:
+    """A person says the plan is good: what is written becomes the version that counts. They
+    do it in the app, never their Claude for them."""
+    plan = await get(db, user, project, name)
+    if user.kind != UserKind.human or by_token.get():
+        raise Forbidden(
+            "A person validates the plan in the app, after reading it.", code="validate_in_app"
+        )
+    _require_open(plan)
+    if plan.node is None:
+        raise NotFound(f"{plan.milestone.name} has no plan yet.", code="plan_not_found")
+    waiting, draft = plan.waiting, plan.draft
+    as_sent = waiting and (draft is None or waiting.content_json == draft.content_json)
+    if waiting and as_sent and plan.can_approve:
+        await sent.approve(db, user, waiting, comment=note)
+    elif draft is None and plan.validated is not None:
+        raise Conflict("The plan is validated, with nothing new since.", code="already_validated")
+    else:
+        await publishing.publish(db, user, plan.node, change_note=note, confirm=True)
+        # What was sent before this is part of it, or was left out on purpose.
+        await db.execute(
+            update(FolioSubmission)
+            .where(
+                FolioSubmission.node_id == plan.node.id,
+                FolioSubmission.status == SubmissionStatus.pending,
+            )
+            .values(status=SubmissionStatus.superseded, decided_at=utcnow())
+        )
+        await db.flush()
+    return await get(db, user, project, name)
