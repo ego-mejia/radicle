@@ -414,6 +414,7 @@ EXEMPT = {
     "/api/v1/folio/nodes/{node_id}/build-spec/items",
     "/api/v1/folio/people",
     "/api/v1/folio/spaces/{key}/archived",
+    "/api/v1/folio/spaces/{key}/trash",
     "/api/v1/folio/watch/{target_type}/{target_id}",
     "/api/v1/folio/reactions/{target_type}/{target_id}",
     "/api/v1/folio/me/recents",
