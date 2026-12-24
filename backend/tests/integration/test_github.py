@@ -1,5 +1,7 @@
 """GitHub in a project (RAD-198, ADR 0067): connecting a repo and reading it."""
 
+import hashlib
+import hmac
 import logging
 from typing import Any
 
@@ -11,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import GitHubConnection
 from radicle.docket.services import github_api, github_sync
+from radicle.platform.config import get_settings
 from radicle.platform.db.models import OutboxEvent
 from radicle.platform.services import events
 from tests.conftest import Team, new_ticket, run_jobs
@@ -129,7 +132,7 @@ async def test_only_a_project_admin_connects_and_a_member_sees(
     r = await client.patch(REPO, headers=board.admin.headers, json={"issues_to_inbox": False})
     assert r.status_code == 404 and r.json()["type"].endswith("/github_not_connected")
     assert (await connect(client, board)).status_code == 200
-    for method, url in (("PATCH", REPO), ("DELETE", REPO)):
+    for method, url in (("PATCH", REPO), ("DELETE", REPO), ("POST", f"{REPO}/webhook")):
         body = {"json": {"issues_to_inbox": False}} if method == "PATCH" else {}
         r = await client.request(method, url, headers=board.member.headers, **body)
         assert r.status_code == 403, r.text
@@ -362,3 +365,35 @@ async def test_keeps_what_went_wrong_and_leaves_a_dead_token_alone(
     gh.issue("Export to CSV")
     r = await client.post(f"{REPO}/sync", headers=board.member.headers)
     assert r.status_code == 200 and len(await items(client, board)) == 1
+
+
+async def test_github_can_call_when_something_changes(
+    client: AsyncClient,
+    db: AsyncSession,
+    board: Team,
+    gh: FakeGitHubAPI,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await connect(client, board)
+    r = await client.post(f"{REPO}/webhook", headers=board.admin.headers)
+    assert r.status_code == 422 and r.json()["type"].endswith("/github_webhook_local")
+    monkeypatch.setattr(get_settings(), "base_url", "https://radicle.example.com")
+    r = await client.post(f"{REPO}/webhook", headers=board.admin.headers)
+    url, secret = r.json()["url"], r.json()["secret"]
+    assert url.startswith("https://radicle.example.com/api/v1/hooks/github/")
+    r = await client.get(f"{P}/github", headers=board.admin.headers)
+    assert r.json()["webhooks"] and r.json()["repos"][0]["connection"]["webhook"]
+    assert secret not in r.text
+
+    gh.issue("Export to CSV")
+    path, body = url.removeprefix("https://radicle.example.com"), b'{"action": "opened"}'
+    signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    other = path.rsplit("/", 1)[0] + "/00000000-0000-0000-0000-000000000009"
+    for to, sent in ((path, ""), (path, "sha256=" + "0" * 64), (other, signature)):
+        r = await client.post(to, content=body, headers={"X-Hub-Signature-256": sent})
+        assert r.status_code == 401
+    assert github_sync.ONE not in await run_jobs(db)
+    r = await client.post(path, content=body, headers={"X-Hub-Signature-256": signature})
+    assert r.status_code == 202
+    assert github_sync.ONE in await run_jobs(db)
+    assert len(await items(client, board)) == 1

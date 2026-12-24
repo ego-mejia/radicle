@@ -1,15 +1,17 @@
 """GitHub in a project (RAD-198, ADR 0067). Members see; a project admin connects a
 repo. The token goes in and never comes out."""
 
+import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Header, Query, Request, Response
 
 from radicle.docket.api.schemas.github import (
     GitHubConnect,
     GitHubConnectionOut,
     GitHubItemOut,
     GitHubPatch,
+    GitHubWebhookOut,
     ProjectGitHubOut,
 )
 from radicle.docket.db.models import GitHubKind, GitHubState
@@ -88,6 +90,17 @@ async def sync_github(
     return GitHubConnectionOut.build(connection)
 
 
+@router.post(f"{REPO}/webhook", response_model=GitHubWebhookOut, status_code=201)
+async def new_github_webhook(key: str, name: str, user: HumanUser, db: Db) -> GitHubWebhookOut:
+    """The URL and the secret to paste in the repo's webhooks on GitHub, so it tells Radicle at
+    once. A new secret replaces the one before."""
+    access = await _admin(db, user, key)
+    connection = await github.connection_of(db, access.project, name)
+    url, secret = await github.new_webhook_secret(db, connection)
+    _audit(db, user, access, "project.github_webhook", repo=connection.full_name)
+    return GitHubWebhookOut(url=url, secret=secret)
+
+
 @router.get("/projects/{key}/github/items", response_model=Page[GitHubItemOut])
 async def list_github_items(
     key: str,
@@ -117,3 +130,16 @@ async def list_github_items(
         items=[GitHubItemOut.build(v) for v in found],
         next_cursor=str(offset + limit) if more else None,
     )
+
+
+@router.post("/hooks/github/{connection_id}", status_code=202)
+async def github_webhook(
+    connection_id: uuid.UUID,
+    request: Request,
+    db: Db,
+    x_hub_signature_256: Annotated[str, Header()] = "",
+) -> Response:
+    """Where GitHub calls when something changes. No session: it checks GitHub's signature
+    with the webhook's secret, and then reads the repo."""
+    await github.receive_webhook(db, connection_id, x_hub_signature_256, await request.body())
+    return Response(status_code=202)

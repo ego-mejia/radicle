@@ -3901,6 +3901,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hooks/github/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Github Webhook
+         * @description Where GitHub calls when something changes. No session: it checks GitHub's signature
+         *     with the webhook's secret, and then reads the repo.
+         */
+        post: operations["github_webhook_api_v1_hooks_github__connection_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations": {
         parameters: {
             query?: never;
@@ -5173,6 +5194,27 @@ export interface paths {
          * @description Reads the repo now, without waiting for the next two minutes.
          */
         post: operations["sync_github_api_v1_projects__key__repos__name__github_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}/github/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Github Webhook
+         * @description The URL and the secret to paste in the repo's webhooks on GitHub, so it tells Radicle at
+         *     once. A new secret replaces the one before.
+         */
+        post: operations["new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10555,6 +10597,16 @@ export interface components {
             status: components["schemas"]["StatusRef"];
             /** Title */
             title: string;
+        };
+        /** GitHubWebhookOut */
+        GitHubWebhookOut: {
+            /**
+             * Secret
+             * @description Shown only this once
+             */
+            secret: string;
+            /** Url */
+            url: string;
         };
         /** GlossarySource */
         GlossarySource: {
@@ -25197,6 +25249,39 @@ export interface operations {
             };
         };
     };
+    github_webhook_api_v1_hooks_github__connection_id__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-hub-signature-256"?: string;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_api_v1_integrations_get: {
         parameters: {
             query?: never;
@@ -28132,6 +28217,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubWebhookOut"];
                 };
             };
             /** @description Validation Error */
