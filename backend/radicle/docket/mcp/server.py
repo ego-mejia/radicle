@@ -18,7 +18,8 @@ transition_ticket, set_checklist_item, update_ticket and add_comment as you work
 Tickets are referred to by key (PA-4), people by handle, areas and milestones by name.
 Before working on a project's code, call get_project_context: it lists the repos linked to
 the project and the files to read first. Before tagging a ticket, call get_tag_catalog:
-it says what each tag means and when it goes.
+it says what each tag means and when it goes. While you code, tell how your branches go with
+report_branches, from before the first push.
 Read radicle://guide/rql for the query language. Errors explain what is valid instead."""
 
 
