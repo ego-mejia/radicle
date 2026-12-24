@@ -114,6 +114,17 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "review_step",
         "cancel_flow_run",
     ),
+    "notebook": (
+        "list_notes",
+        "get_notebook_summary",
+        "add_notes",
+        "update_note",
+        "close_note",
+        "reopen_note",
+        "start_note",
+        "delete_note",
+        "attach_note_image",
+    ),
     "views": ("list_view_blocks",),
 }
 
@@ -159,6 +170,8 @@ READ_ONLY: frozenset[str] = frozenset(
         "get_flow",
         "flow_workflow",
         "get_flow_run",
+        "list_notes",
+        "get_notebook_summary",
         "list_view_blocks",
     }
 )

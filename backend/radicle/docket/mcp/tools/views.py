@@ -50,7 +50,8 @@ def register(server: MCPServer) -> None:
         VIEW,
         name="view-blocks-view",
         title="UI block kit",
-        description="The block kit's catalog, drawn inline in the chat for list_view_blocks",
+        description="Drawn inline in the chat: the kit's catalog for list_view_blocks, and "
+        "views made of its blocks, like get_notebook_summary's",
         mime_type=mcp_apps.MIME,
         meta={"ui": {"prefersBorder": True}},
     )
