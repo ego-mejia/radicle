@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import type { BlockType } from '../../../../components/blocks/types';
 import { BLOCK_ICONS } from '../../../../components/blocks/icons';
@@ -12,7 +13,7 @@ export function ViewCard({ view }: { view: CustomViewSummary }) {
   const types = view.block_types as BlockType[];
   return (
     <S.Card>
-      <a href={`/views/${view.id}`}>
+      <Link to="/views/$id" params={{ id: view.id }}>
         <S.Blocks role="img" aria-label={types.map((b) => t(`blocks.names.${b}`)).join(', ')}>
           {types.slice(0, 6).map((type, i) => {
             const Icon = BLOCK_ICONS[type];
@@ -32,7 +33,7 @@ export function ViewCard({ view }: { view: CustomViewSummary }) {
           {view.mine && !view.shared_with.length && <Badge>{t('customViews.private')}</Badge>}
           {relativeTime(view.updated_at)}
         </S.Foot>
-      </a>
+      </Link>
     </S.Card>
   );
 }
