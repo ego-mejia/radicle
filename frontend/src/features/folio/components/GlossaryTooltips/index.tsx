@@ -4,7 +4,11 @@ import { BookOpen } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { aiKeys, fetchGlossary, type GlossaryTerm } from '../../../../services/api/folioAi';
+import {
+  glossaryKeys,
+  fetchGlossary,
+  type GlossaryTerm,
+} from '../../../../services/api/folioGlossary';
 import { glossaryMatches, type Match } from '../../hooks/glossaryMatch';
 import * as S from './style';
 
@@ -25,7 +29,7 @@ type Props = {
 export function GlossaryTooltips({ container, version }: Props) {
   const { t } = useTranslation();
   const glossary = useQuery({
-    queryKey: aiKeys.glossary('approved'),
+    queryKey: glossaryKeys.glossary('approved'),
     queryFn: () => fetchGlossary(),
     staleTime: 5 * 60_000,
     retry: false,
