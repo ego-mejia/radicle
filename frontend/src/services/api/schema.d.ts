@@ -3868,6 +3868,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/spaces/{key}/visuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Visual
+         * @description Keep a visual on its own page of the space, ready to be found. The author and the date
+         *     are filled in.
+         */
+        post: operations["save_visual_api_v1_folio_spaces__key__visuals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/submissions": {
         parameters: {
             query?: never;
@@ -4075,6 +4096,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/visuals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Visuals
+         * @description The diagrams, images, charts and SVGs of the pages you can see that are most like what
+         *     you ask for, by meaning and by words.
+         */
+        get: operations["find_visuals_api_v1_folio_visuals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/visuals/check": {
         parameters: {
             query?: never;
@@ -4089,6 +4131,26 @@ export interface paths {
          * @description What the sandbox would block in a visual, and how to make it follow the theme.
          */
         post: operations["check_visual_api_v1_folio_visuals_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/visuals/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Visual
+         * @description One visual with its source, to draw it or to use it in another page.
+         */
+        get: operations["get_visual_api_v1_folio_visuals__ref__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8555,6 +8617,52 @@ export interface components {
              */
             file: string;
         };
+        /** Body_save_visual_api_v1_folio_spaces__key__visuals_post */
+        Body_save_visual_api_v1_folio_spaces__key__visuals_post: {
+            /**
+             * Code
+             * @description Or its source: SVG, HTML, or a ```mermaid or ```chart block
+             */
+            code?: string | null;
+            /**
+             * Description
+             * @description What it shows and what for: 40 to 400 characters
+             */
+            description: string;
+            /**
+             * File
+             * @description SVG, HTML or an image
+             */
+            file?: string | null;
+            /**
+             * Kind
+             * @description What it is, if not its format
+             */
+            kind?: ("diagram" | "image" | "chart" | "interactive") | null;
+            /**
+             * Language
+             * @description A key of languages
+             */
+            language?: string | null;
+            /**
+             * Owner
+             * @description Handle of a person; you if not
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description Docket project key
+             */
+            project?: string | null;
+            /**
+             * Tags
+             * @description Separated by commas
+             * @default
+             */
+            tags?: string;
+            /** Title */
+            title: string;
+        };
         /** Body_upload_asset_api_v1_folio_nodes__node_id__assets_post */
         Body_upload_asset_api_v1_folio_nodes__node_id__assets_post: {
             /**
@@ -11902,6 +12010,76 @@ export interface components {
             /** Transition */
             transition: string | null;
             type: components["schemas"]["TicketType"];
+        };
+        /** FoundVisualOut */
+        FoundVisualOut: {
+            /**
+             * Author
+             * @description Handle of who wrote that version
+             */
+            author: string | null;
+            /**
+             * Block
+             * @description What to draw (TipTap); null in a list when it is over 64 KB
+             */
+            block: {
+                [key: string]: unknown;
+            } | null;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * @description Send it to GET /visuals/{id}; it changes when the visual does
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "diagram" | "image" | "chart" | "interactive";
+            /**
+             * Page
+             * @description Title of the page it is in
+             */
+            page: string;
+            /**
+             * Page Id
+             * Format: uuid
+             */
+            page_id: string;
+            /**
+             * Project
+             * @description Docket project key
+             */
+            project: string | null;
+            /** Published At */
+            published_at: string | null;
+            /**
+             * Similarity
+             * @description To the question, up to 1; null without a search model
+             */
+            similarity: number | null;
+            /** Space */
+            space: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "published" | "in_review" | "verified" | "outdated";
+            /** Tags */
+            tags: string[];
+            /**
+             * Thumbnail
+             * @description With thumbnail=true, an uploaded image as data:
+             */
+            thumbnail: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Url
+             * @description The page, at its section
+             */
+            url: string;
         };
         /**
          * Gate
@@ -15787,6 +15965,16 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** SavedVisualOut */
+        SavedVisualOut: {
+            /** @description The page it lives in */
+            node: components["schemas"]["NodeRef"];
+            /**
+             * Published
+             * @description False when an agent sent it: a Docs admin approves it
+             */
+            published: boolean;
+        };
         /** SchemaFieldOut */
         SchemaFieldOut: {
             /**
@@ -18965,6 +19153,26 @@ export interface components {
              * @description What would make it better (tokens, description)
              */
             warnings: string[];
+        };
+        /** VisualKindCount */
+        VisualKindCount: {
+            /** Count */
+            count: number;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "diagram" | "image" | "chart" | "interactive";
+        };
+        /** VisualsOut */
+        VisualsOut: {
+            /** Items */
+            items: components["schemas"]["FoundVisualOut"][];
+            /**
+             * Kinds
+             * @description How many of each, before that filter
+             */
+            kinds: components["schemas"]["VisualKindCount"][];
         };
         /** VoteOut */
         VoteOut: {
@@ -27195,6 +27403,41 @@ export interface operations {
             };
         };
     };
+    save_visual_api_v1_folio_spaces__key__visuals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_save_visual_api_v1_folio_spaces__key__visuals_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedVisualOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_submissions_api_v1_folio_submissions_get: {
         parameters: {
             query?: {
@@ -27620,6 +27863,45 @@ export interface operations {
             };
         };
     };
+    find_visuals_api_v1_folio_visuals_get: {
+        parameters: {
+            query?: {
+                /** @description What it shows; the newest if empty */
+                q?: string;
+                /** @description Space key */
+                space?: string | null;
+                /** @description Docket project key, e.g. PA */
+                project?: string | null;
+                kind?: ("diagram" | "image" | "chart" | "interactive") | null;
+                tag?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     check_visual_api_v1_folio_visuals_check_post: {
         parameters: {
             query?: never;
@@ -27640,6 +27922,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VisualCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_visual_api_v1_folio_visuals__ref__get: {
+        parameters: {
+            query?: {
+                /** @description Also an uploaded image, small */
+                thumbnail?: boolean;
+            };
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoundVisualOut"];
                 };
             };
             /** @description Validation Error */
