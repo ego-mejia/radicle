@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { createLink, useRouterState } from '@tanstack/react-router';
-import { Blocks, Inbox, ListChecks, Plus, Rss, Shield, Star } from 'lucide-react';
+import { Inbox, ListChecks, Plus, Rss, Shield, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NewSpaceDialog } from '../../../../../features/folio/components/NewSpaceDialog';
@@ -86,10 +86,6 @@ export function DocsLinks() {
         <NavLink to="/folio/favorites">
           <Star />
           <span>{t('folio.shortcuts.favorites')}</span>
-        </NavLink>
-        <NavLink to="/folio/kit">
-          <Blocks />
-          <span>{t('blocks.kit.title')}</span>
         </NavLink>
         {isAdmin && (
           <NavLink to="/folio/admin">

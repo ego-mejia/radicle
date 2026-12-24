@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarRange,
   CircleCheckBig,
+  Component,
   FlaskConical,
   Inbox,
   LayoutDashboard,
@@ -116,6 +117,10 @@ export function AppNav({ open, onClose }: Props) {
           <NavLink to="/flows" search={{}}>
             <Workflow />
             <span>{t('nav.flows')}</span>
+          </NavLink>
+          <NavLink to="/components" search={{}} data-tour="nav.ui-kit">
+            <Component />
+            <span>{t('uiKit.title')}</span>
           </NavLink>
         </S.Section>
 
