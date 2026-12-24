@@ -56,7 +56,7 @@ from radicle.docket.core import mcp_catalog
 from radicle.docket.core.authz import DocketAuthz
 from radicle.docket.mcp import server as mcp_server
 from radicle.docket.public.router import router as public_router
-from radicle.docket.services import builtin_agents, flow_events
+from radicle.docket.services import builtin_agents, flow_events, github_events
 from radicle.folio.api import ical as folio_ical
 from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
@@ -107,6 +107,7 @@ def create_app() -> FastAPI:
     authz.register(FolioAuthz())
     public_events.register()
     flow_events.register()
+    github_events.register()
     folio_commands.register()
     automation_actions.register()
     plugin_blocks.register()

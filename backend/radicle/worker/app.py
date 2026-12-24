@@ -22,6 +22,7 @@ JOB_MODULES: tuple[str, ...] = (
     "radicle.docket.services.ranking",
     "radicle.docket.services.periods",
     "radicle.docket.services.flow_events",
+    "radicle.docket.services.github_sync",
     "radicle.platform.services.audit",
     "radicle.folio.services.rag",
     "radicle.folio.services.quality",
@@ -49,6 +50,8 @@ PERIODIC: dict[str, str] = {
     "audit_retention": "30 3 * * *",
     # Picks up events whose wake-up job was lost (a crash between commit and dispatch).
     "platform_dispatch_events": "* * * * *",
+    # What changed in the repos connected to GitHub (RAD-198).
+    "github_sync": "*/2 * * * *",
     # Verified pages past their date turn Outdated (Folio 2.7).
     "folio_outdate": "15 4 * * *",
     # Docs whose vectors are missing because the search model wasn't answering (RAD-216).

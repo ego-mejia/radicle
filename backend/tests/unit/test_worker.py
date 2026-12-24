@@ -32,6 +32,7 @@ def test_periodic_jobs_are_scheduled() -> None:
         "folio_outdate",
         "folio_reembed_catch_up",
         "folio_view_counts",
+        "github_sync",
         "platform_automation_schedule",
         "platform_dispatch_events",
     ]
