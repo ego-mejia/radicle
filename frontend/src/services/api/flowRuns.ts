@@ -1,15 +1,19 @@
+import type { Definition } from '../../features/flows/lib/definition';
 import { api, unwrap } from './client';
 import type { components } from './schema';
 
 type S = components['schemas'];
 
 export type FlowRun = S['FlowRunOut'];
+/** A run with the steps as its ticket follows them. */
+export type FlowRunDetail = Omit<S['FlowRunDetail'], 'definition'> & { definition: Definition };
 export type FlowStep = S['FlowStepOut'];
 export type FlowApproval = S['FlowApprovalOut'];
 
 export const flowRunKeys = {
   approvals: ['flow-approvals'] as const,
   ticket: (key: string) => ['tickets', key, 'flow-runs'] as const,
+  detail: (key: string, id: string) => ['tickets', key, 'flow-runs', id] as const,
 };
 
 /** Flow stages waiting for you: reviews, approvals and questions (RAD-114). */
@@ -19,6 +23,12 @@ export async function fetchFlowApprovals(): Promise<FlowApproval[]> {
 
 export async function fetchFlowRuns(key: string): Promise<FlowRun[]> {
   return unwrap(await api.GET('/api/v1/tickets/{key}/flow-runs', { params: { path: { key } } }));
+}
+
+export async function fetchFlowRun(id: string): Promise<FlowRunDetail> {
+  return unwrap(
+    await api.GET('/api/v1/flow-runs/{run_id}', { params: { path: { run_id: id } } }),
+  ) as FlowRunDetail;
 }
 
 export async function decideFlowStep(key: string, approve: boolean, note = ''): Promise<FlowRun> {
