@@ -3013,6 +3013,13 @@
       "archivedSection_one": "Archived ({{count}})",
       "archivedSection_other": "Archived ({{count}})",
       "archivedBy": "By @{{who}} on {{date}}",
+      "trash": "Send to trash",
+      "trashTitle": "Send \"{{title}}\" to the trash?",
+      "trashMessage": "It and the pages inside it leave the tree and search. Nothing is deleted for good: you can restore them from the trash of the space.",
+      "trashed": "In the trash",
+      "trashSection_one": "Trash ({{count}})",
+      "trashSection_other": "Trash ({{count}})",
+      "mergedInto": "Merged into \"{{title}}\"",
       "restore": "Restore",
       "restoreTitle": "Restore {{title}}",
       "restored": "“{{title}}” is back"

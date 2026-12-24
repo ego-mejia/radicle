@@ -3013,6 +3013,13 @@
       "archivedSection_one": "Archivados ({{count}})",
       "archivedSection_other": "Archivados ({{count}})",
       "archivedBy": "Por @{{who}} el {{date}}",
+      "trash": "Mandar a la papelera",
+      "trashTitle": "¿Mandar \"{{title}}\" a la papelera?",
+      "trashMessage": "Ella y las páginas que tiene adentro salen del árbol y la búsqueda. Nada se borra para siempre: puedes restaurarlas desde la papelera del espacio.",
+      "trashed": "En la papelera",
+      "trashSection_one": "Papelera ({{count}})",
+      "trashSection_other": "Papelera ({{count}})",
+      "mergedInto": "Se juntó con \"{{title}}\"",
       "restore": "Restaurar",
       "restoreTitle": "Restaurar {{title}}",
       "restored": "“{{title}}” regresó"
