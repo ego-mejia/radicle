@@ -126,6 +126,7 @@ FIELDS: dict[str, Field] = {
 SORT_FIELDS = (
     "created",
     "updated",
+    "resolved",
     "due",
     "start",
     "priority",
