@@ -107,6 +107,8 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skill-packs/tools/install", headers=i, json={})
     await client.post(f"{API}/skill-packs/tools/update", headers=i, json={"commit": FIRST})
     await client.delete(f"{API}/skill-packs/tools", headers=i)
+    linked = await client.post(f"{API}/skill-packs", headers=i, json={"url": "monica/tools"})
+    await client.delete(f"{API}/skill-packs/{linked.json()['id']}/link", headers=i)
     shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
     await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}

@@ -48,6 +48,8 @@ ACTIONS = (
     "skill.unassign",
     "skill.allow",
     "skill.disallow",
+    "skill_pack.link",
+    "skill_pack.unlink",
     "skill_pack.install",
     "skill_pack.update",
     "skill_pack.uninstall",

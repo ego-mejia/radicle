@@ -6497,7 +6497,13 @@ export interface paths {
          */
         get: operations["list_skill_packs_api_v1_skill_packs_get"];
         put?: never;
-        post?: never;
+        /**
+         * Add Skill Pack
+         * @description Reads a public repository on GitHub, or a folder of it, at its commit of now: its skills,
+         *     license and picture, with a security review if SkillSpector is on this computer. Installs
+         *     nothing. It takes some seconds per skill: `link.state` says how it goes.
+         */
+        post: operations["add_skill_pack_api_v1_skill_packs_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6557,9 +6563,50 @@ export interface paths {
         /**
          * Install Skill Pack
          * @description Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are
-         *     approved; what the review marks high arrives turned off.
+         *     approved; what the review marks high arrives turned off. One added with a link that has no
+         *     license, no review or findings answers 409 until `accept` says a person looked at it.
          */
         post: operations["install_skill_pack_api_v1_skill_packs__pack_id__install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Skill Pack Link
+         * @description Takes a package added with a link off the list. Uninstall it first if it is installed.
+         */
+        delete: operations["remove_skill_pack_link_api_v1_skill_packs__pack_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Skill Pack Picture
+         * @description The owner's picture of a package added with a link, kept here since it was read.
+         */
+        get: operations["get_skill_pack_picture_api_v1_skill_packs__pack_id__picture_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -14855,6 +14902,14 @@ export interface components {
              */
             owner: string;
         };
+        /** PackAdd */
+        PackAdd: {
+            /**
+             * Url
+             * @description A public repository on GitHub, or a folder of it: https://github.com/mattpocock/skills/tree/main/skills
+             */
+            url: string;
+        };
         /** PackChange */
         PackChange: {
             /**
@@ -14885,6 +14940,12 @@ export interface components {
         /** PackInstall */
         PackInstall: {
             /**
+             * Accept
+             * @description For one added with a link: a person looked at its `doubts` and wants it
+             * @default false
+             */
+            accept?: boolean;
+            /**
              * Skills
              * @description Only these, by their name in the package
              */
@@ -14905,6 +14966,58 @@ export interface components {
              * @description Versions of its skills in To approve
              */
             waiting: number;
+        };
+        /**
+         * PackLinkOut
+         * @description How a package added with a link to GitHub is going.
+         */
+        PackLinkOut: {
+            /** By */
+            by: string | null;
+            /**
+             * Done
+             * @description Skills reviewed so far
+             */
+            done: number;
+            /**
+             * Doubts
+             * @description What to look at before installing it whole: license, unreviewed, findings
+             */
+            doubts: ("license" | "unreviewed" | "findings")[];
+            /**
+             * Error
+             * @description Why it could not be read
+             */
+            error: string | null;
+            /**
+             * Folder
+             * @description Empty for the whole repository
+             */
+            folder: string;
+            /**
+             * Left Out
+             * @description Skills larger than Radicle takes
+             */
+            left_out: string[];
+            /**
+             * Picture
+             * @description GET /skill-packs/{id}/picture has it
+             */
+            picture: boolean;
+            /**
+             * Ref
+             * @description Branch, tag or commit; HEAD for the main branch
+             */
+            ref: string;
+            /**
+             * State
+             * @description reading, ready or failed
+             */
+            state: string;
+            /** Total */
+            total: number;
+            /** Url */
+            url: string;
         };
         /** PackRemoved */
         PackRemoved: {
@@ -14927,12 +15040,12 @@ export interface components {
             found: string[];
             /**
              * Kind
-             * @description code, write, visual, security, data or plan
+             * @description code, write, visual, security, data or plan; null in one added with a link
              */
-            kind: string;
+            kind: string | null;
             /**
              * Risk
-             * @description What SkillSpector said: low, medium, high or critical
+             * @description What SkillSpector said: low, medium, high or critical; partial when it could not finish, and unknown when nobody reviewed it
              */
             risk: string;
             /**
@@ -17482,7 +17595,7 @@ export interface components {
             pack_name: string | null;
             /**
              * Risk
-             * @description What SkillSpector said: low, medium, high or critical
+             * @description What SkillSpector said: low to critical, or unknown
              */
             risk: string | null;
             /**
@@ -17569,8 +17682,13 @@ export interface components {
             /** Id */
             id: string;
             installed: components["schemas"]["PackInstalled"] | null;
-            /** License */
-            license: string;
+            /**
+             * License
+             * @description Null when it has none GitHub knows
+             */
+            license: string | null;
+            /** @description Null in the ones Radicle offers */
+            link: components["schemas"]["PackLinkOut"] | null;
             /** Name */
             name: string;
             /**
@@ -17592,8 +17710,11 @@ export interface components {
             repo: string;
             /** Reviewed At */
             reviewed_at: string;
-            /** Reviewer */
-            reviewer: string;
+            /**
+             * Reviewer
+             * @description Null when nobody reviewed it
+             */
+            reviewer: string | null;
             /** Skills */
             skills: components["schemas"]["PackSkillOut"][];
         };
@@ -17614,8 +17735,13 @@ export interface components {
             /** Id */
             id: string;
             installed: components["schemas"]["PackInstalled"] | null;
-            /** License */
-            license: string;
+            /**
+             * License
+             * @description Null when it has none GitHub knows
+             */
+            license: string | null;
+            /** @description Null in the ones Radicle offers */
+            link: components["schemas"]["PackLinkOut"] | null;
             /** Name */
             name: string;
             /**
@@ -17637,8 +17763,11 @@ export interface components {
             repo: string;
             /** Reviewed At */
             reviewed_at: string;
-            /** Reviewer */
-            reviewer: string;
+            /**
+             * Reviewer
+             * @description Null when nobody reviewed it
+             */
+            reviewer: string | null;
             /** Skills */
             skills: components["schemas"]["PackSkillOut"][];
         };
@@ -34212,6 +34341,39 @@ export interface operations {
             };
         };
     };
+    add_skill_pack_api_v1_skill_packs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_skill_pack_api_v1_skill_packs__pack_id__get: {
         parameters: {
             query?: never;
@@ -34328,6 +34490,64 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SkillPackDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_skill_pack_link_api_v1_skill_packs__pack_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skill_pack_picture_api_v1_skill_packs__pack_id__picture_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
