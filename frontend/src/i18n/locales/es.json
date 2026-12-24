@@ -621,6 +621,7 @@
     "general": "General",
     "members": "Miembros",
     "areas": "Áreas",
+    "tags": "Tags",
     "milestones": "Milestones",
     "workflows": "Workflows",
     "keyFixed": "La key es parte de cada key de ticket y no se puede cambiar.",
@@ -691,6 +692,20 @@
     "readsHint": "Uno por línea, dentro del repo, como CLAUDE.md o docs/arquitectura.md.",
     "noPath": "Sin ruta",
     "noReads": "Ninguno todavía"
+  },
+  "tagCatalog": {
+    "title": "Catálogo de tags",
+    "help": "Cada tag dice qué es y cuándo va. Un ticket puede llevar varios. Radi y los agentes leen estas reglas por MCP.",
+    "inherited": "Heredado de la plantilla {{template}}",
+    "empty": "Todavía no hay tags. Agrega uno o importa un JSON.",
+    "tag": "Tag",
+    "description": "Descripción",
+    "rules": "Reglas: va cuando",
+    "tickets": "Tickets",
+    "actions": "Acciones",
+    "fromTemplate": "Plantilla",
+    "checked": "Radicle la revisa",
+    "checkedHint": "Está escrita como condición: Radicle la revisa para sugerir el tag."
   },
   "profile": {
     "details": "Datos",
@@ -796,6 +811,7 @@
       "general": "General",
       "workflows": "Workflows",
       "fields": "Campos custom",
+      "tags": "Tags",
       "sync": "Propagación",
       "screens": "Screens"
     },
