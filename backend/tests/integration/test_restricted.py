@@ -247,6 +247,7 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/github": ["/projects/PA/github"],
     "/api/v1/projects/{key}/github/items": ["/projects/PA/github/items"],
     "/api/v1/tickets/{key}/github": ["/tickets/PA-1/github"],
+    "/api/v1/projects/{key}/branches": ["/projects/PA/branches"],
     "/api/v1/projects/{key}/tag-catalog": ["/projects/PA/tag-catalog"],
     "/api/v1/projects/{key}/milestones/{name}": ["/projects/PA/milestones/V1"],
     "/api/v1/projects/{key}/milestones/{name}/recap": ["/projects/PA/milestones/V1/recap"],
