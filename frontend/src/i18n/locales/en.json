@@ -2972,7 +2972,7 @@
       "transfer": "Transfer owner",
       "transferTitle": "Transfer the page",
       "newOwner": "New owner",
-      "newOwnerHint": "Their handle, e.g. @ana. They must be able to read Docs.",
+      "newOwnerHint": "Their handle, e.g. @monica. They must be able to read Docs.",
       "transferred": "Now @{{handle}} owns it",
       "done": {
         "verified": "Verified",

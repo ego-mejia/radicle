@@ -84,7 +84,7 @@ export function LevelsSection({
               <Input
                 defaultValue={level.users.join(', ')}
                 disabled={!editable}
-                placeholder="ana, luis"
+                placeholder="monica, luis"
                 onBlur={(e) =>
                   e.target.value !== level.users.join(', ') &&
                   grants.mutate({ id: level.id, groups: level.groups, users: list(e.target.value) })
