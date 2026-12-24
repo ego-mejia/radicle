@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '../../../../../../components/ui/Badge';
-import { relativeTime } from '../../../../../../lib/format';
+import { formatMinutes } from '../../../../../../lib/duration';
+import { formatCount, relativeTime } from '../../../../../../lib/format';
 import type { FlowStep } from '../../../../../../services/api/flowRuns';
 import { STEP_TONE } from '../../../../lib/progress';
 import * as S from './style';
@@ -32,6 +33,9 @@ export function RunSteps({ steps, selected, onSelect }: Props) {
                 {[
                   step.assignee ? `@${step.assignee}` : t('ticket.flowRun.nobody'),
                   step.outcome,
+                  step.minutes !== null && formatMinutes(step.minutes),
+                  step.tokens !== null &&
+                    t('flows.live.tokens', { tokens: formatCount(step.tokens) }),
                   when && relativeTime(when),
                 ]
                   .filter(Boolean)
