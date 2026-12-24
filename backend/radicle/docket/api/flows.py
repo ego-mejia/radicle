@@ -73,7 +73,9 @@ async def save_flow_draft(
 ) -> FlowVersionDetail:
     """Save a draft: the newest version if it is a draft, else a new one."""
     view = await flows.editable(db, principal.user, slug, project)
-    version = await flows.save_draft(db, view, principal.user, body.definition, body.note)
+    version = await flows.save_draft(
+        db, view, principal.user, body.definition, body.note, since=body.since
+    )
     audit.record(
         db,
         principal.user,
