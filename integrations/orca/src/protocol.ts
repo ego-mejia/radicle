@@ -6,6 +6,8 @@ export type Problem =
   | { kind: 'offline'; url: string }
   | { kind: 'token'; url: string }
   | { kind: 'address' }
+  /** That Radicle is older than what was asked of it. */
+  | { kind: 'older'; url: string }
   | { kind: 'refused'; detail: string };
 
 export type Answer<T> = { ok: true; data: T } | { ok: false; problem: Problem };
