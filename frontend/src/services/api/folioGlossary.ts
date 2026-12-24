@@ -2,26 +2,15 @@ import { api, unwrap } from './client';
 import type { components } from './schema';
 
 type S = components['schemas'];
-export type AiAvailability = S['AiAvailabilityOut'];
-export type MetadataSuggestion = S['MetadataSuggestionOut'];
 export type GlossaryTerm = S['GlossaryTermOut'];
 export type GlossaryStatus = GlossaryTerm['status'];
 export type GlossaryTermIn = S['GlossaryTermIn'];
 export type GlossaryTermPatch = S['GlossaryTermPatch'];
 
-/** Query keys for Folio's AI and glossary (Folio 4.6). */
-export const aiKeys = {
-  availability: (space: string) => ['folio', 'ai', space] as const,
+/** Query keys for Folio's glossary (Folio 4.6). */
+export const glossaryKeys = {
   glossary: (status: GlossaryStatus) => ['folio', 'glossary', status] as const,
 };
-
-export async function fetchAiAvailability(space: string): Promise<AiAvailability> {
-  return unwrap(await api.GET('/api/v1/folio/ai/availability', { params: { query: { space } } }));
-}
-
-export async function suggestMetadata(nodeId: string): Promise<MetadataSuggestion> {
-  return unwrap(await api.POST('/api/v1/folio/ai/suggest-metadata', { body: { node_id: nodeId } }));
-}
 
 export async function fetchGlossary(status: GlossaryStatus = 'approved'): Promise<GlossaryTerm[]> {
   const query = status === 'approved' ? {} : { status };

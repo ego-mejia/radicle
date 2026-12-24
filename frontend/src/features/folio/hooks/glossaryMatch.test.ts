@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GlossaryTerm } from '../../../services/api/folioAi';
+import type { GlossaryTerm } from '../../../services/api/folioGlossary';
 import { glossaryMatches } from './glossaryMatch';
 
 const term = (id: string, name: string, aliases: string[] = []) =>

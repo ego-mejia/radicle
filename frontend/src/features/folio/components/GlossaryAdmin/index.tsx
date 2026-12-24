@@ -10,13 +10,13 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useToast } from '../../../../hooks/useToast';
 import {
-  aiKeys,
+  glossaryKeys,
   createGlossaryTerm,
   fetchGlossary,
   patchGlossaryTerm,
   type GlossaryStatus,
   type GlossaryTerm,
-} from '../../../../services/api/folioAi';
+} from '../../../../services/api/folioGlossary';
 import * as S from './style';
 
 /** Folio, Admin, Glossary (Folio 4.6): approve or reject what an MCP client suggests from
@@ -28,11 +28,11 @@ export function GlossaryAdmin() {
   const errorMessage = useErrorMessage();
   const client = useQueryClient();
   const suggested = useQuery({
-    queryKey: aiKeys.glossary('suggested'),
+    queryKey: glossaryKeys.glossary('suggested'),
     queryFn: () => fetchGlossary('suggested'),
   });
   const approved = useQuery({
-    queryKey: aiKeys.glossary('approved'),
+    queryKey: glossaryKeys.glossary('approved'),
     queryFn: () => fetchGlossary('approved'),
   });
   const refresh = () => void client.invalidateQueries({ queryKey: ['folio', 'glossary'] });
