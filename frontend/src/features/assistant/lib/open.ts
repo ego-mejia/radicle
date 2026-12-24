@@ -8,9 +8,12 @@ export function openRadi() {
   window.dispatchEvent(new Event(OPEN_RADI));
 }
 
-/** The tour on screen. With a feature it came from Help, and finishing it marks the feature as
- * seen (RAD-184); without one, from an answer of Radi's. */
-export type Tour = { steps: TourStep[]; index: number; feature?: string };
+/** Where a tour was started: a feature in Help, which finishing it marks as seen (RAD-184), or
+ * an answer of Radi's, whose chat opens again at the end. The ones people make are neither. */
+type From = { feature?: string; chat?: boolean };
+
+/** The tour on screen. */
+export type Tour = From & { steps: TourStep[]; index: number };
 
 // It lives outside the page shell: the tours that go into Docs change shells halfway.
 let playing: Tour | null = null;
@@ -25,7 +28,7 @@ export function setTour(tour: Tour | null) {
   listeners.forEach((listener) => listener());
 }
 
-export const playTour = (steps: TourStep[], feature?: string) =>
-  setTour({ steps, index: 0, feature });
+export const playTour = (steps: TourStep[], from: From = {}) =>
+  setTour({ ...from, steps, index: 0 });
 
 export const useTour = () => useSyncExternalStore(subscribe, () => playing);

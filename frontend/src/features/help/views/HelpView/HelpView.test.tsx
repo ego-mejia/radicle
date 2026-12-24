@@ -21,6 +21,7 @@ const calls = () => {
     card('docs', 'Docs', true, step('a', 'Spaces')),
   ];
   return mockFetch({
+    'GET /api/v1/assistant/tours': { status: 200, body: { items: [] } },
     'GET /api/v1/assistant/features': () => ({ status: 200, body: { items: items() } }),
     'PUT /api/v1/assistant/features/board/seen': () => {
       seen.add('board');

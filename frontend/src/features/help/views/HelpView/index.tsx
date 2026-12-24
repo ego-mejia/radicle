@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useSearch } from '@tanstack/react-router';
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'styled-components';
@@ -8,16 +9,21 @@ import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
 import { PageSpinner } from '../../../../components/ui/Spinner';
 import { fetchFeatures, helpKeys } from '../../../../services/api/help';
+import { ImportButton } from '../../../agents/components/ImportButton';
 import { playTour } from '../../../assistant/lib/open';
+import { AskTour } from '../../components/AskTour';
+import { CustomTours } from '../../components/CustomTours';
 import { FeatureArt } from '../../components/FeatureArt';
 import * as S from './style';
 
 /** /help: what Radicle does, a card per feature. Radi walks you through each one on the real
- * screen, and the ones you finish stay marked (RAD-184, mockup S). */
+ * screen, and the ones you finish stay marked (RAD-184, mockup S). Your Claude adds its own
+ * tours (RAD-211). */
 export function HelpView() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const lang = i18n.language;
+  const { tour } = useSearch({ strict: false }) as { tour?: string };
   const features = useQuery({
     queryKey: helpKeys.features(lang),
     queryFn: () => fetchFeatures(lang),
@@ -41,12 +47,17 @@ export function HelpView() {
         title={t('help.heading')}
         subtitle={t('help.intro')}
         actions={
-          <S.Progress>
-            <span>{count}</span>
-            <progress value={seen} max={total} aria-label={count} />
-          </S.Progress>
+          <S.Actions>
+            <S.Progress>
+              <span>{count}</span>
+              <progress value={seen} max={total} aria-label={count} />
+            </S.Progress>
+            <ImportButton />
+          </S.Actions>
         }
       />
+      <AskTour />
+      <CustomTours play={tour} />
       <S.Mosaic aria-label={t('help.title')}>
         {features.data.map((f, i) => (
           <li key={f.key}>
@@ -67,7 +78,7 @@ export function HelpView() {
                 <Button
                   variant={f.seen ? 'secondary' : 'primary'}
                   aria-describedby={`help-${f.key}`}
-                  onClick={() => playTour(f.tour, f.key)}
+                  onClick={() => playTour(f.tour, { feature: f.key })}
                 >
                   <SproutFigure color={theme.color.radi} greenLeaves size={20} />
                   {t(f.seen ? 'help.again' : 'help.ask')}
