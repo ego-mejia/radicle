@@ -3363,7 +3363,8 @@
       "showChart": "Ver gráfica"
     },
     "barlist": {
-      "label": "Clasificación"
+      "label": "Clasificación",
+      "upTo": "hasta {{most}}"
     },
     "timeline": {
       "label": "Línea de tiempo",
@@ -3413,6 +3414,11 @@
       "flows": "Flujos",
       "actions": "Acciones"
     },
+    "waves": {
+      "label": "Olas",
+      "current": "Ahora",
+      "done": "{{done}} de {{total}} listos"
+    },
     "names": {
       "tiles": "Cifras",
       "bars": "Barras",
@@ -3425,6 +3431,7 @@
       "tree": "Árbol",
       "diff": "Cambios",
       "pipeline": "Flujo",
+      "waves": "Olas",
       "note": "Nota",
       "confirm": "Confirmar",
       "tabs": "Pestañas"
@@ -3441,6 +3448,7 @@
       "tree": "Una jerarquía, como una épica y sus tickets.",
       "diff": "Dos versiones de un texto, línea por línea.",
       "pipeline": "Lo que entra, los pasos por los que pasa y lo que sale.",
+      "waves": "Tickets en olas: qué va al mismo tiempo y qué espera.",
       "note": "Un comentario corto: información, buena noticia o aviso.",
       "confirm": "Pregunta antes de una acción; nada pasa hasta que dices que sí.",
       "tabs": "Otros bloques en pestañas, una pestaña a la vez."

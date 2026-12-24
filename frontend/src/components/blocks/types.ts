@@ -19,7 +19,8 @@ export type BarsBlock = Chart & { type: 'bars'; stacked?: boolean };
 export type LineBlock = Chart & { type: 'line' };
 export type BarlistBlock = Titled & {
   type: 'barlist';
-  items: { label: string; value: number; note?: string }[];
+  /** `most` draws a thin line up to the most it could reach. */
+  items: { label: string; value: number; most?: number | null; note?: string | null }[];
   unit?: string;
 };
 export type TableBlock = Titled & {
@@ -61,6 +62,21 @@ export type PipelineBlock = Titled & {
   steps: { label: string; detail?: string }[];
   output: string;
 };
+export type WaveTicket = {
+  key: string;
+  title: string;
+  state?: 'todo' | 'in_progress' | 'done';
+  size?: number | null;
+  size_label?: string | null;
+  warning?: string | null;
+};
+export type Wave = {
+  label: string;
+  detail?: string | null;
+  current?: boolean;
+  tickets: WaveTicket[];
+};
+export type WavesBlock = Titled & { type: 'waves'; waves: Wave[] };
 export type NoteBlock = { type: 'note'; tone?: 'info' | 'ok' | 'warn'; text: string };
 export type ConfirmBlock = {
   type: 'confirm';
@@ -83,6 +99,7 @@ export type LeafBlock =
   | TreeBlock
   | DiffBlock
   | PipelineBlock
+  | WavesBlock
   | NoteBlock
   | ConfirmBlock;
 export type TabsBlock = { type: 'tabs'; tabs: { label: string; blocks: LeafBlock[] }[] };
