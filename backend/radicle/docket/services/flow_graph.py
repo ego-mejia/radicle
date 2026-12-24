@@ -8,9 +8,10 @@ A definition is `{"start": key, "stages": [...], "edges": [...]}`.
 - An edge goes from a stage's out port to another stage. `when` labels the condition of a
   branch ("tests fail"); `max_loops` limits an edge that goes back to an earlier stage.
 
-Rules: unique keys and names; every edge names real stages and ports; a stage with several
-ways out labels each one, with at most one default; every loop has a limit; every stage can
-be reached from the start; and at least one stage ends the flow.
+Rules: unique keys and names; every edge names real stages and ports and joins two different
+stages; a stage with several ways out labels each one, with at most one default; every loop
+has a limit; every stage can be reached from the start; and at least one stage ends the flow.
+A flow fits in a workflow (flow_workflow.to_workflow), so names and counts follow its limits.
 """
 
 import enum
@@ -19,9 +20,14 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from radicle.docket.services.template_config import NAME_MAX, STATUSES_MAX, TRANSITIONS_MAX
 from radicle.platform.errors import ValidationFailed
 
 KEY = r"^[a-z0-9]+([_-][a-z0-9]+)*$"
+# Every flow must fit in a workflow: its stages plus To Do and Done as statuses; its edges
+# plus Start, one Complete per final stage, Close and Reopen as transitions.
+STAGES_MAX = STATUSES_MAX - 2
+EDGES_MAX = TRANSITIONS_MAX - STAGES_MAX - 3
 # The statuses a flow adds around its stages when it becomes a workflow.
 RESERVED_NAMES = ("to do", "done")
 
@@ -53,7 +59,7 @@ class Ports(_Model):
 
 class Stage(_Model):
     key: str = Field(pattern=KEY, max_length=40)
-    name: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=NAME_MAX)
     role: str | None = Field(None, max_length=60)
     agent: str | None = Field(None, max_length=60, description="Handle of an agent")
     gate: Gate = Gate.automatic
@@ -70,14 +76,14 @@ class Edge(_Model):
     from_: str = Field(alias="from")
     to: str
     port: str = "out"
-    when: str | None = Field(None, max_length=120)
+    when: str | None = Field(None, max_length=NAME_MAX)
     max_loops: int | None = Field(None, ge=1, le=20)
 
 
 class Definition(_Model):
     start: str
-    stages: list[Stage] = Field(min_length=1, max_length=50)
-    edges: list[Edge] = Field(default_factory=list, max_length=200)
+    stages: list[Stage] = Field(min_length=1, max_length=STAGES_MAX)
+    edges: list[Edge] = Field(default_factory=list, max_length=EDGES_MAX)
 
     def stage(self, key: str) -> Stage:
         return next(s for s in self.stages if s.key == key)
@@ -148,6 +154,12 @@ def check(d: Definition) -> None:
         for end, key in (("from", e.from_), ("to", e.to)):
             if key not in keys:
                 raise _fail(f"Edge {i} goes {end} '{key}', which is not a stage.", f"{field}.{end}")
+        if e.from_ == e.to:
+            raise _fail(
+                f"Edge {i} goes from '{e.to}' back to itself. Point it at another stage; a "
+                "stage that needs more tries needs a bigger budget.",
+                field,
+            )
         ports = d.stage(e.from_).ports.out
         if e.port not in ports:
             raise _fail(
