@@ -3024,6 +3024,31 @@
       "restoreTitle": "Restore {{title}}",
       "restored": "“{{title}}” is back"
     },
+    "cleanup": {
+      "actions": {
+        "trash": "Trash",
+        "archive": "Archive",
+        "merge": "Merge",
+        "move": "Move",
+        "rename": "Rename"
+      },
+      "cols": {
+        "pick": "Pick",
+        "change": "Change",
+        "page": "Page",
+        "why": "Why",
+        "state": "What happened"
+      },
+      "states": {
+        "proposed": "Waiting",
+        "applied": "Done",
+        "skipped": "Left as it was",
+        "failed": "Couldn't be done",
+        "undone": "Undone"
+      },
+      "hidden": "A page you can't see",
+      "rewrites": "See what {{title}} will say"
+    },
     "shortcuts": {
       "favorites": "Favorites",
       "recents": "Recent"
