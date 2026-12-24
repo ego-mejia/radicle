@@ -14,6 +14,16 @@ class NoteTicketOut(Output):
     category: str = Field(description="todo, in_progress or done")
 
 
+class NoteImageOut(Output):
+    id: uuid.UUID
+    filename: str
+    mime_type: str
+    width: int
+    height: int
+    size_bytes: int
+    url: str = Field(description="Its bytes, for the entry's owner")
+
+
 class NoteOut(Output):
     id: uuid.UUID
     text: str
@@ -23,6 +33,7 @@ class NoteOut(Output):
     ticket: NoteTicketOut | None = Field(description="null when none, or you can't see it")
     branch: str | None
     source: str | None = Field(description="What was said in the chat, as it was said")
+    images: list[NoteImageOut]
     started_at: UtcDatetime | None
     closed_at: UtcDatetime | None = Field(description="When it was validated; null if pending")
     created_at: UtcDatetime

@@ -4145,6 +4145,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/notebook/{entry_id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Image
+         * @description Add a screenshot or a photo to an entry. It loses EXIF and shrinks to 2048 px.
+         */
+        post: operations["add_image_api_v1_me_notebook__entry_id__images_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notebook/{entry_id}/images/{image_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Image
+         * @description The image's bytes, only for the entry's owner.
+         */
+        get: operations["get_image_api_v1_me_notebook__entry_id__images__image_id__get"];
+        put?: never;
+        post?: never;
+        /** Remove Image */
+        delete: operations["remove_image_api_v1_me_notebook__entry_id__images__image_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notebook/{entry_id}/reopen": {
         parameters: {
             query?: never;
@@ -7242,6 +7283,14 @@ export interface components {
             /** Name */
             name: string;
             type: components["schemas"]["TicketType"];
+        };
+        /** Body_add_image_api_v1_me_notebook__entry_id__images_post */
+        Body_add_image_api_v1_me_notebook__entry_id__images_post: {
+            /**
+             * File
+             * @description PNG, JPEG, WebP or GIF
+             */
+            file: string;
         };
         /** Body_create_import_api_v1_folio_imports_post */
         Body_create_import_api_v1_folio_imports_post: {
@@ -11316,6 +11365,29 @@ export interface components {
              */
             ticket?: string | null;
         };
+        /** NoteImageOut */
+        NoteImageOut: {
+            /** Filename */
+            filename: string;
+            /** Height */
+            height: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Url
+             * @description Its bytes, for the entry's owner
+             */
+            url: string;
+            /** Width */
+            width: number;
+        };
         /** NoteOut */
         NoteOut: {
             /** Branch */
@@ -11334,6 +11406,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Images */
+            images: components["schemas"]["NoteImageOut"][];
             /** Links */
             links: string[];
             /**
@@ -24358,6 +24432,103 @@ export interface operations {
             header?: never;
             path: {
                 entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_image_api_v1_me_notebook__entry_id__images_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_image_api_v1_me_notebook__entry_id__images_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_image_api_v1_me_notebook__entry_id__images__image_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                image_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_image_api_v1_me_notebook__entry_id__images__image_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+                image_id: string;
             };
             cookie?: never;
         };
