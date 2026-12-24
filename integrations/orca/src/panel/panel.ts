@@ -1,5 +1,9 @@
 /** The Radicle tab of Orca's right sidebar. */
 import { parseAddress } from '../address';
+import { boardActions } from '../board/actions';
+import type { CardState } from '../board/card';
+import type { Source } from '../board/model';
+import { createBoard } from '../board/store';
 import type { Problem, TicketFilter } from '../protocol';
 import { html, type Html } from '../ui/html';
 import { setLocale, t } from '../ui/i18n';
@@ -8,11 +12,12 @@ import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '.
 import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
 import { approvalsSection } from './approvals';
+import { addable, boardSection, openingBox, reorder, type Opening } from './board';
 import { connectView, DEFAULT_ADDRESS, offlineView } from './connect';
 import { keep, restore, SECTIONS, type Section } from './state';
 import { ticketView } from './ticket';
 import { ticketList, ticketTools } from './tickets';
-import { wavesSection } from './waves';
+import { pickMilestone, wavesSection } from './waves';
 
 const STALE_MS = 60_000;
 const TYPING_MS = 250;
@@ -22,6 +27,9 @@ const queries = createQueries(ask, () => render());
 /** Why the connect form is on screen, or null while there is a session. */
 let connecting: { problem: Problem | null; url: string } | null = null;
 let listScroll = 0;
+const board = createBoard(window.orca.storage, { change: () => render() });
+const cards: CardState = { renaming: null, moving: null };
+let opening: Opening = null;
 
 const head = find('#head')!;
 const tools = find('#tools')!;
@@ -91,6 +99,11 @@ function header(): Html {
 
 function sectionBody(): Html {
   const { section, project, filter, text } = state;
+  if (section === 'board') {
+    // Asked for ahead of time: the menu to add views offers the milestone in progress.
+    queries.read('milestones.list', { project });
+    return boardSection(board.views(), queries, cards);
+  }
   if (section === 'waves') {
     return wavesSection(state, queries.read('milestones.list', { project }), (m) =>
       queries.read('milestone.waves', { project: m.project, name: m.name }),
@@ -114,10 +127,13 @@ function render(): void {
     return;
   }
   draw(head, header());
-  draw(tools, state.ticket || state.section !== 'tickets' ? html`` : ticketTools(state));
+  const filters = !state.ticket && state.section === 'tickets' && ticketTools(state);
+  draw(tools, html`${openingBox(opening)}${filters}`);
   draw(
     body,
-    state.ticket ? ticketView(queries.read('ticket.get', { key: state.ticket })) : sectionBody(),
+    state.ticket
+      ? ticketView(state.ticket, queries.read('ticket.get', { key: state.ticket }))
+      : sectionBody(),
   );
 }
 
@@ -130,6 +146,19 @@ function show(changes: Partial<typeof state>): void {
 function goTo(section: Section): void {
   show({ section, ticket: null, deciding: null });
   body.scrollTop = 0;
+}
+
+/** Shows a view, or the whole wall, in the tab of the center. */
+async function openWide(source: Source | null, create = false): Promise<void> {
+  await board.request(source);
+  const answer = await ask('board.open', { create });
+  if (!answer.ok) toast(problemOf(answer.problem).help);
+  const { state: opened, workspace } = answer.ok
+    ? answer.data
+    : { state: 'opened' as const, workspace: '' };
+  opening = opened === 'opened' ? null : { state: opened, workspace, source };
+  render();
+  find(opened === 'asking' ? '#create' : '#dismiss')?.focus();
 }
 
 async function submit(form: HTMLFormElement): Promise<void> {
@@ -154,8 +183,22 @@ async function submit(form: HTMLFormElement): Promise<void> {
 
 setLocale(window.orca.locale);
 document.documentElement.lang = window.orca.locale;
+// The worker writes in the status bar and has no other way to know the language.
+void window.orca.storage.set('locale', window.orca.locale);
+reorder(body, cards, board.update);
 
 listen({
+  ...boardActions({ board, cards, render, open: (source) => void openWide(source), list: true }),
+  wall: () => openWide(null),
+  create: () => openWide(opening?.source ?? null, true),
+  dismiss() {
+    opening = null;
+    render();
+  },
+  add(_, button) {
+    const all = queries.read('milestones.list', { project: state.project });
+    toggleMenu(button, addable(all?.ok ? pickMilestone(all.data, state.milestone) : undefined));
+  },
   refresh: () => queries.refresh(),
   section: ({ id }) => goTo(id as Section),
   pick(_, button) {

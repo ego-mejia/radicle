@@ -1,3 +1,4 @@
+import { viewTools } from '../board/card';
 import type { Answer, Milestone, Waves } from '../protocol';
 import { html, type Html } from '../ui/html';
 import { t } from '../ui/i18n';
@@ -28,6 +29,7 @@ export function wavesSection(
       <select id="milestone" class="select" aria-label="${t('ticket.milestone')}">
         ${milestones.data.map((m) => html`<option value="${milestoneId(m)}" ${milestoneId(m) === id && 'selected'}>${state.project ? '' : `${m.project} · `}${m.name}</option>`)}
       </select>
+      ${viewTools({ kind: 'waves', project: milestone.project, milestone: milestone.name })}
     </div>
     ${
       !waves
