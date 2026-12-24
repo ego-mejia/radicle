@@ -4818,6 +4818,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/milestones/{name}/waves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Milestone Waves
+         * @description The milestone's tickets in waves, from their blocking links: what can be done at the
+         *     same time and what waits. Move one by changing its `wave`; null follows its links.
+         */
+        get: operations["get_milestone_waves_api_v1_projects__key__milestones__name__waves_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/permissions": {
         parameters: {
             query?: never;
@@ -10855,6 +10876,33 @@ export interface components {
              */
             content_md: string;
         };
+        /** LoadOut */
+        LoadOut: {
+            /** Done */
+            done: number;
+            /**
+             * Hours
+             * @description Estimated hours by hand
+             */
+            hours: number;
+            /**
+             * Minutes
+             * @description Likely minutes with agents: a wave lasts as long as its slowest ticket, a milestone the sum of its waves. null when no ticket has them
+             */
+            minutes: number | null;
+            /**
+             * Minutes Max
+             * @description The most it should take with agents
+             */
+            minutes_max: number | null;
+            /** Tickets */
+            tickets: number;
+            /**
+             * Without Minutes
+             * @description Tickets with no minutes with agents yet
+             */
+            without_minutes: number;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -11106,6 +11154,21 @@ export interface components {
          * @enum {string}
          */
         MilestoneStatus: "open" | "closed";
+        /** MilestoneWavesOut */
+        MilestoneWavesOut: {
+            /**
+             * Current
+             * @description The first wave with work left; null when done
+             */
+            current: number | null;
+            /** Milestone */
+            milestone: string;
+            /** Project */
+            project: string;
+            total: components["schemas"]["LoadOut"];
+            /** Waves */
+            waves: components["schemas"]["WaveOut"][];
+        };
         /** MoveIn */
         MoveIn: {
             /** Area Mapping */
@@ -15557,6 +15620,52 @@ export interface components {
         WatchOut: {
             /** Watching */
             watching: boolean;
+        };
+        /** WaveOut */
+        WaveOut: {
+            /** Current */
+            current: boolean;
+            load: components["schemas"]["LoadOut"];
+            /** Tickets */
+            tickets: components["schemas"]["WaveTicketOut"][];
+            /** Wave */
+            wave: number;
+        };
+        /** WaveTicketOut */
+        WaveTicketOut: {
+            assignee: components["schemas"]["UserRef"] | null;
+            /**
+             * Blocked By
+             * @description Tickets of the milestone that block it
+             */
+            blocked_by: string[];
+            /**
+             * Early
+             * @description Blockers that are not in an earlier wave
+             */
+            early: string[];
+            /** Hours */
+            hours: number | null;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Minutes Max */
+            minutes_max: number | null;
+            /**
+             * Moved
+             * @description Someone moved it to this wave; its links did not
+             */
+            moved: boolean;
+            status: components["schemas"]["StatusRef"];
+            /** Title */
+            title: string;
+            type: components["schemas"]["TicketType"];
+            /**
+             * Version
+             * @description Send it when you move the ticket
+             */
+            version: number;
         };
         /** WebhookCreatedOut */
         WebhookCreatedOut: {
@@ -26046,6 +26155,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MilestoneRecapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_milestone_waves_api_v1_projects__key__milestones__name__waves_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestoneWavesOut"];
                 };
             };
             /** @description Validation Error */
