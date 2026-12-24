@@ -1567,6 +1567,9 @@
       "sprints": "Sprints"
     },
     "canvas": {
+      "board": "Mapa de tickets",
+      "wave": "Ola {{wave}}",
+      "newWave": "Ola {{wave}}, nueva",
       "steps": "{{done}} de {{count}} pasos",
       "noSteps_one": "{{count}} paso",
       "noSteps_other": "{{count}} pasos",
@@ -1578,6 +1581,23 @@
         "waiting": "{{target}} espera a {{source}}.",
         "early": "{{target}} espera a {{source}}, que no va antes.",
         "remove": "Quitar la flecha"
+      },
+      "solver": {
+        "title": "Cómo se resuelve un ticket",
+        "help": "Cada ticket sigue estos pasos.",
+        "edit": "Ver y cambiar los pasos",
+        "none": "Falta el flujo con los pasos para resolver un ticket: entenderlo, proponer, evaluar, decidir tú y probarlo.",
+        "create": "Crear la plantilla de 8 pasos",
+        "made": "La plantilla está lista. Cámbiala cuando quieras en Flujos.",
+        "draft": "La plantilla quedó como borrador. Un admin del proyecto la publica en Flujos."
+      },
+      "list": {
+        "title": "Arrastra un ticket",
+        "help": "Estos no están en ningún milestone. Suéltalo en una ola.",
+        "search": "Buscar un ticket",
+        "add": "Agregar {{key}} al mapa",
+        "none": "Ninguno con ese texto.",
+        "all": "Ya están todos en un milestone."
       }
     },
     "project": "Proyecto",
