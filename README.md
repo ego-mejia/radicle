@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-196%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-198%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -389,6 +389,8 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 **Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
 
+**A plan your Claude carries out.** The **Plan** tab of a milestone says what it is for, what it brings, what was decided and how it is verified, with the waves of its tickets. Ask your Claude to write it, write it yourself or use a Docs page you already have. It is a draft until a person clicks **Validate**. Then **Copy as a prompt** gives you the text for your Claude to go wave by wave, and leave for the end what only you decide. A later change waits for you, and the version you validated still counts ([ADR 0083](docs/decisions/0083-el-plan-de-un-milestone-es-una-pagina-que-validas.md)).
+
 **UI components.** The blocks your agent draws with in the chat, filled with the data of the project you choose: figures, charts, tables, waves, a tree, steps and more. Each one says which tool makes it and gives you a prompt to copy, with the names of your own milestone, ticket or flow. Paste it in Orca or Claude and the block is drawn right there.
 
 **Views made for you.** Ask your Claude for what you want to see, like "my progress this week: what we closed, who did it and what is late", and it puts the view together with Radicle's own blocks: figures, bars, a line, a ranking, a table, tickets, waves or a note. Switch between week and month in the chat, add or take out blocks, and save it. It stays in **Views**, always with the day's data, and "show me my progress" brings it back. Share it with people or a whole project (each one sees it with the tickets they can see), paste it in a Docs page, or take it to another Radicle as a `.radicle` file without your data ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
@@ -417,7 +419,7 @@ Resources: `radicle://guide/rql` and `radicle://projects/{key}/schema`. Agents f
 
 </details>
 
-**Folio** has its own MCP server at `/mcp/folio`, with the same tokens; its tools are in [Folio's MCP](#15-folio-your-teams-docs). Seven of them are also on `/mcp`, so your chat needs no second connection: `search_visuals`, `get_visual` and `save_visual` for visuals, `scan_space`, `get_page` and `propose_cleanup` to tidy your docs, and `save_report` for reports.
+**Folio** has its own MCP server at `/mcp/folio`, with the same tokens; its tools are in [Folio's MCP](#15-folio-your-teams-docs). Nine of them are also on `/mcp`, so your chat needs no second connection: `search_visuals`, `get_visual` and `save_visual` for visuals, `scan_space`, `get_page` and `propose_cleanup` to tidy your docs, `save_report` for reports, and `get_milestone_plan` and `save_milestone_plan` for the plan of a milestone.
 
 ### 14. Keyboard, command palette and themes
 

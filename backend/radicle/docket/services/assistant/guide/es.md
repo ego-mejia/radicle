@@ -13,6 +13,9 @@ Radicle no borra proyectos, así que sus tickets e historial nunca se pierden. P
 ## Áreas y milestones {#milestones}
 Las **Areas** dividen un proyecto por parte del producto, como Backend o Mobile; cada tarea y bug pertenece a una. Los **Milestones** son metas con fecha objetivo opcional, como un release, y están abiertos o cerrados. Los tickets apuntan a un milestone; **Timeline**, **Reports → Milestone progress** y los dashboards muestran cuánto avanza cada uno. Adminístralos en **Settings → Areas** y **Settings → Milestones** del proyecto.
 
+## El plan de un milestone {#milestone-plan}
+Abre un milestone en **Milestones** y ve a la pestaña **Plan**: para qué es, qué trae, qué se decidió y cómo se verifica, con las olas de sus tickets. Escribe qué quieres lograr y pega el prompt en tu Claude, elige **Escribirlo yo** o usa una página de Docs que ya exista. Es un borrador hasta que das clic en **Validar**; eso solo lo hace una persona, aquí o en **Por aprobar**. Luego **Copiar como prompt** te da el texto para que tu Claude lo ejecute ola por ola. Radicle no ejecuta nada. Si el plan cambia, ves solo lo que cambia y la versión validada sigue contando hasta que valides la nueva.
+
 ## Agregar gente a un proyecto {#add-people}
 Abre **Settings → Members** del proyecto. Usa el buscador para encontrar personas, agentes o grupos, elige un rol y da clic en **Add**. Roles: **Viewer** ve y vota, **Member** trabaja tickets, **Admin** además administra miembros, configuración y permisos. Cambia el rol de alguien con el menú de su fila o quítalo con la ×. Un admin de instancia crea a las personas nuevas en **Admin → Personas**.
 
