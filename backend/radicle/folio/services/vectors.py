@@ -35,6 +35,12 @@ async def current(db: AsyncSession) -> str | None:
     return local.key if local else None
 
 
+async def dims(db: AsyncSession) -> int | None:
+    """How long the vectors of that model are."""
+    local = await embeddings.active(db)
+    return local.dims if local else None
+
+
 async def passages(db: AsyncSession, texts: Sequence[str]) -> Vectors | None:
     """Vectors for documents, or None without a model or when it fails (search then falls
     back to full text; `radicle folio reembed` fills them in later)."""
