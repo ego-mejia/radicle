@@ -2,7 +2,7 @@ from pydantic import Field
 
 from radicle.docket.api.schemas.skills import SkillOut
 from radicle.docket.core.skill_packs import catalog
-from radicle.docket.services.skill_packs import PackView
+from radicle.docket.services.skill_packs import Change, Changes, PackView
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
@@ -88,6 +88,32 @@ class SkillPackDetail(SkillPackOut):
 class PackInstall(Input):
     skills: list[str] | None = Field(
         default=None, max_length=200, description="Only these, by their name in the package"
+    )
+
+
+class PackChange(Output):
+    slug: str
+    action: str = Field(description="new, changed or gone")
+    files: list[str]
+
+    @classmethod
+    def build(cls, c: Change) -> "PackChange":
+        return cls(slug=c.slug, action=c.action, files=c.files)
+
+
+class PackChanges(Output):
+    commit: str = Field(description="Where the repository is now")
+    since: str = Field(description="The installed commit")
+    skills: list[PackChange]
+
+    @classmethod
+    def build(cls, c: Changes) -> "PackChanges":
+        return cls(commit=c.commit, since=c.since, skills=[PackChange.build(s) for s in c.skills])
+
+
+class PackUpdate(Input):
+    commit: str = Field(
+        pattern=r"^[0-9a-f]{40}$", description="The commit whose changes you looked at"
     )
 
 

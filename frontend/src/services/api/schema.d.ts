@@ -5526,6 +5526,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skill-packs/{pack_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Skill Pack Changes
+         * @description Asks GitHub what the repository has now that the installed package doesn't.
+         */
+        get: operations["get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skill-packs/{pack_id}/install": {
         parameters: {
             query?: never;
@@ -5541,6 +5561,26 @@ export interface paths {
          *     approved; what the review marks high arrives turned off.
          */
         post: operations["install_skill_pack_api_v1_skill_packs__pack_id__install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Skill Pack
+         * @description Sends the changes to To approve. Agents keep the approved versions until then.
+         */
+        post: operations["update_skill_pack_api_v1_skill_packs__pack_id__update_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12117,6 +12157,33 @@ export interface components {
              */
             owner: string;
         };
+        /** PackChange */
+        PackChange: {
+            /**
+             * Action
+             * @description new, changed or gone
+             */
+            action: string;
+            /** Files */
+            files: string[];
+            /** Slug */
+            slug: string;
+        };
+        /** PackChanges */
+        PackChanges: {
+            /**
+             * Commit
+             * @description Where the repository is now
+             */
+            commit: string;
+            /**
+             * Since
+             * @description The installed commit
+             */
+            since: string;
+            /** Skills */
+            skills: components["schemas"]["PackChange"][];
+        };
         /** PackInstall */
         PackInstall: {
             /**
@@ -12170,6 +12237,14 @@ export interface components {
              * @description Its name in the package
              */
             slug: string;
+        };
+        /** PackUpdate */
+        PackUpdate: {
+            /**
+             * Commit
+             * @description The commit whose changes you looked at
+             */
+            commit: string;
         };
         /** PageAnalyticsOut */
         PageAnalyticsOut: {
@@ -28502,6 +28577,37 @@ export interface operations {
             };
         };
     };
+    get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     install_skill_pack_api_v1_skill_packs__pack_id__install_post: {
         parameters: {
             query?: never;
@@ -28524,6 +28630,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_skill_pack_api_v1_skill_packs__pack_id__update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackChanges"];
                 };
             };
             /** @description Validation Error */
