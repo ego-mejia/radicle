@@ -101,6 +101,25 @@ def register(server: MCPServer) -> None:
             return _summary(await client.call("POST", "/flows", json=body))
 
     @server.tool()
+    async def copy_flow(
+        ctx: Context,
+        slug: Slug,
+        name: Annotated[str, Field(max_length=120, description="The copy's name")],
+        project: Project = None,
+        to: Annotated[
+            str | None,
+            Field(description="Project key. Leave it out to save it as a template for everyone"),
+        ] = None,
+        publish: Annotated[bool, Field(description="Only a person may publish")] = False,
+    ) -> dict[str, Any]:
+        """Copy a flow with its steps, agents and skills: duplicate it in a project, or save
+        it as a template that any project can use with any ticket (instance admins only)."""
+        body = {"name": name, "to": to, "publish": publish}
+        async with api(ctx) as client:
+            path = f"/flows/{slug}/copy"
+            return _summary(await client.call("POST", path, json=body, params=_params(project)))
+
+    @server.tool()
     async def update_flow(
         ctx: Context,
         slug: Slug,

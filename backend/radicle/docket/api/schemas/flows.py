@@ -111,6 +111,16 @@ class FlowDraft(Input):
     )
 
 
+class FlowCopy(Input):
+    name: str = Field(min_length=1, max_length=120)
+    to: str | None = Field(
+        default=None, description="Project key; leave out to save it as a template for everyone"
+    )
+    publish: bool = Field(
+        default=False, description="Ready for tickets at once. Only a person may, not an agent"
+    )
+
+
 class FlowStatusOut(Output):
     ref: str
     name: str
