@@ -93,6 +93,15 @@ describe('the projects table', () => {
     expect(screen.queryByRole('group', { name: 'Projects' })).toBeNull();
   });
 
+  it('asks for a name before sharing a table that is not saved', async () => {
+    const sent = setup('/planning?p=RAD');
+    fireEvent.click(await screen.findByRole('button', { name: 'Share' }));
+    fireEvent.change(await screen.findByLabelText('Name'), { target: { value: 'Plan Q1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save and share' }));
+    expect(await screen.findByRole('dialog', { name: 'Share Plan Q1' })).toBeInTheDocument();
+    expect(sent('POST')[0]).toMatchObject({ name: 'Plan Q1', projects: ['RAD'] });
+  });
+
   it('says when a view is not there', async () => {
     setup('/planning?tab=table&view=nope');
     expect(await screen.findByText(/isn't shared with you/)).toBeInTheDocument();
