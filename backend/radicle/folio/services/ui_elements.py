@@ -3,6 +3,7 @@ can see, what an agent reads before it writes a screen, and writing one without 
 
 import uuid
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -23,6 +24,7 @@ from radicle.folio.services import (
     nodes,
     publishing,
     ui_element_doc,
+    ui_starter,
     visuals,
 )
 from radicle.folio.services.build_spec import fold
@@ -264,3 +266,33 @@ async def missing(db: AsyncSession, node: FolioNode) -> list[str]:
     except MetadataIncomplete as exc:
         out = [e["field"] for e in exc.errors]
     return out + list(ui_element_doc.missing(draft.metadata, draft.content_json))
+
+
+async def add_starter(
+    db: AsyncSession, user: User, space: FolioSpace, language: str
+) -> Sequence[FolioNode]:
+    """Radicle's own elements, published in the space as an example to change. Ones with a
+    name the space already has are left out."""
+    language = language if language in ("es", "en") else "en"
+    here = {fold(e.node.title) for e in await _published(db, user, space.key)}
+    made = []
+    for item in ui_starter.elements(language):
+        if fold(item.title) in here:
+            continue
+        data = ElementData(
+            title=item.title,
+            description=item.description,
+            category=item.category,
+            language=language,
+            preview=item.preview,
+            code=item.code or None,
+            variants=item.variants,
+            use=item.use,
+            avoid=item.avoid,
+            tokens=item.tokens,
+            labels=["ui", "radicle"],
+        )
+        node = await create(db, user, space, data)
+        await publishing.publish(db, user, node)
+        made.append(node)
+    return made

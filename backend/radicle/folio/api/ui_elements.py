@@ -11,7 +11,7 @@ from radicle.folio.db.models import FolioNode
 from radicle.folio.services import nodes, spaces, ui_elements
 from radicle.folio.services.ui_element_doc import Token
 from radicle.platform import authz
-from radicle.platform.api.deps import CurrentPrincipal, Db
+from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
 
@@ -180,3 +180,16 @@ async def update_ui_element(
     """Changes only the sections you send, in the element's draft."""
     node = await nodes.get_node(db, principal.user, node_id)
     return await _draft(db, await ui_elements.update(db, principal.user, node, body.data()))
+
+
+class StarterIn(Input):
+    language: Literal["es", "en"] = "en"
+
+
+@router.post("/spaces/{key}/ui-elements/starter", response_model=list[NodeRef], status_code=201)
+async def add_starter_ui_elements(
+    key: str, body: StarterIn, user: HumanUser, db: Db
+) -> list[NodeRef]:
+    """Publishes Radicle's own elements in the space, as an example to change."""
+    space = await spaces.get_space(db, user, key)
+    return [_ref(n) for n in await ui_elements.add_starter(db, user, space, body.language)]

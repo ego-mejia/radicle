@@ -3595,6 +3595,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/spaces/{key}/ui-elements/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Starter Ui Elements
+         * @description Publishes Radicle's own elements in the space, as an example to change.
+         */
+        post: operations["add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/submissions": {
         parameters: {
             query?: never;
@@ -15455,6 +15475,15 @@ export interface components {
          * @enum {string}
          */
         SprintState: "future" | "active" | "closed";
+        /** StarterIn */
+        StarterIn: {
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+        };
         /**
          * StatusCategory
          * @enum {string}
@@ -24907,6 +24936,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UiElementDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeRef"][];
                 };
             };
             /** @description Validation Error */
