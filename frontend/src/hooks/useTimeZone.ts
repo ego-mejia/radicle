@@ -14,8 +14,11 @@ export function useTimeZone() {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!loaded || !zone || saved === zone) return;
     updateMe({ timezone: zone }).then(
-      (next) => {
+      async (next) => {
         client.setQueryData(authKeys.me, next);
+        // A first load still on its way was counted with the old zone, and invalidating
+        // would settle for it: drop it, then ask again.
+        await client.cancelQueries({ queryKey: notebookKeys.all });
         void client.invalidateQueries({ queryKey: notebookKeys.all });
       },
       // Days fall back to the instance's time zone; nothing the person has to act on.
