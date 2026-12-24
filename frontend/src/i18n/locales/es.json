@@ -4487,7 +4487,7 @@
     "inactive": "Desactivado",
     "builtin": "Viene con Radicle",
     "builtinNote": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. Préndelo, agrégalo a los proyectos que debe leer y dale a tu Claude un token de Admin › Agentes: tu Claude hace el trabajo.",
-    "builtinNoteDocs": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. El Claude que ya conectaste puede trabajar como Atlas. Para que firme con su nombre, préndelo, dale acceso al espacio y dale a tu Claude su token de Admin › Agentes.",
+    "builtinNoteWhole": "Viene con Radicle: lee, comenta y propone, y lo que propone espera en Por aprobar. El Claude que ya conectaste puede trabajar como {{name}}. Para que firme con su nombre, préndelo, dale acceso a los proyectos y espacios que debe leer y dale a tu Claude su token de Admin › Agentes.",
     "builtinTools": "Viene con Radicle, así que solo puede tener tools que leen, comentan o proponen.",
     "switch": {
       "label": "Prender o apagar a {{name}}",
@@ -4628,9 +4628,29 @@
       "tokensMax": "más o menos, hasta {{n}} mil"
     },
     "writing": {
+      "recent": "Correcciones recientes",
+      "none": "No hay nada nuevo que aprender. Cuando alguien cambie un ticket o una página que escribió un agente, o la regrese con un comentario, sale aquí.",
+      "more_one": "y {{count}} más",
+      "more_other": "y {{count}} más",
       "changed": "Cambió",
       "took": "Quitó",
-      "said": "Dijo al regresarla"
+      "said": "Dijo al regresarla",
+      "proposes": "Lo que propone",
+      "waits": "La versión {{n}} de {{name}} espera que la apruebes.",
+      "inUse": "La versión {{n}} de {{name}} es la que cargan los agentes.",
+      "learned_one": "Salió de {{count}} corrección.",
+      "learned_other": "Salió de {{count}} correcciones.",
+      "passes": "Pasa {{passed}} de {{total}} casos de prueba.",
+      "review": "Verla en Por aprobar",
+      "rules": "Ver sus reglas y quién la carga",
+      "onlyPluma": "Solo la carga Pluma. Dásela a tus otros agentes para que también escriban así.",
+      "noSkill": "No está la skill clear-writing. Vuelve cuando Radicle se reinicie.",
+      "ask": "Mejorar la escritura",
+      "intro": "Pluma lee lo que la gente cambió de lo que escribieron los agentes y lo vuelve reglas, cada una con su caso de prueba. Los agentes que cargan la skill escriben con ellas.",
+      "toRead_one": "corrección por leer",
+      "toRead_other": "correcciones por leer",
+      "prompt": "Trabaja como Pluma, el agente de Radicle que enseña a los demás a escribir. Lee sus instrucciones con get_prompt(\"pluma\") y sus skills learn-writing y clear-writing con get_skill. Después lee con list_corrections lo que la gente cambió de lo que escribieron los agentes y manda una versión nueva de clear-writing con un caso de prueba por cada regla. No apruebes nada: yo decido en Por aprobar.",
+      "note": "Lo corre tu Claude conectado, no Radicle. La versión nueva llega a Por aprobar con sus cambios y sus pruebas, y los agentes siguen con la que está en uso hasta que la apruebes."
     },
     "rules": {
       "proposed": "Regla propuesta",
@@ -4661,6 +4681,16 @@
         "role": {
           "shipped": "Docs cleanup",
           "name": "Limpieza de Docs"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
+        }
+      },
+      "pluma": {
+        "role": {
+          "shipped": "Writing",
+          "name": "Escritura"
         },
         "department": {
           "shipped": "Docs",
