@@ -4800,6 +4800,26 @@ export interface paths {
         patch: operations["patch_field_api_v1_projects__key__fields__field_key__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{key}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project Github
+         * @description The repos of the Context that live on GitHub, and which ones are connected.
+         */
+        get: operations["get_project_github_api_v1_projects__key__github_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/group-roles": {
         parameters: {
             query?: never;
@@ -5091,6 +5111,52 @@ export interface paths {
          * @description Only the fields you send change; `local_path: null` clears it.
          */
         patch: operations["patch_repo_api_v1_projects__key__repos__name__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Connect Github
+         * @description Checks the token with GitHub, keeps it encrypted and brings the issues and pull
+         *     requests. On a connected repo it changes the token.
+         */
+        put: operations["connect_github_api_v1_projects__key__repos__name__github_put"];
+        post?: never;
+        /**
+         * Disconnect Github
+         * @description Deletes the token and what Radicle kept of the repo. Nothing changes on GitHub.
+         */
+        delete: operations["disconnect_github_api_v1_projects__key__repos__name__github_delete"];
+        options?: never;
+        head?: never;
+        /** Patch Github */
+        patch: operations["patch_github_api_v1_projects__key__repos__name__github_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}/github/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Github
+         * @description Reads the repo now, without waiting for the next two minutes.
+         */
+        post: operations["sync_github_api_v1_projects__key__repos__name__github_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/projects/{key}/save-as-template": {
@@ -10352,6 +10418,69 @@ export interface components {
          * @enum {string}
          */
         Gate: "automatic" | "agent" | "human";
+        /** GitHubConnect */
+        GitHubConnect: {
+            /**
+             * Token
+             * @description Fine-grained: Issues read and write; Pull requests and Contents read
+             */
+            token: string;
+        };
+        /** GitHubConnectionOut */
+        GitHubConnectionOut: {
+            /**
+             * Broad
+             * @description A classic token that opens every repo of its owner
+             */
+            broad: boolean;
+            /**
+             * Full Name
+             * @description owner/repo on GitHub
+             */
+            full_name: string;
+            /** Issues To Inbox */
+            issues_to_inbox: boolean;
+            /**
+             * Login
+             * @description Whose token it is, on GitHub
+             */
+            login: string;
+            /** Private */
+            private: boolean;
+            /**
+             * Problem
+             * @description Code of what failed in the last reading
+             */
+            problem: string | null;
+            /** Problem Detail */
+            problem_detail: string | null;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * Webhook
+             * @description GitHub calls Radicle when something changes
+             */
+            webhook: boolean;
+        };
+        /** GitHubPatch */
+        GitHubPatch: {
+            /**
+             * Issues To Inbox
+             * @description New issues become drafts in the Inbox
+             */
+            issues_to_inbox: boolean;
+        };
+        /** GitHubRepoOut */
+        GitHubRepoOut: {
+            connection: components["schemas"]["GitHubConnectionOut"] | null;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Name
+             * @description Its name in the project's Context
+             */
+            name: string;
+        };
         /** GlossarySource */
         GlossarySource: {
             /**
@@ -13192,6 +13321,21 @@ export interface components {
             updated_at: string;
             /** Workflows */
             workflows: components["schemas"]["WorkflowOut"][];
+        };
+        /** ProjectGitHubOut */
+        ProjectGitHubOut: {
+            /**
+             * Host
+             * @description github.com, or your GitHub Enterprise
+             */
+            host: string;
+            /** Repos */
+            repos: components["schemas"]["GitHubRepoOut"][];
+            /**
+             * Webhooks
+             * @description False when only this computer reaches Radicle
+             */
+            webhooks: boolean;
         };
         /** ProjectOut */
         ProjectOut: {
@@ -26952,6 +27096,37 @@ export interface operations {
             };
         };
     };
+    get_project_github_api_v1_projects__key__github_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_group_roles_api_v1_projects__key__group_roles_get: {
         parameters: {
             query?: never;
@@ -27700,6 +27875,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_github_api_v1_projects__key__repos__name__github_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubConnect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_github_api_v1_projects__key__repos__name__github_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_github_api_v1_projects__key__repos__name__github_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_github_api_v1_projects__key__repos__name__github_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
                 };
             };
             /** @description Validation Error */
