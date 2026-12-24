@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ChevronRight, Eye, EyeOff, Plus, Search } from 'lucide-react';
+import { Brush, ChevronRight, Eye, EyeOff, Plus, Search } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useToast } from '../../../../hooks/useToast';
@@ -12,6 +12,7 @@ import {
   type SpaceSectionKey,
 } from '../../../../services/api/folioSpaces';
 import { SECTIONS } from '../../sections';
+import { CleanupDialog } from '../CleanupDialog';
 import { ParticipantsStack } from '../ParticipantsStack';
 import * as S from './style';
 
@@ -32,6 +33,7 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(query);
+  const [tidying, setTidying] = useState(false);
   const overview = useQuery({
     queryKey: spaceKeys.overview(space.key),
     queryFn: () => fetchSpaceOverview(space.key),
@@ -90,6 +92,12 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
             </S.Switch>
           )}
           {!isSection && <FollowButton space={space} />}
+          {!isSection && space.permissions.includes('create') && (
+            <S.Ghost type="button" onClick={() => setTidying(true)}>
+              <Brush aria-hidden />
+              {t('folio.cleanup.button')}
+            </S.Ghost>
+          )}
           {isAdmin && (
             <S.GhostLink to={`/folio/s/${space.key}/admin`}>
               {t('folio.spaceHome.manage')}
@@ -167,6 +175,7 @@ export function SpaceHero({ space, active, onWrite, onSearch, query = '' }: Prop
           </S.Pills>
         )}
       </S.Middle>
+      {tidying && <CleanupDialog space={space} onClose={() => setTidying(false)} />}
     </S.Hero>
   );
 }

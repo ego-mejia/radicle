@@ -3025,6 +3025,20 @@
       "restored": "“{{title}}” regresó"
     },
     "cleanup": {
+      "button": "Revisar mis docs",
+      "title": "Revisar {{space}}",
+      "intro": "Atlas busca páginas vacías, repetidas, viejas, borradores olvidados y mal acomodadas, y arma un plan: a la papelera, archivar, juntar, mover o renombrar.",
+      "flagged_one": "páginas. {{count}} llama la atención",
+      "flagged_other": "páginas. {{count}} llaman la atención",
+      "minutes": "de tu Claude, hasta {{max}}",
+      "tokens": "~{{n}} mil tokens",
+      "tokensMax": "más o menos, hasta {{n}} mil",
+      "promptLabel": "El prompt",
+      "prompt": "Trabaja como Atlas, el agente de Radicle que ordena los docs. Lee sus instrucciones con get_prompt(\"atlas\") y su skill tidy-docs con get_skill. Después revisa el espacio {{space}} (clave {{key}}): usa scan_space, lee con get_page lo que haga falta y manda un plan con propose_cleanup. No cambies nada: yo elijo en Por aprobar qué se hace.",
+      "copy": "Copiar el prompt",
+      "copied": "Copiado. Pégalo en tu Claude.",
+      "note": "Lo corre tu Claude conectado, no Radicle. El plan llega a Por aprobar con una casilla por cambio, y borrar solo manda a la papelera.",
+      "connect": "Cómo conectarlo",
       "actions": {
         "trash": "Papelera",
         "archive": "Archivar",
