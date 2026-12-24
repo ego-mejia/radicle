@@ -3,9 +3,10 @@ reads or writes them; another person's entry answers 404."""
 
 import uuid
 from dataclasses import asdict
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, File, Query, Response, UploadFile
+from fastapi.responses import RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.schemas.notebook import (
@@ -13,6 +14,7 @@ from radicle.docket.api.schemas.notebook import (
     NotebookDayOut,
     NotebookPageOut,
     NotebookSummaryOut,
+    NoteImageOut,
     NoteOut,
     NotePatch,
     NotesCreate,
@@ -21,10 +23,11 @@ from radicle.docket.api.schemas.notebook import (
     NoteTicketOut,
 )
 from radicle.docket.db.models import NotebookEntry, TicketType, User
-from radicle.docket.services import notebook, notebook_summary
+from radicle.docket.services import attachments, notebook, notebook_images, notebook_summary
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.pagination import DEFAULT_LIMIT, Limit
 from radicle.platform.errors import ValidationFailed
+from radicle.platform.storage import get_storage
 
 router = APIRouter(prefix="/me/notebook", tags=["notebook"])
 FIELDS = "id text due_date links tags branch source started_at closed_at created_at updated_at"
@@ -38,9 +41,15 @@ async def entries_out(db: AsyncSession, user: User, rows: list[NotebookEntry]) -
         return NoteOut(
             **{f: getattr(e, f) for f in FIELDS.split()},
             ticket=NoteTicketOut(**asdict(linked)) if linked else None,
+            images=[_image(e, i) for i in e.images],
         )
 
     return [one(e) for e in rows]
+
+
+def _image(entry: NotebookEntry, image: dict[str, Any]) -> NoteImageOut:
+    url = f"/api/v1/me/notebook/{entry.id}/images/{image['id']}"
+    return NoteImageOut(**{k: v for k, v in image.items() if k != "key"}, url=url)
 
 
 async def entry_out(db: AsyncSession, user: User, entry: NotebookEntry) -> NoteOut:
@@ -176,3 +185,44 @@ async def delete_entry(entry_id: uuid.UUID, principal: CurrentPrincipal, db: Db)
     entry = await notebook.get_entry(db, principal.user, entry_id)
     await notebook.delete_entry(db, entry)
     return Response(status_code=204)
+
+
+@router.post("/{entry_id}/images", response_model=NoteOut, status_code=201)
+async def add_image(
+    entry_id: uuid.UUID,
+    file: Annotated[UploadFile, File(description="PNG, JPEG, WebP or GIF")],
+    principal: CurrentPrincipal,
+    db: Db,
+) -> NoteOut:
+    """Add a screenshot or a photo to an entry. It loses EXIF and shrinks to 2048 px."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    data = await file.read(attachments.max_bytes() + 1)
+    await notebook_images.add_image(db, entry, filename=file.filename or "image", data=data)
+    return await entry_out(db, principal.user, entry)
+
+
+@router.get("/{entry_id}/images/{image_id}", response_class=Response)
+async def get_image(
+    entry_id: uuid.UUID, image_id: uuid.UUID, principal: CurrentPrincipal, db: Db
+) -> Response:
+    """The image's bytes, only for the entry's owner."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    image = notebook_images.find_image(entry, image_id)
+    storage = get_storage()
+    url = await storage.download_url(image["key"], image["filename"], inline=True)
+    if url is not None:
+        return RedirectResponse(url, status_code=302)
+    return Response(
+        content=await storage.get(image["key"]),
+        media_type=image["mime_type"],
+        headers={"Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.delete("/{entry_id}/images/{image_id}", response_model=NoteOut)
+async def remove_image(
+    entry_id: uuid.UUID, image_id: uuid.UUID, principal: CurrentPrincipal, db: Db
+) -> NoteOut:
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    await notebook_images.remove_image(db, entry, image_id)
+    return await entry_out(db, principal.user, entry)

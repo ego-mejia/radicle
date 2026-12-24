@@ -24,7 +24,7 @@ from radicle.docket.db.models import (
     User,
     utcnow,
 )
-from radicle.docket.services import ticket_fields, tickets
+from radicle.docket.services import notebook_images, ticket_fields, tickets
 from radicle.docket.services.access import project_access
 from radicle.docket.services.project_context import BRANCH_RE
 from radicle.platform.errors import Conflict, NotFound, ValidationFailed
@@ -221,6 +221,7 @@ async def reopen_entry(db: AsyncSession, entry: NotebookEntry) -> NotebookEntry:
 async def delete_entry(db: AsyncSession, entry: NotebookEntry) -> None:
     await db.delete(entry)
     await db.flush()
+    await notebook_images.remove_all(entry)
 
 
 @dataclass(frozen=True)
