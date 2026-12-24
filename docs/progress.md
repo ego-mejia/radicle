@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Vistas a la medida (RAD-178)
+
+Del 24 de diciembre de 2026, con la ADR 0075 y la maqueta R8.
+
+- **En el chat**: tu Claude arma una vista con `compose_view`. Trae Semana y Mes, sus bloques para cambiarlos, cómo se armó y **Guardar como vista**, que pregunta antes. "Muéstrame mi progreso" abre la guardada.
+- **En la app**: **Vistas** las lista. Cada una se abre con los datos del día, se cambian sus bloques, se duplica, se borra o se empieza desde cero con una de progreso.
+- **Compartir** con personas o con todos los de un proyecto. Cada quien la ve con sus tickets; solo su dueño la cambia.
+- **En Docs** con `::view{id=…}`, desde el menú / o pegando lo que da **Copiar para Docs**.
+- **En un archivo `.radicle`**, con sus bloques y sin datos.
+- Un bloque inventado contesta con la lista de los que hay. Migración 0097.
+- **Falta** enseñarlas en el Pizarrón del plugin de Orca.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "custom_view or bundle or migrations"` y `pnpm vitest run src/features/customViews src/components/blocks src/mcpApp`.
+- En la app: Vistas › Nueva vista › Cambiar bloques › Agregar un bloque › Guardar vista. En el chat, con el MCP conectado: "arma una vista de lo que cerramos esta semana".
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
