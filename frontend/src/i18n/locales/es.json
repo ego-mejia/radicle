@@ -4898,6 +4898,23 @@
       "off": "Apagadas",
       "search": "Buscar una skill"
     },
+    "similar": {
+      "title": "Parecidas a lo que buscas",
+      "order": "Por lo que hacen, de la más a la menos parecida.",
+      "none": "Ninguna skill hace algo así.",
+      "says": "Dice:",
+      "install": "Instalar",
+      "installAndGive": "Instalar y dársela a {{name}}",
+      "give": "Dársela a {{name}}",
+      "indexing": "Radicle está leyendo skills nuevas. La lista se actualiza sola.",
+      "onlyWords": "Busca por palabras. Con un modelo de búsqueda también las encuentra por significado, en cualquier idioma y sin internet.",
+      "turnOn": "Activar uno",
+      "done": {
+        "installed": "{{skill}} quedó instalada.",
+        "given": "{{name}} ya carga {{skill}}.",
+        "off": "{{skill}} llegó apagada por su riesgo. Actívala en su paquete si confías en ella."
+      }
+    },
     "card": {
       "tests_one": "{{n}} de {{count}} prueba",
       "tests_other": "{{n}} de {{count}} pruebas",
