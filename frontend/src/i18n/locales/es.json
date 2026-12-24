@@ -4896,7 +4896,7 @@
       "draft": "Borradores",
       "anyProject": "Todos los proyectos",
       "off": "Apagadas",
-      "search": "Buscar una skill"
+      "search": "Busca por nombre o por lo que hace"
     },
     "similar": {
       "title": "Parecidas a lo que buscas",
@@ -4944,6 +4944,7 @@
       "failed": "No se pudieron cargar los paquetes.",
       "notFound": "No hay un paquete con ese nombre.",
       "note": "Cada paquete viene de su repositorio en GitHub, fijo en la versión que se revisó con {{reviewer}} el {{date}}. Solo se descarga cuando lo instalas.",
+      "search": "Busca en {{count}} skills por lo que hacen",
       "review": "{{reviewer}} revisó estos archivos el {{date}}. Busca palabras y patrones, así que también marca cosas inofensivas: abre el aviso para ver qué encontró. Lo marcado con riesgo alto llega apagado.",
       "flagged_one": "{{count}} con riesgo alto",
       "flagged_other": "{{count}} con riesgo alto",

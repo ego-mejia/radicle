@@ -49,7 +49,7 @@ export const Toolbar = styled.div`
   flex-wrap: wrap;
 
   > input {
-    width: min(240px, 100%);
+    width: min(320px, 100%);
   }
 
   > :last-child {
