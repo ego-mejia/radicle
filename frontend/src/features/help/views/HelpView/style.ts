@@ -6,6 +6,18 @@ export const Page = styled.div`
   max-width: 1160px;
 `;
 
+export const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.space.lg};
+`;
+
+export const Heading = styled.h2`
+  margin: 0 0 ${({ theme }) => theme.space.md};
+  font: 800 18px/1.25 ${({ theme }) => theme.fonts.title};
+`;
+
 export const Progress = styled.div`
   display: grid;
   gap: 6px;
@@ -87,7 +99,8 @@ export const Body = styled.div`
   gap: 8px;
   padding: ${({ theme }) => theme.space.lg};
 
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     font: 800 17px/1.25 ${({ theme }) => theme.fonts.title};
   }
