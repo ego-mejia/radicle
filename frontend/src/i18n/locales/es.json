@@ -3685,9 +3685,23 @@
     },
     "visuals": {
       "new": {
+        "file": "Elegir archivo",
+        "drop": "Suelta aquí un SVG, una imagen o un HTML, o pega su código.",
+        "code": "O pega su código",
+        "unreadable": "Pega un SVG, HTML o un diagrama de Mermaid.",
+        "chart": "La gráfica se ve al guardarla.",
+        "title": "Título",
+        "missing_one": "Falta {{count}} carácter: di qué muestra y para qué sirve.",
+        "missing_other": "Faltan {{count}} caracteres: di qué muestra y para qué sirve.",
+        "descriptionHint": "Con esto se puede buscar, igual que un documento.",
+        "descriptionPlaceholder": "Qué muestra y para qué sirve",
         "noProject": "Sin proyecto",
         "tags": "Etiquetas",
-        "tagsPlaceholder": "docker, puertos"
+        "tagsHint": "Separadas por comas.",
+        "tagsPlaceholder": "docker, puertos",
+        "rest": "La fecha y el autor se llenan solos: hoy, {{name}}.",
+        "saved": "Guardado. Ya se puede buscar, también desde el chat.",
+        "sent": "Enviado. Se podrá buscar cuando alguien que administra Docs lo apruebe."
       }
     },
     "sectionDocs": {
