@@ -4,10 +4,13 @@ import {
   ChartLine,
   CircleHelp,
   FileDiff,
+  GalleryHorizontal,
   Hash,
+  Image,
   ListChecks,
   ListOrdered,
   Milestone,
+  MousePointerClick,
   Network,
   PanelTop,
   StickyNote,
@@ -16,7 +19,7 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
-import type { BlockType } from './types';
+import type { BlockType, VisualKind } from './types';
 
 /** One icon per block of the kit, for its catalog and for the views made of them. */
 export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
@@ -27,6 +30,7 @@ export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
   table: Table2,
   list: ListChecks,
   timeline: Milestone,
+  visuals: GalleryHorizontal,
   stepper: ListOrdered,
   tree: Network,
   diff: FileDiff,
@@ -35,4 +39,11 @@ export const BLOCK_ICONS: Record<BlockType, LucideIcon> = {
   note: StickyNote,
   confirm: CircleHelp,
   tabs: PanelTop,
+};
+
+export const VISUAL_ICONS: Record<VisualKind, LucideIcon> = {
+  diagram: Workflow,
+  image: Image,
+  chart: ChartColumn,
+  interactive: MousePointerClick,
 };

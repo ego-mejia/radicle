@@ -77,6 +77,19 @@ export type Wave = {
   tickets: WaveTicket[];
 };
 export type WavesBlock = Titled & { type: 'waves'; waves: Wave[] };
+export type VisualKind = 'diagram' | 'image' | 'chart' | 'interactive';
+/** A diagram, image, chart or SVG of Docs, as search_visuals finds it (RAD-204). */
+export type VisualCard = {
+  id: string;
+  title: string;
+  description?: string | null;
+  kind: VisualKind;
+  tags?: string[];
+  page?: string | null;
+  url?: string | null;
+  similarity?: number | null;
+};
+export type VisualsBlock = Titled & { type: 'visuals'; items: VisualCard[] };
 export type NoteBlock = { type: 'note'; tone?: 'info' | 'ok' | 'warn'; text: string };
 export type ConfirmBlock = {
   type: 'confirm';
@@ -100,6 +113,7 @@ export type LeafBlock =
   | DiffBlock
   | PipelineBlock
   | WavesBlock
+  | VisualsBlock
   | NoteBlock
   | ConfirmBlock;
 export type TabsBlock = { type: 'tabs'; tabs: { label: string; blocks: LeafBlock[] }[] };
