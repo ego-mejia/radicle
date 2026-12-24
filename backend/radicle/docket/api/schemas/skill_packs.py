@@ -9,7 +9,9 @@ from radicle.platform.api.schemas import Input, Output, UtcDatetime
 class PackSkillOut(Output):
     slug: str = Field(description="Its name in the package")
     description: str = Field(description="What it does, in its author's words and shortened")
-    kind: str = Field(description="code, write, visual, security, data or plan")
+    kind: str | None = Field(
+        description="code, write, visual, security, data or plan; null in one added with a link"
+    )
     files: int
     risk: str = Field(description="What SkillSpector said: low, medium, high or critical")
     found: list[str] = Field(description="The kinds of finding, most severe first")
@@ -28,7 +30,7 @@ class SkillPackOut(Output):
     name: str
     repo: str = Field(description="owner/name on GitHub")
     commit: str = Field(description="The reviewed commit that gets installed")
-    license: str
+    license: str | None = Field(description="Null when it has none GitHub knows")
     about: dict[str, str] = Field(description="What it is for, by language")
     needs: dict[str, str] | None = Field(description="What has to be installed apart")
     off: bool = Field(description="Installed with every skill turned off")
