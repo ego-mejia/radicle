@@ -14828,6 +14828,49 @@
         "title": "PersonOut",
         "type": "object"
       },
+      "PlanRowIn": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who leads it",
+            "title": "Lead"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "title": "PlanRowIn",
+        "type": "object"
+      },
       "PlanRowOut": {
         "properties": {
           "done": {
@@ -14966,6 +15009,326 @@
           "rows"
         ],
         "title": "PlanTableOut",
+        "type": "object"
+      },
+      "PlanViewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "lead",
+                    "start",
+                    "end",
+                    "progress",
+                    "state",
+                    "next"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "projects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keys in order; default: all yours today",
+            "title": "Projects"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PlanRowIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dates and lead by project key, over the calculated ones",
+            "title": "Rows"
+          },
+          "states": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "on_track",
+                    "at_risk",
+                    "no_forecast",
+                    "done",
+                    "no_milestones"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "States"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlanViewIn",
+        "type": "object"
+      },
+      "PlanViewOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "columns": {
+            "items": {
+              "enum": [
+                "lead",
+                "start",
+                "end",
+                "progress",
+                "state",
+                "next"
+              ],
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "rows": {
+            "description": "Only of projects you can see",
+            "items": {
+              "$ref": "#/components/schemas/PlanRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "states": {
+            "description": "Only rows in these states; empty for all",
+            "items": {
+              "enum": [
+                "on_track",
+                "at_risk",
+                "no_forecast",
+                "done",
+                "no_milestones"
+              ],
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "can_edit",
+          "updated_at",
+          "columns",
+          "states",
+          "rows"
+        ],
+        "title": "PlanViewOut",
+        "type": "object"
+      },
+      "PlanViewPatch": {
+        "additionalProperties": false,
+        "description": "Leave a field out to keep it. `rows` replaces every typed date and lead.",
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "lead",
+                    "start",
+                    "end",
+                    "progress",
+                    "state",
+                    "next"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "projects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keys in order; default: all yours today",
+            "title": "Projects"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PlanRowIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dates and lead by project key, over the calculated ones",
+            "title": "Rows"
+          },
+          "states": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "on_track",
+                    "at_risk",
+                    "no_forecast",
+                    "done",
+                    "no_milestones"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "States"
+          }
+        },
+        "title": "PlanViewPatch",
+        "type": "object"
+      },
+      "PlanViewSummary": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "can_edit",
+          "updated_at"
+        ],
+        "title": "PlanViewSummary",
+        "type": "object"
+      },
+      "PlanViewsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanViewSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlanViewsOut",
         "type": "object"
       },
       "PlanningMilestone": {
@@ -39701,6 +40064,199 @@
           }
         },
         "summary": "Get Table",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views": {
+      "get": {
+        "description": "The views you saved and the ones shared with you.",
+        "operationId": "list_views_api_v1_planning_views_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Views",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "description": "Save the table with a name. Its projects are fixed when you save it: a project made\nlater isn't added by itself.",
+        "operationId": "create_view_api_v1_planning_views_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanViewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}": {
+      "delete": {
+        "description": "Its owner deletes it; its public link stops opening.",
+        "operationId": "delete_view_api_v1_planning_views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete View",
+        "tags": [
+          "planning"
+        ]
+      },
+      "get": {
+        "description": "A saved view with the rows of the projects you can see.",
+        "operationId": "get_view_api_v1_planning_views__view_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get View",
+        "tags": [
+          "planning"
+        ]
+      },
+      "patch": {
+        "description": "Change it: its owner, or someone it is shared with to change it. Rows of projects you\ncan't see stay as they were.",
+        "operationId": "update_view_api_v1_planning_views__view_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanViewPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update View",
         "tags": [
           "planning"
         ]
