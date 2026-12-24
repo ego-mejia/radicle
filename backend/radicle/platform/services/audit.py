@@ -61,6 +61,7 @@ ACTIONS = (
     "project.repo_remove",
     "project.github_connect",
     "project.github_update",
+    "project.github_webhook",
     "project.github_disconnect",
     "project.tag_catalog",
     "member.add",

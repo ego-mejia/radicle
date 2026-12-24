@@ -7,6 +7,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import AuditEntry, utcnow
+from radicle.platform.config import get_settings
 from radicle.platform.db.models import AuditApp
 from radicle.platform.services import audit
 from tests.conftest import (
@@ -266,6 +267,9 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     on_github = f"{API}/projects/PA/repos/shop/github"
     await client.put(on_github, headers=a, json={"token": TOKEN})
     await client.patch(on_github, headers=a, json={"issues_to_inbox": False})
+    with pytest.MonkeyPatch.context() as reachable:
+        reachable.setattr(get_settings(), "base_url", "https://radicle.example.com")
+        await client.post(f"{on_github}/webhook", headers=a)
     await client.delete(on_github, headers=a)
     tags = {"entries": [{"tag": "quick-fix"}]}
     await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)
