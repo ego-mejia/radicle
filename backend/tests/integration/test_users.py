@@ -165,6 +165,8 @@ ADMIN_ONLY = [
         },
     ),
     ("POST", "/api/v1/users/fernando/invite", None),
+    ("GET", "/api/v1/desktop/network", None),
+    ("PUT", "/api/v1/desktop/network", {"enabled": True}),
     ("POST", "/api/v1/agents", {"handle": "zz", "display_name": "Z"}),
     ("GET", "/api/v1/users/fernando", None),
     ("PATCH", "/api/v1/users/fernando", {"display_name": "Hacked"}),

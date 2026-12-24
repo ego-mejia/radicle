@@ -19,8 +19,7 @@ from radicle.docket.api.schemas.planning_views import (
 )
 from radicle.docket.db.models import PlanningView, User
 from radicle.docket.services import planning_views
-from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
-from radicle.platform.config import get_settings
+from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db, LinkBase
 
 router = APIRouter(prefix="/planning", tags=["planning"])
 
@@ -51,12 +50,14 @@ def _summary(view: PlanningView, user: User, can_edit: bool) -> PlanViewSummary:
     )
 
 
-async def open_view(db: AsyncSession, user: User, view_id: uuid.UUID, today: date) -> PlanViewOut:
+async def open_view(
+    db: AsyncSession, user: User, view_id: uuid.UUID, today: date, base: str
+) -> PlanViewOut:
     found = await planning_views.open_view(db, user, view_id, today=today)
     view, link = found.view, None
     if view.public_token and view.public_at and view.owner_id == user.id:
         link = PlanLinkOut(
-            url=f"{get_settings().base_url.rstrip('/')}/plan/{view.public_token}",
+            url=f"{base}/plan/{view.public_token}",
             left_out=await planning_views.left_out(db, user, view),
             created_at=view.public_at,
         )
@@ -89,20 +90,20 @@ async def list_views(principal: CurrentPrincipal, db: Db) -> PlanViewsOut:
 
 @router.post("/views", response_model=PlanViewOut, status_code=201)
 async def create_view(
-    body: PlanViewIn, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    body: PlanViewIn, principal: CurrentPrincipal, db: Db, settings: AppSettings, base: LinkBase
 ) -> PlanViewOut:
     """Save the table with a name. Its projects are fixed when you save it: a project made
     later isn't added by itself."""
     view = await planning_views.create(db, principal.user, body.name, _table(body))
-    return await open_view(db, principal.user, view.id, today_in(settings))
+    return await open_view(db, principal.user, view.id, today_in(settings), base)
 
 
 @router.get("/views/{view_id}", response_model=PlanViewOut)
 async def get_view(
-    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    view_id: uuid.UUID, principal: CurrentPrincipal, db: Db, settings: AppSettings, base: LinkBase
 ) -> PlanViewOut:
     """A saved view with the rows of the projects you can see."""
-    return await open_view(db, principal.user, view_id, today_in(settings))
+    return await open_view(db, principal.user, view_id, today_in(settings), base)
 
 
 @router.patch("/views/{view_id}", response_model=PlanViewOut)
@@ -112,11 +113,12 @@ async def update_view(
     principal: CurrentPrincipal,
     db: Db,
     settings: AppSettings,
+    base: LinkBase,
 ) -> PlanViewOut:
     """Change it: its owner, or someone it is shared with to change it. Rows of projects you
     can't see stay as they were."""
     await planning_views.update(db, principal.user, view_id, body.name, _table(body))
-    return await open_view(db, principal.user, view_id, today_in(settings))
+    return await open_view(db, principal.user, view_id, today_in(settings), base)
 
 
 @router.delete("/views/{view_id}", status_code=204)

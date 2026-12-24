@@ -9,6 +9,7 @@ from radicle.platform.config import Settings, get_settings
 from radicle.platform.db.models import User
 from radicle.platform.db.session import get_db
 from radicle.platform.errors import Forbidden, Unauthorized
+from radicle.platform.local_network import LocalNetwork
 from radicle.platform.services import auth
 
 SESSION_COOKIE = "radicle_session"
@@ -31,9 +32,17 @@ def on_this_mac(request: Request, settings: AppSettings) -> bool:
     return bool(settings.desktop_key) and host in ("127.0.0.1", "::1")
 
 
-def link_base(settings: AppSettings) -> str:
-    """The start of a link meant for someone else."""
-    return settings.base_url.rstrip("/")
+def local_network(request: Request) -> LocalNetwork | None:
+    """The Mac app's door to its network; None on a server."""
+    door: LocalNetwork | None = getattr(request.app.state, "local_network", None)
+    return door
+
+
+def link_base(request: Request, settings: AppSettings) -> str:
+    """The start of a link meant for someone else: the Mac's address on its network while that
+    door is open, since 127.0.0.1 is each one's own computer."""
+    door = local_network(request)
+    return ((door.url if door and door.is_open else None) or settings.base_url).rstrip("/")
 
 
 OnThisMac = Annotated[bool, Depends(on_this_mac)]
