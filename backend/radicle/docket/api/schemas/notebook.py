@@ -1,10 +1,10 @@
 import uuid
 from datetime import date
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
-from radicle.platform.api.schemas import Input, Output, UtcDatetime
+from radicle.platform.api.schemas import Date, Input, Output, UtcDatetime
 
 
 class NoteTicketOut(Output):
@@ -76,3 +76,22 @@ class NoteStart(Input):
     type: Literal["task", "bug", "draft"] = "task"
     area: str | None = Field(default=None, description="Required by tasks and bugs")
     branch: str | None = Field(default=None, description="The branch you will work on")
+
+
+class NotebookDayOut(Output):
+    date: Date
+    closed: int
+
+
+class NotebookSummaryOut(Output):
+    """Where you left off, counted from your notebook's dates in your time zone."""
+
+    date: Date = Field(description="Today, in your time zone")
+    pending: int
+    due_today: list[NoteOut]
+    late: list[NoteOut] = Field(description="Pending with a due date before today")
+    left_yesterday: list[NoteOut] = Field(description="Written yesterday, still pending")
+    closed_yesterday: int
+    focus: list[NoteOut] = Field(description="What matters most: started, late, due soonest")
+    closed_by_day: list[NotebookDayOut] = Field(description="The last 7 days, today last")
+    blocks: list[dict[str, Any]] = Field(description="The same, as blocks of the UI kit")

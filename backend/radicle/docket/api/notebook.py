@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.schemas.notebook import (
     NotebookCounts,
+    NotebookDayOut,
     NotebookPageOut,
+    NotebookSummaryOut,
     NoteOut,
     NotePatch,
     NotesCreate,
@@ -19,7 +21,7 @@ from radicle.docket.api.schemas.notebook import (
     NoteTicketOut,
 )
 from radicle.docket.db.models import NotebookEntry, TicketType, User
-from radicle.docket.services import notebook
+from radicle.docket.services import notebook, notebook_summary
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.pagination import DEFAULT_LIMIT, Limit
 from radicle.platform.errors import ValidationFailed
@@ -75,6 +77,33 @@ async def list_notebook(
         items=await entries_out(db, user, rows[:limit]),
         next_cursor=str(offset + limit) if more else None,
         counts=NotebookCounts(**counts),
+    )
+
+
+@router.get("/summary", response_model=NotebookSummaryOut)
+async def get_summary(
+    principal: CurrentPrincipal, db: Db, lang: Literal["en", "es"] = "en"
+) -> NotebookSummaryOut:
+    """Where you left off: what you closed yesterday, what is due today and late, what
+    matters most and the week. Counted from your dates, in your time zone; no model."""
+    user = principal.user
+    s = await notebook_summary.summary(db, user)
+    seen = [*s.due_today, *s.late, *s.left_yesterday, *s.focus]
+    keys = {tid: t.key for tid, t in (await notebook.linked_tickets(db, user, seen)).items()}
+
+    async def out(rows: list[NotebookEntry]) -> list[NoteOut]:
+        return await entries_out(db, user, rows)
+
+    return NotebookSummaryOut(
+        date=s.today,
+        pending=s.pending,
+        due_today=await out(s.due_today),
+        late=await out(s.late),
+        left_yesterday=await out(s.left_yesterday),
+        closed_yesterday=len(s.closed_yesterday),
+        focus=await out(s.focus),
+        closed_by_day=[NotebookDayOut(date=d, closed=n) for d, n in s.closed_by_day],
+        blocks=notebook_summary.blocks(s, keys, lang),
     )
 
 
