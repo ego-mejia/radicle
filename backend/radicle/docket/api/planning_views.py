@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.planning_table import person_out, row_out, today_in
 from radicle.docket.api.schemas.planning_views import (
+    PlanShareOut,
     PlanViewIn,
     PlanViewOut,
     PlanViewPatch,
@@ -21,6 +22,20 @@ from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
 router = APIRouter(prefix="/planning", tags=["planning"])
 
 
+def _shares(view: PlanningView) -> list[PlanShareOut]:
+    out = []
+    for s in view.shares:
+        if s.user:
+            name, label = s.user.handle, s.user.display_name
+        elif s.group:
+            name = label = s.group.name
+        else:  # pragma: no cover - the table has exactly one
+            continue
+        kind = "user" if s.user else "group"
+        out.append(PlanShareOut(kind=kind, name=name, label=label, can_edit=s.can_edit))
+    return sorted(out, key=lambda s: (s.kind, s.label.lower()))
+
+
 def _summary(view: PlanningView, user: User, can_edit: bool) -> PlanViewSummary:
     return PlanViewSummary(
         id=view.id,
@@ -28,6 +43,7 @@ def _summary(view: PlanningView, user: User, can_edit: bool) -> PlanViewSummary:
         owner=person_out(view.owner),
         mine=view.owner_id == user.id,
         can_edit=can_edit,
+        shared_with=_shares(view),
         updated_at=view.updated_at,
     )
 
