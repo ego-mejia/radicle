@@ -23,7 +23,13 @@ import { type Filters, ReportFilters } from '../../components/ReportFilters';
 import * as S from './style';
 
 const AGILE: ReportType[] = ['burndown', 'burnup', 'velocity', 'cfd', 'control_chart', 'sprint'];
-const GENERAL: ReportType[] = ['created_resolved', 'distribution', 'milestone_progress', 'time'];
+const GENERAL: ReportType[] = [
+  'created_resolved',
+  'distribution',
+  'milestone_progress',
+  'time',
+  'estimates',
+];
 const SCRUM_ONLY: ReportType[] = ['burndown', 'sprint', 'velocity'];
 
 /** /p/{key}/reports: agile and general reports with filters, chart, data and CSV. */
@@ -62,7 +68,9 @@ export function ReportsView() {
     project: projectKey,
     board:
       SCRUM_ONLY.includes(type) ||
-      ['cfd', 'control_chart', 'created_resolved', 'distribution', 'time'].includes(type)
+      ['cfd', 'control_chart', 'created_resolved', 'distribution', 'time', 'estimates'].includes(
+        type,
+      )
         ? board
         : undefined,
     sprint: needsScrum && type !== 'velocity' ? sprint : undefined,
@@ -73,7 +81,10 @@ export function ReportsView() {
     field: type === 'distribution' ? (search.field ?? 'area') : undefined,
     interval:
       type === 'created_resolved' ? ((search.interval as 'day' | 'week') ?? 'day') : undefined,
-    by: type === 'time' ? ((search.by as ReportParams['by']) ?? 'ticket') : undefined,
+    by:
+      type === 'time' || type === 'estimates'
+        ? ((search.by as ReportParams['by']) ?? (type === 'time' ? 'ticket' : 'area'))
+        : undefined,
   };
   const missing =
     (needsScrum && !board && t('reports.needScrum')) ||
