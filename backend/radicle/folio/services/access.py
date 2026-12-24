@@ -64,9 +64,8 @@ def _spaces_with(user: User, *permissions: str) -> Select[Any]:
     return select(FolioSpaceGrant.space_id).where(_grant_matches(user), wanted)
 
 
-def _hidden_nodes(user: User) -> Select[Any]:
-    """Nodes under a view restriction that doesn't name the user, or under a deleted node,
-    with all their descendants."""
+def _restricted(user: User) -> Select[Any]:
+    """Nodes with a view restriction that doesn't name the user."""
     named = or_(
         and_(
             FolioPageRestriction.grantee_type == GranteeType.user,
@@ -77,18 +76,40 @@ def _hidden_nodes(user: User) -> Select[Any]:
             FolioPageRestriction.grantee_id.in_(_my_groups(user)),
         ),
     )
-    restricted = (
+    return (
         select(FolioPageRestriction.node_id)
         .where(FolioPageRestriction.mode == RestrictionMode.view)
         .group_by(FolioPageRestriction.node_id)
         .having(~func.bool_or(named))
     )
+
+
+def _under(roots: Select[Any], name: str) -> Select[Any]:
+    """These nodes and all their descendants."""
+    found = roots.cte(name, recursive=True)
+    found = found.union_all(select(FolioNode.id).where(FolioNode.parent_id == found.c.id))
+    return select(found.c.id)
+
+
+def _hidden_nodes(user: User) -> Select[Any]:
+    """Nodes under a view restriction that doesn't name the user, or under a deleted node,
+    with all their descendants."""
     roots = select(FolioNode.id).where(
-        or_(FolioNode.id.in_(restricted), FolioNode.deleted_at.is_not(None))
+        or_(FolioNode.id.in_(_restricted(user)), FolioNode.deleted_at.is_not(None))
     )
-    hidden = roots.cte("folio_hidden", recursive=True)
-    hidden = hidden.union_all(select(FolioNode.id).where(FolioNode.parent_id == hidden.c.id))
-    return select(hidden.c.id)
+    return _under(roots, "folio_hidden")
+
+
+async def trashed_nodes(db: AsyncSession, user: User, space: FolioSpace) -> ColumnElement[bool]:
+    """SQL filter for what the user finds in a space's trash: what they may delete there."""
+    perms = await space_permissions(db, user, space)
+    mine = [] if "delete_any" in perms else [FolioNode.created_by == user.id]
+    if not perms & {"delete_any", "delete_own"}:
+        mine = [FolioNode.id.is_(None)]
+    if await roles.effective_role(db, user) != FolioRole.admin:
+        roots = select(FolioNode.id).where(FolioNode.id.in_(_restricted(user)))
+        mine.append(~FolioNode.id.in_(_under(roots, "folio_restricted")))
+    return and_(FolioNode.space_id == space.id, FolioNode.deleted_at.is_not(None), *mine)
 
 
 def visible_nodes(user: User, role: FolioRole | None) -> ColumnElement[bool]:
@@ -137,10 +158,7 @@ def _not_private(user: User) -> ColumnElement[bool]:
 
 
 def _deleted_nodes() -> Select[Any]:
-    roots = select(FolioNode.id).where(FolioNode.deleted_at.is_not(None))
-    gone = roots.cte("folio_deleted", recursive=True)
-    gone = gone.union_all(select(FolioNode.id).where(FolioNode.parent_id == gone.c.id))
-    return select(gone.c.id)
+    return _under(select(FolioNode.id).where(FolioNode.deleted_at.is_not(None)), "folio_deleted")
 
 
 async def node_filter(db: AsyncSession, user: User) -> ColumnElement[bool]:

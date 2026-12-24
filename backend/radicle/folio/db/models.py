@@ -188,6 +188,10 @@ class FolioNode(Base):
     archived_by: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
+    # In the trash because its content went to this page: its links lead there (RAD-195).
+    merged_into: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("folio_nodes.id", name="fk_folio_nodes_merged_into", ondelete="SET NULL")
+    )
 
 
 class FolioNodeEvent(Base):
