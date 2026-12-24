@@ -53,6 +53,7 @@
     "timeline": "Timeline",
     "reports": "Reportes",
     "context": "Contexto",
+    "customViews": "Vistas",
     "dashboards": "Dashboards",
     "summary": "Resumen",
     "inbox": "Buzón",
@@ -1906,6 +1907,14 @@
     }
   },
   "customViews": {
+    "title": "Vistas",
+    "intro": "Armadas con bloques, siempre con los datos de hoy",
+    "none": "Todavía no tienes vistas",
+    "noneHelp": "Pídele una a tu Claude, como tu semana o cómo va un proyecto, y guárdala. O empieza una nueva aquí.",
+    "by": "La armó {{name}}",
+    "private": "Solo tú",
+    "shared_one": "Compartida con {{count}}",
+    "shared_other": "Compartida con {{count}}",
     "details": {
       "name": "Nombre",
       "nameHint": "Tu Claude la abre con este nombre: muéstrame mi progreso.",
@@ -1927,6 +1936,17 @@
       "everyone": "todos los de {{key}}",
       "remove": "Dejar de compartir con {{name}}",
       "note": "Cada quien la ve con los tickets que puede ver, así que sus cifras pueden ser distintas de las tuyas. Tus títulos, notas y consultas se ven como los escribiste."
+    },
+    "ask": {
+      "label": "Pídele a tu Claude que cambie esta vista",
+      "labelNew": "Pídele una vista a tu Claude",
+      "hint": "Pídele a tu Claude: agrega las horas de cada proyecto…",
+      "hintNew": "¿Qué quieres ver? Por ejemplo: lo que cerró cada agente este mes",
+      "copy": "Copiar prompt",
+      "copied": "Copiado. Pégalo en tu Claude.",
+      "notCopied": "No se pudo copiar. Intenta otra vez.",
+      "create": "Con el MCP de Radicle, arma una vista de esto: {{text}}\n\nUsa compose_view y enséñamela. Si me gusta, pregúntame antes de guardarla con save_view.",
+      "change": "Con el MCP de Radicle, cambia mi vista guardada \"{{title}}\" (id {{id}}): {{text}}\n\nÁbrela con show_view para leer su spec, arma el cambio con compose_view y enséñamela. Pregúntame antes de guardarla con update_view."
     }
   },
   "dashboards": {
