@@ -11,7 +11,15 @@ from html import escape
 from typing import Any
 
 Node = dict[str, Any]
-LIVE = {"pageList", "ticketTable", "ticketProgress", "databaseView", "whiteboard", "calendar"}
+LIVE = {
+    "pageList",
+    "ticketTable",
+    "ticketProgress",
+    "milestoneWaves",
+    "databaseView",
+    "whiteboard",
+    "calendar",
+}
 VISUAL_CSP = (
     "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; "
     "img-src data:; font-src data:"

@@ -2193,6 +2193,7 @@
         "whiteboard": "Whiteboard",
         "ticketTable": "Tabla de tickets",
         "ticketProgress": "Avance de tickets",
+        "milestoneWaves": "Olas de un milestone",
         "calendar": "Calendario"
       },
       "actionItem": {
@@ -2214,7 +2215,8 @@
         "data": "Dale a la gráfica una tabla de números.",
         "items": "Agrega al menos un hito.",
         "label": "Elige el label cuyas páginas lista.",
-        "rql": "Escribe la consulta de tickets (RQL) para verlos."
+        "rql": "Escribe la consulta de tickets (RQL) para verlos.",
+        "milestone": "Elige el proyecto y el milestone cuyas olas muestra."
       },
       "panel": {
         "edit": "Editar",
@@ -3380,6 +3382,16 @@
       "open": "Abrir",
       "writers": "Quién escribe",
       "noWriters": "Por ahora, solo los admins del espacio."
+    },
+    "waves": {
+      "project": "Proyecto",
+      "milestone": "Milestone",
+      "view": "Mostrar",
+      "waves": "Sus tickets en olas",
+      "load": "Cuánto toma cada ticket",
+      "pick": "Elige…",
+      "failed": "No se pudo cargar este milestone.",
+      "open": "Abrir el milestone"
     }
   },
   "blocks": {

@@ -174,6 +174,11 @@ export const BLOCKS: BlockItem[] = [
     keywords: 'progress avance build spec entregables tickets docket',
     run: (c) => c.insertContent({ type: 'ticketProgress' }),
   },
+  {
+    key: 'milestoneWaves',
+    keywords: 'waves load milestone plan olas carga tickets docket',
+    run: (c) => c.insertContent({ type: 'milestoneWaves', attrs: { project: '', milestone: '' } }),
+  },
   { key: 'divider', keywords: 'hr divider line separador', run: (c) => c.setHorizontalRule() },
 ];
 
