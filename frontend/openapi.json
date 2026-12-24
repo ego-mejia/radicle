@@ -6991,6 +6991,145 @@
         "title": "FinishStep",
         "type": "object"
       },
+      "FixOut": {
+        "properties": {
+          "about": {
+            "description": "Its description, cut",
+            "title": "About",
+            "type": "string"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "at": {
+            "description": "When it was closed, or reported if it is still open",
+            "title": "At",
+            "type": "string"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "comments": {
+            "description": "The last three, cut",
+            "items": {
+              "type": "string"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "pull_requests": {
+            "items": {
+              "$ref": "#/components/schemas/FixPullRequestOut"
+            },
+            "title": "Pull Requests",
+            "type": "array"
+          },
+          "reopened": {
+            "description": "Times it went back from done",
+            "title": "Reopened",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "title",
+          "status",
+          "closed",
+          "area",
+          "tags",
+          "at",
+          "reopened",
+          "about",
+          "comments",
+          "pull_requests"
+        ],
+        "title": "FixOut",
+        "type": "object"
+      },
+      "FixPullRequestOut": {
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "branch"
+        ],
+        "title": "FixPullRequestOut",
+        "type": "object"
+      },
+      "FixesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FixOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "FixesOut",
+        "type": "object"
+      },
       "FlowApprovalOut": {
         "description": "A step that waits for the caller: a review, an approval or an answer.",
         "properties": {
@@ -44170,6 +44309,89 @@
         "summary": "Patch Field",
         "tags": [
           "custom fields"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/fixes": {
+      "get": {
+        "description": "The project's bugs, and the tickets that repaired something by their tags, area, title\nor pull requests, newest first. Tickets with a security level are never here.",
+        "operationId": "list_fixes_api_v1_projects__key__fixes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Fixes",
+        "tags": [
+          "fixes"
         ]
       }
     },

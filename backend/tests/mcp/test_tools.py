@@ -47,6 +47,7 @@ TOOLS = {
     "move_ticket",
     "bulk_update",
     "next_ticket",
+    "list_fixes",
     "rank_ticket",
     "list_filters",
     "run_filter",
