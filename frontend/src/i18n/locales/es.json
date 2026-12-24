@@ -4933,11 +4933,13 @@
       }
     },
     "link": {
+      "added": "De un link",
       "reading": "Leyendo el repositorio…",
       "reviewing": "Revisando las skills: {{done}} de {{total}}",
       "wait": "Tarda unos segundos por skill. Puedes seguir en otra cosa.",
       "failed": "No se pudo leer",
       "again": "Volver a leer",
+      "forget": "Quitar de la lista",
       "forgotten": "{{name}} ya no está en la lista.",
       "look": "Revisa antes lo que trae {{name}}.",
       "leftOut_one": "{{skills}} se quedó fuera: es más grande de lo que Radicle guarda (50 archivos o 500 KB).",

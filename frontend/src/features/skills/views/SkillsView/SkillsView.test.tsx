@@ -62,6 +62,7 @@ const PACK = {
     },
   ],
   installed: null,
+  link: null,
 };
 
 const NOTHING = {
@@ -69,7 +70,12 @@ const NOTHING = {
   body: { items: [] as unknown[], by_meaning: true, indexing: false },
 };
 
-function setup(skills: unknown[], path = '/', search = NOTHING) {
+function setup(
+  skills: unknown[],
+  path = '/',
+  search = NOTHING,
+  extra: Parameters<typeof mockFetch>[0] = {},
+) {
   const calls = mockFetch({
     'GET /api/v1/skill-packs': { status: 200, body: [PACK] },
     'POST /api/v1/skill-packs/ponytail/install': { status: 201, body: { ...PACK, here: [] } },
@@ -79,6 +85,7 @@ function setup(skills: unknown[], path = '/', search = NOTHING) {
       status: 200,
       body: [{ handle: 'bolt', display_name: 'Bolt', color: '#F0A33A' }],
     },
+    ...extra,
   });
   renderWithProviders(<SkillsView />, makeClient({ ...ME, is_instance_admin: true }), path);
   return calls;
@@ -179,5 +186,30 @@ describe('SkillsView', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Install' }));
     expect(await screen.findByText(/Ponytail is installed/)).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(true);
+  });
+
+  it('lists the ones that came with a link, to look at before installing', async () => {
+    const base = { url: 'x/y', ref: 'HEAD', folder: 'skills', done: 0, total: 0, doubts: [] };
+    const one = (id: string, state: string, extra: object = {}) => ({
+      ...PACK,
+      id,
+      name: id,
+      reviewer: null,
+      link: { ...base, state, error: null, by: null, picture: false },
+      ...extra,
+    });
+    const body = [one('ready', 'ready', { license: null }), one('broken', 'failed'), PACK];
+    setup([], '/skills?tab=packs', NOTHING, {
+      'GET /api/v1/skill-packs': { status: 200, body },
+    });
+    const ready = await screen.findByRole('article', { name: 'ready' });
+    expect(within(ready).getByText('No license')).toBeInTheDocument();
+    expect(within(ready).getByText('From a link')).toBeInTheDocument();
+    expect(within(ready).getByRole('link', { name: 'See skills' })).toBeInTheDocument();
+    expect(within(ready).queryByRole('button')).not.toBeInTheDocument();
+    const broken = screen.getByRole('article', { name: 'broken' });
+    expect(within(broken).getByText('It could not be read')).toBeInTheDocument();
+    // The note is about the ones Radicle offers.
+    expect(screen.getByText(/reviewed with SkillSpector 2.14.0/)).toBeInTheDocument();
   });
 });
