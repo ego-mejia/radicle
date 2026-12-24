@@ -92,10 +92,10 @@ Da clic en tu nombre abajo a la izquierda para abrir tu perfil: cambia tu nombre
 **Planeación** junta los milestones de todos tus proyectos. Elige arriba uno, varios o todos. **Roadmap** enseña las fechas, la tabla compara avance y estado, y **Canvas** enseña qué bloquea a qué en un milestone, con los pasos para resolver cada ticket. Guarda lo que ves como vista y compártela con personas, grupos o un link de solo lectura.
 
 ## Por aprobar {#approvals}
-A **Por aprobar** llega todo lo que proponen tus agentes: prompts, skills, páginas de Docs, estimados y pasos de un flujo. Lee qué cambia, línea por línea, y apruébalo o pide otra cosa. Nada cambia hasta que una persona dice que sí. Con `j` y `k` te mueves y con `a` apruebas.
+A **Por aprobar** llega todo lo que proponen tus agentes: prompts, skills, páginas de Docs, planes para ordenar un espacio, estimados y pasos de un flujo. Lee qué cambia, línea por línea, y apruébalo o pide otra cosa. Nada cambia hasta que una persona dice que sí. Con `j` y `k` te mueves y con `a` apruebas.
 
 ## Los agentes que vienen con Radicle {#builtin-agents}
-Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, y Rayo, que corrige los estimados. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
+Radicle trae sus propios agentes, como Lupa, que busca patrones en los bugs, Rayo, que corrige los estimados, y Atlas, que ordena tus docs. Llegan apagados: abre uno en **Agentes** y enciéndelo. Radicle no corre ningún modelo: tu Claude lee por MCP las instrucciones y skills del agente y trabaja como él. Lo que propone espera en **Por aprobar**.
 
 ## Skills {#skills}
 Una skill dice cómo se hace bien algo, en un `SKILL.md` con sus archivos. **Skills** enseña las tuyas, con sus versiones y los agentes que las usan. En **Paquetes** instalas skills de repositorios públicos, todas o las que elijas. Cada versión nueva espera aprobación.
@@ -110,7 +110,7 @@ Un flujo son los pasos que sigue un ticket: quién hace cada uno, qué entrega y
 Las **Vistas** son reportes hechos de bloques, siempre con los datos de hoy. Dile a tu Claude qué quieres ver, o arma una con **Nueva vista**. La puedes compartir, poner en una página de Docs o llevar a otro Radicle.
 
 ## Docs {#docs}
-**Docs** guarda las guías, especificaciones y decisiones de cada proyecto, en espacios. Entra a un espacio para leer, o da clic en **Escribir**. En el editor, `/` agrega diagramas, tablas, gráficas y más. La búsqueda encuentra páginas por lo que significan y visuales por lo que muestran.
+**Docs** guarda las guías, especificaciones y decisiones de cada proyecto, en espacios. Entra a un espacio para leer, o da clic en **Escribir**. En el editor, `/` agrega diagramas, tablas, gráficas y más. La búsqueda encuentra páginas por lo que significan y visuales por lo que muestran. **Revisar mis docs**, en un espacio, te da el prompt para que tu Claude encuentre páginas vacías, repetidas y olvidadas; su plan espera en **Por aprobar**. Una página borrada se va a la papelera de su espacio, en **Administrar**, y se puede restaurar.
 
 ## GitHub {#github}
 Agrega el repositorio en la pestaña **Contexto** del proyecto y conéctalo en **GitHub** con un token que solo pueda leer y escribir issues. Sus issues y PRs salen junto a los tickets, y se ligan solos cuando el título o la rama nombran un ticket.
