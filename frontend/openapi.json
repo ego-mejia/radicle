@@ -9006,6 +9006,146 @@
         "title": "Gate",
         "type": "string"
       },
+      "GitHubConnect": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "description": "Fine-grained: Issues read and write; Pull requests and Contents read",
+            "maxLength": 255,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "GitHubConnect",
+        "type": "object"
+      },
+      "GitHubConnectionOut": {
+        "properties": {
+          "broad": {
+            "description": "A classic token that opens every repo of its owner",
+            "title": "Broad",
+            "type": "boolean"
+          },
+          "full_name": {
+            "description": "owner/repo on GitHub",
+            "title": "Full Name",
+            "type": "string"
+          },
+          "issues_to_inbox": {
+            "title": "Issues To Inbox",
+            "type": "boolean"
+          },
+          "login": {
+            "description": "Whose token it is, on GitHub",
+            "title": "Login",
+            "type": "string"
+          },
+          "private": {
+            "title": "Private",
+            "type": "boolean"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code of what failed in the last reading",
+            "title": "Problem"
+          },
+          "problem_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Detail"
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          },
+          "webhook": {
+            "description": "GitHub calls Radicle when something changes",
+            "title": "Webhook",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "full_name",
+          "private",
+          "login",
+          "broad",
+          "issues_to_inbox",
+          "webhook",
+          "synced_at",
+          "problem",
+          "problem_detail"
+        ],
+        "title": "GitHubConnectionOut",
+        "type": "object"
+      },
+      "GitHubPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "issues_to_inbox": {
+            "description": "New issues become drafts in the Inbox",
+            "title": "Issues To Inbox",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "issues_to_inbox"
+        ],
+        "title": "GitHubPatch",
+        "type": "object"
+      },
+      "GitHubRepoOut": {
+        "properties": {
+          "connection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitHubConnectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name in the project's Context",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "full_name",
+          "connection"
+        ],
+        "title": "GitHubRepoOut",
+        "type": "object"
+      },
       "GlossarySource": {
         "properties": {
           "id": {
@@ -16673,6 +16813,34 @@
           "permissions"
         ],
         "title": "ProjectDetail",
+        "type": "object"
+      },
+      "ProjectGitHubOut": {
+        "properties": {
+          "host": {
+            "description": "github.com, or your GitHub Enterprise",
+            "title": "Host",
+            "type": "string"
+          },
+          "repos": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubRepoOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          },
+          "webhooks": {
+            "description": "False when only this computer reaches Radicle",
+            "title": "Webhooks",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "host",
+          "webhooks",
+          "repos"
+        ],
+        "title": "ProjectGitHubOut",
         "type": "object"
       },
       "ProjectOut": {
@@ -42236,6 +42404,49 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/github": {
+      "get": {
+        "description": "The repos of the Context that live on GitHub, and which ones are connected.",
+        "operationId": "get_project_github_api_v1_projects__key__github_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/group-roles": {
       "get": {
         "operationId": "list_group_roles_api_v1_projects__key__group_roles_get",
@@ -43450,6 +43661,222 @@
         "summary": "Patch Repo",
         "tags": [
           "project context"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/repos/{name}/github": {
+      "delete": {
+        "description": "Deletes the token and what Radicle kept of the repo. Nothing changes on GitHub.",
+        "operationId": "disconnect_github_api_v1_projects__key__repos__name__github_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_github_api_v1_projects__key__repos__name__github_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "put": {
+        "description": "Checks the token with GitHub, keeps it encrypted and brings the issues and pull\nrequests. On a connected repo it changes the token.",
+        "operationId": "connect_github_api_v1_projects__key__repos__name__github_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubConnect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/repos/{name}/github/sync": {
+      "post": {
+        "description": "Reads the repo now, without waiting for the next two minutes.",
+        "operationId": "sync_github_api_v1_projects__key__repos__name__github_sync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Github",
+        "tags": [
+          "github"
         ]
       }
     },
