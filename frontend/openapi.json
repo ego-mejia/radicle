@@ -12208,6 +12208,47 @@
         "title": "LoadOut",
         "type": "object"
       },
+      "LocalNetworkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "LocalNetworkIn",
+        "type": "object"
+      },
+      "LocalNetworkOut": {
+        "properties": {
+          "enabled": {
+            "description": "Others on this Mac's network can open Radicle",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where they open it; null when the Mac is on no network",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "enabled",
+          "url"
+        ],
+        "title": "LocalNetworkOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -32973,6 +33014,68 @@
           }
         },
         "summary": "Desktop Enter",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/desktop/network": {
+      "get": {
+        "description": "Whether others on this Mac's network can open Radicle, and where.",
+        "operationId": "get_network_api_v1_desktop_network_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalNetworkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Network",
+        "tags": [
+          "system"
+        ]
+      },
+      "put": {
+        "description": "Opens or closes it. Only a person in the app, on the Mac itself: not a token, and not\nsomeone who came in over the network.",
+        "operationId": "put_network_api_v1_desktop_network_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalNetworkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalNetworkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Network",
         "tags": [
           "system"
         ]

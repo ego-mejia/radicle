@@ -10,7 +10,7 @@ from radicle.docket.api.schemas.planning_sharing import PlanShareIn, PlanSharesI
 from radicle.docket.api.schemas.planning_views import PlanViewOut
 from radicle.docket.api.schemas.projects import CandidateGroup, CandidatePerson, MemberCandidates
 from radicle.docket.services import planning_sharing
-from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
+from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db, LinkBase
 
 router = APIRouter(prefix="/planning", tags=["planning"])
 
@@ -40,6 +40,7 @@ async def share_view(
     principal: CurrentPrincipal,
     db: Db,
     settings: AppSettings,
+    base: LinkBase,
 ) -> PlanViewOut:
     """Say who sees the view and who may change it. Sharing it never lets anyone into a
     project: each person sees the rows of their own projects."""
@@ -50,4 +51,4 @@ async def share_view(
         people=_wanted(body.people),
         group_names=_wanted(body.groups),
     )
-    return await open_view(db, principal.user, view_id, today_in(settings))
+    return await open_view(db, principal.user, view_id, today_in(settings), base)
