@@ -4120,6 +4120,11 @@
   },
   "flows": {
     "board": "Flow board",
+    "undo": "Undo",
+    "redo": "Redo",
+    "arrange": "Tidy up the steps",
+    "changed": "Someone else changed this flow. You now see their version; you can undo it.",
+    "readOnly": "You can see this flow, but not change it.",
     "publish": "Publish v{{number}}",
     "publishDone": "v{{number}} published",
     "publishWho": "A person who is a project admin publishes it.",
@@ -4130,6 +4135,16 @@
       "waiting": "Not saved: the flow is missing something.",
       "draft": "Draft v{{number}} saved, not published",
       "live": "v{{number}} published"
+    },
+    "conflict": {
+      "text": "Someone else changed this flow while you were editing it.",
+      "theirs": "See their version",
+      "mine": "Keep mine"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "The flow is missing something, so it has not been saved. If you leave, you lose your last changes.",
+      "go": "Leave"
     },
     "template": {
       "badge": "Template",
@@ -4255,6 +4270,20 @@
       "ticket": "Ticket",
       "start": "Start",
       "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
+    },
+    "ask": {
+      "label": "Write to the flow",
+      "labelNew": "Describe the flow you want",
+      "hint": "Ask for a change: add a review…",
+      "hintNew": "Describe a flow and your Claude builds it: review each PR, run the tests…",
+      "copy": "Copy for your Claude",
+      "copied": "Copied. Paste it in your Claude and the change shows up here.",
+      "copiedNew": "Copied. Paste it in your Claude and the flow shows up here.",
+      "notCopied": "Could not copy. Check the clipboard permission.",
+      "inProject": "of the project {{project}}",
+      "asTemplate": "of everyone's templates",
+      "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",
+      "create": "Create a flow {{where}} in Radicle with create_flow. First look at the agents with list_agents and the skills with list_skills, and use the ones that exist. Leave it as a draft: I publish it.\n\nWhat I want:\n{{text}}"
     },
     "starter": {
       "blank": {
