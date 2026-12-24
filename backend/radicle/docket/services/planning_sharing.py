@@ -5,10 +5,20 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.db.models import PlanningView, PlanningViewShare, User
-from radicle.docket.services import planning_views
+from radicle.docket.db.models import (
+    Group,
+    PlanningView,
+    PlanningViewShare,
+    ProjectGroupRole,
+    ProjectMember,
+    User,
+    UserKind,
+)
+from radicle.docket.services import planning_views, projects
+from radicle.platform.db.models import GroupMember
 from radicle.platform.services import groups, users
 
 MAX_SHARES = 50
@@ -18,6 +28,33 @@ MAX_SHARES = 50
 class Share:
     who: str  # a handle or a group name
     can_edit: bool = False
+
+
+async def known(db: AsyncSession, user: User) -> projects.Candidates:
+    """Who to offer: the people, agents and groups of the user's projects, and their own
+    groups. Nobody else's name shows."""
+    mine = [s.project.id for s in await projects.list_projects(db, user)]
+    own = await groups.group_ids(db, user)
+    with_role = select(ProjectGroupRole.group_id).where(ProjectGroupRole.project_id.in_(mine))
+    direct = select(ProjectMember.user_id).where(ProjectMember.project_id.in_(mine))
+    through = select(GroupMember.user_id).where(
+        or_(GroupMember.group_id.in_(with_role), GroupMember.group_id.in_(own))
+    )
+    people = await db.scalars(
+        select(User)
+        .where(
+            User.is_active,
+            User.kind != UserKind.system,
+            or_(User.id.in_(direct), User.id.in_(through)),
+        )
+        .order_by(func.lower(User.display_name))
+    )
+    found = await db.scalars(
+        select(Group)
+        .where(or_(Group.id.in_(with_role), Group.id.in_(own)))
+        .order_by(func.lower(Group.name))
+    )
+    return projects.Candidates(people=list(people), groups=list(found))
 
 
 async def share(

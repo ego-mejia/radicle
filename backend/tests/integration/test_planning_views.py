@@ -40,10 +40,19 @@ async def test_save_change_and_delete_a_view(client: AsyncClient, plan: Team) ->
 
     url = f"{API}/views/{view['id']}"
     r = await client.patch(
-        url, headers=h, json={"name": "Plan Q2", "columns": ["end", "lead"], "rows": {}}
+        url,
+        headers=h,
+        json={"name": "Plan Q2", "columns": ["end", "lead"], "rows": {"PA": {"end": None}}},
     )
     assert r.json()["name"] == "Plan Q2" and r.json()["columns"] == ["lead", "end"]
-    assert keys(r.json()) == ["PB", "PA"] and r.json()["rows"][1]["typed"] == []
+    # Only what it says changes: PA goes back to the calculated end and keeps the rest.
+    assert keys(r.json()) == ["PB", "PA"] and r.json()["projects"] == ["PB", "PA"]
+    row = r.json()["rows"][1]
+    assert row["typed"] == ["start"] and row["lead"]["handle"] == "ana"
+    r = await client.patch(url, headers=h, json={"rows": {"PB": {"lead": "luis"}}})
+    assert [x["lead"]["handle"] for x in r.json()["rows"]] == ["luis", "ana"]
+    r = await client.patch(url, headers=h, json={"rows": {"PA": {"end": "2026-10-01"}}})
+    assert r.status_code == 422 and "PA ends before it starts" in r.json()["detail"]
     r = await client.patch(url, headers=h, json={"states": ["at_risk"]})
     assert r.json()["rows"] == [] and r.json()["states"] == ["at_risk"]
     assert [v["name"] for v in (await client.get(f"{API}/views", headers=h)).json()["items"]] == [
@@ -86,6 +95,6 @@ async def test_without_signing_in_there_are_no_views(
     await save(client, plan.instance)
     assert await db.scalar(select(PlanningView.id)) is not None
     async with AsyncClient(transport=client._transport, base_url="http://test") as stranger:
-        for path in ("/views", "/table"):
+        for path in ("/views", "/table", "/people"):
             assert (await stranger.get(API + path)).status_code == 401
         assert (await stranger.post(f"{API}/views", json={"name": "x"})).status_code in (401, 403)

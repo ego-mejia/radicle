@@ -77,3 +77,25 @@ async def test_share_with_a_group(client: AsyncClient, plan: Team) -> None:
     assert r.status_code == 200 and r.json()["can_edit"]
     again = await share(client, plan.instance, view["id"], groups=[{"name": "diseno"}])
     assert not again["shared_with"][0]["can_edit"]
+
+
+async def test_offers_only_people_and_groups_of_your_projects(
+    client: AsyncClient, plan: Team
+) -> None:
+    h = plan.instance.headers
+    for group in ("diseno", "ajeno"):
+        await client.post("/api/v1/groups", headers=h, json={"name": group})
+    await client.put("/api/v1/groups/ajeno/members/olga", headers=h)
+
+    async def offered(who: Actor) -> tuple[set[str], list[str]]:
+        r = (await client.get(f"{API}/people", headers=who.headers)).json()
+        return {p["handle"] for p in r["people"]}, [g["name"] for g in r["groups"]]
+
+    people, found = await offered(plan.member)
+    assert {"luis", "agent-backend"} <= people and "olga" not in people and found == []
+    assert await offered(plan.outsider) == ({"olga"}, ["ajeno"])
+    r = await client.put(
+        "/api/v1/projects/PA/group-roles/diseno", headers=h, json={"role": "viewer"}
+    )
+    assert r.is_success, r.text
+    assert (await offered(plan.member))[1] == ["diseno"]

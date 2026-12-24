@@ -13,7 +13,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import Any
+from typing import Any, TypedDict
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,13 +28,13 @@ MAX_NAME = 120
 MAX_VIEWS = 100
 
 
-@dataclass(frozen=True)
-class Typed:
-    """What someone typed for a project in the table: its dates and who leads it."""
+class Typed(TypedDict, total=False):
+    """What someone typed for a project in the table: its dates and who leads it. Without a
+    field, it stays as it was; None clears it."""
 
-    start: date | None = None
-    end: date | None = None
-    lead: str | None = None  # handle
+    start: date | None
+    end: date | None
+    lead: str | None  # handle
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class Table:
     projects: Sequence[str] | None = None  # keys, in order
     columns: Sequence[str] | None = None
     states: Sequence[str] | None = None  # empty: every state
-    typed: Mapping[str, Typed] | None = None  # by project key; replaces what it had
+    typed: Mapping[str, Typed] | None = None  # by project key; the rest stay as they were
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,7 @@ class Opened:
 
     view: PlanningView
     can_edit: bool
+    projects: list[str]  # the keys they can see, in the view's order
     rows: list[planning_table.Row]
 
 
@@ -86,6 +87,19 @@ def states(view: PlanningView) -> list[str]:
     return list(view.config.get("states") or [])
 
 
+async def _typed(db: AsyncSession, row: Typed) -> dict[str, str | None]:
+    """The sent fields as the config keeps them: ISO dates and the lead's id."""
+    out: dict[str, str | None] = {}
+    if "start" in row:
+        out["start"] = row["start"].isoformat() if row["start"] else None
+    if "end" in row:
+        out["end"] = row["end"].isoformat() if row["end"] else None
+    if "lead" in row:
+        lead = row["lead"]
+        out["lead"] = str((await users.get_by_handle(db, lead)).id) if lead else None
+    return out
+
+
 async def _config(
     db: AsyncSession, user: User, table: Table, old: dict[str, Any]
 ) -> dict[str, Any]:
@@ -107,23 +121,17 @@ async def _config(
     if table.states is not None:
         config["states"] = _among("states", table.states, planning_table.STATES)
     if table.typed is not None:
-        kept = {k: v for k, v in old.get("typed", {}).items() if k not in seen}
+        kept = dict(old.get("typed", {}))
         for raw, row in table.typed.items():
             key = projects.normalize_key(raw)
             if key not in mine:
                 raise invalid("rows", f"You can't see {key}. Use keys of your projects.")
-            if row.start and row.end and row.end < row.start:
+            values = kept.get(str(mine[key].id), {}) | await _typed(db, row)
+            values = {k: v for k, v in values.items() if v}
+            if "start" in values and "end" in values and values["end"] < values["start"]:
                 raise invalid("rows", f"{key} ends before it starts. Check its dates.")
-            values: dict[str, str] = {}
-            if row.start:
-                values["start"] = row.start.isoformat()
-            if row.end:
-                values["end"] = row.end.isoformat()
-            if row.lead:
-                values["lead"] = str((await users.get_by_handle(db, row.lead)).id)
-            if values:
-                kept[str(mine[key].id)] = values
-        config["typed"] = kept
+            kept[str(mine[key].id)] = values
+        config["typed"] = {k: v for k, v in kept.items() if v}
     return config
 
 
@@ -181,7 +189,9 @@ async def open_view(db: AsyncSession, user: User, view_id: uuid.UUID, *, today: 
     view, level = await _load(db, user, view_id)
     shown = [s.project for s in await projects.list_projects(db, user)]
     rows = await rows_for(db, user, view, shown, today)
-    return Opened(view, level != "see", rows)
+    keys = {str(p.id): p.key for p in shown}
+    seen = [keys[i] for i in view.config.get("projects", []) if i in keys]
+    return Opened(view, level != "see", seen, rows)
 
 
 async def create(db: AsyncSession, user: User, name: str, table: Table) -> PlanningView:
