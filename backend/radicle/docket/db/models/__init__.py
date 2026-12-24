@@ -20,6 +20,7 @@ from radicle.docket.db.models.boards import (
     Swimlane,
     WipMode,
 )
+from radicle.docket.db.models.custom_tours import CustomTour
 from radicle.docket.db.models.custom_views import CustomView, CustomViewShare
 from radicle.docket.db.models.dashboards import Dashboard, DashboardWidget
 from radicle.docket.db.models.discussion import (
@@ -138,6 +139,7 @@ __all__ = [
     "CommentReaction",
     "CustomFieldDefinition",
     "CustomFieldType",
+    "CustomTour",
     "CustomView",
     "CustomViewShare",
     "DailyStatusCount",
