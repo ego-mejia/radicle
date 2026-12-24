@@ -10,6 +10,8 @@ type Props = {
   onConfirm: () => void;
   onCancel: () => void;
   danger?: boolean;
+  /** More than the message can say, under it. */
+  children?: React.ReactNode;
 };
 
 export function ConfirmDialog({
@@ -20,6 +22,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   danger = true,
+  children,
 }: Props) {
   const { t } = useTranslation();
   return (
@@ -38,6 +41,7 @@ export function ConfirmDialog({
       }
     >
       <p>{message}</p>
+      {children}
     </Modal>
   );
 }

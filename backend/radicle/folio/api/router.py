@@ -24,6 +24,7 @@ from radicle.folio.api import home_layouts as home_layouts_api
 from radicle.folio.api import imports as imports_api
 from radicle.folio.api import links as links_api
 from radicle.folio.api import livedocs as livedocs_api
+from radicle.folio.api import milestone_plans as plans_api
 from radicle.folio.api import organize as organize_api
 from radicle.folio.api import page_list as page_list_api
 from radicle.folio.api import people as people_api
@@ -32,6 +33,7 @@ from radicle.folio.api import print_view as print_view_api
 from radicle.folio.api import public_links as public_links_api
 from radicle.folio.api import publishing as publishing_api
 from radicle.folio.api import query as query_api
+from radicle.folio.api import reports as reports_api
 from radicle.folio.api import rules as rules_api
 from radicle.folio.api import search as search_api
 from radicle.folio.api import sections as sections_api
@@ -184,6 +186,8 @@ router.include_router(visuals_api.router)
 router.include_router(visual_library.router)
 router.include_router(ui_elements_api.router)
 router.include_router(rules_api.router)
+router.include_router(reports_api.router)
+router.include_router(plans_api.router)
 router.include_router(cleanups_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)

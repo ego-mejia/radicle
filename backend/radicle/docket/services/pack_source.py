@@ -1,7 +1,7 @@
 """Reads a public repository on GitHub at one commit (ADR 0066). Radicle asks GitHub only when
 someone installs a package or looks for its changes, never on its own.
 
-The two hosts are fixed, redirects are not followed, and every file has to match its git hash,
+The hosts are fixed, redirects are not followed, and every file has to match its git hash,
 so what arrives is what the commit has."""
 
 import asyncio
@@ -16,6 +16,7 @@ from radicle.platform.errors import ProblemError
 
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
+PICTURES = "https://avatars.githubusercontent.com"
 TIMEOUT = 20.0
 AT_ONCE = 12
 MAX_FILE = 1_000_000
@@ -58,10 +59,10 @@ async def _get(client: httpx.AsyncClient, url: str, accept: str = "*/*") -> http
     return response
 
 
-async def latest(repo: str) -> str:
-    """The commit the repository's main branch is at now."""
+async def latest(repo: str, ref: str = "HEAD") -> str:
+    """The commit the repository's main branch is at now, or another branch."""
     async with _client() as client:
-        url = f"{API}/repos/{repo}/commits/HEAD"
+        url = f"{API}/repos/{repo}/commits/{quote(ref)}"
         sha = (await _get(client, url, "application/vnd.github.sha")).text.strip()
     if not _COMMIT.match(sha):
         raise SourceUnavailable("GitHub answered something that is not a commit. Try again.")

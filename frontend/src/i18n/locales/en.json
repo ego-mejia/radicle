@@ -52,6 +52,7 @@
     "backlog": "Backlog",
     "timeline": "Timeline",
     "reports": "Reports",
+    "branches": "Branches",
     "context": "Context",
     "customViews": "Views",
     "dashboards": "Dashboards",
@@ -203,6 +204,7 @@
     "docs": {
       "title": "Docs",
       "none": "No docs link to this ticket.",
+      "waiting": "Its report waits to be approved",
       "kinds": {
         "mention": "mentions it",
         "created_from_text": "created it",
@@ -355,6 +357,8 @@
     "name": "Name",
     "key": "Key",
     "keyHint": "2 to 10 uppercase letters or digits, like PA. It cannot change later.",
+    "color": "Color",
+    "colorHint": "Tells the project apart in the sidebar, in Planning and on its own pages.",
     "description": "Description",
     "archived": "Archived",
     "openTickets_one": "{{count}} open ticket",
@@ -554,6 +558,62 @@
     "docsTitle_one": "{{count}} doc",
     "docsTitle_other": "{{count}} docs",
     "notFound": "This milestone doesn't exist or you can't see it.",
+    "plan": {
+      "tab": "Plan",
+      "draft": "Draft",
+      "validated": "Validated",
+      "changed": "Changes not validated",
+      "validatedBy": "{{who}} validated it on {{date}}. It is version {{n}}.",
+      "writtenBy": "{{who}} wrote it on {{date}}. Nobody has validated it yet.",
+      "changedBy": "{{who}} changed it on {{date}}. Until you validate it, version {{n}} counts.",
+      "validate": "Validate",
+      "validateTitle": "Validate this plan?",
+      "validateText": "It becomes version {{n}}, for everyone who can open the page. Then you can copy it for your Claude to carry out.",
+      "done": "Plan validated. Now you can copy it for your Claude.",
+      "copy": "Copy as a prompt",
+      "promptTitle": "The plan of {{name}} as a prompt",
+      "promptHelp": "Paste it in Claude, Codex or your agent. It reads the plan over MCP, goes wave by wave and leaves you what only you decide. Radicle runs nothing.",
+      "more": "More options of the plan",
+      "open": "Open in Docs",
+      "versions": "Compare versions",
+      "edit": "Edit in Docs",
+      "otherPage": "Use another page",
+      "untie": "Remove the plan",
+      "untieTitle": "Remove the plan of this milestone?",
+      "untieText": "The milestone goes without a plan. The page {{title}} stays in Docs.",
+      "untied": "The milestone has no plan now. The page is still in Docs.",
+      "reading": "What to read",
+      "changes": "What changes",
+      "counts": "Version {{n}}, the one that counts",
+      "same_one": "{{count}} part unchanged",
+      "same_other": "{{count}} parts unchanged",
+      "noText": "The page has no text yet.",
+      "history_one": "History: {{count}} version",
+      "history_other": "History: {{count}} versions",
+      "versionBy": "{{who}} validated it on {{date}}.",
+      "publishedBy": "{{who}} published it on {{date}} with a token.",
+      "versionAuthor": "{{who}} wrote it.",
+      "notValidated": "Not validated",
+      "emptyTitle": "{{name}} has no plan yet",
+      "emptyText": "It is a page of Docs: what it is for, what it brings, what was decided and how it is verified. The waves come from its tickets. Once you validate it, your Claude can carry it out.",
+      "cantWrite": "Whoever edits the tickets of {{project}} can write it.",
+      "hiddenTitle": "The plan can't be read yet",
+      "hiddenText": "The plan of {{name}} is a draft nobody published, or it is on a page you can't open.",
+      "start": "Write it myself",
+      "usePage": "Use a page that already exists",
+      "pageLabel": "Find the page",
+      "pageHint": "By its words, or paste its link if it is a draft.",
+      "ask": {
+        "label": "Ask your Claude for the plan",
+        "hint": "What do you want to achieve?",
+        "prompt": "Write the plan of the milestone {{name}}, of the project {{project}} in Radicle. Use the Radicle MCP.\n\nWhat I want: {{text}}\n\nFirst read the project and the tickets it already has. If tickets are missing, create them with their estimate and say which one blocks which: the waves come from that. Then save the plan with save_milestone_plan: what it is for, what it brings, what was decided, how it is verified and the risks. Ask me what isn't clear. Don't carry anything out yet: I validate it first."
+      },
+      "change": {
+        "label": "Ask your Claude for a change",
+        "hint": "What would you change in the plan?",
+        "prompt": "Change the plan of the milestone {{name}}, of the project {{project}} in Radicle. Use the Radicle MCP.\n\nWhat I want: {{text}}\n\nRead it with get_milestone_plan, change only what is needed and send it whole with save_milestone_plan, with a note about what changed. Don't carry it out yet: I validate it first."
+      }
+    },
     "waves": {
       "see": "See waves",
       "canvas": "See on the canvas",
@@ -786,7 +846,8 @@
         "flows": "Flows",
         "github": "GitHub",
         "notebook": "Notebook",
-        "views": "Views in the chat"
+        "views": "Views in the chat",
+        "help": "Tours in Help"
       }
     },
     "kinds": {
@@ -878,6 +939,63 @@
     "noPath": "Not set",
     "noReads": "None yet"
   },
+  "branches": {
+    "commits": "Last commits",
+    "said": "{{name}} told how it goes; it isn't on GitHub yet.",
+    "conflicts": "It conflicts with {{base}}.",
+    "stage": "Stage",
+    "auto": "Stage: worked out",
+    "saved": "Saved",
+    "forget": "Remove",
+    "forgotten": "It doesn't show any more",
+    "whose": "Whose branches",
+    "all": "All",
+    "mine": "Mine",
+    "read": "Read {{when}}",
+    "reading": "Reading…",
+    "readNow": "Read now",
+    "noRepos": "This project has no repos yet",
+    "noReposText": "Add the ones where its code lives, and its branches show up here with their tickets.",
+    "none": "No branches with work in them",
+    "noneText": "When someone pushes a branch, it shows up here in a couple of minutes. An agent can tell how it goes even before pushing.",
+    "notConnected": "Connect the repo to GitHub, or ask your agent to tell how its branches go. The two work together.",
+    "noneMine": "No branch is yours: neither its ticket is assigned to you nor you told how it goes.",
+    "connect": "Connect GitHub",
+    "onlySaid": "This repo isn't connected to GitHub: here is only what agents told.",
+    "more_one": "{{count}} more ticket with branches isn't drawn.",
+    "more_other": "{{count}} more tickets with branches aren't drawn.",
+    "older_one": "{{count}} more branch, without changes in 30 days.",
+    "older_other": "{{count}} more branches, without changes in 30 days.",
+    "update": {
+      "action": "Update from its base",
+      "title": "Bring what is new in {{base}}",
+      "ask_one": "A merge brings the new commit of {{base}} into {{branch}}, on GitHub. If there are conflicts, nothing changes.",
+      "ask_other": "A merge brings the {{count}} new commits of {{base}} into {{branch}}, on GitHub. If there are conflicts, nothing changes.",
+      "yes": "Yes, update",
+      "busy": "Updating…",
+      "done": "{{branch}} is up to date with {{base}}"
+    },
+    "pull": {
+      "action": "Open pull request",
+      "title": "Pull request into {{base}}",
+      "open": "Open pull request",
+      "draft": "As a draft, it isn't ready to review",
+      "done": "The pull request is open and linked to its ticket"
+    },
+    "ticket": {
+      "link": "Link to a ticket",
+      "change": "Change ticket",
+      "title": "Which ticket is this branch for?",
+      "search": "Search by key or by text",
+      "done": "Linked to {{key}}"
+    },
+    "ask": {
+      "action": "Ask your agent",
+      "title": "So your agent tells how it goes",
+      "help": "Paste it in the Claude or Codex you connected, or in the instructions of your repo. It tells its branches over MCP and they show up here at once.",
+      "prompt": "While you work on a ticket of {{key}} in Radicle, tell how your branches go with report_branches, from Radicle's MCP:\n\n- One branch per deliverable, with a short title that says what it delivers.\n- Tell it when you create the branch (working), when it is done and tested (ready) and when it goes into its base (merged).\n- Say which branch it comes from in `base`, and how many lines it adds and removes.\n\nStart now with the branches you have open: check them with git and tell each one with its ticket. Show me how they look with list_branches when you finish."
+    }
+  },
   "github": {
     "none": "This project has no repo on {{host}} yet",
     "noneText": "Add the repo's address in Context, then connect it here.",
@@ -893,7 +1011,9 @@
     "create": "Create the token on GitHub",
     "step2": "Under <0>Repository access</0>, choose <1>Only select repositories</1> and pick <2>{{repo}}</2>.",
     "step3": "Click <0>Generate token</0>, copy it and paste it below.",
-    "permissions": "With it, Radicle reads issues, PRs and branches, and can open issues. It can't change your code.",
+    "writes": "Also open pull requests and update branches from Radicle",
+    "permissions": "With it, Radicle reads issues, PRs, branches and their tests, and can open issues. It can't change your code.",
+    "permissionsWrite": "With it, Radicle also opens pull requests and brings a branch up to date with its base, always when someone asks and confirms. GitHub gives that permission for all the code in the repo.",
     "org": "If the repo belongs to an organization, one of its admins may have to approve the token.",
     "token": "Token",
     "tokenHint": "It is stored encrypted, and Radicle never shows it again.",
@@ -922,7 +1042,11 @@
       "github_unavailable": "GitHub didn't answer.",
       "github_no_issues": "The repo has its issues turned off on GitHub.",
       "github_failed": "GitHub answered with an error.",
-      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
+      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it.",
+      "github_read_only": "The connected token only reads. To do this from Radicle, a project admin changes it in the GitHub tab for one that can also write.",
+      "github_conflict": "GitHub couldn't do it by itself: the changes conflict. Resolve them in the branch and push it.",
+      "pull_open": "This branch already has a pull request.",
+      "branch_not_pushed": "This branch isn't on GitHub yet. Push it first."
     },
     "search": "Search by title or number",
     "items": "Issues and PRs",
@@ -1964,9 +2088,6 @@
       "labelNew": "Ask your Claude for a view",
       "hint": "Ask your Claude: add the hours of each project…",
       "hintNew": "What do you want to see? For example: what each agent closed this month",
-      "copy": "Copy prompt",
-      "copied": "Copied. Paste it in your Claude.",
-      "notCopied": "It couldn't be copied. Try again.",
       "create": "With Radicle's MCP, put together a view of this: {{text}}\n\nUse compose_view and show it to me. If I like it, ask me before you save it with save_view.",
       "change": "With Radicle's MCP, change my saved view \"{{title}}\" (id {{id}}): {{text}}\n\nOpen it with show_view to read its spec, put the change together with compose_view and show it to me. Ask me before you save it with update_view."
     }
@@ -2283,6 +2404,29 @@
     "how": "How it is used:",
     "ask": "Ask Radi for help",
     "again": "See it again",
+    "tours": {
+      "title": "Tours made here",
+      "askLabel": "Ask your Claude for a tour",
+      "askHint": "What do you want to learn, or teach? For example: how to approve a cleanup plan",
+      "askPrompt": "With Radicle's MCP, make me a tour of this: {{text}}\n\nRead list_tour_targets, tell me the steps you would use and, if I agree, save it with create_tour. Then give me its link to play it. It stays in Help, and only I see it until I share it.",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "by": "Made by {{name}}",
+      "everyone": "Everyone sees it",
+      "onlyYou": "Only you",
+      "more": "More about {{name}}",
+      "share": "Let everyone see it",
+      "unshare": "Only for its owner",
+      "link": "Copy its link",
+      "linkCopied": "Copied. Whoever opens it sees the tour.",
+      "nowEveryone": "Everyone in this Radicle sees it in Help.",
+      "nowOnlyOwner": "Now only its owner sees it.",
+      "deleted": "Tour deleted.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteHelp": "It goes away for good. If you may want it again, export it first.",
+      "deleteShared": "Nobody will see it in Help. It goes away for good: if you may want it again, export it first.",
+      "notFound": "That tour doesn't exist or isn't shared with you."
+    },
     "done": "Done. It is marked as seen in Help.",
     "failed": "Help could not be loaded."
   },
@@ -2314,6 +2458,9 @@
   },
   "folio": {
     "search": "Search the docs",
+    "pageSearch": {
+      "none": "No page like that."
+    },
     "searchPlaceholder": "Search the docs",
     "searchEnter": "Press Enter for every result, with filters and RQL.",
     "roles": {
@@ -3072,6 +3219,26 @@
       "none": "No plans for {{space}} yet",
       "noneText": "Ask for a review and paste the prompt in your Claude. The plan arrives in To approve and what came of it stays here.",
       "noSpaces": "You need to be able to write in a Docs space to review it."
+    },
+    "reports": {
+      "write": "Write a report",
+      "document": "Document",
+      "prompt": "Work as Pixel, the Radicle agent that writes reports. Read its instructions with get_prompt(\"pixel\") and its skills direct-reports and clear-writing with get_skill.",
+      "decide": "Approve nothing: I decide in To approve.",
+      "note": "Your connected Claude runs it, not Radicle. The page arrives in To approve with where each number comes from, and nobody else sees it until you approve it.",
+      "project": {
+        "title": "Write how {{project}} is going",
+        "intro": "Pixel writes a page that starts with how the project is going and follows with what holds it up. Radicle checks each number before it saves the page.",
+        "about_one": "ticket closed in those days",
+        "about_other": "tickets closed in those days",
+        "prompt": "Then write how {{project}} is going from {{start}} to {{end}}: the numbers with get_report_numbers and the page with save_report, in English and with @{{owner}} as its owner."
+      },
+      "ticket": {
+        "title": "Document {{ticket}}",
+        "intro": "Pixel reads the ticket and its comments and writes in about five lines what it left done: what you can do now, what was decided and what was left out.",
+        "about": "closed, with no page yet",
+        "prompt": "Then write what {{ticket}} left done: read it with get_ticket and list_comments and write the page with save_report, in English and with @{{owner}} as its owner."
+      }
     },
     "shortcuts": {
       "favorites": "Favorites",
@@ -4033,6 +4200,12 @@
   },
   "blocks": {
     "label": "Block",
+    "ask": {
+      "copy": "Copy prompt",
+      "text": "The prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "notCopied": "It couldn't be copied. Try again."
+    },
     "tiles": {
       "label": "Figures"
     },
@@ -4101,6 +4274,39 @@
       "current": "Now",
       "done": "{{done}} of {{total}} done"
     },
+    "branches": {
+      "straight": "Straight from {{branch}}",
+      "label": "Branches",
+      "rowsOf": "What goes into {{branch}}",
+      "done": "{{done}} of {{total}} in",
+      "merged": "Merged",
+      "parts": "Its branches",
+      "from": "From {{base}}",
+      "ahead_one": "{{count}} commit ahead",
+      "ahead_other": "{{count}} commits ahead",
+      "behind_one": "{{count}} behind",
+      "behind_other": "{{count}} behind",
+      "upToDate": "Up to date",
+      "lines": "{{added}} lines added, {{removed}} removed",
+      "waiting": "Without a branch yet",
+      "states": {
+        "merged": "Merged",
+        "ready": "Ready on its branch",
+        "working": "In progress"
+      },
+      "stages": {
+        "plan": "Planning",
+        "dev": "Development",
+        "review": "Review",
+        "tests": "Testing",
+        "ready": "Ready to merge"
+      },
+      "checks": {
+        "passing": "Tests pass",
+        "running": "Tests running",
+        "failing": "Tests fail"
+      }
+    },
     "visuals": {
       "alike": "{{score}} alike",
       "similarity": "How close it is in meaning to what you asked, up to 1",
@@ -4132,6 +4338,7 @@
       "diff": "Changes",
       "pipeline": "Pipeline",
       "waves": "Waves",
+      "branches": "Branches",
       "visuals": "Visuals",
       "note": "Note",
       "confirm": "Confirm",
@@ -4150,6 +4357,7 @@
       "diff": "Two versions of a text, line by line.",
       "pipeline": "What goes in, the steps it goes through and what comes out.",
       "waves": "Tickets in waves: what goes at the same time and what waits.",
+      "branches": "Which branch each one comes from, how far it is and what is in.",
       "visuals": "Diagrams, images and charts as cards, to pick the one you mean.",
       "note": "A short remark: information, good news or a warning.",
       "confirm": "Asks before an action; nothing happens until you say yes.",
@@ -4517,16 +4725,18 @@
         "agent": "Download {{name}} as a .radicle file, with its prompt and skills, to import it in another Radicle",
         "skill": "Download this skill as a .radicle file to import it in another Radicle",
         "view": "Download {{name}} as a .radicle file, with its blocks but none of your data",
+        "tour": "Download {{name}} as a .radicle file, with its steps",
         "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
       },
       "open": "Import .radicle",
       "drop": "Drop the .radicle file to import it",
-      "openHint": "Import an agent, a skill, a prompt or a view from another Radicle. You can also drop the file on the app.",
+      "openHint": "Import an agent, a skill, a prompt, a view or a tour from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
       "kind": {
         "agent": "Agent",
         "skill": "Skill",
         "view": "View",
+        "tour": "Tour",
         "prompt": "Prompt"
       },
       "from": "made with Radicle {{version}}",
@@ -4549,6 +4759,7 @@
         "too_many_tasks": "{{items}} standing tasks don't fit (30 at most) and are left out."
       },
       "viewNote": "It arrives as yours, and only you see it. It asks this Radicle for its figures.",
+      "tourNote": "It arrives as yours, and only you see it. It is in Help.",
       "note": "Everything it brings waits in To approve: importing approves nothing.",
       "files_one": "{{count}} file",
       "files_other": "{{count}} files",
@@ -4557,7 +4768,10 @@
       "pick": "Choose an agent",
       "import": "Import",
       "nothing": "Nothing new",
-      "importedView": "{{name}} is in Views",
+      "arrived": {
+        "view": "{{name}} is in Views",
+        "tour": "{{name}} is in Help"
+      },
       "imported": "{{name}} is in To approve"
     },
     "tabs": {
@@ -4566,7 +4780,45 @@
       "permissions": "Permissions",
       "tasks": "Tasks",
       "work": "What it does",
-      "tickets": "Tickets"
+      "tickets": "Tickets",
+      "skills": "Skills",
+      "history": "History"
+    },
+    "skills": {
+      "loads_one": "{{name}} loads {{count}} skill.",
+      "loads_other": "{{name}} loads {{count}} skills.",
+      "how": "Click a card to give it or take it away. Your Claude reads them when it works as this agent.",
+      "onlyAdmins": "An admin chooses them.",
+      "which": "Which skills",
+      "loaded": "Loaded ({{count}})",
+      "noKind": "No kind",
+      "off": "Turned off",
+      "notApproved": "Not approved yet",
+      "more": "See skill packages to install"
+    },
+    "history": {
+      "none": "Nothing has changed yet.",
+      "created": "Created",
+      "imported": "Imported from a file",
+      "updated": "Changed: {{parts}}",
+      "turned_on": "Turned on",
+      "turned_off": "Turned off",
+      "skill_added": "Started loading",
+      "skill_removed": "Stopped loading",
+      "prompt_proposed": "Prompt v{{version}} proposed",
+      "prompt_approved": "Prompt v{{version}} approved",
+      "prompt_rejected": "Prompt v{{version}} rejected",
+      "task_added": "New task: {{task}}",
+      "task_changed": "Task changed: {{task}}",
+      "task_removed": "Task removed: {{task}}",
+      "parts": {
+        "display_name": "name",
+        "department": "department",
+        "role": "role",
+        "color": "color",
+        "sprout": "sprout",
+        "mcp_tools": "permissions"
+      }
     },
     "prompt": {
       "body": "Prompt text",
@@ -4643,7 +4895,7 @@
       "passes": "It passes {{passed}} of {{total}} test cases.",
       "review": "See it in To approve",
       "rules": "See its rules and who loads it",
-      "onlyPluma": "Only Pluma loads it. Give it to your other agents so they write this way too.",
+      "onlyOurs": "Only Pluma and Pixel load it. Give it to your other agents so they write this way too.",
       "noSkill": "The skill clear-writing is not here. It comes back when Radicle restarts.",
       "ask": "Improve the writing",
       "intro": "Pluma reads what people changed in what agents wrote and turns it into rules, each one with its test case. The agents that load the skill write with them.",
@@ -4651,6 +4903,56 @@
       "toRead_other": "corrections to read",
       "prompt": "Work as Pluma, the Radicle agent that teaches the others to write. Read its instructions with get_prompt(\"pluma\") and its skills learn-writing and clear-writing with get_skill. Then read with list_corrections what people changed in what agents wrote, and send a new version of clear-writing with a test case for each rule. Approve nothing: I decide in To approve.",
       "note": "Your connected Claude runs it, not Radicle. The new version arrives in To approve with its changes and its tests, and agents keep the one in use until you approve it."
+    },
+    "reports": {
+      "days": "Days",
+      "last_one": "Last {{count}} day",
+      "last_other": "Last {{count}} days",
+      "numbers": "What Radicle can check",
+      "numbersHint": "Pixel only uses numbers like these. Each one opens its tickets.",
+      "number": {
+        "closed_one": "closed",
+        "closed_other": "closed",
+        "created_one": "created",
+        "created_other": "created",
+        "open_one": "open now",
+        "open_other": "open now",
+        "in_progress_one": "in progress",
+        "in_progress_other": "in progress",
+        "blocked_one": "blocked",
+        "blocked_other": "blocked",
+        "late_one": "late",
+        "late_other": "late",
+        "bugs_open_one": "open bug",
+        "bugs_open_other": "open bugs"
+      },
+      "before": "{{count}} before",
+      "milestone": "{{done}} of {{total}} done, {{left}} left",
+      "written": "Reports",
+      "none": "{{project}} has no reports yet.",
+      "waits": "To approve",
+      "unwritten": "Closed and not documented",
+      "allWritten": "Everything closed lately has its page.",
+      "how": "How it writes",
+      "example": "The same report",
+      "loose": {
+        "name": "Loose",
+        "title": "Weekly report of the Shop project",
+        "text": "This week the team worked on several important initiatives that moved the project forward on many fronts. A detailed summary of the activities follows, along with the main achievements and some of the challenges.",
+        "why": "After reading it you still do not know how it is going."
+      },
+      "direct": {
+        "name": "Direct",
+        "title": "Shop is on time: 9 of 14 done, 5 left for January 4",
+        "text": "Only the payments page holds it up: it waits for the design since Monday. If it is approved on Friday, it gets there.",
+        "why": "The title is enough. Under it goes a table that says where the 9, the 14 and the 5 come from."
+      },
+      "rules": {
+        "answer": "The answer first, the detail after.",
+        "source": "Radicle checks each number and the page says where it comes from.",
+        "chart": "A chart only when it helps more than a sentence.",
+        "filler": "No filler, and no repeating the ticket."
+      }
     },
     "rules": {
       "proposed": "Proposed rule",
@@ -4785,7 +5087,24 @@
       "draft": "Drafts",
       "anyProject": "Any project",
       "off": "Off",
-      "search": "Find a skill"
+      "search": "Find a skill by name or by what it does"
+    },
+    "similar": {
+      "title": "Like what you are looking for",
+      "order": "By what they do, from most to least alike.",
+      "none": "No skill does anything like that.",
+      "says": "It says:",
+      "install": "Install",
+      "installAndGive": "Install and give it to {{name}}",
+      "give": "Give it to {{name}}",
+      "indexing": "Radicle is reading new skills. The list updates on its own.",
+      "onlyWords": "It looks for words. With a search model it also finds them by meaning, in any language and without internet.",
+      "turnOn": "Turn one on",
+      "done": {
+        "installed": "{{skill}} is installed.",
+        "given": "{{name}} loads {{skill}} now.",
+        "off": "{{skill}} arrived turned off because of its risk. Turn it on in its package if you trust it."
+      }
     },
     "card": {
       "tests_one": "{{n}} of {{count}} test",
@@ -4804,6 +5123,41 @@
         "reject": "v{{n}} rejected."
       }
     },
+    "link": {
+      "label": "Paste a GitHub link",
+      "help": "A public repository, a branch or a folder. Radicle reads its skills and shows them to you before installing anything.",
+      "read": "Read",
+      "asking": "Looking on GitHub…",
+      "added": "From a link",
+      "reading": "Reading the repository…",
+      "reviewing": "Reviewing the skills: {{done}} of {{total}}",
+      "wait": "It takes some seconds per skill. You can go on with something else.",
+      "failed": "It could not be read",
+      "again": "Read it again",
+      "forget": "Take off the list",
+      "forgotten": "{{name}} is off the list.",
+      "look": "Look at what {{name}} has first.",
+      "leftOut_one": "{{skills}} was left out: it is larger than Radicle keeps (50 files or 500 KB).",
+      "leftOut_other": "Left out for being larger than Radicle keeps (50 files or 500 KB): {{skills}}.",
+      "noLicense": "No license",
+      "noLicenseHelp": "GitHub found no license for the repository. Look in its files for what its author allows.",
+      "unreviewed": "Not reviewed",
+      "someUnreviewed_one": "{{count}} skill could not be reviewed whole.",
+      "someUnreviewed_other": "{{count}} skills could not be reviewed whole.",
+      "unreviewedHelp": "Nobody reviewed whether these skills are safe. Radicle uses SkillSpector, NVIDIA's free reviewer, if the computer it runs on has it. Install it in that computer's terminal and read the link again.",
+      "copy": "Copy",
+      "copied": "Command copied",
+      "ask": {
+        "title_one": "Install {{count}} skill anyway?",
+        "title_other": "Install {{count}} skills anyway?",
+        "message": "Your agents will follow what they say. Look at this about {{repo}} first:",
+        "license": "GitHub found no license for the repository.",
+        "unreviewed": "Not all of it was reviewed.",
+        "findings_one": "The review found something in {{skills}}.",
+        "findings_other": "The review found something in {{count}} skills: {{skills}}.",
+        "confirm": "Install anyway"
+      }
+    },
     "packs": {
       "installed": "{{name}} is installed. Choose which agents load each skill.",
       "isInstalled": "Installed",
@@ -4816,6 +5170,7 @@
       "failed": "The packages could not be loaded.",
       "notFound": "There is no package with that name.",
       "note": "Each package comes from its GitHub repository, fixed at the version reviewed with {{reviewer}} on {{date}}. It is only downloaded when you install it.",
+      "search": "Find in {{count}} skills by what they do",
       "review": "{{reviewer}} reviewed these files on {{date}}. It looks for words and patterns, so it also flags harmless things: open a flag to see what it found. What it marks as high risk arrives turned off.",
       "flagged_one": "{{count}} with high risk",
       "flagged_other": "{{count}} with high risk",
@@ -4863,6 +5218,7 @@
         "security": "Security"
       },
       "risk": {
+        "partial": "Partly reviewed",
         "medium": "Medium risk",
         "high": "High risk",
         "critical": "Critical risk"
@@ -5355,7 +5711,6 @@
       "button": "Copy as prompt",
       "title": "{{name}} as a prompt",
       "help": "Paste it in Claude, Codex or your agent. It says what the ticket asks, the steps, who does each and where to stop. While it works, the canvas turns green.",
-      "text": "The prompt",
       "copied": "Copied. Paste it in your Claude and watch it move here."
     },
     "copy": {
@@ -5405,7 +5760,6 @@
       "copy": "Copy for your Claude",
       "copied": "Copied. Paste it in your Claude and the change shows up here.",
       "copiedNew": "Copied. Paste it in your Claude and the flow shows up here.",
-      "notCopied": "Could not copy. Check the clipboard permission.",
       "inProject": "of the project {{project}}",
       "asTemplate": "of everyone's templates",
       "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",

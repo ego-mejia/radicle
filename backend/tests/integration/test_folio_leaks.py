@@ -32,6 +32,11 @@ async def secret(client: AsyncClient, team: Team) -> dict:
     ).json()
     await publish(client, team, page["id"], md="Confidencial")
     await publish(client, team, child["id"], md="Confidencial")
+    url = "/api/v1/projects/PA/milestones"
+    r = await client.post(url, headers=i, json={"name": "V1"})
+    assert r.status_code == 201, r.text
+    r = await client.put(f"{API}/plans/PA/V1/page", headers=i, json={"node_id": page["id"]})
+    assert r.json()["state"] == "validated", r.text
     asset = await client.post(
         f"{API}/nodes/{page['id']}/assets",
         headers=i,
@@ -61,6 +66,9 @@ def _urls(s: dict) -> dict[str, list[str]]:
         "/api/v1/folio/visuals": [f"{API}/visuals", f"{API}/visuals?space=docs&q=a"],
         "/api/v1/folio/visuals/{ref}": [f"{API}/visuals/{p}.0123456789ab"],
         "/api/v1/folio/rules": [f"{API}/rules", f"{API}/rules?project=PA"],
+        "/api/v1/folio/reports": [f"{API}/reports", f"{API}/reports?project=PA"],
+        "/api/v1/folio/plans/{project}/{milestone}": [f"{API}/plans/PA/V1"],
+        "/api/v1/folio/plans/{project}/{milestone}/prompt": [f"{API}/plans/PA/V1/prompt"],
         "/api/v1/folio/spaces/{key}/posts": [f"{API}/spaces/docs/posts"],
         "/api/v1/folio/spaces/{key}/grants": [f"{API}/spaces/docs/grants"],
         "/api/v1/folio/nodes/{node_id}": [f"{API}/nodes/{p}", f"{API}/nodes/{c}"],

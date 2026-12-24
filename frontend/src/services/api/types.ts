@@ -11,6 +11,7 @@ export type TokenCreated = S['TokenCreated'];
 export type AgentCreated = S['AgentCreated'];
 export type Project = S['ProjectOut'];
 export type ProjectDetail = S['ProjectDetail'];
+export type ProjectPatch = S['ProjectPatch'];
 export type ProjectRole = Project['role'];
 export type Area = S['AreaOut'];
 export type Repo = S['RepoOut'];

@@ -1,4 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import { DocsPanel } from '.';
@@ -42,5 +43,42 @@ describe('DocsPanel', () => {
     renderWithProviders(<DocsPanel ticketKey="PA-5" />);
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(screen.queryByRole('heading', { name: 'Docs' })).toBeNull();
+  });
+
+  describe('of a closed ticket', () => {
+    const estimate = { minutes: 1, minutes_max: 3, tokens: 45000, tokens_max: 90000 };
+    const written = {
+      items: [],
+      waiting: [],
+      unwritten: [],
+      project_estimate: estimate,
+      ticket_estimate: estimate,
+    };
+    const report = { node: ref, space: 'eng', title: 'X', about: '', project: 'PA' };
+    const panel = (reports: object) => {
+      const calls = mockFetch({
+        'GET /api/v1/folio/links': { status: 200, body: { items: [] } },
+        'GET /api/v1/folio/reports': { status: 200, body: { ...written, ...reports } },
+      });
+      renderWithProviders(<DocsPanel ticketKey="PA-4" closed />);
+      return calls;
+    };
+
+    it('offers to document it', async () => {
+      const calls = panel({});
+      await userEvent.click(await screen.findByRole('button', { name: 'Document' }));
+      expect(await screen.findByRole('dialog', { name: 'Document PA-4' })).toBeVisible();
+      expect(screen.getByText(/what PA-4 left done/)).toBeVisible();
+      expect(calls.some((c) => c.path === '/api/v1/folio/reports?ticket=PA-4')).toBe(true);
+    });
+
+    it('says when one waits, and nothing when it is published', async () => {
+      panel({ waiting: [{ ...report, submission_id: 's1' }] });
+      const link = await screen.findByRole('link', { name: 'Its report waits to be approved' });
+      expect(link).toHaveAttribute('href', '/approvals');
+      const calls = panel({ items: [report] });
+      await waitFor(() => expect(calls.length).toBeGreaterThan(1));
+      expect(screen.queryByRole('button', { name: 'Document' })).toBeNull();
+    });
   });
 });

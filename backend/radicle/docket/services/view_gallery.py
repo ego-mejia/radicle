@@ -31,7 +31,11 @@ from radicle.platform.services.markdown import parse_checklist
 
 COMPOSE = "compose_view"
 # The tool that draws each one in the chat, when it isn't compose_view.
-TOOLS = {"waves": "get_milestone_waves", "confirm": "save_view"}
+TOOLS = {
+    "waves": "get_milestone_waves",
+    "branches": "list_branches",
+    "confirm": "save_view",
+}
 MAX_STEPS = 12
 MAX_STAGES = 8
 MAX_TEXT = 4000
@@ -112,6 +116,7 @@ class _Gallery:
         ]
         if milestone is not None:
             asked.append({"type": "waves", "project": key, "milestone": milestone.name})
+        asked.append({"type": "branches", "project": key})
         specs = view_spec.parse(asked)
         return await view_render.render(self.db, self.o, f"project = {key}", specs)
 
@@ -327,6 +332,10 @@ class _Gallery:
             "waves": tr(
                 f"Draw the waves of {m} of {p}: what goes together and what waits.",
                 f"Dibuja las olas de {m} de {p}: qué va junto y qué espera.",
+            ),
+            "branches": tr(
+                f"What branches are there in {p}, where does each come from and how far is it?",
+                f"¿Qué ramas hay en {p}, de dónde sale cada una y en qué etapa va?",
             ),
             "note": tr(
                 f"Sum up in a note how {p} is doing this week.",

@@ -146,3 +146,27 @@ def test_tasks_and_cases_are_checked(catalog: Path) -> None:
     path.write_text(json.dumps(data))
     with pytest.raises(CatalogError, match="'input' must be a non-empty string"):
         load_catalog(catalog)
+
+
+def test_an_agent_can_share_the_skill_of_another(catalog: Path) -> None:
+    twin = catalog / "twin"
+    shutil.copytree(catalog / "example", twin)
+    shutil.rmtree(twin / "skills")
+    data = json.loads((twin / "agent.json").read_text())
+    data["agent"]["handle"] = "twin"
+    data["skills"][0]["from"] = "example"
+    (twin / "agent.json").write_text(json.dumps(data))
+    example, shares = load_catalog(catalog)
+    assert shares.skills[0].files == example.skills[0].files
+    data["skills"][0]["from"] = "../example"
+    (twin / "agent.json").write_text(json.dumps(data))
+    with pytest.raises(CatalogError, match="name of an agent's folder"):
+        load_catalog(catalog)
+    for shipped in load_catalog():
+        for skill in shipped.skills:
+            assert skill.files[0]["path"] == "SKILL.md", (shipped.key, skill.slug)
+            assert skill.kind, (shipped.key, skill.slug)
+    data["skills"][0] |= {"from": "example", "kind": "magic"}
+    (twin / "agent.json").write_text(json.dumps(data))
+    with pytest.raises(CatalogError, match="'kind' is one of code, write"):
+        load_catalog(catalog)

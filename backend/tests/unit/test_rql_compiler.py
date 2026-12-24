@@ -98,6 +98,8 @@ def test_default_order_and_custom() -> None:
     out = order_sql("ORDER BY priority DESC, key")
     assert out[0].startswith("CASE tickets.priority") and out[0].endswith("DESC NULLS LAST")
     assert out[1] == "projects.key ASC NULLS LAST"
+    # The board's "see all closed" asks for this one.
+    assert order_sql("ORDER BY resolved DESC")[0] == "tickets.resolved_at DESC NULLS LAST"
 
 
 @pytest.mark.parametrize(

@@ -14,10 +14,12 @@ from radicle.docket.api import (
     audit,
     auth,
     boards,
+    branches,
     bulk,
     bundles,
     context,
     corrections,
+    custom_tours,
     custom_views,
     dashboards,
     desktop,
@@ -42,11 +44,13 @@ from radicle.docket.api import (
     planning_views,
     projects,
     prompt_evals,
+    report_numbers,
     reports,
     screens,
     search,
     security,
     skill_packs,
+    skill_search,
     skills,
     sprints,
     sso,
@@ -69,7 +73,8 @@ from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
 from radicle.folio.authz import FolioAuthz
 from radicle.folio.mcp import catalog as folio_catalog
-from radicle.folio.mcp import cleanups, read, visual_search
+from radicle.folio.mcp import cleanups, plans, read, visual_search
+from radicle.folio.mcp import reports as folio_reports
 from radicle.folio.mcp import server as folio_mcp
 from radicle.folio.services import (
     automation_actions,
@@ -113,10 +118,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await dispose_engine()
 
 
-# Finding a visual (RAD-204) and tidying a space (RAD-195) also work where most chats connect,
-# /mcp: only here do Docket's server and Docs' tools meet.
+# Finding a visual (RAD-204), tidying a space (RAD-195), writing a report (RAD-192) and the plan
+# of a milestone (RAD-212) also work where most chats connect, /mcp: only here do Docket's
+# server and Docs' tools meet.
 visual_search.register(mcp_server.server)
 cleanups.register(mcp_server.server)
+folio_reports.register(mcp_server.server)
+plans.register(mcp_server.server)
 read.register_page(mcp_server.server)
 
 
@@ -162,10 +170,12 @@ def create_app() -> FastAPI:
         prompt_evals,
         skills,
         skill_packs,
+        skill_search,
         corrections,
         bundles,
         flows,
         github,
+        branches,
         estimates,
         fixes,
         flow_runs,
@@ -192,7 +202,9 @@ def create_app() -> FastAPI:
         attachments,
         time,
         timeline,
+        report_numbers,
         reports,
+        custom_tours,
         custom_views,
         dashboards,
         groups,

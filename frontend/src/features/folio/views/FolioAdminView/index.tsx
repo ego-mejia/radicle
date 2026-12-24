@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useSearch } from '@tanstack/react-router';
 import { Globe, Trash2, User, Users } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -168,7 +169,8 @@ export function FolioAdminView() {
   const { data: me } = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe });
   const { data: account } = useQuery({ queryKey: authKeys.me, queryFn: fetchMe });
   const isAdmin = me?.role === 'admin';
-  const [section, setSection] = useState<Section>('roles');
+  const { tab } = useSearch({ strict: false });
+  const [section, setSection] = useState<Section>(tab === 'models' ? 'models' : 'roles');
   if (me && !isAdmin) return <EmptyState plant="seed" title={t('folio.admin.forbidden')} />;
   return (
     <>

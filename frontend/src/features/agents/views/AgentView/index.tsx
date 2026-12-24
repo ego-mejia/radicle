@@ -11,9 +11,11 @@ import { useMe } from '../../../../hooks/useMe';
 import { searchTickets, ticketKeys } from '../../../../services/api/tickets';
 import { AgentFigure } from '../../components/AgentFigure';
 import { AgentSwitch } from '../../components/AgentSwitch';
+import { HistoryTab } from '../../components/HistoryTab';
 import { PermissionsTab } from '../../components/PermissionsTab';
 import { PromptTab } from '../../components/PromptTab';
 import { ShareButton } from '../../components/ShareButton';
+import { SkillsTab } from '../../components/SkillsTab';
 import { SproutPicker } from '../../components/SproutPicker';
 import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
@@ -22,7 +24,8 @@ import { departmentOf, roleOf } from '../../lib/role';
 import { type AgentTab, OF_NO_PROJECT, tabsOf } from '../../lib/tabs';
 import * as S from './style';
 
-/** /agents/$handle: the agent's page, with its prompt, permissions, tasks and tickets. */
+/** /agents/$handle: the agent's page, with its prompt, skills, permissions, tasks,
+ * tickets and what changed in it. */
 export function AgentView() {
   const { t } = useTranslation();
   const me = useMe();
@@ -114,9 +117,11 @@ export function AgentView() {
       <div role="tabpanel" aria-label={t(`agents.tabs.${tab}`)}>
         {tab === 'work' && <WorkTab handle={agent.handle} />}
         {tab === 'prompt' && <PromptTab agent={agent} />}
+        {tab === 'skills' && <SkillsTab agent={agent} />}
         {tab === 'permissions' && <PermissionsTab agent={agent} />}
         {tab === 'tasks' && <TasksTab agent={agent} tickets={tickets} />}
         {tab === 'tickets' && <TicketsTab handle={agent.handle} />}
+        {tab === 'history' && <HistoryTab handle={agent.handle} />}
       </div>
     </S.Page>
   );

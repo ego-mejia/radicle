@@ -5,9 +5,10 @@ import { Button } from '../../../../components/ui/Button';
 import { useMe } from '../../../../hooks/useMe';
 import type { SkillPackDetail } from '../../../../services/api/skillPacks';
 import { usePackActions } from '../../hooks/usePackActions';
-import type { Kind } from '../../lib/packs';
+import { doubtsOf, type Kind } from '../../lib/packs';
 import { KindFilter } from '../KindFilter';
 import { KindIcon } from '../KindIcon';
+import { PackAsk } from '../PackAsk';
 import { RiskNote } from '../RiskNote';
 import * as S from './style';
 
@@ -19,6 +20,7 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
   const here = new Set(pack.here.map((s) => s.pack_slug));
   const left = pack.skills.filter((s) => !here.has(s.slug));
   const [kind, setKind] = useState<Kind | null>(null);
+  const [asking, setAsking] = useState(false);
   const [chosen, setChosen] = useState(
     () => new Set(pack.installed ? [] : left.map((s) => s.slug)),
   );
@@ -31,6 +33,12 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
         if (on) next.add(slug);
         else next.delete(slug);
       return next;
+    });
+  const picked = left.filter((s) => chosen.has(s.slug));
+  const go = (accept?: boolean) =>
+    install.mutate({
+      skills: picked.length === left.length ? undefined : picked.map((s) => s.slug),
+      accept,
     });
   if (!left.length) return null;
 
@@ -57,7 +65,7 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
             <Button
               variant="primary"
               disabled={!chosen.size || install.isPending}
-              onClick={() => install.mutate(chosen.size === left.length ? undefined : [...chosen])}
+              onClick={() => (doubtsOf(pack, picked).length ? setAsking(true) : go())}
             >
               <Download aria-hidden />
               {install.isPending
@@ -82,10 +90,21 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
               <code>{skill.slug}</code>
             </label>
             <small>{t('skills.packs.files', { count: skill.files })}</small>
+            <p title={skill.description}>{skill.description}</p>
             <RiskNote skill={skill} />
           </S.Item>
         ))}
       </S.Grid>
+      <PackAsk
+        pack={pack}
+        skills={picked}
+        open={asking}
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          go(true);
+        }}
+      />
     </S.Choose>
   );
 }

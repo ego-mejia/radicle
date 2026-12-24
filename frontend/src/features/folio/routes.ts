@@ -54,6 +54,8 @@ const folioHomeRoute = createRoute({
 const folioAdminRoute = createRoute({
   getParentRoute: () => folioLayout,
   path: '/folio/admin',
+  validateSearch: (search: Record<string, unknown>): { tab?: 'models' } =>
+    search.tab === 'models' ? { tab: 'models' } : {},
   component: FolioAdminView,
 });
 

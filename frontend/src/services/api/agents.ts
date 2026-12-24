@@ -7,6 +7,7 @@ export type Agent = S['AgentOut'];
 export type AgentTask = S['AgentTaskOut'];
 export type PromptVersion = S['PromptVersionOut'];
 export type EvalCase = S['EvalCaseOut'];
+export type AgentChange = S['AgentChangeOut'];
 
 export const agentKeys = {
   all: ['agents'] as const,
@@ -14,6 +15,7 @@ export const agentKeys = {
   tasks: (handle: string) => ['agents', handle, 'tasks'] as const,
   prompts: (handle: string) => ['agents', handle, 'prompts'] as const,
   evals: (handle: string) => ['agents', handle, 'evals'] as const,
+  history: (handle: string) => ['agents', handle, 'history'] as const,
 };
 
 const path = (handle: string) => ({ params: { path: { handle } } });
@@ -28,6 +30,11 @@ export async function fetchAgent(handle: string): Promise<Agent> {
 
 export async function patchAgent(handle: string, body: S['AgentProfilePatch']): Promise<Agent> {
   return unwrap(await api.PATCH('/api/v1/agents/{handle}', { ...path(handle), body }));
+}
+
+/** What changed in the agent and who did it, newest first. */
+export async function fetchAgentHistory(handle: string): Promise<AgentChange[]> {
+  return unwrap(await api.GET('/api/v1/agents/{handle}/history', path(handle)));
 }
 
 export async function fetchAgentTasks(handle: string): Promise<AgentTask[]> {

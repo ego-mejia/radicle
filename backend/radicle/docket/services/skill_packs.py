@@ -2,8 +2,6 @@
 To approve, and removed whole (ADR 0066)."""
 
 import hashlib
-import json
-import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
@@ -12,13 +10,23 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.core import skill_packs as catalog
-from radicle.docket.core.skill_packs import Files, Pack
-from radicle.docket.db.models import Skill, SkillPack, SkillStatus, SkillVersion, User, UserKind
-from radicle.docket.services import pack_source, skills
+from radicle.docket.core.skill_packs import Files, Pack, PackSkill
+from radicle.docket.db.models import (
+    Skill,
+    SkillPack,
+    SkillPackLink,
+    SkillStatus,
+    SkillVersion,
+    User,
+    UserKind,
+)
+from radicle.docket.services import linked_packs, pack_source, skills
+from radicle.docket.services.pack_frontmatter import frontmatter
 from radicle.docket.services.skills import SkillView
 from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 
 Action = Literal["new", "changed", "gone"]
+Doubt = Literal["license", "unreviewed", "findings"]
 
 
 @dataclass(frozen=True)
@@ -26,6 +34,7 @@ class PackView:
     pack: Pack
     installed: SkillPack | None
     skills: list[SkillView] = field(default_factory=list)
+    link: SkillPackLink | None = None  # how it was added, when it was with a link
 
 
 @dataclass(frozen=True)
@@ -42,28 +51,28 @@ class Changes:
     skills: list[Change]
 
 
-def _pack(pack_id: str) -> Pack:
-    pack = catalog.find(pack_id)
-    if pack is None:
-        raise NotFound(
-            f"No package '{pack_id}'. GET /api/v1/skill-packs lists them.",
-            code="skill_pack_not_found",
-        )
-    return pack
-
-
 async def list_packs(db: AsyncSession) -> list[PackView]:
+    """The ones someone added with a link first, then the catalog's."""
     installed = {p.id: p for p in await db.scalars(select(SkillPack))}
     mine: dict[str, list[SkillView]] = {}
     for view in await skills.list_skills(db) if installed else []:
         if view.skill.pack_id:
             mine.setdefault(view.skill.pack_id, []).append(view)
-    return [PackView(p, installed.get(p.id), mine.get(p.id, [])) for p in catalog.catalog().packs]
+    added = [(linked_packs.pack_of(link), link) for link in await linked_packs.links(db)]
+    return [
+        PackView(p, installed.get(p.id), mine.get(p.id, []), link)
+        for p, link in [*added, *((p, None) for p in catalog.catalog().packs)]
+    ]
 
 
 async def get_pack(db: AsyncSession, pack_id: str) -> PackView:
-    _pack(pack_id)
-    return next(v for v in await list_packs(db) if v.pack.id == pack_id)
+    view = next((v for v in await list_packs(db) if v.pack.id == pack_id), None)
+    if view is None:
+        raise NotFound(
+            f"No package '{pack_id}'. GET /api/v1/skill-packs lists them.",
+            code="skill_pack_not_found",
+        )
+    return view
 
 
 async def _installed(db: AsyncSession, pack_id: str) -> tuple[PackView, SkillPack]:
@@ -71,32 +80,6 @@ async def _installed(db: AsyncSession, pack_id: str) -> tuple[PackView, SkillPac
     if view.installed is None:
         raise Conflict(f"{view.pack.name} is not installed.", code="skill_pack_not_installed")
     return view, view.installed
-
-
-_KEY = re.compile(r"^([A-Za-z_-]+):[ \t]*(.*)$")
-
-
-def frontmatter(text: str) -> dict[str, str]:
-    """The texts at the top of a SKILL.md: plain, quoted, or a block after | or >."""
-    if not text.startswith("---\n") or (end := text.find("\n---", 4)) == -1:
-        return {}
-    out: dict[str, str] = {}
-    block: str | None = None
-    for line in text[4:end].splitlines():
-        if block and (line.startswith(" ") or not line.strip()):
-            out[block] = f"{out[block]} {line.strip()}".strip()
-        elif found := _KEY.match(line):
-            key, value = found[1], found[2].strip()
-            block = key if value[:1] in ("|", ">") or not value else None
-            if value.startswith('"'):
-                try:
-                    value = str(json.loads(value))
-                except ValueError:
-                    value = value.strip('"')
-            out[key] = "" if block else value.strip("'")
-        else:
-            block = None
-    return out
 
 
 async def _free_slug(db: AsyncSession, pack: Pack, slug: str) -> str:
@@ -154,13 +137,55 @@ async def _add(
     return await skills.submit(db, version)
 
 
+def doubts(view: PackView, chosen: Iterable[PackSkill]) -> list[Doubt]:
+    """What someone has to look at before installing a package added with a link: Radicle's own
+    were looked at before they entered the catalog."""
+    if view.link is None:
+        return []
+    risks = {s.risk for s in chosen}
+    found: dict[Doubt, bool] = {
+        "license": view.pack.license is None,
+        "unreviewed": not risks.isdisjoint(catalog.UNSURE),
+        "findings": bool(risks & {"medium", "high", "critical"}),
+    }
+    return [doubt for doubt, there in found.items() if there]
+
+
+def _ask(view: PackView, chosen: list[PackSkill]) -> None:
+    found = doubts(view, chosen)
+    if not found:
+        return
+    risky = [s.slug for s in chosen if s.risk in ("medium", "high", "critical")]
+    say = {
+        "license": "it has no license Radicle knows",
+        "unreviewed": "not all of it was reviewed",
+        "findings": f"the review found something in {', '.join(risky[:5])}",
+    }
+    raise Conflict(
+        f"Look at {view.pack.repo} first: {'; '.join(say[d] for d in found)}. "
+        "If a person decides to install it anyway, send accept: true.",
+        code="skill_pack_needs_ok",
+        errors=[{"field": "accept", "message": d} for d in found],
+    )
+
+
 async def install(
-    db: AsyncSession, by: User, pack_id: str, only: list[str] | None = None
+    db: AsyncSession,
+    by: User,
+    pack_id: str,
+    only: list[str] | None = None,
+    *,
+    accept: bool = False,
 ) -> PackView:
     """Downloads the package at its reviewed commit, or the skills of it that aren't here yet. A
     person who administers the instance leaves it approved, since choosing it is their decision;
     anything else waits in To approve. What SkillSpector marks high arrives turned off."""
     view = await get_pack(db, pack_id)
+    if view.link and view.link.state != "ready":
+        raise Conflict(
+            f"Radicle hasn't read {view.pack.repo} yet. Open its page to see how it goes.",
+            code="skill_pack_not_ready",
+        )
     pack, here = view.pack, {v.skill.pack_slug for v in view.skills}
     known = {s.slug: s for s in pack.skills}
     if unknown := sorted(set(only or []) - set(known)):
@@ -174,6 +199,8 @@ async def install(
         raise Conflict(f"{pack.name} is already installed.", code="skill_pack_installed")
     if not chosen:
         raise ValidationFailed("Choose at least one skill.", code="invalid_skill")
+    if not accept:
+        _ask(view, chosen)
     texts = await _texts(pack, pack.commit, {s.slug: (s.dir, s.files) for s in chosen})
     if view.installed:
         view.installed.commit = pack.commit  # so the next look compares the added ones too
@@ -227,7 +254,7 @@ async def _look(
     db: AsyncSession, pack_id: str
 ) -> tuple[PackView, SkillPack, Changes, dict[str, tuple[str, Files]]]:
     view, installed = await _installed(db, pack_id)
-    commit = await pack_source.latest(view.pack.repo)
+    commit = await pack_source.latest(view.pack.repo, view.pack.ref)
     if commit == installed.commit:
         return view, installed, Changes(commit, installed.commit, []), {}
     picked = catalog.pick(view.pack, await pack_source.tree(view.pack.repo, commit))

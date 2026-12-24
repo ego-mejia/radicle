@@ -8,6 +8,7 @@ export type PackSkill = S['PackSkillOut'];
 export type SkillPackDetail = S['SkillPackDetail'];
 export type InstalledSkill = S['InstalledSkill'];
 export type PackChanges = S['PackChanges'];
+export type PackLink = S['PackLinkOut'];
 
 /** Under `skills`, so whatever changes a skill refreshes the packages too. No skill can be
  * called `/packs`, so it never takes the place of one's detail. */
@@ -26,10 +27,26 @@ export async function fetchSkillPack(id: string): Promise<SkillPackDetail> {
   return unwrap(await api.GET('/api/v1/skill-packs/{pack_id}', at(id)));
 }
 
-/** Without `skills`, the whole package. */
-export async function installSkillPack(id: string, skills?: string[]): Promise<SkillPackDetail> {
+/** Asks for a repository on GitHub to be read; `link.state` says how it goes. */
+export async function addSkillPack(url: string): Promise<SkillPackDetail> {
+  return unwrap(await api.POST('/api/v1/skill-packs', { body: { url } }));
+}
+
+export async function removeSkillPackLink(id: string): Promise<void> {
+  unwrap(await api.DELETE('/api/v1/skill-packs/{pack_id}/link', at(id)));
+}
+
+/** Without `skills`, the whole package. `accept`: the person saw its doubts and wants it. */
+export async function installSkillPack(
+  id: string,
+  skills?: string[],
+  accept?: boolean,
+): Promise<SkillPackDetail> {
   return unwrap(
-    await api.POST('/api/v1/skill-packs/{pack_id}/install', { ...at(id), body: { skills } }),
+    await api.POST('/api/v1/skill-packs/{pack_id}/install', {
+      ...at(id),
+      body: { skills, accept },
+    }),
   );
 }
 

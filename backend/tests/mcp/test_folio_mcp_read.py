@@ -135,6 +135,11 @@ EXEMPT = {
     # What a plan may name and what it hides: test_folio_cleanups.py
     "scan_space",
     "propose_cleanup",
+    # Its numbers, and what it hides: test_folio_reports.py
+    "save_report",
+    # Its page and the milestone's tickets, a restricted one too: test_milestone_plans.py
+    "get_milestone_plan",
+    "save_milestone_plan",
 }
 
 
@@ -264,6 +269,9 @@ async def test_every_tool_explains_missing_access(
         "list_rules": {},
         "save_rule": {"id": some_id, "why": "x"},
         "scan_space": {"space": "docs"},
+        "save_report": {"title": "x", "answer": "x", "sources": [], "project": "PA"},
+        "get_milestone_plan": {"project": "PA", "milestone": "V1"},
+        "save_milestone_plan": {"project": "PA", "milestone": "V1", "content_md": "x"},
         "propose_cleanup": {
             "space": "docs",
             "changes": [{"action": "trash", "page": some_id, "reason": "x"}],

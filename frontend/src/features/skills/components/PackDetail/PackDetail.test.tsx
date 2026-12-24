@@ -11,6 +11,7 @@ import { PackDetail } from '.';
 
 const inPack = (slug: string, extra: object = {}) => ({
   slug,
+  description: `What ${slug} is for`,
   kind: 'code',
   files: 2,
   risk: 'low',
@@ -35,6 +36,7 @@ const pack = (extra: object = {}) => ({
     inPack('qa'),
   ],
   installed: null,
+  link: null,
   here: [],
   ...extra,
 });
@@ -81,6 +83,7 @@ describe('PackDetail', () => {
         return { status: 201, body: installed };
       },
     });
+    expect(await screen.findByText('What careful is for')).toBeVisible();
     await userEvent.click(await screen.findByText('High risk'));
     expect(screen.getByText('Uses delicate commands')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Install 3 skills' })).toBeInTheDocument();

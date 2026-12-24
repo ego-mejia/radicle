@@ -4,10 +4,12 @@ from mcp.server.mcpserver import MCPServer
 
 from radicle.docket.mcp.tools import (
     agents,
+    branches,
     bulk,
     bundles,
     context,
     core,
+    custom_tours,
     custom_views,
     estimates,
     files,
@@ -52,8 +54,10 @@ def register(server: MCPServer) -> None:
         flows,
         flow_runs,
         github,
+        branches,
         notebook,
         views,
+        custom_tours,
         custom_views,
     ):
         module.register(server)

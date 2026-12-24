@@ -31,6 +31,7 @@
   "skills": [
     {
       "slug": "estimate-vs-real",
+      "kind": "plan",
       "name": "Estimated against real",
       "description": "Read the estimates report, tell what takes more or less than normal, and propose new estimates.",
       "when_to_use": "When someone asks how good the estimates are, how long a ticket will take, or to review the estimates of open tickets."

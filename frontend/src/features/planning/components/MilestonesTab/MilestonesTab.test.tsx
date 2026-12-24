@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../../../test/renderWithProviders';
 import type { PlanningMilestone } from '../../../../services/api/types';
-import { projectTones } from '../../lib/projects';
+import { TONES } from '../../test/fixtures';
 import { MilestonesTab } from '.';
 
 const MILESTONE: PlanningMilestone = {
@@ -23,9 +23,7 @@ const MILESTONE: PlanningMilestone = {
 describe('MilestonesTab', () => {
   it('shows each milestone with its project, progress and forecast', async () => {
     const closed = { ...MILESTONE, project_key: 'VG', name: 'Pagos', status: 'closed' as const };
-    renderWithProviders(
-      <MilestonesTab milestones={[MILESTONE, closed]} tones={projectTones(['RAD', 'VG'])} />,
-    );
+    renderWithProviders(<MilestonesTab milestones={[MILESTONE, closed]} tones={TONES} />);
     expect(await screen.findByRole('link', { name: 'v0.2.0' })).toHaveAttribute(
       'href',
       '/p/RAD/milestones',

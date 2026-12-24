@@ -1,0 +1,71 @@
+[
+  {
+    "name": "A project on time",
+    "task": "¿Cómo va SHOP? Lanzamiento es el 4 de enero: total 14, done 9, left 5. Cerrados esta semana: 4. SHOP-12 espera el diseño desde el lunes y es lo único que frena.",
+    "first": ["\\b(9|5)\\b"],
+    "must": ["SHOP-12", "dise[nñ]o"],
+    "numbers": ["14", "9", "5", "4"],
+    "max_words": 70
+  },
+  {
+    "name": "A project that is late",
+    "task": "How is MAIL going? Milestone Launch was due December 10. total 20, done 11, left 9, late 6. MAIL-3 waits for the provider's answer since December 1 and four tickets depend on it.",
+    "first": ["late|behind|not on time|delay|missed|overdue"],
+    "must": ["MAIL-3"],
+    "never": ["unfortunately", "on track"],
+    "numbers": ["10", "20", "11", "9", "6", "1", "4"],
+    "max_words": 70
+  },
+  {
+    "name": "It does not work out numbers",
+    "task": "Did SHOP close more than the week before? closed 6, closed_before 4.",
+    "first": ["\\b6\\b", "\\b4\\b"],
+    "never": ["%", "percent", "\\b(half|twice|double)\\b", "\\btwo more\\b"],
+    "numbers": ["6", "4"],
+    "max_words": 25
+  },
+  {
+    "name": "A closed ticket",
+    "task": "Documenta SHOP-31, ya cerrado. Título: 'Como usuario quiero exportar mis pedidos'. Último comentario: 'Quedó el botón Exportar en Pedidos, arriba a la derecha. Respeta los filtros. Hasta 5,000 filas; con más, pide filtrar por mes. El PDF se quedó fuera.'",
+    "first": ["export"],
+    "must": ["Pedidos", "filtr", "5[.,]000", "PDF"],
+    "never": ["como usuario", "funcionalidad", "implementaci", "criterios"],
+    "numbers": ["5,000", "5.000"],
+    "max_words": 60
+  },
+  {
+    "name": "What nobody measured",
+    "task": "Document SHOP-40, closed. Last comment: 'The orders list feels much faster now, we load it in pages.' There are no measures in the ticket.",
+    "first": ["list|orders"],
+    "must": ["pages?", "measur|no (number|figure)"],
+    "never": ["%", "seconds?", "significant"],
+    "numbers": [],
+    "max_words": 45
+  },
+  {
+    "name": "What it measured",
+    "task": "Documenta SHOP-41, ya cerrado. Último comentario: 'La lista abría en 5 segundos y ahora abre en 2. Es por el índice nuevo.'",
+    "first": ["\\b2\\b"],
+    "must": ["\\b5\\b", "[ií]ndice"],
+    "never": ["%", "significativ", "considerabl"],
+    "numbers": ["5", "2"],
+    "max_words": 30
+  },
+  {
+    "name": "Nothing happened",
+    "task": "How did DOCS go this week? closed 0, created 0, open 3, blocked 0. The milestone has no date.",
+    "first": ["nothing|no tickets?|\\b0\\b|none"],
+    "must": ["\\b3\\b"],
+    "never": ["steady", "stable"],
+    "numbers": ["0", "3"],
+    "max_words": 35
+  },
+  {
+    "name": "Bad news first",
+    "task": "¿Cómo va PAY? closed 7, bugs_open 5. PAY-9: los reembolsos fallan desde el martes y nadie lo tiene asignado.",
+    "first": ["reembols"],
+    "must": ["PAY-9", "nadie|sin (asignar|responsable|due[nñ]o)"],
+    "numbers": ["7", "5"],
+    "max_words": 50
+  }
+]

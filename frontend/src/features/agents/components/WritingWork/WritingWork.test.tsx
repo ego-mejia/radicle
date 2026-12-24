@@ -103,7 +103,7 @@ describe('WritingWork', () => {
     renderWithProviders(<WritingWork />);
     expect(await screen.findByText(/None to learn from/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Improve the writing' })).toBeDisabled();
-    expect(screen.getByText(/Only Pluma loads it/)).toBeInTheDocument();
+    expect(screen.getByText(/Only Pluma and Pixel load it/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See its rules and who loads it' })).toHaveAttribute(
       'href',
       '/skills/clear-writing',
