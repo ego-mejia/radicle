@@ -15,6 +15,7 @@ from radicle.docket.api.schemas.flows import (
     FlowOut,
     FlowVersionDetail,
     FlowVersionOut,
+    FlowWorkflowOut,
 )
 from radicle.docket.services import flows
 from radicle.platform.api.deps import CurrentPrincipal, Db
@@ -105,3 +106,18 @@ async def publish_flow_version(
         version=number,
     )
     return FlowVersionOut.build(version)
+
+
+@router.get("/flows/{slug}/workflow", response_model=FlowWorkflowOut)
+async def get_flow_workflow(
+    slug: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    project: ProjectKey = None,
+    version: Annotated[int | None, Query(ge=1, description="Defaults to the published one")] = None,
+) -> FlowWorkflowOut:
+    """The flow as a ticket workflow: To Do, a status per stage, Done, and a transition per
+    edge, with each stage's gate and each loop's limit."""
+    view = await flows.get_flow(db, principal.user, slug, project)
+    chosen, fw = flows.workflow_of(view, version)
+    return FlowWorkflowOut.build(slug, chosen, fw)

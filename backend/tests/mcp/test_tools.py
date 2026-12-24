@@ -82,6 +82,7 @@ TOOLS = {
     "create_flow",
     "update_flow",
     "publish_flow_version",
+    "flow_workflow",
 }
 
 

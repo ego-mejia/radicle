@@ -124,3 +124,17 @@ def register(server: MCPServer) -> None:
         async with api(ctx) as client:
             path = f"/flows/{slug}/versions/{number}/publish"
             return _version(await client.call("POST", path, params=_params(project)))
+
+    @server.tool()
+    async def flow_workflow(
+        ctx: Context,
+        slug: Slug,
+        project: Project = None,
+        version: Annotated[int | None, Field(ge=1, description="Defaults to the published")] = None,
+    ) -> dict[str, Any]:
+        """The flow as the workflow a ticket moves through: To Do, one status per stage,
+        Done, and one transition per edge. Each status carries its stage's gate and each
+        loop its max_loops, so you know when to ask a person and when to stop looping."""
+        params = {**_params(project), **({"version": version} if version else {})}
+        async with api(ctx) as client:
+            return dict(await client.call("GET", f"/flows/{slug}/workflow", params=params))
