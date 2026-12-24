@@ -574,6 +574,7 @@ READ_TOOLS = {
     "list_sprints": {"board": "{scrum}"},
     "get_sprint": {"sprint": "{sprint}"},
     "get_milestone_progress": {"project": "PA", "milestone": "V1"},
+    "get_milestone_waves": {"project": "PA", "milestone": "V1"},
     "get_planning": {"projects": ["PA"]},
     "get_report": {"type": "time", "project": "PA"},
     "next_ticket": {"project": "PA"},

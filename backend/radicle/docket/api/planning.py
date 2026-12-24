@@ -1,4 +1,5 @@
 from dataclasses import asdict
+from typing import Literal
 
 from fastapi import APIRouter, Response
 
@@ -21,7 +22,7 @@ from radicle.docket.api.schemas.waves import (
 )
 from radicle.docket.api.ticket_views import status_ref, user_ref
 from radicle.docket.db.models import MilestoneStatus
-from radicle.docket.services import milestone_recap, milestone_waves, planning
+from radicle.docket.services import milestone_recap, milestone_waves, planning, wave_blocks
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Page
@@ -170,7 +171,7 @@ async def patch_milestone(
 
 @router.get("/milestones/{name}/waves", response_model=MilestoneWavesOut)
 async def get_milestone_waves(
-    key: str, name: str, principal: CurrentPrincipal, db: Db
+    key: str, name: str, principal: CurrentPrincipal, db: Db, lang: Literal["en", "es"] = "en"
 ) -> MilestoneWavesOut:
     """The milestone's tickets in waves, from their blocking links: what can be done at the
     same time and what waits. Move one by changing its `wave`; null follows its links."""
@@ -191,6 +192,7 @@ async def get_milestone_waves(
             )
             for w in found.waves
         ],
+        blocks=wave_blocks.blocks(found, lang),
     )
 
 
