@@ -100,6 +100,7 @@ Otras personas también pueden usar el Radicle de tu Mac. Crea su cuenta en **Ad
 Radi responde preguntas sobre cómo usar Radicle y te enseña dónde están las cosas.
 
 - Radi responde con la guía de uso incluida (en inglés y español) y ofrece un recorrido ya hecho para los temas principales: da clic en **Show me** y un cursor blanco con brillo verde va a cada botón, abre páginas y diálogos, ilumina cada campo y lo explica. Nunca da clic en **Create**, **Save** ni **Add** por ti; solo los señala.
+- **Ayuda**, abajo en el menú de la izquierda, enseña qué hace Radicle: una tarjeta por función que dice qué es y cómo se usa. **Pídele ayuda a Radi** empieza su recorrido, y las que terminas quedan marcadas.
 - Radi no llama a ningún modelo de lenguaje, y el resto de Radicle tampoco: no hay llaves que pegar. Para preguntar por tus propios tickets y docs, conecta Claude o cualquier cliente MCP (ve [MCP de Folio](#15-folio-los-docs-de-tu-equipo)); los lee con tus permisos.
 - Después de cada respuesta Radi vuelve a mostrar las preguntas sugeridas para que sigas preguntando.
 
