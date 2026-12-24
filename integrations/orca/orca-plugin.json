@@ -25,6 +25,21 @@
         }
       }
     ],
+    "customEditors": [
+      {
+        "id": "board",
+        "title": "Radicle",
+        "entry": "board.html",
+        "extensions": [".radicle-board"]
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "board",
+        "title": "Radicle board",
+        "extension": ".radicle-board"
+      }
+    ],
     "commands": [
       {
         "id": "approvals",
