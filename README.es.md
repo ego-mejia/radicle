@@ -101,6 +101,7 @@ Radi responde preguntas sobre cómo usar Radicle y te enseña dónde están las 
 
 - Radi responde con la guía de uso incluida (en inglés y español) y ofrece un recorrido ya hecho para los temas principales: da clic en **Show me** y un cursor blanco con brillo verde va a cada botón, abre páginas y diálogos, ilumina cada campo y lo explica. Nunca da clic en **Create**, **Save** ni **Add** por ti; solo los señala.
 - **Ayuda**, abajo en el menú de la izquierda, enseña qué hace Radicle: una tarjeta por función que dice qué es y cómo se usa. **Pídele ayuda a Radi** empieza su recorrido, y las que terminas quedan marcadas.
+- **Recorridos tuyos.** Escribe en **Ayuda** qué quieres aprender o enseñar y pega el prompt en tu Claude: escribe los pasos por MCP y Radi los corre en la pantalla real. Un recorrido es tuyo hasta que dejas que lo vean todos, y viaja a otro Radicle como archivo `.radicle`.
 - Radi no llama a ningún modelo de lenguaje, y el resto de Radicle tampoco: no hay llaves que pegar. Para preguntar por tus propios tickets y docs, conecta Claude o cualquier cliente MCP (ve [MCP de Folio](#15-folio-los-docs-de-tu-equipo)); los lee con tus permisos.
 - Después de cada respuesta Radi vuelve a mostrar las preguntas sugeridas para que sigas preguntando.
 
@@ -376,7 +377,7 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 **Vistas a tu medida.** Pídele a tu Claude lo que quieres ver, como "mi progreso de la semana: qué cerramos, quién lo hizo y qué se atrasó", y arma la vista con los bloques de Radicle: cifras, barras, una línea, una clasificación, una tabla, tickets, olas o una nota. En el chat cambias entre semana y mes, agregas o quitas bloques y la guardas. Queda en **Vistas**, siempre con los datos del día, y "muéstrame mi progreso" la vuelve a traer. Compártela con personas o con todo un proyecto (cada quien la ve con los tickets que puede ver), pégala en una página de Docs, o llévala a otro Radicle en un archivo `.radicle` sin tus datos ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
 
-Hay 136 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta y vistas. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
+Hay 141 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub, libreta, vistas y recorridos. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo). Siete de ellas también están en `/mcp`, así tu chat no necesita otra conexión: `search_visuals`, `get_visual` y `save_visual` para los visuales, `scan_space`, `get_page` y `propose_cleanup` para ordenar tus docs, y `save_report` para los reportes.
 

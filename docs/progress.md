@@ -1285,6 +1285,23 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Recorridos que hace tu Claude (RAD-211)
+
+**Qué se hizo**
+
+- **Ayuda** tiene una caja para pedirle un recorrido a tu Claude y, si ya hay, la sección **Recorridos hechos aquí** con una tarjeta por cada uno. Radi los corre con el cursor, como los suyos.
+- Los pasos se revisan contra las partes de la pantalla que existen (`services/assistant/tours.py`): un paso que no se puede correr dice por qué y qué hay parecido. Nunca dan clic en lo que guarda (`docket/services/custom_tours.py`, migración 0105).
+- Se comparte con todos, con un enlace que lo empieza al abrirlo, o como archivo `.radicle`.
+- Radi cierra la ventana que dejó abierta un paso anterior, salvo que la persona haya escrito en ella.
+- La caja para pedirle algo a tu Claude es ahora una sola, en Ayuda, Vistas y Flujos (`components/blocks/AskBox`).
+- REST: `GET /assistant/tour-targets`, `GET` y `POST /assistant/tours`, `GET`, `PATCH` y `DELETE /assistant/tours/{id}`, `GET …/bundle`. MCP: `list_tour_targets`, `create_tour`, `list_tours`, `update_tour` y `delete_tour` (141 tools de Docket, 196 en total).
+- ADR 0082.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_custom_tours.py tests/mcp/test_custom_tour_tools.py tests/unit/test_assistant_tours.py` y `pnpm vitest run src/features/help src/features/assistant`.
+- En la app: en **Ayuda** escribe "cómo crear un proyecto y su primer ticket", pega el prompt en un Claude conectado y abre el enlace que te da.
+
 ## Paquetes con un link de GitHub (RAD-210)
 
 **Qué se hizo**
