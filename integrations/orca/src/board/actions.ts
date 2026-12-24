@@ -10,6 +10,7 @@ import {
   removeView,
   type Source,
 } from './model';
+import { fill } from './ready';
 import type { Board } from './store';
 
 type Page = {
@@ -20,10 +21,12 @@ type Page = {
   open: (source: Source) => void;
   /** Whether the views are in a list, where they go up and down. */
   list: boolean;
+  /** Everything worth keeping of the work in progress. */
+  ready: () => Promise<Source[]>;
 };
 
 /** Keeping, renaming, pinning and removing views, the same in the panel and on the wall. */
-export function boardActions({ board, cards, render, open, list }: Page): Actions {
+export function boardActions({ board, cards, render, open, list, ready }: Page): Actions {
   const viewOf = (id = '') => board.views()?.find((view) => view.id === id);
   const focus = (id = '') =>
     find(`[data-focus="${CSS.escape(`options ${id}`)}"]`)?.focus({ preventScroll: true });
@@ -59,6 +62,19 @@ export function boardActions({ board, cards, render, open, list }: Page): Action
       const before = board.views()?.length;
       await board.update((views) => addView(views, source));
       toast(t(board.views()?.length === before ? 'board.already' : 'board.kept'));
+    },
+    async build() {
+      const before = board.views() ?? [];
+      const sources = await ready();
+      await board.update((views) => fill(views, sources));
+      const added = (board.views()?.length ?? 0) - before.length;
+      if (!added) toast(t('board.whole'));
+      else {
+        toast(t('board.built', { count: added }), {
+          name: t('board.undo'),
+          run: () => board.update(() => before),
+        });
+      }
     },
     wide({ source: written }) {
       const source = sourceOf(written);

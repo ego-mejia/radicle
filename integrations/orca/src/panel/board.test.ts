@@ -18,7 +18,7 @@ beforeEach(() => setLocale('es'));
 test('an empty board says what goes there and offers to add it', () => {
   assert.match(boardSection(undefined, queries, still).text, /role="status"/);
   const { text } = boardSection([], queries, still);
-  assert.match(text, /Tu Pizarrón está vacío.*data-a="add"/s);
+  assert.match(text, /Tu Pizarrón está vacío.*data-a="build".*data-a="add"/s);
   assert.ok(!text.includes('data-a="wall"'));
   const milestone = { project: 'PA', name: 'V2', target: null, done: 0, total: 1, active: 0 };
   assert.match(addable(milestone).text, /Olas de V2.*Carga de V2.*Tickets abiertos por proyecto/s);
@@ -34,6 +34,10 @@ test('pinned views go first and each card says what it does', () => {
   assert.match(text, /Mover El de &lt;hoy&gt;\. Usa las flechas arriba y abajo\./);
 
   const renaming = card(ticket!, queries, { ...still, renaming: ticket!.id }).text;
+  assert.match(
+    card({ ...ticket!, savedAt: '2026-01-05T20:07:00' }, queries, still).text,
+    /La guardaste tú · 5 ene, 08:07/,
+  );
   assert.match(renaming, /<input\s+id="name"\s+value="PA-1"/);
   const onWall = card(ticket!, queries, still, true).text;
   assert.ok(onWall.includes('data-a="show"') && !onWall.includes('data-a="pin"'));

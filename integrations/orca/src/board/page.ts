@@ -8,8 +8,9 @@ import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '.
 import { createQueries } from '../ui/queries';
 import { large, viewIcon, viewName } from '../views';
 import { boardActions } from './actions';
-import { addMenu, card, sourceData, type CardState } from './card';
+import { addMenu, card, emptyBoard, sourceData, type CardState } from './card';
 import { sameSource, sourceId, type Source } from './model';
+import { readySources } from './ready';
 import { createBoard } from './store';
 import { createWall } from './wall';
 
@@ -111,7 +112,7 @@ function render(): void {
           : problemBox(session.problem)
         : source
           ? html`<div data-view="${sourceId(source)}">${large(source, queries, asTable)}</div>`
-          : empty(t('board.empty'), t('board.emptyHelp')),
+          : emptyBoard(),
   );
 }
 
@@ -133,7 +134,14 @@ const open = (path: string) => {
 };
 
 listen({
-  ...boardActions({ board, cards, render, open: (s) => go([...trail, s]), list: false }),
+  ...boardActions({
+    board,
+    cards,
+    render,
+    open: (s) => go([...trail, s]),
+    list: false,
+    ready: () => readySources(null, null),
+  }),
   back: () => go(trail.slice(0, -1)),
   instead: ({ source = '' }) => go([...trail.slice(0, -1), JSON.parse(source) as Source]),
   ticket: ({ key = '' }) => go([...trail, { kind: 'ticket', ticket: key }]),
