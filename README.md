@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-159%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-162%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -486,6 +486,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **Templates.** Start a page from a template (Build spec, Decision log, How-to, Meeting notes, Product requirements, Retrospective) or a whole space from a space template such as **Equipo de ingeniería** (an engineering team), with its folders and pages. Folio admins edit them in **Folio → Admin → Templates**.
 - **The home, your way.** **Folio → Admin → Home** is a 12-column grid: add featured posts, announcements, lists by space or label, RQL queries, For you, the most read and text, then preview and publish. Each reader only sees what they can read.
 - **Visual blocks.** From `/`: Mermaid diagrams, charts (also from the table above them), timelines, side-by-side comparisons, KaTeX formulas, a live list of pages by label, and the **Visual** block for your own animated SVG or HTML, sandboxed and following the light or dark theme. Agents add them over MCP (`insert_visual`, `insert_diagram`, `insert_chart`, `insert_timeline`).
+- **UI catalog.** Each space has a **UI** section with the buttons, cards, forms and colors of your product: a live preview by day and by night and in every state, the code to copy, when to use each one and its tokens. Start with eight of Radicle's and change them, or write yours as pages of type `ui-element`. Agents read it over MCP before they write a screen (`get_ui_catalog`, `get_ui_element`) and can propose elements that a person approves (`save_ui_element`) ([ADR 0068](docs/decisions/0068-elementos-de-ui-en-docs.md)).
 - **Whiteboards and databases.** Draw together on an Excalidraw whiteboard and drop it into any page. A database keeps rows with typed columns, seen as a table, cards or a board you drag cards across; embed any view in a page.
 - **Embeds.** Paste a YouTube or Figma link on its own line and it plays in the page; other links become a card with their preview.
 - **Tickets inside docs.** Paste a Docket key or link and it becomes a chip with the ticket's live status and assignee; the **Ticket table** block lists the tickets of a Docket RQL query. Select text and press **Create ticket** (or use the button on an action item) to open a ticket linked to that section. Each ticket in Docket has a **Docs** panel with the docs that mention or link it, and each milestone lists the docs that name it in their publishing metadata.
