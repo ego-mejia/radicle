@@ -3427,7 +3427,11 @@
         "error": "Error"
       },
       "code": "Código",
-      "variants": "Variantes"
+      "variants": "Variantes",
+      "use": "Cuándo usarlo",
+      "avoid": "Cuándo no",
+      "tokens": "Tokens",
+      "agents": "Para tus agentes"
     },
     "sectionDocs": {
       "error": "No cargaron las páginas de esta sección",
