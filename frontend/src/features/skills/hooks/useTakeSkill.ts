@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { useErrorMessage } from '../../../hooks/useErrorMessage';
 import { useToast } from '../../../hooks/useToast';
 import { agentKeys, type Agent } from '../../../services/api/agents';
 import { installSkillPack } from '../../../services/api/skillPacks';
+import { ApiError } from '../../../services/api/client';
 import { assignSkill, skillKeys } from '../../../services/api/skills';
 import type { SkillMatch } from '../../../services/api/skillSearch';
 
@@ -13,6 +15,7 @@ export function useTakeSkill(agent?: Agent) {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   return useMutation({
     mutationFn: async (match: SkillMatch) => {
       let { slug, allowed } = match;
@@ -28,7 +31,13 @@ export function useTakeSkill(agent?: Agent) {
       const said = !allowed ? 'off' : agent ? 'given' : 'installed';
       toast(t(`skills.similar.done.${said}`, { skill: slug, name: agent?.display_name }));
     },
-    onError: (e) => toast(errorMessage(e), 'error'),
+    onError: (e, match) => {
+      // It came with a link and nobody can vouch for it: its page says why, and asks.
+      if (e instanceof ApiError && e.problem.type.endsWith('/skill_pack_needs_ok')) {
+        toast(t('skills.link.look', { name: match.pack_name }));
+        void navigate({ to: '/skills', search: { tab: 'packs', pack: match.pack ?? undefined } });
+      } else toast(errorMessage(e), 'error');
+    },
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: skillKeys.all }),

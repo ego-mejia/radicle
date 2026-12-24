@@ -4933,7 +4933,18 @@
       }
     },
     "link": {
-      "unreviewed": "Not reviewed"
+      "look": "Look at what {{name}} has first.",
+      "unreviewed": "Not reviewed",
+      "ask": {
+        "title_one": "Install {{count}} skill anyway?",
+        "title_other": "Install {{count}} skills anyway?",
+        "message": "Your agents will follow what they say. Look at this about {{repo}} first:",
+        "license": "GitHub found no license for the repository.",
+        "unreviewed": "Not all of it was reviewed.",
+        "findings_one": "The review found something in {{skills}}.",
+        "findings_other": "The review found something in {{count}} skills: {{skills}}.",
+        "confirm": "Install anyway"
+      }
     },
     "packs": {
       "installed": "{{name}} is installed. Choose which agents load each skill.",
