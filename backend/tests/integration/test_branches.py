@@ -1,10 +1,16 @@
 """The branches of a project's repos (RAD-171, ADR 0084): reading them, and the tree."""
 
+from datetime import timedelta
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from radicle.docket.db.models import GitHubConnection, ProjectRepo, RepoBranch
+from radicle.docket.services import branch_sync
+from radicle.platform.db.models.base import utcnow
 from tests.conftest import Team, new_ticket
 from tests.fake_github_api import FakeGitHubAPI
 from tests.integration.test_github import P, connect, read_again
@@ -190,6 +196,73 @@ async def test_the_stage_comes_from_the_pull_request_and_the_ticket(
     assert await after(mergeable="dirty") == "dev"
     part = (await tree(client, board))[0]["rows"][0]["parts"][0]
     assert part["conflicts"] and part["checks"] == "passing" and part["review"] == "approved"
+
+
+async def test_a_pull_request_from_a_fork_keeps_its_owner(
+    client: AsyncClient, board: Team, gh: FakeGitHubAPI
+) -> None:
+    gh.commit("feat/cart", "feat: the cart")
+    for title, repo in (("From a fork", {"id": 7}), ("From a fork that is gone", None)):
+        number = gh.pull(title, "main")
+        gh.pulls[number]["head"] |= {"label": "ana-dev:main", "repo": repo}
+        gh.pulls[number]["base"] |= {"repo": {"id": 1}}
+    await connect(client, board)
+    (main,) = await tree(client, board)
+    parts = [p for r in main["rows"] for p in r["parts"]]
+    assert sorted((p["branch"], p["base"], p["stage"]) for p in parts) == [
+        ("ana-dev:main", "main", "review"),
+        ("ana-dev:main", "main", "review"),
+        ("feat/cart", "main", "dev"),
+    ]
+
+
+async def test_old_branches_are_counted_and_gone_ones_leave(
+    client: AsyncClient, db: AsyncSession, board: Team, gh: FakeGitHubAPI
+) -> None:
+    gh.commit("feat/old", "feat: long ago")
+    gh.commit("feat/new", "feat: today")
+    gh.commit("feat/gone", "feat: thrown away")
+    await connect(client, board)
+    month = utcnow() - timedelta(days=40)
+    await db.execute(
+        update(RepoBranch).where(RepoBranch.name == "feat/old").values(changed_at=month)
+    )
+    del gh.branches["feat/gone"]
+    await read_again(db)
+    r = await client.get(B, headers=board.viewer.headers)
+    (repo,) = r.json()["repos"]
+    assert repo["older"] == 1 and repo["connected"] and repo["full_name"] == "monica/shop"
+    assert set(rows(repo["groups"][0])) == {"feat/new"}
+    names = set(await db.scalars(select(RepoBranch.name)))
+    assert names == {"feat/old", "feat/new"}
+
+
+async def test_reads_a_few_at_a_time_and_goes_on(
+    client: AsyncClient,
+    db: AsyncSession,
+    board: Team,
+    gh: FakeGitHubAPI,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(branch_sync, "COMPARES", 2)
+    for i in range(3):
+        gh.commit(f"feat/{i}", f"feat: {i}")
+    await connect(client, board)
+    assert len((await tree(client, board))[0]["rows"]) == 2
+    await read_again(db)
+    assert len((await tree(client, board))[0]["rows"]) == 3
+
+
+async def test_the_main_branch_is_the_one_github_says(
+    client: AsyncClient, db: AsyncSession, board: Team, gh: FakeGitHubAPI
+) -> None:
+    await db.execute(update(ProjectRepo).values(default_branch="master"))
+    gh.commit("feat/card", "feat: pay")
+    await connect(client, board)
+    r = await client.get(B, headers=board.viewer.headers)
+    assert r.json()["repos"][0]["trunk"] == "main"
+    kept = await db.scalar(select(GitHubConnection))
+    assert kept is not None and kept.problem is None
 
 
 async def test_a_restricted_ticket_does_not_show(

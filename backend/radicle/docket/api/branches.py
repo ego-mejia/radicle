@@ -8,6 +8,8 @@ from fastapi import APIRouter, Query, Response
 
 from radicle.docket.api.schemas.branches import (
     BranchLinkIn,
+    BranchPullIn,
+    BranchRef,
     BranchReportsIn,
     ProjectBranchesOut,
     RepoBranchesOut,
@@ -18,6 +20,7 @@ from radicle.docket.services.access import ProjectAccess, project_access
 from radicle.docket.services.tickets import load_ticket
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.errors import ValidationFailed
+from radicle.platform.services import audit
 
 router = APIRouter(tags=["branches"])
 Lang = Literal["en", "es"]
@@ -91,6 +94,59 @@ async def forget_branch(
     row = await _find(db, access.project, repo, branch)
     await branches.forget(db, row)
     return Response(status_code=204)
+
+
+@router.post(f"{BRANCHES}/update", response_model=ProjectBranchesOut)
+async def update_branch(
+    key: str, body: BranchRef, principal: CurrentPrincipal, db: Db
+) -> ProjectBranchesOut:
+    """Brings the new commits of its base into a branch, on GitHub, with a merge."""
+    access = await _editor(db, principal.user, key)
+    row = await _find(db, access.project, body.repo, body.branch)
+    await branches.update(db, access.project, row)
+    audit.record(
+        db,
+        principal.user,
+        "project.branch_update",
+        target_type="project",
+        target_id=access.project.key,
+        project_id=access.project.id,
+        repo=row.repo.name,
+        branch=row.name,
+    )
+    return await _show(db, principal.user, access.project)
+
+
+@router.post(f"{BRANCHES}/pull", response_model=ProjectBranchesOut, status_code=201)
+async def open_branch_pull(
+    key: str, body: BranchPullIn, principal: CurrentPrincipal, db: Db
+) -> ProjectBranchesOut:
+    """Opens the pull request of a branch on GitHub and links it to its ticket. On a public
+    repo anyone reads it."""
+    user = principal.user
+    access = await _editor(db, user, key)
+    row = await _find(db, access.project, body.repo, body.branch)
+    ticket = await branch_tree.ticket_of(db, user, row)
+    item = await branches.create_pull(
+        db,
+        access,
+        row,
+        ticket,
+        title=body.title,
+        body=body.body,
+        base=body.base,
+        as_draft=body.draft,
+    )
+    audit.record(
+        db,
+        user,
+        "project.pull_open",
+        target_type="project",
+        target_id=access.project.key,
+        project_id=access.project.id,
+        url=item.url,
+    )
+    return await _show(db, user, access.project)
 
 
 @router.put("/tickets/{key}/branches", response_model=ProjectBranchesOut)
