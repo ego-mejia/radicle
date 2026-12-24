@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BlockTabs } from '../BlockTabs';
 import { Barlist } from '../Barlist';
+import { Branches } from '../Branches';
 import { ChartBlock } from '../ChartBlock';
 import { seriesData } from '../ChartBlock/series';
 import { Confirm } from '../Confirm';
@@ -52,6 +53,8 @@ function body(block: LeafBlock, onConfirm: Props['onConfirm']): ReactNode {
       return <Pipeline input={block.input} steps={block.steps} output={block.output} />;
     case 'waves':
       return <Waves waves={block.waves} />;
+    case 'branches':
+      return <Branches trunk={block.trunk} bases={block.bases} />;
     case 'visuals':
       return <Visuals items={block.items} />;
     case 'note':
