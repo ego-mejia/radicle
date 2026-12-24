@@ -16,9 +16,6 @@ const SITE = {
     { query: 'vpn', times: 3, last_at: '2026-10-21T10:00:00Z' },
     { query: 'onboarding', times: 1, last_at: '2026-10-20T10:00:00Z' },
   ],
-  unanswered: [
-    { question: '¿Cómo pido vacaciones?', feedback: null, asked_at: '2026-10-21T09:00:00Z' },
-  ],
 };
 
 describe('SiteAnalytics', () => {
@@ -29,7 +26,6 @@ describe('SiteAnalytics', () => {
     expect(screen.getByText('Searches without results').nextSibling).toHaveTextContent('4');
     expect(screen.getByText('vpn')).toBeInTheDocument();
     expect(screen.getByText(/3 times/)).toBeInTheDocument();
-    expect(screen.getByText('¿Cómo pido vacaciones?')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ingeniería' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Last 90 days' }));
     await waitFor(() => expect(calls.at(-1)?.path).toContain('days=90'));
@@ -39,7 +35,7 @@ describe('SiteAnalytics', () => {
     mockFetch({
       'GET /api/v1/folio/analytics/site': {
         status: 200,
-        body: { ...SITE, top_pages: [], top_spaces: [], no_results: [], unanswered: [] },
+        body: { ...SITE, top_pages: [], top_spaces: [], no_results: [] },
       },
     });
     const { unmount } = renderWithProviders(<SiteAnalytics />);
