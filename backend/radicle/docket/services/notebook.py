@@ -15,10 +15,19 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.core.permissions import visible_tickets_clause
-from radicle.docket.db.models import NotebookEntry, Project, Status, Ticket, User, utcnow
+from radicle.docket.db.models import (
+    NotebookEntry,
+    Project,
+    Status,
+    Ticket,
+    TicketType,
+    User,
+    utcnow,
+)
 from radicle.docket.services import ticket_fields, tickets
+from radicle.docket.services.access import project_access
 from radicle.docket.services.project_context import BRANCH_RE
-from radicle.platform.errors import NotFound, ValidationFailed
+from radicle.platform.errors import Conflict, NotFound, ValidationFailed
 
 TEXT_MAX = 2000
 SOURCE_MAX = 4000
@@ -212,6 +221,53 @@ async def reopen_entry(db: AsyncSession, entry: NotebookEntry) -> NotebookEntry:
 async def delete_entry(db: AsyncSession, entry: NotebookEntry) -> None:
     await db.delete(entry)
     await db.flush()
+
+
+@dataclass(frozen=True)
+class Start:
+    """Where the ticket goes when the entry has none yet. No project: it is only marked
+    in progress, at the top of the list."""
+
+    project: str | None = None
+    type: TicketType = TicketType.task
+    area: str | None = None
+    branch: str | None = None
+
+
+def _new_ticket(entry: NotebookEntry, user: User, spec: Start) -> tickets.NewTicket:
+    first = entry.text.splitlines()[0].strip()
+    title = first if len(first) <= ticket_fields.TITLE_MAX else first[:254] + "…"
+    text = entry.text if title != entry.text else ""
+    links = "\n".join(f"- {link}" for link in entry.links)
+    return tickets.NewTicket(
+        type=spec.type,
+        title=title,
+        description_md="\n\n".join(part for part in (text, links) if part),
+        area=spec.area,
+        assignee=user.handle,
+        due_date=entry.due_date,
+        tags=list(entry.tags),
+    )
+
+
+async def start_entry(
+    db: AsyncSession, user: User, entry: NotebookEntry, spec: Start
+) -> NotebookEntry:
+    """Empezar: it goes on top as in progress. With a project and no linked ticket, the
+    ticket is created first, assigned to you, with the entry's text, date and links."""
+    if entry.closed_at is not None:
+        raise Conflict("This entry is already validated. Reopen it to start it.", code="closed")
+    branch = _branch(spec.branch)
+    if spec.project and entry.ticket_id is None:
+        access = await project_access(
+            db, user, spec.project, write=True, permission="ticket.create"
+        )
+        ticket = await tickets.create_ticket(db, access, _new_ticket(entry, user, spec))
+        entry.ticket_id = ticket.id
+    entry.branch = branch or entry.branch
+    entry.started_at = entry.started_at or utcnow()
+    await db.flush()
+    return entry
 
 
 @dataclass(frozen=True)

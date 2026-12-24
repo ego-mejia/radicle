@@ -86,3 +86,58 @@ async def test_changes_are_only_yours(client: AsyncClient, board: Team) -> None:
     entry = (await client.get(f"{API}/{mine['id']}", headers=board.member.headers)).json()
     assert entry["ticket"] is None and "Solo del equipo" not in str(entry)
     assert entry["text"] == "Mío"
+
+
+async def test_start_creates_the_ticket(client: AsyncClient, board: Team) -> None:
+    h = board.member.headers
+    entry = {
+        "text": "El tablero se ve cortado en el iPad",
+        "due_date": "2026-12-24",
+        "links": ["https://example.com/captura"],
+        "tags": ["ipad"],
+    }
+    [ipad] = await add(client, h, entry)
+    [plain] = await add(client, h, {"text": "Probar el botón rojo", "due_date": "2026-12-22"})
+    [late] = await add(client, h, {"text": "Atrasado", "due_date": "2026-12-01"})
+    started = await client.post(
+        f"{API}/{ipad['id']}/start",
+        headers=h,
+        json={"project": "PA", "area": "Frontend", "branch": "fix/board-ipad"},
+    )
+    assert started.status_code == 200, started.text
+    body = started.json()
+    assert body["started_at"] and body["branch"] == "fix/board-ipad"
+    assert body["ticket"]["title"] == entry["text"] and body["ticket"]["status"] == "To Do"
+    ticket = (await client.get(f"/api/v1/tickets/{body['ticket']['key']}", headers=h)).json()
+    assert ticket["assignee"]["handle"] == "luis" and ticket["due_date"] == "2026-12-24"
+    assert ticket["tags"] == ["ipad"] and "https://example.com/captura" in ticket["description_md"]
+    again = await client.post(f"{API}/{ipad['id']}/start", headers=h, json={"project": "PA"})
+    assert again.json()["ticket"]["key"] == body["ticket"]["key"]
+    assert again.json()["started_at"] == body["started_at"]
+
+    r = await client.post(f"{API}/{plain['id']}/start", headers=h, json={})
+    assert r.json()["started_at"] and r.json()["ticket"] is None
+    order = [e["id"] for e in (await client.get(API, headers=h)).json()["items"]]
+    assert order == [plain["id"], ipad["id"], late["id"]]  # started on top, then by date
+
+
+async def test_start_errors_and_permissions(client: AsyncClient, board: Team) -> None:
+    [entry] = await add(client, board.member.headers, {"text": "Arreglar el login"})
+    url = f"{API}/{entry['id']}/start"
+    r = await client.post(url, headers=board.member.headers, json={"project": "PA"})
+    assert r.status_code == 422 and r.json()["errors"][0]["field"] == "area"
+    r = await client.post(url, headers=board.member.headers, json={"project": "ZZ"})
+    assert r.status_code == 404
+    await client.post(f"{API}/{entry['id']}/close", headers=board.member.headers)
+    r = await client.post(url, headers=board.member.headers, json={})
+    assert r.status_code == 409 and "Reopen it" in r.json()["detail"]
+
+    [viewer_entry] = await add(client, board.viewer.headers, {"text": "Solo leo"})
+    r = await client.post(
+        f"{API}/{viewer_entry['id']}/start",
+        headers=board.viewer.headers,
+        json={"project": "PA", "area": "Backend"},
+    )
+    assert r.status_code == 403
+    r = await client.post(url, headers=board.viewer.headers, json={})
+    assert r.status_code == 404

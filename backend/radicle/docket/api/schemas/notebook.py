@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from typing import Literal
 
 from pydantic import Field
 
@@ -66,3 +67,12 @@ class NotePatch(Input):
     tags: list[str] | None = None
     ticket: str | None = None
     branch: str | None = None
+
+
+class NoteStart(Input):
+    project: str | None = Field(
+        default=None, description="Project key. With it, an entry without ticket gets one"
+    )
+    type: Literal["task", "bug", "draft"] = "task"
+    area: str | None = Field(default=None, description="Required by tasks and bugs")
+    branch: str | None = Field(default=None, description="The branch you will work on")

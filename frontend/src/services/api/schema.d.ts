@@ -4144,6 +4144,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/notebook/{entry_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Entry
+         * @description Start it: on top as in progress. With `project` and no linked ticket, the ticket is
+         *     created and assigned to you.
+         */
+        post: operations["start_entry_api_v1_me_notebook__entry_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/notification-preferences": {
         parameters: {
             query?: never;
@@ -11330,6 +11351,30 @@ export interface components {
             text?: string | null;
             /** Ticket */
             ticket?: string | null;
+        };
+        /** NoteStart */
+        NoteStart: {
+            /**
+             * Area
+             * @description Required by tasks and bugs
+             */
+            area?: string | null;
+            /**
+             * Branch
+             * @description The branch you will work on
+             */
+            branch?: string | null;
+            /**
+             * Project
+             * @description Project key. With it, an entry without ticket gets one
+             */
+            project?: string | null;
+            /**
+             * Type
+             * @default task
+             * @enum {string}
+             */
+            type?: "task" | "bug" | "draft";
         };
         /** NoteTicketOut */
         NoteTicketOut: {
@@ -24241,6 +24286,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_entry_api_v1_me_notebook__entry_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteStart"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
