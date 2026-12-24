@@ -6,13 +6,14 @@ import { Select } from '../../../../components/ui/Input';
 import { useMe } from '../../../../hooks/useMe';
 import { CleanupWork } from '../CleanupWork';
 import { EstimatesWork } from '../EstimatesWork';
+import { ReportsWork } from '../ReportsWork';
 import { RulesWork } from '../RulesWork';
 import { WritingWork } from '../WritingWork';
 import * as S from './style';
 
 /** What each agent that comes with Radicle does with your own data, project by project (or
  * space by space). */
-const WORK = { rayo: EstimatesWork, lupa: RulesWork };
+const WORK = { rayo: EstimatesWork, lupa: RulesWork, pixel: ReportsWork };
 /** The ones of no project (see `lib/tabs`). */
 const WHOLE = { atlas: CleanupWork, pluma: WritingWork };
 
