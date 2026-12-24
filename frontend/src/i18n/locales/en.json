@@ -4286,6 +4286,16 @@
       "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",
       "create": "Create a flow {{where}} in Radicle with create_flow. First look at the agents with list_agents and the skills with list_skills, and use the ones that exist. Leave it as a draft: I publish it.\n\nWhat I want:\n{{text}}"
     },
+    "new": {
+      "button": "New flow",
+      "titleIn": "New flow in {{project}}",
+      "titleTemplate": "New template",
+      "from": "Start with",
+      "name": "Name",
+      "placeholder": "Ship a feature",
+      "create": "Create flow",
+      "template": "Everyone's template"
+    },
     "starter": {
       "blank": {
         "name": "Blank",
