@@ -108,7 +108,7 @@ function Form({
     setFailure(null);
     setServer({});
     try {
-      await saveDraft(nodeId, { metadata: toDraft(value) });
+      await saveDraft(nodeId, { metadata: toDraft(value, initial) });
       const result = await publishNode(nodeId, { change_note: note.trim() || null, confirm });
       await queryClient.invalidateQueries({ queryKey: ['folio', 'nodes', nodeId] });
       onOpenChange(false);

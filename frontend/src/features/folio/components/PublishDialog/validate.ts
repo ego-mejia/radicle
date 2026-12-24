@@ -67,10 +67,15 @@ export function fromDraft(raw: Record<string, unknown>, owner: string): Metadata
   };
 }
 
-/** What the draft saves: the Docket links only when set, so docs without them stay as
- * they were. */
-export function toDraft(m: Metadata): Record<string, unknown> {
+/** What the draft saves. The Docket links go only when set, so docs without them stay as they
+ * were; what the draft has and the form doesn't show (a decision's status, say) is kept. */
+export function toDraft(m: Metadata, raw: Record<string, unknown> = {}): Record<string, unknown> {
   const { docket_project, docket_milestones, docket_areas, ...rest } = m;
-  if (!docket_project) return rest;
-  return { ...rest, docket_project, docket_milestones, docket_areas };
+  const shown = new Set(Object.keys(m));
+  const kept = Object.fromEntries(Object.entries(raw).filter(([field]) => !shown.has(field)));
+  return {
+    ...kept,
+    ...rest,
+    ...(docket_project && { docket_project, docket_milestones, docket_areas }),
+  };
 }
