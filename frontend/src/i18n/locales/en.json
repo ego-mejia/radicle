@@ -3030,15 +3030,8 @@
       "intro": "Atlas looks for pages that are empty, repeated, old, forgotten as drafts or out of place, and writes a plan: to the trash, archive, merge, move or rename.",
       "flagged_one": "pages. {{count}} stands out",
       "flagged_other": "pages. {{count}} stand out",
-      "minutes": "of your Claude, up to {{max}}",
-      "tokens": "~{{n}}k tokens",
-      "tokensMax": "more or less, up to {{n}}k",
-      "promptLabel": "The prompt",
       "prompt": "Work as Atlas, the Radicle agent that tidies docs. Read its instructions with get_prompt(\"atlas\") and its skill tidy-docs with get_skill. Then review the space {{space}} (key {{key}}): use scan_space, read what you need with get_page and send a plan with propose_cleanup. Change nothing: I choose what gets done in To approve.",
-      "copy": "Copy the prompt",
-      "copied": "Copied. Paste it in your Claude.",
       "note": "Your connected Claude runs it, not Radicle. The plan arrives in To approve with a checkbox per change, and deleting only sends to the trash.",
-      "connect": "How to connect it",
       "actions": {
         "trash": "Trash",
         "archive": "Archive",
@@ -4624,6 +4617,15 @@
     },
     "work": {
       "noProjects": "Join a project to see what it does here."
+    },
+    "ask": {
+      "copy": "Copy the prompt",
+      "copied": "Copied. Paste it in your Claude.",
+      "prompt": "The prompt",
+      "connect": "How to connect it",
+      "minutes": "of your Claude, up to {{max}}",
+      "tokens": "~{{n}}k tokens",
+      "tokensMax": "more or less, up to {{n}}k"
     },
     "rules": {
       "proposed": "Proposed rule",
