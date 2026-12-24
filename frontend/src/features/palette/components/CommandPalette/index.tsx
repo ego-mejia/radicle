@@ -9,6 +9,7 @@ import {
   Settings,
   Ticket as TicketIcon,
   Languages,
+  MessageCircle,
 } from 'lucide-react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,7 @@ import { CreateTicketContext } from '../../../../contexts/createTicket';
 import { useMe } from '../../../../hooks/useMe';
 import { useSetTheme } from '../../../../hooks/useSetTheme';
 import { useThemeMode } from '../../../../hooks/useThemeMode';
+import { openRadi } from '../../../assistant/lib/open';
 import { asTicketKey } from '../../../../lib/format';
 import { recentTickets } from '../../../../lib/ticketCommands';
 import { searchTickets } from '../../../../services/api/tickets';
@@ -155,6 +157,13 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         label: i18n.language.startsWith('es') ? 'English' : 'Español',
         icon: <Languages />,
         run: go(() => void i18n.changeLanguage(i18n.language.startsWith('es') ? 'en' : 'es')),
+      },
+      {
+        id: 'a-radi',
+        group: 'actions',
+        label: t('palette.radi'),
+        icon: <MessageCircle />,
+        run: go(() => openRadi()),
       },
       ...(project
         ? [

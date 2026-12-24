@@ -8,7 +8,6 @@ import {
   FlaskConical,
   Inbox,
   LayoutDashboard,
-  MessageCircle,
   Plug,
   Plus,
   Puzzle,
@@ -18,7 +17,6 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApprovals } from '../../../features/approvals/lib/approvals';
-import { openRadi } from '../../../features/assistant/lib/open';
 import { CreateProjectModal } from '../../../features/projects/components/CreateProjectModal';
 import { useMe } from '../../../hooks/useMe';
 import { useSuiteApps } from '../../../hooks/useSuiteApps';
@@ -36,9 +34,9 @@ const OrgLink = createLink(L.Org);
 
 type Props = { open: boolean; onClose: () => void };
 
-/** The one sidebar of the app (ui.md, Navegación, option A): To approve, Radi, Planning,
- * Tickets and Docs; the Agents group; projects; saved views; Radi and MCP and the person at the
- * bottom. Inside Docs it also lists Docs' own places. */
+/** The one sidebar of the app (ui.md, Navegación, option A): To approve, Planning, Tickets and
+ * Docs; the Agents group; projects; saved views; Radi and MCP and the person at the bottom. Inside
+ * Docs it also lists Docs' own places. Radi lives in its own button, not here (RAD-185). */
 export function AppNav({ open, onClose }: Props) {
   const { t } = useTranslation();
   const me = useMe();
@@ -74,17 +72,6 @@ export function AppNav({ open, onClose }: Props) {
             <span>{t('nav.approvals')}</span>
             {count(approvals.length)}
           </NavLink>
-          <L.RowButton
-            as="button"
-            type="button"
-            onClick={() => {
-              onClose();
-              openRadi();
-            }}
-          >
-            <MessageCircle />
-            <span>{t('nav.radi')}</span>
-          </L.RowButton>
           <NavLink to="/planning">
             <CalendarRange />
             <span>{t('nav.planning')}</span>

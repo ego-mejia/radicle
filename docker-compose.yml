@@ -31,6 +31,7 @@ services:
       RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE: ${RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE:-${GUMBALL_FACTORY_LOGIN_RATE_LIMIT_PER_MINUTE:-10}}
     volumes:
       - attachments:/data/attachments
+      - models:/data/models
     depends_on:
       db:
         condition: service_healthy
@@ -53,6 +54,7 @@ services:
       RADICLE_INTERNAL_URL: http://radicle-web:8000
     volumes:
       - attachments:/data/attachments
+      - models:/data/models
     depends_on:
       app:
         condition: service_healthy
@@ -80,3 +82,4 @@ services:
 volumes:
   db-data:
   attachments:
+  models:

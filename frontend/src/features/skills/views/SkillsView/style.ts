@@ -24,7 +24,7 @@ export const Parts = styled.ul`
     grid-row: span 2;
     width: 18px;
     height: 18px;
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 
   b {
@@ -75,7 +75,7 @@ export const Group = styled.div`
 
   button[aria-pressed='true'] {
     background: ${({ theme }) => theme.color.accentSoft};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-weight: 600;
   }
 `;

@@ -74,7 +74,7 @@ export const Now = styled.p`
   }
 
   a {
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
     font-weight: 600;
   }
 `;

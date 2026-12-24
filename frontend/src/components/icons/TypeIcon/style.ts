@@ -10,7 +10,7 @@ export const Wrap = styled.span<{ $type: TicketType }>`
       ? theme.color.danger
       : $type === 'draft'
         ? theme.color.warning
-        : theme.color.accent};
+        : theme.color.accentText};
 
   svg {
     display: block;

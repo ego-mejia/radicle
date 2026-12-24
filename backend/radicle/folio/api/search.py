@@ -1,5 +1,6 @@
 """Searching Folio over REST (Folio 1.6): /api/v1/folio/search."""
 
+import time
 import uuid
 from datetime import date
 from typing import Literal
@@ -7,11 +8,11 @@ from typing import Literal
 from fastapi import APIRouter, Query
 from pydantic import Field
 
-from radicle.folio.services import analytics
+from radicle.folio.services import access, analytics, vectors
 from radicle.folio.services import search as search_service
 from radicle.platform import authz
-from radicle.platform.api.deps import CurrentPrincipal, Db
-from radicle.platform.api.schemas import Output
+from radicle.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
+from radicle.platform.api.schemas import Input, Output
 
 router = APIRouter(tags=["folio"])
 
@@ -52,6 +53,7 @@ async def search(
     label: str | None = None,
     author: str | None = None,
     owner: str | None = None,
+    project: str | None = Query(default=None, description="A Docket project key, e.g. PA"),
     audience: str | None = None,
     language: str | None = None,
     published_from: date | None = Query(default=None, alias="from"),
@@ -62,7 +64,7 @@ async def search(
     ),
 ) -> SearchOut:
     """Pages you can see, one result per page at its best section. Hybrid fuses text and
-    semantic search; without an AI provider it is text only."""
+    semantic search; without a search model or an AI provider it is text only."""
     (await authz.authorize(db, principal.user, "folio", "folio.read")).raise_if_denied()
     filters = search_service.Filters(
         space=space,
@@ -71,6 +73,7 @@ async def search(
         label=label,
         author=author,
         owner=owner,
+        project=project,
         audience=audience,
         language=language,
         published_from=published_from,
@@ -100,4 +103,37 @@ async def search(
             )
             for h in hits
         ],
+    )
+
+
+class TrialIn(Input):
+    model: str = Field(description="A downloaded search model, active or not")
+    q: str = Field(min_length=1, max_length=500)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class TrialHitOut(Output):
+    node_id: uuid.UUID
+    title: str
+    description: str
+    score: float = Field(description="From -1 to 1; closer to 1 means closer meaning")
+
+
+class TrialOut(Output):
+    model: str
+    items: list[TrialHitOut]
+    latency_ms: int
+
+
+@router.post("/search/try", response_model=TrialOut)
+async def try_model(body: TrialIn, admin: InstanceAdmin, db: Db) -> TrialOut:
+    """Search the docs' titles and descriptions with a downloaded model before switching
+    to it (RAD-203). Instance admins, who manage the search models."""
+    start = time.perf_counter()
+    visible = await access.node_filter(db, admin)
+    hits = await vectors.trial(db, visible, body.model, body.q, body.limit)
+    return TrialOut(
+        model=body.model,
+        items=[TrialHitOut(**h.__dict__) for h in hits],
+        latency_ms=round((time.perf_counter() - start) * 1000),
     )

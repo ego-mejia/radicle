@@ -15,6 +15,7 @@ log = logging.getLogger("radicle.worker")
 # Modules that register job handlers with @queue.handler.
 JOB_MODULES: tuple[str, ...] = (
     "radicle.platform.services.jobs",
+    "radicle.platform.services.embeddings",
     "radicle.docket.services.templates",
     "radicle.docket.services.attachments",
     "radicle.docket.services.bulk",
