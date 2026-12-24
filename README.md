@@ -546,11 +546,11 @@ The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, 
 
 ### 17. Radicle in Orca
 
-If you run your agents in [Orca](https://github.com/stablyai/orca), a plugin brings Radicle beside them: your projects, tickets, waves and To approve in the right sidebar, and a board for the views you want to keep at hand, which also opens as a tab in the center.
+If you run your agents in [Orca](https://github.com/stablyai/orca), a plugin brings Radicle beside them: your projects, tickets, waves, branches and To approve in the right sidebar, and a board for the views you want to keep at hand, which also opens as a tab in the center.
 
 ![Radicle's tab in Orca's right sidebar and the board in the center](docs/images/orca-plugin.png)
 
-It uses your personal token and does what you can do in Radicle, and nothing more. Install it from a copy of this repository with `orca plugin install integrations/orca`; the [guide](integrations/orca/README.md) says what each permission is for.
+It uses your personal token and does what you can do in Radicle, and nothing more. Find it in Orca's **Settings › Plugins**, or run `orca plugin install ego-mejia/radicle-orca`; the [guide](integrations/orca/README.md) says what each permission is for.
 
 ## ⚙️ Configuration
 
