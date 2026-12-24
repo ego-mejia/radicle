@@ -555,6 +555,7 @@
     "notFound": "Este milestone no existe o no puedes verlo.",
     "waves": {
       "see": "Ver olas",
+      "canvas": "Ver en el canvas",
       "hint": "Cada ola empieza cuando termina la anterior. Arrastra un ticket desde su agarradera a otra ola, o usa su menú.",
       "drag": "Arrastrar {{key}} a otra ola",
       "move": "Mover {{key}} a otra ola",
@@ -1564,10 +1565,13 @@
       "roadmap": "Roadmap",
       "table": "Tabla de proyectos",
       "milestones": "Milestones",
-      "sprints": "Sprints"
+      "sprints": "Sprints",
+      "canvas": "Canvas"
     },
     "canvas": {
+      "help": "Las flechas dicen qué bloquea a qué. Da clic en un ticket para ver sus pasos.",
       "board": "Mapa de tickets",
+      "side": "Pasos y tickets por agregar",
       "wave": "Ola {{wave}}",
       "newWave": "Ola {{wave}}, nueva",
       "steps": "{{done}} de {{count}} pasos",
@@ -1582,6 +1586,11 @@
         "early": "{{target}} espera a {{source}}, que no va antes.",
         "remove": "Quitar la flecha"
       },
+      "linked": "{{target}} ahora espera a {{source}}.",
+      "unlinked": "{{target}} ya no espera a {{source}}.",
+      "added": "{{key}} entró al mapa.",
+      "empty": "Este milestone no tiene tickets",
+      "emptyText": "Agrega los que ya existen o crea varios desde tu planeación.",
       "solver": {
         "title": "Cómo se resuelve un ticket",
         "help": "Cada ticket sigue estos pasos.",
