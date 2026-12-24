@@ -320,6 +320,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/agents/{handle}/folder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Agent Folder
+         * @description The agent as an ICM folder: prompt, approved skills, permissions, tasks and evals.
+         *
+         *     Claude, Codex or any MCP client opens it to work as the agent; Radicle never runs it.
+         */
+        get: operations["get_agent_folder_api_v1_agents__handle__folder_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agents/{handle}/folder.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Agent Folder
+         * @description The same folder as a zip whose entries sit under `<handle>/`.
+         */
+        get: operations["download_agent_folder_api_v1_agents__handle__folder_zip_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents/{handle}/prompt-versions": {
         parameters: {
             query?: never;
@@ -5986,6 +6028,22 @@ export interface components {
             mcp_url: string;
             token: components["schemas"]["TokenCreated"];
         };
+        /**
+         * AgentFolderOut
+         * @description The agent as an ICM folder (ADR 0052). Write each file under `root/`.
+         */
+        AgentFolderOut: {
+            /**
+             * Files
+             * @description AGENTS.md first; agent.json last
+             */
+            files: components["schemas"]["FolderFileOut"][];
+            /**
+             * Root
+             * @description Folder name: the agent's handle
+             */
+            root: string;
+        };
         /** AgentOut */
         AgentOut: {
             /**
@@ -8483,6 +8541,16 @@ export interface components {
          * @enum {string}
          */
         FilterVisibility: "private" | "project" | "instance";
+        /** FolderFileOut */
+        FolderFileOut: {
+            /** Content */
+            content: string;
+            /**
+             * Path
+             * @description Path inside the folder, e.g. prompt/PROMPT.md
+             */
+            path: string;
+        };
         /** FolioAnchor */
         FolioAnchor: {
             /**
@@ -14825,6 +14893,68 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_folder_api_v1_agents__handle__folder_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentFolderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_agent_folder_api_v1_agents__handle__folder_zip_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The folder as a zip */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

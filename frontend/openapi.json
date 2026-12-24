@@ -99,6 +99,30 @@
         "title": "AgentCreated",
         "type": "object"
       },
+      "AgentFolderOut": {
+        "description": "The agent as an ICM folder (ADR 0052). Write each file under `root/`.",
+        "properties": {
+          "files": {
+            "description": "AGENTS.md first; agent.json last",
+            "items": {
+              "$ref": "#/components/schemas/FolderFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "root": {
+            "description": "Folder name: the agent's handle",
+            "title": "Root",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "files"
+        ],
+        "title": "AgentFolderOut",
+        "type": "object"
+      },
       "AgentOut": {
         "properties": {
           "color": {
@@ -6699,6 +6723,25 @@
         ],
         "title": "FilterVisibility",
         "type": "string"
+      },
+      "FolderFileOut": {
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "description": "Path inside the folder, e.g. prompt/PROMPT.md",
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "title": "FolderFileOut",
+        "type": "object"
       },
       "FolioAnchor": {
         "properties": {
@@ -23150,6 +23193,88 @@
           }
         },
         "summary": "Delete Eval Case",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/folder": {
+      "get": {
+        "description": "The agent as an ICM folder: prompt, approved skills, permissions, tasks and evals.\n\nClaude, Codex or any MCP client opens it to work as the agent; Radicle never runs it.",
+        "operationId": "get_agent_folder_api_v1_agents__handle__folder_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentFolderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Agent Folder",
+        "tags": [
+          "agents"
+        ]
+      }
+    },
+    "/api/v1/agents/{handle}/folder.zip": {
+      "get": {
+        "description": "The same folder as a zip whose entries sit under `<handle>/`.",
+        "operationId": "download_agent_folder_api_v1_agents__handle__folder_zip_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "The folder as a zip"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Agent Folder",
         "tags": [
           "agents"
         ]
