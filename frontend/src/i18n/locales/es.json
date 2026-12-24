@@ -355,6 +355,8 @@
     "name": "Nombre",
     "key": "Key",
     "keyHint": "De 2 a 10 mayúsculas o dígitos, como PA. No se puede cambiar después.",
+    "color": "Color",
+    "colorHint": "Distingue al proyecto en la barra lateral, en Planeación y en sus páginas.",
     "description": "Descripción",
     "archived": "Archivado",
     "openTickets_one": "{{count}} ticket abierto",

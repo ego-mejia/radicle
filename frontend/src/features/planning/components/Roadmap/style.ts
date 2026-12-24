@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import type { ProjectColorName } from '../../../../styles/theme';
 
 export { Dot } from '../SprintsTab/style';
 
@@ -82,15 +83,16 @@ export const Line = styled.i`
   border-left: 1px solid ${({ theme }) => theme.color.border};
 `;
 
-export const Bar = styled.a<{ $tone?: string; $undated: boolean }>`
+export const Bar = styled.a<{ $tone?: ProjectColorName; $undated: boolean }>`
   position: absolute;
   top: 11px;
   height: 20px;
   min-width: 8px;
   overflow: hidden;
-  border: 1.5px solid ${({ theme, $tone }) => $tone ?? theme.color.textMuted};
+  border: 1.5px solid
+    ${({ theme, $tone }) => ($tone ? theme.project[$tone] : theme.color.textMuted)};
   border-radius: ${({ theme }) => theme.radius.sm};
-  background: ${({ theme, $tone }) => ($tone ? `${$tone}38` : theme.color.surface2)};
+  background: ${({ theme, $tone }) => ($tone ? `${theme.project[$tone]}38` : theme.color.surface2)};
   border-style: ${({ $undated }) => ($undated ? 'dashed' : 'solid')};
 
   &:focus-visible {
@@ -99,11 +101,11 @@ export const Bar = styled.a<{ $tone?: string; $undated: boolean }>`
   }
 `;
 
-export const Fill = styled.i<{ $tone?: string; $percent: number }>`
+export const Fill = styled.i<{ $tone?: ProjectColorName; $percent: number }>`
   display: block;
   width: ${({ $percent }) => $percent}%;
   height: 100%;
-  background: ${({ theme, $tone }) => ($tone ? `${$tone}8C` : theme.color.catDone)};
+  background: ${({ theme, $tone }) => ($tone ? `${theme.project[$tone]}8C` : theme.color.catDone)};
 `;
 
 export const Overlay = styled.div`
