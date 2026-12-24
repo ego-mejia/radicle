@@ -24,4 +24,4 @@ Radicle ya guarda qué ticket bloquea a cuál y las horas a mano. No guardaba cu
 - Dos personas con permisos distintos pueden ver olas distintas del mismo milestone.
 - Mover un ticket es editarlo: pide permiso de editar, usa su versión y queda en su historial.
 - Un bloque muestra hasta 20 olas y 60 tickets por ola; si hay más, dice cuántos faltan.
-- Radicle no calcula los minutos: los escribe una persona o su Claude (ADR 0052).
+- Los minutos los escribe una persona o su Claude (ADR 0052). Desde la ADR 0069 Radicle también los calcula con los tickets cerrados y los propone.
