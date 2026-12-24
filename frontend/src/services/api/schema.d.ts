@@ -1037,6 +1037,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bundles/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Bundle
+         * @description Import the file: every skill and prompt version waits in To approve. Importing it twice
+         *     changes nothing the second time.
+         */
+        post: operations["import_bundle_api_v1_bundles_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bundles/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Bundle
+         * @description What the file brings and what importing it would create, update or leave as it is.
+         *     Writes nothing.
+         */
+        post: operations["preview_bundle_api_v1_bundles_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/comments/{comment_id}": {
         parameters: {
             query?: never;
@@ -7249,6 +7291,32 @@ export interface components {
              */
             space: string;
         };
+        /** Body_import_bundle_api_v1_bundles_import_post */
+        Body_import_bundle_api_v1_bundles_import_post: {
+            /**
+             * Agent
+             * @description Prompts only: the agent that takes it, if not its own
+             */
+            agent?: string | null;
+            /**
+             * File
+             * @description The .radicle file
+             */
+            file: string;
+        };
+        /** Body_preview_bundle_api_v1_bundles_preview_post */
+        Body_preview_bundle_api_v1_bundles_preview_post: {
+            /**
+             * Agent
+             * @description Prompts only: the agent that takes it, if not its own
+             */
+            agent?: string | null;
+            /**
+             * File
+             * @description The .radicle file
+             */
+            file: string;
+        };
         /** Body_upload_asset_api_v1_folio_nodes__node_id__assets_post */
         Body_upload_asset_api_v1_folio_nodes__node_id__assets_post: {
             /**
@@ -7394,6 +7462,63 @@ export interface components {
             key: string;
             /** Ok */
             ok: boolean;
+        };
+        /** BundleItemOut */
+        BundleItemOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "create" | "update" | "unchanged";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "prompt" | "skill";
+            /** Name */
+            name: string;
+            /** New Cases */
+            new_cases: number;
+            /** New Tasks */
+            new_tasks: number;
+            /** Ref */
+            ref: string;
+            /** Version */
+            version: number | null;
+        };
+        /**
+         * BundlePlanOut
+         * @description What a .radicle file brings and what importing it creates, updates or leaves as is.
+         */
+        BundlePlanOut: {
+            /** Exported At */
+            exported_at: string | null;
+            /** Files */
+            files: string[];
+            /** Imported */
+            imported: boolean;
+            /** Items */
+            items: components["schemas"]["BundleItemOut"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agent" | "prompt" | "skill";
+            /** Name */
+            name: string;
+            /** Radicle Version */
+            radicle_version: string | null;
+            /** Version */
+            version: number | null;
+            /** Warnings */
+            warnings: components["schemas"]["BundleWarningOut"][];
+        };
+        /** BundleWarningOut */
+        BundleWarningOut: {
+            /** Code */
+            code: string;
+            /** Items */
+            items: string[];
         };
         /** CalendarEventIn */
         CalendarEventIn: {
@@ -17568,6 +17693,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SprintOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_bundle_api_v1_bundles_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_bundle_api_v1_bundles_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundlePlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_bundle_api_v1_bundles_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_bundle_api_v1_bundles_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundlePlanOut"];
                 };
             };
             /** @description Validation Error */
