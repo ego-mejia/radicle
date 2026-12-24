@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
+from radicle.docket.api.schemas.flow_runs import FlowRunOut
 from radicle.docket.api.schemas.flows import (
     FlowCopy,
     FlowCostOut,
@@ -16,11 +17,15 @@ from radicle.docket.api.schemas.flows import (
     FlowDraft,
     FlowOut,
     FlowPromptOut,
+    FlowRunNow,
+    FlowTriggerIn,
+    FlowTriggerOut,
     FlowVersionDetail,
     FlowVersionOut,
     FlowWorkflowOut,
 )
-from radicle.docket.services import flow_costs, flow_prompt, flows
+from radicle.docket.services import flow_costs, flow_prompt, flow_triggers, flows
+from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db, LinkBase
 from radicle.platform.services import audit
 
@@ -97,6 +102,54 @@ async def get_flow_prompt(
     """The flow with a ticket in it, as a prompt for your Claude, Codex or agent."""
     text = await flow_prompt.for_ticket(db, principal.user, slug, ticket, base_url=base, lang=lang)
     return FlowPromptOut(text=text)
+
+
+@router.get("/flows/{slug}/trigger", response_model=FlowTriggerOut)
+async def get_flow_trigger(
+    slug: str, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowTriggerOut:
+    """What starts the flow in the project: a person, a time or something on GitHub."""
+    return FlowTriggerOut.build(await flow_triggers.get(db, principal.user, slug, project))
+
+
+@router.put("/flows/{slug}/trigger", response_model=FlowTriggerOut)
+async def set_flow_trigger(
+    slug: str, body: FlowTriggerIn, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowTriggerOut:
+    """Say what starts the flow. A project admin does it, and what it starts, it starts with
+    their permissions: a ticket with the flow running, for its agent to take."""
+    user = principal.user
+    trigger = await flow_triggers.save(db, user, slug, project, body.wanted())
+    access = await project_access(db, user, project)
+    audit.record(
+        db,
+        user,
+        "flow.trigger",
+        target_type="flow",
+        target_id=slug,
+        project_id=access.project.id,
+        kind=body.kind,
+    )
+    return FlowTriggerOut.build(trigger)
+
+
+@router.post("/flows/{slug}/run", response_model=FlowRunOut, status_code=201)
+async def run_flow_now(
+    slug: str, body: FlowRunNow, principal: CurrentPrincipal, db: Db, project: InProject
+) -> FlowRunOut:
+    """Start the flow by hand, on a ticket or on a new one. Its first stage waits for its
+    agent, who takes it over MCP."""
+    view = await flow_triggers.run_now(
+        db,
+        principal.user,
+        slug,
+        project,
+        ticket=body.ticket,
+        title=body.title,
+        area=body.area,
+        changes={stage: change.patch() for stage, change in body.changes.items()},
+    )
+    return FlowRunOut.build(view)
 
 
 @router.get("/flows/{slug}/cost", response_model=FlowCostOut)
