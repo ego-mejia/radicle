@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     s3_secret_key: str | None = None
     max_upload_mb: int = 25
     image_default_resize: str = "large"
+    # GitHub's API (RAD-198). GitHub Enterprise: https://github.example.com/api/v3
+    github_api_url: str = "https://api.github.com"
     # Email notifications (ADR 0038). No host, no email: in-app notifications only.
     smtp_host: str | None = None
     smtp_port: int = 587
