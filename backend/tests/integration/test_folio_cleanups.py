@@ -1,16 +1,16 @@
-"""RAD-195 (ADR 0077): a plan to tidy a space, from what stands out to what it may say."""
+"""RAD-195 (ADR 0077): a plan to tidy a space, from what stands out to undoing it."""
 
 from datetime import timedelta
 from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.folio.db.models import FolioDraft, FolioNode
-from radicle.platform.db.models import utcnow
-from tests.conftest import Actor, Team
+from radicle.platform.db.models import Notification, utcnow
+from tests.conftest import Actor, Team, run_jobs
 from tests.integration.folio_helpers import API, agent_can_write, publish
 
 LONG = " ".join(
@@ -53,6 +53,14 @@ class Space:
         headers = (who or self.team.agent).headers
         body = {"summary": "Limpieza", "changes": named}
         return await self.client.post(f"{API}/spaces/eng/cleanups", headers=headers, json=body)
+
+    async def do(self, plan: dict[str, Any], verb: str, body: Any = None) -> dict[str, Any]:
+        r = await self.client.post(
+            f"{API}/cleanups/{plan['id']}/{verb}", headers=self.team.instance.headers, json=body
+        )
+        assert r.status_code == 200, r.text
+        out: dict[str, Any] = r.json()
+        return out
 
     async def get(self, path: str, who: Actor | None = None) -> Any:
         r = await self.client.get(f"{API}{path}", headers=(who or self.team.instance).headers)
@@ -105,6 +113,89 @@ async def test_what_stands_out(client: AsyncClient, db: AsyncSession, eng: Space
     assert r.status_code == 403  # drafts and reads are for who writes there
 
 
+async def test_a_plan_changes_only_what_is_marked_and_can_be_undone(
+    client: AsyncClient, db: AsyncSession, eng: Space
+) -> None:
+    before = await eng.tree()
+    plan = await eng.propose(
+        {"action": "trash", "page": "Untitled (2)"},
+        {
+            "action": "merge",
+            "page": "Guía de Docker",
+            "into": "Directivas de Docker",
+            "content_md": "Todo junto.",
+        },
+        {"action": "move", "page": "notas mtg", "parent": "Archivo"},
+        {"action": "rename", "page": "notas mtg", "title": "Reunión con Mónica"},
+    )
+    assert plan["status"] == "pending" and not plan["can_decide"]
+    assert await eng.tree() == before
+    waiting = (await eng.get("/cleanups?status=pending"))["items"]
+    assert [p["id"] for p in waiting] == [plan["id"]] and waiting[0]["can_decide"]
+    merge = await eng.get(f"/cleanups/{plan['id']}/changes/1")
+    assert {b["op"] for b in merge["blocks"]} == {"added", "removed"}
+
+    done = await eng.do(plan, "apply", {"changes": [1, 2, 3]})
+    assert [c["state"] for c in done["changes"]] == ["skipped", "applied", "applied", "applied"]
+    assert await eng.tree() == {
+        "Archivo": {"Reunión con Mónica": {}},
+        "Untitled (2)": {},
+        "Directivas de Docker": {},
+    }
+    stays = await eng.get(f"/nodes/{eng.ids['Directivas de Docker']}")
+    assert stays["version"] == 2 and "Todo junto." in str(stays["content_json"])
+    gone = await client.get(
+        f"{API}/nodes/{eng.ids['Guía de Docker']}", headers=eng.team.viewer.headers
+    )
+    assert gone.status_code == 404 and gone.json()["merged_into"] == stays["id"]
+    trashed = (await eng.get("/spaces/eng/trash"))["items"]
+    assert [(t["title"], t["merged_into"]["title"]) for t in trashed] == [
+        ("Guía de Docker", "Directivas de Docker")
+    ]
+    # What a person left out is not proposed again.
+    scan = await eng.get("/spaces/eng/cleanup-scan", eng.team.agent)
+    assert {i["title"]: i["said_no"] for i in scan["items"] if i["said_no"]} == {
+        "Untitled (2)": ["trash"]
+    }
+
+    undone = await eng.do(plan, "undo")
+    assert undone["status"] == "undone"
+    assert [c["state"] for c in undone["changes"]] == ["skipped", "undone", "undone", "undone"]
+    assert await eng.tree() == before
+    back = await eng.get(f"/nodes/{eng.ids['Directivas de Docker']}")
+    assert back["version"] == 3 and "Todo junto." not in str(back["content_json"])
+    await run_jobs(db)
+
+
+async def test_what_changed_since_is_said_and_stays(client: AsyncClient, eng: Space) -> None:
+    i = eng.team.instance.headers
+    plan = await eng.propose(
+        {"action": "rename", "page": "notas mtg", "title": "Reunión"},
+        {"action": "archive", "page": "Guía de Docker"},
+        {
+            "action": "merge",
+            "page": "Untitled (2)",
+            "into": "Directivas de Docker",
+            "content_md": "Nada",
+        },
+    )
+    await client.put(
+        f"{API}/nodes/{eng.ids['Directivas de Docker']}/draft",
+        headers=i,
+        json={"content_md": "Alguien está escribiendo"},
+    )
+    done = await eng.do(plan, "apply", {"changes": [0, 1, 2]})
+    assert [c["state"] for c in done["changes"]] == ["applied", "applied", "failed"]
+    assert "nobody published" in done["changes"][2]["error"]
+    assert "Untitled (2)" in await eng.tree()  # what failed left nothing half done
+
+    await client.patch(f"{API}/nodes/{eng.ids['notas mtg']}", headers=i, json={"title": "Junta"})
+    undone = await eng.do(plan, "undo")
+    assert [c["state"] for c in undone["changes"]] == ["applied", "undone", "failed"]
+    assert "renamed again" in undone["changes"][0]["error"]
+    assert {"Junta", "Guía de Docker"} <= set(await eng.tree())
+
+
 async def test_what_a_plan_may_not_say(client: AsyncClient, eng: Space) -> None:
     await eng.page("Adentro", "Algo", parent="Guía de Docker")
     await eng.page("Verificada", "Algo")
@@ -135,6 +226,35 @@ async def test_what_a_plan_may_not_say(client: AsyncClient, eng: Space) -> None:
     ):
         r = await eng.send(*changes)
         assert r.status_code == 422 and said in r.json()["detail"], r.text
+    # With the page inside in the plan too, the one outside can go.
+    plan = await eng.propose(
+        {"action": "trash", "page": "Guía de Docker"}, {"action": "trash", "page": "Adentro"}
+    )
+    done = await eng.do(plan, "apply", {"changes": [0, 1]})
+    assert {c["state"] for c in done["changes"]} == {"applied"}
+
+
+async def test_who_decides(client: AsyncClient, db: AsyncSession, eng: Space) -> None:
+    first = await eng.propose({"action": "trash", "page": "notas mtg"})
+    plan = await eng.propose({"action": "trash", "page": "Untitled (2)"})
+    assert (await eng.get(f"/cleanups/{first['id']}"))["status"] == "superseded"
+    await run_jobs(db)
+    notices = list(await db.scalars(select(Notification).where(Notification.link == "/approvals")))
+    assert {n.params["space"] for n in notices} == {"Ingeniería"}
+    for who, status in ((eng.team.agent, 403), (eng.team.member, 404)):
+        for verb in ("apply", "discard", "undo"):
+            body = {"changes": [0]} if verb == "apply" else {}
+            url = f"{API}/cleanups/{plan['id']}/{verb}"
+            r = await client.post(url, headers=who.headers, json=body)
+            assert r.status_code == status, (verb, r.text)
+    url = f"{API}/cleanups/{plan['id']}"
+    i = eng.team.instance.headers
+    assert (await client.post(f"{url}/undo", headers=i)).status_code == 409
+    assert (await client.post(f"{url}/apply", headers=i, json={"changes": [7]})).status_code == 422
+    no = await eng.do(plan, "discard", {"comment": "La estoy usando"})
+    assert (no["status"], no["comment"]) == ("discarded", "La estoy usando")
+    assert (await client.post(f"{url}/apply", headers=i, json={"changes": [0]})).status_code == 409
+    assert (await client.get(f"{url}/changes/0", headers=i)).status_code == 404
 
 
 async def test_the_trash_gives_pages_back(client: AsyncClient, eng: Space) -> None:
@@ -151,3 +271,31 @@ async def test_the_trash_gives_pages_back(client: AsyncClient, eng: Space) -> No
     assert (await client.post(url, headers=i)).status_code == 200
     assert "Adentro" in await eng.tree()  # its parent is still in the trash
     assert (await client.post(url, headers=i)).status_code == 404
+
+
+async def test_a_plan_keeps_what_you_cannot_see(client: AsyncClient, eng: Space) -> None:
+    """An admin of the space left out of a page decides on the rest without learning about it."""
+    i, member = eng.team.instance.headers, eng.team.member
+    creator = {"grantee_type": "user", "grantee": member.handle, "role": "creator"}
+    await client.post(f"{API}/admin/grants", headers=i, json=creator)
+    grants = (await eng.get("/spaces/eng/grants"))["grants"]
+    grants.append(
+        {"grantee_type": "user", "grantee": member.handle, "permissions": ["view", "admin"]}
+    )
+    r = await client.put(f"{API}/spaces/eng/grants", headers=i, json={"grants": grants})
+    assert r.status_code == 200, r.text
+    plan = await eng.propose(
+        {"action": "trash", "page": "notas mtg", "reason": "Repite el plan de Mónica"},
+        {"action": "trash", "page": "Untitled (2)"},
+    )
+    only = {"view": [{"grantee_type": "user", "grantee": eng.team.instance.handle}]}
+    r = await client.put(f"{API}/nodes/{eng.ids['notas mtg']}/restrictions", headers=i, json=only)
+    assert r.status_code == 200, r.text
+    seen = await eng.get(f"/cleanups/{plan['id']}", member)
+    assert seen["can_decide"] and seen["changes"][0]["page"] is None
+    assert "notas" not in str(seen) and "Mónica" not in str(seen)
+    r = await client.post(
+        f"{API}/cleanups/{plan['id']}/apply", headers=member.headers, json={"changes": [0, 1]}
+    )
+    assert [c["state"] for c in r.json()["changes"]] == ["failed", "applied"], r.text
+    assert "notas" not in r.text
