@@ -35,17 +35,17 @@ function setup(canDecide: boolean, handlers = {}) {
 }
 
 describe('SubmissionReview', () => {
-  it('shows the diff and a preview, and approves', async () => {
+  it('opens a new page to read, with its diff one click away, and approves', async () => {
     const calls = setup(true, {
       'POST /api/v1/folio/submissions/s1/approve': { status: 201, body: { number: 1 } },
     });
     const panel = await screen.findByRole('region', { name: 'Cambios de la semana' });
-    expect(within(panel).getByLabelText('Added')).toHaveTextContent('Hola');
+    expect(within(panel).getByText('Hola')).toBeInTheDocument();
+    expect(within(panel).queryByLabelText('Added')).not.toBeInTheDocument();
     expect(within(panel).getByText('how-to')).toBeInTheDocument();
     expect(within(panel).getByText('Desde el README')).toBeInTheDocument();
-    await userEvent.click(within(panel).getByRole('tab', { name: 'Preview' }));
-    expect(within(panel).queryByLabelText('Added')).not.toBeInTheDocument();
-    expect(within(panel).getByText('Hola')).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole('tab', { name: 'Changes' }));
+    expect(within(panel).getByLabelText('Added')).toHaveTextContent('Hola');
     await userEvent.click(within(panel).getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(calls.some((c) => c.path.endsWith('/s1/approve'))).toBe(true));
   });
@@ -101,5 +101,13 @@ describe('SubmissionReview', () => {
     setup(false);
     const panel = await screen.findByRole('region', { name: 'Cambios de la semana' });
     expect(within(panel).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+  });
+
+  it('opens a page that already existed on what changes', async () => {
+    mockFetch({
+      'GET /api/v1/folio/submissions/s1': { status: 200, body: { ...detail, current_version: 3 } },
+    });
+    renderWithProviders(<SubmissionReview id="s1" canDecide={false} />);
+    expect(await screen.findByLabelText('Added')).toHaveTextContent('Hola');
   });
 });
