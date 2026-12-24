@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { BookOpen, MessageSquareText, Puzzle } from 'lucide-react';
+import { BookOpen, MessageSquareText, Puzzle, Workflow } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../../../components/ui/EmptyState';
@@ -8,12 +8,13 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { relativeTime } from '../../../../lib/format';
 import { fetchFolioMe, folioKeys } from '../../../../services/api/folio';
 import { SubmissionReview } from '../../../folio/components/SubmissionReview';
+import { FlowStepReview } from '../../components/FlowStepReview';
 import { PromptReview } from '../../components/PromptReview';
 import { SkillReview } from '../../components/SkillReview';
 import { useApprovals, type Approval } from '../../lib/approvals';
 import * as S from './style';
 
-const ICON = { prompt: MessageSquareText, skill: Puzzle, docs: BookOpen };
+const ICON = { prompt: MessageSquareText, skill: Puzzle, docs: BookOpen, flow: Workflow };
 
 function Detail({ item }: { item: Approval }) {
   const { data: folio } = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe });
@@ -21,6 +22,7 @@ function Detail({ item }: { item: Approval }) {
     return <PromptReview handle={item.handle} number={item.number} name={item.title} />;
   if (item.kind === 'skill')
     return <SkillReview slug={item.slug} number={item.number} name={item.title} />;
+  if (item.kind === 'flow') return <FlowStepReview item={item.flow} />;
   return <SubmissionReview id={item.submission} canDecide={folio?.role === 'admin'} />;
 }
 
