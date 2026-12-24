@@ -27,7 +27,7 @@ from radicle.docket.services import tickets as docket_tickets
 from radicle.docket.services.access import project_access
 from radicle.docket.services.corrections import Correction as Correction
 from radicle.docket.services.ticket_fields import KEY_RE
-from radicle.platform.errors import NotFound, ValidationFailed
+from radicle.platform.errors import NotFound, ProblemError, ValidationFailed
 from radicle.platform.services import markdown
 
 # Where another app says which of its texts a person corrected (ADR 0078).
@@ -212,6 +212,15 @@ async def get_milestone(
     return MilestoneSummary(
         found.id, access.project.key, found.name, found.status.value, found.target_date
     )
+
+
+async def can_plan(db: AsyncSession, project: str, user: User) -> bool:
+    """Whoever edits the project's tickets also writes the plan of its milestones."""
+    try:
+        await project_access(db, user, project, write=True, permission="ticket.edit")
+    except ProblemError:
+        return False
+    return True
 
 
 async def get_project(db: AsyncSession, key: str, user: User) -> str | None:
