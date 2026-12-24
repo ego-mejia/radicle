@@ -138,7 +138,7 @@ async def save(
     if ticket:
         metadata["docket_ticket"] = ticket.key
     if node is None:
-        home = await _home(db, user, space, project)
+        home = await project_space(db, user, space, project)
         node = await nodes.create_node(
             db,
             user,
@@ -245,7 +245,7 @@ async def _earlier(db: AsyncSession, node: FolioNode) -> dict[str, Any]:
     return before
 
 
-async def _home(db: AsyncSession, user: User, key: str | None, project: str) -> FolioSpace:
+async def project_space(db: AsyncSession, user: User, key: str | None, project: str) -> FolioSpace:
     """The space it says, or the one where the project's pages are."""
     if key:
         return await spaces.get_space(db, user, key)
