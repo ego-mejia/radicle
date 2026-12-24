@@ -67,7 +67,7 @@ async def test_a_new_instance_gets_them_off_and_ready(
     assert {"skills/plain-notes/SKILL.md", "skills/plain-notes/references/example.md"} <= paths
 
     again = await builtin_agents.sync(db, catalog)
-    assert (again.added, again.skipped) == ([], []), "each start adds only what is missing"
+    assert (again.added, again.skipped, again.offered) == ([], [], []), "only what is missing"
 
 
 async def test_a_taken_handle_is_left_alone(
