@@ -536,6 +536,18 @@
     "emptyTitle": "No tienes nada asignado",
     "emptyText": "Disfruta la calma. Lo nuevo aparece aquí cuando alguien te asigne."
   },
+  "notebook": {
+    "due": {
+      "none": "Sin fecha",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "late": "Venció {{day}}"
+    },
+    "closedOn": "Validado {{day}}",
+    "closedToday": "Validado hoy",
+    "closedYesterday": "Validado ayer",
+    "started": "En curso"
+  },
   "ticketsView": {
     "title": "Tickets",
     "subtitle_one": "{{count}} ticket abierto",
