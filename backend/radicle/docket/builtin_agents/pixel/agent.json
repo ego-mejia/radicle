@@ -32,12 +32,14 @@
   "skills": [
     {
       "slug": "direct-reports",
+      "kind": "write",
       "name": "Direct reports",
       "description": "Reports that answer first and whose numbers Radicle can check: how a project is going, or what a closed ticket left done.",
       "when_to_use": "When someone asks how a project is going, for a weekly report, or to document a closed ticket."
     },
     {
       "slug": "clear-writing",
+      "kind": "write",
       "from": "pluma",
       "name": "Clear writing",
       "description": "Rules and examples to write tickets, comments and pages the way the people here want to read them. It learns from what they correct.",

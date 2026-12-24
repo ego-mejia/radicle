@@ -165,3 +165,8 @@ def test_an_agent_can_share_the_skill_of_another(catalog: Path) -> None:
     for shipped in load_catalog():
         for skill in shipped.skills:
             assert skill.files[0]["path"] == "SKILL.md", (shipped.key, skill.slug)
+            assert skill.kind, (shipped.key, skill.slug)
+    data["skills"][0] |= {"from": "example", "kind": "magic"}
+    (twin / "agent.json").write_text(json.dumps(data))
+    with pytest.raises(CatalogError, match="'kind' is one of code, write"):
+        load_catalog(catalog)
