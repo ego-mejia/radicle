@@ -5472,6 +5472,18 @@
             "title": "Active",
             "type": "boolean"
           },
+          "command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to run in a terminal so Ollama has it",
+            "title": "Command"
+          },
           "default": {
             "title": "Default",
             "type": "boolean"
@@ -5528,13 +5540,18 @@
             "title": "Repo",
             "type": "string"
           },
+          "runner": {
+            "description": "radicle: it downloads and runs it; ollama: Ollama does",
+            "title": "Runner",
+            "type": "string"
+          },
           "size_bytes": {
             "description": "What it takes on disk once downloaded",
             "title": "Size Bytes",
             "type": "integer"
           },
           "state": {
-            "description": "available, queued, downloading, ready or failed",
+            "description": "available, queued, downloading, ready or failed; missing when Ollama answers and doesn't have it",
             "title": "State",
             "type": "string"
           }
@@ -5548,6 +5565,8 @@
           "dims",
           "size_bytes",
           "default",
+          "runner",
+          "command",
           "state",
           "downloaded_bytes",
           "error",
@@ -5588,10 +5607,14 @@
             },
             "title": "Models",
             "type": "array"
+          },
+          "ollama": {
+            "$ref": "#/components/schemas/OllamaOut"
           }
         },
         "required": [
           "models",
+          "ollama",
           "active",
           "embedded"
         ],
@@ -13378,6 +13401,71 @@
           "unread"
         ],
         "title": "NotificationsPage",
+        "type": "object"
+      },
+      "OllamaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This computer's address for Ollama; others are refused. Default: as it was",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "OllamaIn",
+        "type": "object"
+      },
+      "OllamaOut": {
+        "properties": {
+          "answers": {
+            "description": "Whether Ollama answered just now; false when it is off",
+            "title": "Answers",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Off until an admin turns it on",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to do when it is on and doesn't answer",
+            "title": "Error"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "url",
+          "answers",
+          "error"
+        ],
+        "title": "OllamaOut",
         "type": "object"
       },
       "Origin": {
@@ -25368,9 +25456,51 @@
         ]
       }
     },
+    "/api/v1/admin/embeddings/ollama": {
+      "put": {
+        "description": "Use the Ollama of this computer for search models, or stop using it. Radicle never\ndownloads a model there nor starts it.",
+        "operationId": "use_ollama_api_v1_admin_embeddings_ollama_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OllamaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Use Ollama",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/v1/admin/embeddings/{model_id}": {
       "delete": {
-        "description": "Delete its files. Deleting the active model turns semantic search off.",
+        "description": "Delete its files; one of Ollama's only stops being used. Deleting the active model\nturns semantic search off.",
         "operationId": "delete_model_api_v1_admin_embeddings__model_id__delete",
         "parameters": [
           {

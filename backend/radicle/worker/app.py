@@ -51,6 +51,8 @@ PERIODIC: dict[str, str] = {
     "platform_dispatch_events": "* * * * *",
     # Verified pages past their date turn Outdated (Folio 2.7).
     "folio_outdate": "15 4 * * *",
+    # Docs whose vectors are missing because the search model wasn't answering (RAD-216).
+    "folio_reembed_catch_up": "*/10 * * * *",
     # Reads per page and day for "Most read" (Folio 2.7).
     "folio_view_counts": "25 * * * *",
     # Scheduled automation rules that are due (Folio 5.6).

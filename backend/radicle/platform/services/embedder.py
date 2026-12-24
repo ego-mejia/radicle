@@ -124,6 +124,33 @@ CATALOG: dict[str, ModelSpec] = {
                 ),
             ),
         ),
+        ModelSpec(
+            id="ollama-qwen3-embedding-4b",
+            name="Qwen3 Embedding 4B",
+            repo="Qwen/Qwen3-Embedding-4B",
+            license="Apache-2.0",
+            languages=100,
+            dims=1536,  # of its 2560: a vector index takes 2000 at most (ADR 0063)
+            max_tokens=32768,
+            query_prefix="Instruct: Given a web search query, retrieve relevant passages that "
+            "answer the query\nQuery:",
+            passage_prefix="",
+            ollama="qwen3-embedding:4b",
+            ollama_size=2496704041,
+        ),
+        ModelSpec(
+            id="ollama-embeddinggemma",
+            name="EmbeddingGemma",
+            repo="google/embeddinggemma-300m",
+            license="Gemma",
+            languages=100,
+            dims=768,
+            max_tokens=2048,
+            query_prefix="task: search result | query: ",
+            passage_prefix="title: none | text: ",
+            ollama="embeddinggemma",
+            ollama_size=621875917,
+        ),
     )
 }
 DEFAULT_MODEL = "multilingual-e5-small"
