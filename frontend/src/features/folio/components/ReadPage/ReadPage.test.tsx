@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
 import { b, doc, p, t } from '../DocContent/testDoc';
+import { BUTTON } from '../UiElementView/testElement';
 import { ReadPage } from '.';
 
 const CONTENT = doc(
@@ -54,8 +55,13 @@ const TREE = [
   },
 ];
 
-function api(node: object = NODE, space: object = SPACE) {
+function api(
+  node: object = NODE,
+  space: object = SPACE,
+  more: Parameters<typeof mockFetch>[0] = {},
+) {
   return mockFetch({
+    ...more,
     'GET /api/v1/folio/nodes/n1': { status: 200, body: node },
     'GET /api/v1/folio/spaces/docs': { status: 200, body: space },
     'GET /api/v1/folio/spaces/docs/tree': { status: 200, body: TREE },
@@ -74,6 +80,18 @@ function api(node: object = NODE, space: object = SPACE) {
 
 describe('ReadPage', () => {
   beforeEach(() => localStorage.clear());
+
+  it('shows a published UI element with its own view (RAD-193)', async () => {
+    api({ ...NODE, title: 'Botón', metadata: { ...META, doc_type: 'ui-element' } }, SPACE, {
+      'GET /api/v1/folio/ui-elements/n1': { status: 200, body: BUTTON },
+    });
+    renderWithProviders(<ReadPage nodeId="n1" />);
+    expect(await screen.findByRole('region', { name: 'Preview' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'When to use it' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'UI' })).toHaveAttribute('href', '/folio/s/docs/ui');
+    // Its sections are not read twice, as a page and as an element.
+    expect(screen.queryByText('Necesitas ser admin.')).toBeNull();
+  });
 
   it('counts the read, and shows analytics to space admins only', async () => {
     const calls = api();

@@ -1,6 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Share2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '../../../../components/ui/Button';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { LoadFailed } from '../../../../components/ui/LoadFailed';
 import { PageTitle } from '../../../../components/ui/PageTitle';
@@ -13,7 +16,11 @@ import { ViaMcp } from '../../../agents/components/ViaMcp';
 import { MilestonesTab } from '../../components/MilestonesTab';
 import { ProjectPicker } from '../../components/ProjectPicker';
 import { Roadmap } from '../../components/Roadmap';
+import { SaveViewDialog } from '../../components/SaveViewDialog';
+import { ShareViewDialog } from '../../components/ShareViewDialog';
 import { SprintsTab } from '../../components/SprintsTab';
+import { TableTab } from '../../components/TableTab';
+import { useProjectsTable } from '../../hooks/useProjectsTable';
 import {
   PLANNING_TABS,
   planningTab,
@@ -21,14 +28,18 @@ import {
   selectedKeys,
   type PlanningTab,
 } from '../../lib/projects';
+import { reorder, typedRows } from '../../lib/table';
 import * as S from './style';
 
-/** /planning (RAD-187): roadmap, milestones and sprints of every project you can see, or of
- * the ones you pick. Projects and tab live in the URL (`?p=RAD,VG&tab=sprints`), so a link opens the
- * same view. */
+type Search = { p?: string; tab?: string; view?: string };
+const TOOLS = ['get_planning_table', 'save_planning_view', 'share_planning_view'];
+
+/** /planning (RAD-187): roadmap, projects table, milestones and sprints of every project you
+ * can see, or of the ones you pick. Projects, tab and saved table live in the URL
+ * (`?p=RAD,VG&tab=sprints`), so a link opens the same view. */
 export function PlanningView() {
   const { t } = useTranslation();
-  const search = useSearch({ strict: false }) as { p?: string; tab?: string };
+  const search = useSearch({ strict: false }) as Search;
   const navigate = useNavigate();
   const { data: projects, isPending } = useQuery({
     queryKey: projectKeys.list(false),
@@ -40,17 +51,24 @@ export function PlanningView() {
   const plan = useQuery({
     queryKey: planningKeys.data(selected),
     queryFn: () => fetchPlanning(selected),
-    enabled: available.length > 0,
+    enabled: available.length > 0 && tab !== 'table',
   });
-  const go = (next: { p?: string; tab?: string }) =>
+  const table = useProjectsTable(selected, search.view, available.length > 0 && tab === 'table');
+  const [dialog, setDialog] = useState<'save' | 'saveToShare' | 'rename' | 'share' | null>(null);
+  const go = (next: Search) =>
     void navigate({ to: '/planning', search: { p: search.p, tab: search.tab, ...next } });
+  const openView = (view: string | undefined) => go({ tab: 'table', view });
 
   if (isPending) return <PageSpinner />;
   if (!projects?.length) return <EmptyState plant="seed" title={t('nav.firstProject')} />;
   const tones = projectTones(available);
-  const names = selected.length
+  // An open saved view has its own projects: the chips show them, and change them.
+  const view = tab === 'table' ? table.view : undefined;
+  const chosen = view?.projects ?? selected;
+  const whole = chosen.length === 0 || (view && chosen.length === available.length);
+  const names = !whole
     ? projects
-        .filter((p) => selected.includes(p.key))
+        .filter((p) => chosen.includes(p.key))
         .map((p) => p.name)
         .join(', ')
     : t('planning.allProjects');
@@ -60,21 +78,60 @@ export function PlanningView() {
       <PageTitle
         title={t('nav.planning')}
         subtitle={t('planning.subtitle', { projects: names })}
-        actions={<ViaMcp tools={['get_planning']} />}
+        actions={
+          <S.Actions>
+            <ViaMcp tools={tab === 'table' ? TOOLS : ['get_planning']} />
+            {!view && (
+              <Button
+                onClick={() => {
+                  openView(undefined);
+                  setDialog('save');
+                }}
+              >
+                {t('planning.save.title')}
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              onClick={() => {
+                // Sharing needs a name: without a view open, it is saved first.
+                if (!view) openView(undefined);
+                setDialog(view ? 'share' : 'saveToShare');
+              }}
+            >
+              <Share2 aria-hidden />
+              {t('planning.share.button')}
+            </Button>
+          </S.Actions>
+        }
       />
-      <ProjectPicker
-        projects={projects}
-        selected={selected}
-        tones={tones}
-        onChange={(p) => go({ p })}
-      />
+      {table.canEdit && (
+        <ProjectPicker
+          projects={projects}
+          selected={whole ? [] : chosen}
+          tones={tones}
+          onChange={(p) =>
+            view
+              ? table.change({ projects: reorder(chosen, p ? p.split(',') : available) })
+              : go({ p, view: search.view })
+          }
+        />
+      )}
       <Tabs<PlanningTab>
         label={t('planning.tabs')}
         value={tab}
         onChange={(id) => go({ tab: id === PLANNING_TABS[0] ? undefined : id })}
         tabs={PLANNING_TABS.map((id) => ({ id, label: t(`planning.tab.${id}`) }))}
       />
-      {plan.isPending ? (
+      {tab === 'table' ? (
+        <TableTab
+          table={table}
+          tones={tones}
+          onOpen={openView}
+          onRename={() => setDialog('rename')}
+          onCopy={() => setDialog('save')}
+        />
+      ) : plan.isPending ? (
         <PageSpinner />
       ) : !plan.data ? (
         <LoadFailed
@@ -88,6 +145,26 @@ export function PlanningView() {
         <MilestonesTab milestones={plan.data.milestones} tones={tones} />
       ) : (
         <Roadmap milestones={plan.data.milestones} tones={tones} today={isoPlus(0)} />
+      )}
+      {dialog === 'share' && view && (
+        <ShareViewDialog view={view} onClose={() => setDialog(null)} />
+      )}
+      {dialog && dialog !== 'share' && (
+        <SaveViewDialog
+          sharing={dialog === 'saveToShare'}
+          view={dialog === 'rename' ? view : undefined}
+          table={{
+            projects: whole ? available : chosen,
+            columns: table.columns,
+            states: table.states,
+            rows: typedRows(view),
+          }}
+          onSaved={(saved) => {
+            setDialog(dialog === 'saveToShare' ? 'share' : null);
+            openView(saved.id);
+          }}
+          onClose={() => setDialog(null)}
+        />
       )}
     </S.Page>
   );

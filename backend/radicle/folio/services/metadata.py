@@ -23,6 +23,8 @@ FIELDS = ("title", "description", "doc_type", "labels", "owner", "audiences", "l
 PROJECT_RE = re.compile(r"^[A-Z][A-Z0-9]{1,9}$")
 MAX_DOCKET_NAMES = 20
 DECISION_STATUSES = ("accepted", "proposed", "replaced")
+# What a UI element is for (RAD-193); only the catalog reads it.
+UI_CATEGORIES = ("actions", "containers", "forms", "data", "messages", "navigation", "tokens")
 
 
 class MetadataIncomplete(ValidationFailed):
@@ -38,6 +40,14 @@ class MetadataIncomplete(ValidationFailed):
 
 def _sentences(text: str) -> int:
     return max(1, len(SENTENCE_END.findall(text.strip())))
+
+
+async def can_own(db: AsyncSession, handle: str) -> bool:
+    """A page belongs to an active person who can read Docs, never to an agent."""
+    owner = await db.scalar(select(User).where(User.handle == handle))
+    if owner is None or not owner.is_active or owner.kind != UserKind.human:
+        return False
+    return (await authz.authorize(db, owner, "folio", "folio.read")).allowed
 
 
 async def validate_metadata(
@@ -76,16 +86,9 @@ async def validate_metadata(
         fail("labels", "lowercase letters, digits, - and _ (up to 50)")
     out["labels"] = labels
 
-    owner_handle = str(metadata.get("owner") or "").strip().lstrip("@").lower()
-    owner = await db.scalar(select(User).where(User.handle == owner_handle))
-    if (
-        owner is None
-        or not owner.is_active
-        or owner.kind != UserKind.human
-        or not (await authz.authorize(db, owner, "folio", "folio.read")).allowed
-    ):
+    out["owner"] = str(metadata.get("owner") or "").strip().lstrip("@").lower()
+    if not await can_own(db, out["owner"]):
         fail("owner", "an active person who can read Docs")
-    out["owner"] = owner_handle
 
     audiences = metadata.get("audiences")
     valid_audiences = await catalogs.active_keys(db, "audiences")
@@ -105,6 +108,11 @@ async def validate_metadata(
 
     _docket_fields(metadata, out, fail)
     _decision_fields(metadata, out, fail)
+    category = str(metadata.get("ui_category") or "").strip()
+    if category and category not in UI_CATEGORIES:
+        fail("ui_category", f"one of {', '.join(UI_CATEGORIES)}")
+    elif category:
+        out["ui_category"] = category
 
     if errors:
         raise MetadataIncomplete(errors)

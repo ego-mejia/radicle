@@ -9,6 +9,9 @@ type Props = {
   pending: boolean;
   onApprove: () => void;
   onReject: () => void;
+  /** What each button says, when approving is more than "Approve". */
+  approve?: string;
+  reject?: string;
 };
 
 const typing = (el: EventTarget | null) =>
@@ -16,7 +19,7 @@ const typing = (el: EventTarget | null) =>
   (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 /** Approve or reject, also with A and C (ui.md, Por aprobar). Only a person decides. */
-export function Decide({ canDecide, pending, onApprove, onReject }: Props) {
+export function Decide({ canDecide, pending, onApprove, onReject, approve, reject }: Props) {
   const { t } = useTranslation();
   useEffect(() => {
     if (!canDecide) return;
@@ -34,12 +37,12 @@ export function Decide({ canDecide, pending, onApprove, onReject }: Props) {
     <S.Buttons>
       <Button onClick={onReject} disabled={pending}>
         <X aria-hidden />
-        {t('approvals.reject')}
+        {reject ?? t('approvals.reject')}
         <kbd>C</kbd>
       </Button>
       <Button variant="primary" onClick={onApprove} disabled={pending}>
         <Check aria-hidden />
-        {t('approvals.approve')}
+        {approve ?? t('approvals.approve')}
         <kbd>A</kbd>
       </Button>
     </S.Buttons>

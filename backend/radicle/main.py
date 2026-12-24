@@ -18,23 +18,33 @@ from radicle.docket.api import (
     bundles,
     context,
     dashboards,
+    desktop,
     discussion,
+    estimates,
     fields,
+    fixes,
     flow_runs,
     flows,
+    github,
     groups,
     inbox,
+    invites,
     jobs,
     me,
     notebook,
     planning,
+    planning_links,
     planning_overview,
+    planning_sharing,
+    planning_table,
+    planning_views,
     projects,
     prompt_evals,
     reports,
     screens,
     search,
     security,
+    skill_packs,
     skills,
     sprints,
     sso,
@@ -51,7 +61,7 @@ from radicle.docket.core import mcp_catalog
 from radicle.docket.core.authz import DocketAuthz
 from radicle.docket.mcp import server as mcp_server
 from radicle.docket.public.router import router as public_router
-from radicle.docket.services import builtin_agents, flow_events
+from radicle.docket.services import builtin_agents, flow_events, github_events
 from radicle.folio.api import ical as folio_ical
 from radicle.folio.api.public_page import router as folio_public_page
 from radicle.folio.api.router import router as folio_router
@@ -102,6 +112,7 @@ def create_app() -> FastAPI:
     authz.register(FolioAuthz())
     public_events.register()
     flow_events.register()
+    github_events.register()
     folio_commands.register()
     automation_actions.register()
     plugin_blocks.register()
@@ -123,18 +134,28 @@ def create_app() -> FastAPI:
     for module in (
         system,
         auth,
+        invites,
+        desktop,
         me,
         notebook,
         users,
         agents,
         prompt_evals,
         skills,
+        skill_packs,
         bundles,
         flows,
+        github,
+        estimates,
+        fixes,
         flow_runs,
         projects,
         planning,
         planning_overview,
+        planning_table,
+        planning_views,
+        planning_sharing,
+        planning_links,
         context,
         tag_catalog,
         bulk,
@@ -175,6 +196,7 @@ def create_app() -> FastAPI:
     app.include_router(public_router)
     app.include_router(folio_ical.router)
     app.include_router(folio_public_page)
+    app.include_router(planning_links.pages)
     mcp_server.mount(app)
     folio_mcp.mount(app)
     # Unversioned alias for container health checks and load balancers.

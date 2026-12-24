@@ -28,6 +28,7 @@ from radicle.docket.db.models.discussion import (
     LinkType,
     TicketLink,
 )
+from radicle.docket.db.models.estimates import EstimateProposal, ProposalStatus
 from radicle.docket.db.models.fields import CustomFieldDefinition, CustomFieldType
 from radicle.docket.db.models.filters import FilterVisibility, SavedFilter, UserPreferences
 from radicle.docket.db.models.flow_runs import (
@@ -38,6 +39,13 @@ from radicle.docket.db.models.flow_runs import (
     FlowStepStatus,
 )
 from radicle.docket.db.models.flows import Flow, FlowVersion, FlowVersionStatus
+from radicle.docket.db.models.github import (
+    GitHubConnection,
+    GitHubItem,
+    GitHubKind,
+    GitHubLink,
+    GitHubState,
+)
 from radicle.docket.db.models.inbox import (
     Captcha,
     InboxSettings,
@@ -46,6 +54,7 @@ from radicle.docket.db.models.inbox import (
 )
 from radicle.docket.db.models.metrics import DailyStatusCount, TicketStatusPeriod
 from radicle.docket.db.models.notebook import NotebookEntry
+from radicle.docket.db.models.planning_views import PlanningView, PlanningViewShare
 from radicle.docket.db.models.projects import (
     Area,
     BlockedPolicy,
@@ -69,6 +78,7 @@ from radicle.docket.db.models.projects import (
 from radicle.docket.db.models.skills import (
     Skill,
     SkillAssignment,
+    SkillPack,
     SkillStatus,
     SkillVersion,
 )
@@ -126,6 +136,7 @@ __all__ = [
     "DailyStatusCount",
     "Dashboard",
     "DashboardWidget",
+    "EstimateProposal",
     "EventType",
     "FilterVisibility",
     "Flow",
@@ -135,6 +146,11 @@ __all__ = [
     "FlowStepStatus",
     "FlowVersion",
     "FlowVersionStatus",
+    "GitHubConnection",
+    "GitHubItem",
+    "GitHubKind",
+    "GitHubLink",
+    "GitHubState",
     "Group",
     "GroupMember",
     "InboxSettings",
@@ -148,6 +164,8 @@ __all__ = [
     "MilestoneStatus",
     "NotebookEntry",
     "Origin",
+    "PlanningView",
+    "PlanningViewShare",
     "Priority",
     "Project",
     "ProjectGroupRole",
@@ -159,6 +177,7 @@ __all__ = [
     "PromptEvalResult",
     "PromptStatus",
     "PromptVersion",
+    "ProposalStatus",
     "RemainingMode",
     "Resolution",
     "RuleKind",
@@ -170,6 +189,7 @@ __all__ = [
     "Session",
     "Skill",
     "SkillAssignment",
+    "SkillPack",
     "SkillStatus",
     "SkillVersion",
     "Sprint",

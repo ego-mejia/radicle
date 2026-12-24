@@ -7,6 +7,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import AuditEntry, utcnow
+from radicle.platform.config import get_settings
 from radicle.platform.db.models import AuditApp
 from radicle.platform.services import audit
 from tests.conftest import (
@@ -17,6 +18,8 @@ from tests.conftest import (
     patch_ticket,
     run_jobs,
 )
+from tests.fake_github import FIRST, FakeGitHub
+from tests.fake_github_api import TOKEN, FakeGitHubAPI
 from tests.folio_import_fixtures import zipped
 from tests.integration.folio_helpers import agent_can_write, agent_submits, publish
 from tests.integration.plugin_helpers import manifest, test_hook
@@ -30,6 +33,13 @@ async def logged(client: AsyncClient, team: Team, **params: object) -> list[dict
     r = await client.get(f"{API}/audit", headers=team.instance.headers, params=params)
     assert r.status_code == 200, r.text
     return r.json()["items"]
+
+
+@pytest.fixture(autouse=True)
+def github(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The skill packages and a project's repos answer from a GitHub of the tests."""
+    FakeGitHub().install(monkeypatch)
+    FakeGitHubAPI().install(monkeypatch)
 
 
 async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> None:
@@ -49,6 +59,10 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
             "email": "nora@example.com",
             "password": "temporary-pass",
         },
+    )
+    r = await client.post(f"{API}/users/nora/invite", headers=i)
+    await other.post(
+        f"{API}/invites/{r.json()['url'].rsplit('/', 1)[1]}", json={"password": "huerto-2026"}
     )
     await client.patch(f"{API}/users/nora", headers=i, json={"display_name": "Nora R."})
     await client.patch(f"{API}/users/nora", headers=i, json={"is_instance_admin": True})
@@ -88,6 +102,11 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/skills/diagrams/versions/2/reject", headers=i)
     await client.put(f"{API}/skills/diagrams/agents/bot", headers=i)
     await client.delete(f"{API}/skills/diagrams/agents/bot", headers=i)
+    await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": False})
+    await client.put(f"{API}/skills/diagrams/allowed", headers=i, json={"allowed": True})
+    await client.post(f"{API}/skill-packs/tools/install", headers=i, json={})
+    await client.post(f"{API}/skill-packs/tools/update", headers=i, json={"commit": FIRST})
+    await client.delete(f"{API}/skill-packs/tools", headers=i)
     shared = (await client.get(f"{API}/skills/diagrams/bundle", headers=i)).content
     await client.post(f"{API}/bundles/import", headers=i, files={"file": ("d.radicle", shared)})
     flow = {"start": "a", "stages": [{"key": "a", "name": "A", "role": "Mónica"}]}
@@ -95,6 +114,10 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/flows", headers=i, json=body)
     await client.post(f"{API}/flows/ship/versions", headers=i, json={"definition": flow})
     await client.post(f"{API}/flows/ship/versions/1/publish", headers=i)
+    plan = await client.post(f"{API}/planning/views", headers=i, json={"name": "Plan Q1"})
+    plan_link = f"{API}/planning/views/{plan.json()['id']}/link"
+    await client.post(plan_link, headers=i)
+    await client.delete(plan_link, headers=i)
     await make_project(client, team.instance, "PZ")
     await client.patch(f"{API}/projects/PA", headers=a, json={"name": "Proyecto A"})
     await client.post(f"{API}/projects/PZ/archive", headers=i)
@@ -243,6 +266,16 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/projects/PZ/repos", headers=i, json=repo)
     await client.patch(f"{API}/projects/PZ/repos/app", headers=i, json={"note": "Web app"})
     await client.delete(f"{API}/projects/PZ/repos/app", headers=i)
+    shop = {"name": "shop", "url": "https://github.com/monica/shop"}
+    await client.post(f"{API}/projects/PA/repos", headers=a, json=shop)
+    on_github = f"{API}/projects/PA/repos/shop/github"
+    await client.put(on_github, headers=a, json={"token": TOKEN})
+    await client.patch(on_github, headers=a, json={"issues_to_inbox": False})
+    with pytest.MonkeyPatch.context() as reachable:
+        reachable.setattr(get_settings(), "base_url", "https://radicle.example.com")
+        await client.post(f"{on_github}/webhook", headers=a)
+    await client.post(f"{API}/tickets/PA-1/github/issues", headers=a, json={"repo": "shop"})
+    await client.delete(on_github, headers=a)
     tags = {"entries": [{"tag": "quick-fix"}]}
     await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)
     r = await client.post(f"{API}/tickets/PA-1/move", headers=i, json={"target_project": "PZ"})
@@ -262,7 +295,8 @@ async def test_every_action_of_the_catalog_is_logged(
         cursor = r.json()["next_cursor"]
         if not cursor:
             break
-    assert set(audit.ACTIONS) - {e["action"] for e in entries} == set()
+    # Only the Mac app has a door to its network: test_local_network.py.
+    assert set(audit.ACTIONS) - {e["action"] for e in entries} == {"desktop.network"}
     by_action = {e["action"]: e for e in entries}
     change = by_action["project.update"]
     assert change["details"]["before"]["name"] == "ProyectoA"

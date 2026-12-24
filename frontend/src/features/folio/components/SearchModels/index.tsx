@@ -10,8 +10,10 @@ import {
   searchModelKeys,
 } from '../../../../services/api/embeddings';
 import { ModelRow } from './components/ModelRow';
-import { Bar } from './components/ModelRow/style';
+import { ModelTable } from './components/ModelTable';
 import { ModelTrial } from './components/ModelTrial';
+import { OllamaCard } from './components/OllamaCard';
+import { Reembedding } from './components/Reembedding';
 import * as S from './style';
 
 /** Still moving: a download running, or the active model re-embedding the docs. */
@@ -22,7 +24,7 @@ function busy(data?: Models): boolean {
 }
 
 /** Docs admin, search models (RAD-203): pick, download, try and switch the local model
- * that search by meaning runs on this machine. */
+ * that search by meaning runs on this machine, or let its Ollama run one (RAD-216). */
 export function SearchModels() {
   const { t } = useTranslation();
   const [trying, setTrying] = useState<string | null>(null);
@@ -37,41 +39,34 @@ export function SearchModels() {
     return <LoadFailed error={models.error} notFound={notFound} onRetry={retry} />;
   }
   if (!models.data) return <PageSpinner />;
-  const { embedded } = models.data;
+  const { embedded, active } = models.data;
   const tried = models.data.models.find((m) => m.id === trying && m.state === 'ready');
-  return (
-    <SettingsCard title={t('folio.searchModels.title')} help={t('folio.searchModels.help')}>
-      <S.Table>
-        <thead>
-          <tr>
-            <th>{t('folio.searchModels.columns.model')}</th>
-            <th>{t('folio.searchModels.columns.size')}</th>
-            <th>{t('folio.searchModels.columns.languages')}</th>
-            <th>{t('folio.searchModels.columns.license')}</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {models.data.models.map((m) => (
-            <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
-          ))}
-        </tbody>
-      </S.Table>
-      {tried && <ModelTrial model={tried} onClose={() => setTrying(null)} />}
-      {embedded && (
-        <S.Progress aria-live="polite">
-          <div>
-            <b>
-              {embedded.done < embedded.total
-                ? t('folio.searchModels.reembedding')
-                : t('folio.searchModels.upToDate')}
-            </b>
-            <small>{t('folio.searchModels.progress', embedded)}</small>
-          </div>
-          <Bar $percent={embedded.total ? (embedded.done / embedded.total) * 100 : 100} />
-        </S.Progress>
+  const inUse = models.data.models.find((m) => m.id === active);
+  /** The trial and the progress sit in the card of the model they are about. */
+  const about = (runner: string) => (
+    <>
+      {tried?.runner === runner && (
+        <ModelTrial key={tried.id} model={tried} onClose={() => setTrying(null)} />
       )}
-      <S.Note>{t('folio.searchModels.switchNote')}</S.Note>
-    </SettingsCard>
+      {embedded && inUse?.runner === runner && <Reembedding embedded={embedded} />}
+    </>
+  );
+  return (
+    <S.Stack>
+      <SettingsCard title={t('folio.searchModels.title')} help={t('folio.searchModels.help')}>
+        <ModelTable>
+          {models.data.models
+            .filter((m) => m.runner !== 'ollama')
+            .map((m) => (
+              <ModelRow key={m.id} model={m} onTry={() => setTrying(m.id)} />
+            ))}
+        </ModelTable>
+        {about('radicle')}
+        <S.Note>{t('folio.searchModels.switchNote')}</S.Note>
+      </SettingsCard>
+      <OllamaCard data={models.data} onTry={setTrying}>
+        {about('ollama')}
+      </OllamaCard>
+    </S.Stack>
   );
 }

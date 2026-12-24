@@ -25,8 +25,9 @@ from radicle.platform.errors import ValidationFailed
 SECTION_DOC_TYPES: dict[str, tuple[str, ...]] = {
     "specs": ("build-spec",),
     "decisions": ("decision-log",),
-    "guides": ("how-to", "guide"),
+    "guides": ("how-to", "guide", "rule"),
     "docs": ("reference",),
+    "ui": ("ui-element",),
 }
 ROLE_ORDER = {"admin": 0, "editor": 1, "reader": 2}
 

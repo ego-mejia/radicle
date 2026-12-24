@@ -95,6 +95,8 @@ COVERED = {
     "create_tickets_from_build_spec",
     "get_page_analytics",
     "export_page",
+    "save_ui_element",
+    "save_rule",
 }
 # whoami, spaces and the schema hold no page; create_page makes a new one, and
 # list_my_submissions lists only the caller's own.
@@ -116,6 +118,11 @@ EXEMPT = {
     "list_calendar_events",
     "add_calendar_event",
     "list_covers",  # the catalog and Unsplash photos; test_folio_mcp_covers.py
+    # Only UI elements, a restricted one too: test_folio_ui_elements.py
+    "get_ui_catalog",
+    "get_ui_element",
+    # Rules and their tickets, a restricted one too: test_folio_rules.py
+    "list_rules",
 }
 
 
@@ -154,6 +161,8 @@ async def test_restricted_pages_never_show_up(
             "link_ticket": {"key": "PA-1"},
             "unlink_ticket": {"key": "PA-1"},
             "create_tickets_from_build_spec": {"project": "PA", "dry_run": False},
+            "save_ui_element": {"use": ["x"]},
+            "save_rule": {"why": "x"},
             **VISUAL_CALLS,
         }
         reads = (
@@ -237,6 +246,11 @@ async def test_every_tool_explains_missing_access(
         "suggest_glossary_terms": {"terms": [{"term": "x", "definition": "y"}]},
         "list_covers": {},
         "set_cover": {"id": some_id},
+        "get_ui_catalog": {},
+        "get_ui_element": {"name": "button"},
+        "save_ui_element": {"id": some_id, "use": ["x"]},
+        "list_rules": {},
+        "save_rule": {"id": some_id, "why": "x"},
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:

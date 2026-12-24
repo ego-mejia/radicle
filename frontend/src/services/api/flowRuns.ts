@@ -38,3 +38,13 @@ export async function answerFlowQuestion(key: string, answer: string): Promise<F
     }),
   );
 }
+
+/** The ticket starts the flow's published version; its first step waits for its agent. */
+export async function startFlow(key: string, flow: string): Promise<FlowRun> {
+  return unwrap(
+    await api.POST('/api/v1/tickets/{key}/flow-runs', {
+      params: { path: { key } },
+      body: { flow },
+    }),
+  );
+}

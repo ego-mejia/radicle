@@ -105,11 +105,11 @@ async def report(
     to: date | None = None,
     field: str | None = Query(default=None, description="distribution: area, priority, cf.<key>…"),
     interval: str = Query(default="day", description="created_resolved: day or week"),
-    by: str = Query(default="ticket", description="time: ticket, milestone, area or assignee"),
+    by: str = Query(default="ticket", description="time and estimates: ticket, milestone, area..."),
     count: int = Query(default=6, description="velocity: how many closed sprints"),
 ) -> ReportOut:
     """burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,
-    distribution, milestone_progress or time. Only tickets you can see count."""
+    distribution, milestone_progress, time or estimates. Only tickets you can see count."""
     p = _params(project, board, sprint, milestone, q, from_, to, field, interval, by, count)
     r = await _run(db, principal, settings, kind, p)
     return ReportOut(type=r.type, title=r.title, columns=r.columns, rows=r.rows, summary=r.summary)

@@ -77,14 +77,15 @@ async def overview(
     by_id = {p.id: p for p in shown}
     return Overview(
         projects=shown,
-        milestones=await _milestones(db, user, by_id, today),
+        milestones=await milestones(db, user, by_id, today),
         sprints=await _sprints(db, user, by_id),
     )
 
 
-async def _milestones(
+async def milestones(
     db: AsyncSession, user: User, by_id: dict[uuid.UUID, Project], today: date
 ) -> list[MilestoneRow]:
+    """Milestones of those projects with progress and span, open first in each project."""
     if not by_id:
         return []
     rows = list(

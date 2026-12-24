@@ -26,14 +26,25 @@ type Props = {
 };
 
 const SPRINT_REPORTS: ReportType[] = ['burndown', 'sprint'];
-const RANGE_REPORTS: ReportType[] = ['cfd', 'control_chart', 'created_resolved', 'burnup'];
+const RANGE_REPORTS: ReportType[] = [
+  'cfd',
+  'control_chart',
+  'created_resolved',
+  'burnup',
+  'estimates',
+];
 const SCOPE_REPORTS: ReportType[] = [
   'cfd',
   'control_chart',
   'created_resolved',
   'distribution',
   'time',
+  'estimates',
 ];
+const GROUPS: Partial<Record<ReportType, string[]>> = {
+  time: ['ticket', 'milestone', 'area', 'assignee'],
+  estimates: ['area', 'type', 'tag', 'milestone'],
+};
 const FIELDS = ['area', 'priority', 'assignee', 'type', 'status', 'tag', 'milestone'];
 
 /** The filters each report understands: sprint, board, milestone, area, range... */
@@ -44,6 +55,7 @@ export function ReportFilters({ type, project, boards, sprints, value, onChange 
   const needsSprint = SPRINT_REPORTS.includes(type) || (type === 'burnup' && !value.milestone);
   const boardChoices = type === 'velocity' || needsSprint ? scrum : boards;
   const showBoard = type === 'velocity' || needsSprint || SCOPE_REPORTS.includes(type);
+  const groups = GROUPS[type];
   const showMilestone = type === 'milestone_progress' || type === 'burnup';
   return (
     <S.Bar>
@@ -149,10 +161,10 @@ export function ReportFilters({ type, project, boards, sprints, value, onChange 
           </Select>
         </Field>
       )}
-      {type === 'time' && (
+      {groups && (
         <Field label={t('reports.groupBy')}>
-          <Select value={value.by ?? 'ticket'} onChange={(e) => set({ by: e.target.value })}>
-            {['ticket', 'milestone', 'area', 'assignee'].map((b) => (
+          <Select value={value.by ?? groups[0]} onChange={(e) => set({ by: e.target.value })}>
+            {groups.map((b) => (
               <option key={b} value={b}>
                 {t(`reports.by.${b}`)}
               </option>

@@ -8,9 +8,12 @@ import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
+import { FlowsView } from './features/flows/views/FlowsView';
+import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
 import { SkillsView } from './features/skills/views/SkillsView';
 import { LinkChatView } from './features/integrations/views/LinkChatView';
+import { InviteView } from './features/auth/views/InviteView';
 import { LoginView } from './features/auth/views/LoginView';
 import { SetupView } from './features/auth/views/SetupView';
 import { BoardSettingsView } from './features/board/views/BoardSettingsView';
@@ -24,6 +27,8 @@ import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
 import { ListView } from './features/list/views/ListView';
 import { ContextView } from './features/context/views/ContextView';
+import { githubSearch } from './features/github/lib/search';
+import { GitHubView } from './features/github/views/GitHubView';
 import { MilestoneView } from './features/milestones/views/MilestoneView';
 import { MilestonesView } from './features/milestones/views/MilestonesView';
 import { MyTicketsView } from './features/mytickets/views/MyTicketsView';
@@ -33,14 +38,13 @@ import { ProjectsView } from './features/projects/views/ProjectsView';
 import { SettingsView } from './features/settings/views/SettingsView';
 import { TemplateEditorView } from './features/templates/views/TemplateEditorView';
 import { TicketPageView } from './features/tickets/views/TicketPageView';
-import { FolioPrintView } from './features/folio/views/FolioPrintView';
-import { FolioPublicView } from './features/folio/views/FolioPublicView';
 import { RouteError } from './components/ui/RouteError';
 import { AppPage } from './pages/AppPage';
 import { AuthPage } from './pages/AuthPage';
 import { authKeys, fetchMe, fetchSetupStatus } from './services/api/auth';
 import { isApiError } from './services/api/client';
 import { folioRouteTree } from './features/folio/routes';
+import { publicRoutes } from './routerPublic';
 import { rootRoute, str } from './routerRoot';
 
 export type { FolioSearchParams } from './features/folio/routes';
@@ -79,6 +83,12 @@ const setupRoute = createRoute({
   beforeLoad: async ({ context }) => {
     if (!(await needsSetup(context.queryClient))) throw redirect({ to: '/login' });
   },
+});
+
+const inviteRoute = createRoute({
+  getParentRoute: () => authLayout,
+  path: '/invite/$token',
+  component: InviteView,
 });
 
 const loginRoute = createRoute({
@@ -270,6 +280,13 @@ const contextRoute = createRoute({
   component: ContextView,
 });
 
+const githubRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/p/$key/github',
+  component: GitHubView,
+  validateSearch: githubSearch,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/p/$key/settings',
@@ -350,9 +367,13 @@ const planningRoute = createRoute({
   path: '/planning',
   component: PlanningView,
   // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
-  validateSearch: (search: Record<string, unknown>): { p?: string; tab?: string } => ({
+  // view: a saved projects table, on its tab (RAD-188).
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { p?: string; tab?: string; view?: string } => ({
     p: str(search.p),
     tab: str(search.tab),
+    view: str(search.view),
   }),
 });
 
@@ -369,12 +390,33 @@ const skillsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/skills',
   component: SkillsView,
+  validateSearch: (search: Record<string, unknown>): { tab?: string; pack?: string } => ({
+    tab: str(search.tab),
+    pack: str(search.pack),
+  }),
 });
 
 const skillRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/skills/$slug',
   component: SkillView,
+});
+
+const flowsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/flows',
+  component: FlowsView,
+  // p: the project whose flows show, or `templates` for the ones everyone sees (RAD-115).
+  validateSearch: (search: Record<string, unknown>): { p?: string } => ({ p: str(search.p) }),
+});
+
+const flowRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/flows/$slug',
+  component: FlowView,
+  validateSearch: (search: Record<string, unknown>): { project?: string } => ({
+    project: str(search.project),
+  }),
 });
 
 const adminRoute = createRoute({
@@ -394,31 +436,9 @@ const templateRoute = createRoute({
   }),
 });
 
-/** A public link: no account, no app shell. `$page` is `<id>-<slug>` within a space. */
-const publicRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/pub/$token',
-  component: FolioPublicView,
-});
-
-const publicPageRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/pub/$token/$page',
-  component: FolioPublicView,
-});
-
-/** An export being printed to PDF by the worker's browser, by a short-lived token. */
-const printRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/print/$token',
-  component: FolioPrintView,
-});
-
 const routeTree = rootRoute.addChildren([
-  publicRoute,
-  publicPageRoute,
-  printRoute,
-  authLayout.addChildren([setupRoute, loginRoute]),
+  ...publicRoutes,
+  authLayout.addChildren([setupRoute, loginRoute, inviteRoute]),
   appLayout.addChildren([
     projectsRoute,
     boardRoute,
@@ -434,6 +454,7 @@ const routeTree = rootRoute.addChildren([
     milestonesRoute,
     milestoneRoute,
     contextRoute,
+    githubRoute,
     settingsRoute,
     ticketRoute,
     ticketsRoute,
@@ -448,6 +469,8 @@ const routeTree = rootRoute.addChildren([
     promptsRoute,
     skillsRoute,
     skillRoute,
+    flowsRoute,
+    flowRoute,
     adminRoute,
     templateRoute,
   ]),

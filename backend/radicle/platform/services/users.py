@@ -90,14 +90,8 @@ async def create_first_admin(
     )
 
 
-async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> tuple[User, bool]:
-    """Who the Mac app signs in (ADR 0051, E2): the oldest active human instance admin.
-
-    On the first launch there is nobody yet, so the owner is created as that admin, with no
-    password and no email: the Mac app is how they enter. The flag says it was just created.
-    """
-    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _SETUP_LOCK_KEY})
-    owner = await db.scalar(
+async def oldest_admin(db: AsyncSession) -> User | None:
+    return await db.scalar(
         select(User)
         .where(
             User.kind == UserKind.human,
@@ -107,6 +101,22 @@ async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> 
         .order_by(User.created_at, User.handle)
         .limit(1)
     )
+
+
+async def is_oldest_admin(db: AsyncSession, user: User) -> bool:
+    """The Mac app's owner (ADR 0051, E2)."""
+    owner = await oldest_admin(db)
+    return owner is not None and owner.id == user.id
+
+
+async def desktop_owner(db: AsyncSession, *, handle: str, display_name: str) -> tuple[User, bool]:
+    """Who the Mac app signs in (ADR 0051, E2): the oldest active human instance admin.
+
+    On the first launch there is nobody yet, so the owner is created as that admin, with no
+    password and no email: the Mac app is how they enter. The flag says it was just created.
+    """
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": _SETUP_LOCK_KEY})
+    owner = await oldest_admin(db)
     if owner is not None:
         return owner, False
     if not await needs_setup(db):
@@ -141,15 +151,17 @@ async def create_human(
     handle: str,
     display_name: str,
     email: str,
-    password: str,
+    password: str | None,
     is_instance_admin: bool = False,
 ) -> User:
+    """Without a password they make their own with a link (see the invites service)."""
+    hashed = None if password is None else security.hash_password(check_password(password))
     user = User(
         handle=normalize_handle(handle),
         display_name=normalize_display_name(display_name),
         email=email.strip(),
         kind=UserKind.human,
-        password_hash=security.hash_password(check_password(password)),
+        password_hash=hashed,
         is_instance_admin=is_instance_admin,
     )
     return await _insert(db, user)

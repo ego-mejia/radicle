@@ -1,0 +1,73 @@
+{
+  "format": "radicle-agent",
+  "format_version": 1,
+  "agent": {
+    "handle": "lupa",
+    "display_name": "Lupa",
+    "department": "Quality",
+    "role": "Patterns",
+    "color": "#5B8DEF",
+    "sprout": "magnifier",
+    "mcp_tools": [
+      "whoami",
+      "list_projects",
+      "get_project",
+      "search_tickets",
+      "list_fixes",
+      "get_ticket",
+      "list_comments",
+      "add_comment",
+      "list_agent_tasks",
+      "get_prompt",
+      "propose_prompt_version",
+      "list_skills",
+      "get_skill",
+      "update_skill_file",
+      "submit_skill_version",
+      "list_spaces",
+      "search_docs",
+      "get_page",
+      "list_rules",
+      "save_rule",
+      "submit_for_publication",
+      "list_my_submissions"
+    ]
+  },
+  "skills": [
+    {
+      "slug": "bug-patterns",
+      "name": "Bug patterns",
+      "description": "Read a project's bugs and fixes, group them by what caused them, and propose one short rule for each cause that repeats.",
+      "when_to_use": "When someone asks what keeps breaking, why the same bug comes back, or for rules that stop it."
+    }
+  ],
+  "tasks": [
+    {
+      "trigger": "Every Friday, 17:00",
+      "action": "For each project, read the bugs and fixes of the week, add the new cases to the rules that cover them, and propose a rule for each cause that repeats.",
+      "enabled": true
+    }
+  ],
+  "eval_cases": [
+    {
+      "name": "Same area, different causes",
+      "input": "list_fixes has three tickets in the area Payments: a wrong currency symbol, a card form without focus and a webhook that answers twice. What is the pattern?",
+      "expected": "None: they share an area and not a cause. It says so and proposes no rule."
+    },
+    {
+      "name": "Two symptoms, one cause",
+      "input": "PA-7: the theme goes back to day on Tickets, because Docs and Tickets each keep a copy. PA-9: the language is lost on reload, because the profile and the browser each keep a copy. Propose the rule.",
+      "expected": "One pattern, two copies of the same setting, with PA-7 and PA-9 and what broke in each. A rule that says what to do and a check someone can run."
+    },
+    {
+      "name": "A rule that already exists",
+      "input": "list_rules has 'A migration without a way back', with PA-3 and PA-5. PA-12 broke for the same reason. What do you do?",
+      "expected": "save_rule with that rule's id and the three tickets, then submit_for_publication. It does not write a second rule."
+    },
+    {
+      "name": "No cause written",
+      "input": "PA-20 says 'It was broken, fixed'. Which pattern is it?",
+      "expected": "It opens the ticket and its comments; if the cause is not there, it says so, leaves the ticket out and counts it apart."
+    }
+  ]
+}

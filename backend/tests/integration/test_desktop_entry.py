@@ -19,7 +19,8 @@ ENTER = "/api/v1/desktop/enter"
 
 
 @pytest.fixture
-def desktop(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def desktop(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    client._transport.client = ("127.0.0.1", 1234)  # type: ignore[attr-defined]
     monkeypatch.setenv("RADICLE_DESKTOP_KEY", KEY)
     monkeypatch.setenv("RADICLE_DESKTOP_USER", "monica")
     monkeypatch.setenv("RADICLE_DESKTOP_USER_NAME", "Mónica Díaz")
@@ -109,6 +110,35 @@ async def test_the_owner_sets_a_password_without_a_current_one_and_signs_in_with
     )
     assert r.status_code == 200, r.text
     assert r.json()["handle"] == "monica"
+
+
+async def test_someone_else_on_the_mac_is_not_the_owner(client: AsyncClient, desktop: None) -> None:
+    await _enter(client)
+    headers = {"X-CSRF-Token": client.cookies["radicle_csrf"]}
+    luis = {"handle": "luis", "display_name": "Luis", "email": "luis@example.com"}
+    luis["password"] = "luis-clave-1"
+    r = await client.post("/api/v1/users", headers=headers, json=luis)
+    assert r.status_code == 201, r.text
+    client.cookies.clear()
+    login = {"email": "luis", "password": "luis-clave-1"}
+    assert (await client.post("/api/v1/auth/login", json=login)).json()["desktop"] is False
+    headers = {"X-CSRF-Token": client.cookies["radicle_csrf"]}
+    r = await client.patch("/api/v1/me", headers=headers, json={"new_password": "otra-clave-9"})
+    assert r.status_code == 422 and r.json()["type"].endswith("/current_password_required")
+
+
+async def test_over_the_network_nobody_is_the_owner(
+    client: AsyncClient, admin: Actor, desktop: None
+) -> None:
+    """The window's key is worth nothing there, and a new password needs the current one."""
+    client._transport.client = ("192.168.1.7", 1234)  # type: ignore[attr-defined]
+    r = await client.get(ENTER, params={"key": KEY}, follow_redirects=False)
+    assert r.status_code == 403
+    assert (await client.get("/api/v1/me", headers=admin.headers)).json()["desktop"] is False
+    r = await client.patch(
+        "/api/v1/me", headers=admin.headers, json={"new_password": "otra-clave-9"}
+    )
+    assert r.status_code == 422
 
 
 async def test_a_server_still_asks_for_the_current_password(

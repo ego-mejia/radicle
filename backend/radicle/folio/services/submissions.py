@@ -16,7 +16,16 @@ from radicle.folio.db.models import (
     NodeKind,
     SubmissionStatus,
 )
-from radicle.folio.services import access, nodes, notices, publishing, schema, visuals
+from radicle.folio.services import (
+    access,
+    nodes,
+    notices,
+    publishing,
+    rule_doc,
+    schema,
+    ui_element_doc,
+    visuals,
+)
 from radicle.folio.services.metadata import validate_metadata
 from radicle.platform.db.models import User, UserKind, utcnow
 from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
@@ -50,6 +59,8 @@ async def submit(
         raise _invalid("draft", "There is no draft to send. Write the page first.")
     metadata = await validate_metadata(db, node, draft.metadata_)
     visuals.require_publishable(draft.content_json)
+    ui_element_doc.require_publishable(metadata, draft.content_json)
+    rule_doc.require_publishable(metadata, draft.content_json)
     await db.execute(
         update(FolioSubmission)
         .where(

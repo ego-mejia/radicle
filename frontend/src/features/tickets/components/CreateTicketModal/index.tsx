@@ -30,6 +30,7 @@ import { TagPicker } from '../../../tags/components/TagPicker';
 import { useProject } from '../../../projects/hooks/useProject';
 import { usePendingFiles } from '../../hooks/usePendingFiles';
 import { SchemaFields } from '../SchemaFields';
+import { EstimateHint } from './components/EstimateHint';
 import { PendingFiles } from './components/PendingFiles';
 import { QuickArea } from './components/QuickArea';
 import { SetupNotice } from './components/SetupNotice';
@@ -135,6 +136,18 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
   const tagsField = fields.find((f) => f.field === 'tags');
   const required = fields.filter((f) => f.required && f !== tagsField);
   const optional = fields.filter((f) => !f.required && f !== tagsField);
+  const isEstimate = (f: { field: string }) => f.field === 'estimate_hours';
+  const estimateHint = type !== 'draft' && (
+    <EstimateHint
+      project={project}
+      estimate={{
+        hours: Number(values.estimate_hours ?? 0),
+        area: area ?? undefined,
+        type,
+        tag: (values.tags as string[] | undefined) ?? [],
+      }}
+    />
+  );
   const shownError =
     mutation.error && !Object.keys(serverErrors).some((f) => fields.some((x) => x.field === f))
       ? errorMessage(mutation.error)
@@ -287,6 +300,7 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
           errors={errors}
           area={area}
         />
+        {required.some(isEstimate) && estimateHint}
         {fields.some((f) => f.field === 'description_md') && (
           <Field label={t('ticket.fields.description')}>
             <MarkdownEditor
@@ -313,6 +327,7 @@ export function CreateTicketModal({ defaults, onClose }: Props) {
                 errors={errors}
                 area={area}
               />
+              {optional.some(isEstimate) && estimateHint}
             </div>
           </S.More>
         )}

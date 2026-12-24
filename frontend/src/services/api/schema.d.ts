@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/embeddings/ollama": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Use Ollama
+         * @description Use the Ollama of this computer for search models, or stop using it. Radicle never
+         *     downloads a model there nor starts it.
+         */
+        put: operations["use_ollama_api_v1_admin_embeddings_ollama_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/embeddings/{model_id}": {
         parameters: {
             query?: never;
@@ -33,7 +54,8 @@ export interface paths {
         post?: never;
         /**
          * Delete Model
-         * @description Delete its files. Deleting the active model turns semantic search off.
+         * @description Delete its files; one of Ollama's only stops being used. Deleting the active model
+         *     turns semantic search off.
          */
         delete: operations["delete_model_api_v1_admin_embeddings__model_id__delete"];
         options?: never;
@@ -1151,6 +1173,51 @@ export interface paths {
          *     The first launch creates the owner. Anywhere else than the Mac app this is a 404.
          */
         get: operations["desktop_enter_api_v1_desktop_enter_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/desktop/network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Network
+         * @description Whether others on this Mac's network can open Radicle, and where.
+         */
+        get: operations["get_network_api_v1_desktop_network_get"];
+        /**
+         * Put Network
+         * @description Opens or closes it. Only a person in the app, on the Mac itself: not a token, and not
+         *     someone who came in over the network.
+         */
+        put: operations["put_network_api_v1_desktop_network_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/estimate-proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Estimate Proposals
+         * @description Proposed estimates that wait for you, newest first.
+         */
+        get: operations["list_estimate_proposals_api_v1_estimate_proposals_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2740,6 +2807,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/nodes/{node_id}/rule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Rule
+         * @description Changes only the sections you send, in the rule's draft.
+         */
+        patch: operations["update_rule_api_v1_folio_nodes__node_id__rule_patch"];
+        trace?: never;
+    };
     "/api/v1/folio/nodes/{node_id}/share": {
         parameters: {
             query?: never;
@@ -2899,6 +2986,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/nodes/{node_id}/ui-element": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Ui Element
+         * @description Changes only the sections you send, in the element's draft.
+         */
+        patch: operations["update_ui_element_api_v1_folio_nodes__node_id__ui_element_patch"];
         trace?: never;
     };
     "/api/v1/folio/nodes/{node_id}/unarchive": {
@@ -3238,6 +3345,26 @@ export interface paths {
         patch: operations["patch_row_api_v1_folio_rows__row_id__patch"];
         trace?: never;
     };
+    "/api/v1/folio/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Rules
+         * @description The published rules you can read, and the ones that wait for you.
+         */
+        get: operations["list_rules_api_v1_folio_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/search": {
         parameters: {
             query?: never;
@@ -3472,6 +3599,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/spaces/{key}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Rule
+         * @description A new rule as a draft page of the space, to finish in the editor or publish.
+         */
+        post: operations["create_rule_api_v1_folio_spaces__key__rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/spaces/{key}/sections": {
         parameters: {
             query?: never;
@@ -3527,6 +3674,46 @@ export interface paths {
         get: operations["get_tree_api_v1_folio_spaces__key__tree_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/ui-elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Ui Element
+         * @description A new element as a draft page of the space, to finish in the editor or publish.
+         */
+        post: operations["create_ui_element_api_v1_folio_spaces__key__ui_elements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/spaces/{key}/ui-elements/starter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Starter Ui Elements
+         * @description Publishes Radicle's own elements in the space, as an example to change.
+         */
+        post: operations["add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3692,6 +3879,46 @@ export interface paths {
          * @description The ticket table block: Docket's RQL, only the tickets you can see in Docket.
          */
         get: operations["query_tickets_api_v1_folio_tickets_query_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/ui-elements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ui Elements
+         * @description The published UI elements you can read, with their preview, code and when to use them.
+         */
+        get: operations["list_ui_elements_api_v1_folio_ui_elements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/ui-elements/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ui Element
+         * @description One element, by its name (`button`) or its page id.
+         */
+        get: operations["get_ui_element_api_v1_folio_ui_elements__ref__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3879,6 +4106,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hooks/github/{connection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Github Webhook
+         * @description Where GitHub calls when something changes. No session: it checks GitHub's signature
+         *     with the webhook's secret, and then reads the repo.
+         */
+        post: operations["github_webhook_api_v1_hooks_github__connection_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/integrations": {
         parameters: {
             query?: never;
@@ -3953,6 +4201,30 @@ export interface paths {
          * @description Post a test message on one route now and say what Slack or Teams answered.
          */
         post: operations["test_integration_api_v1_integrations__integration_id__test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/invites/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Invite
+         * @description Who the link is for. No account needed.
+         */
+        get: operations["get_invite_api_v1_invites__token__get"];
+        put?: never;
+        /**
+         * Accept Invite
+         * @description Makes the password and signs them in. The link works once.
+         */
+        post: operations["accept_invite_api_v1_invites__token__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4385,6 +4657,168 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/planning/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Known People
+         * @description Who you can pick to lead a project or to share a view with: the people, agents and
+         *     groups of your projects, and your own groups.
+         */
+        get: operations["known_people_api_v1_planning_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/pub/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Public
+         * @description A view by its public link, without an account.
+         */
+        get: operations["open_public_api_v1_planning_pub__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/table": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Table
+         * @description One row per project with its dates, progress, state and next milestone, before saving
+         *     it as a view. Projects you cannot see never show.
+         */
+        get: operations["get_table_api_v1_planning_table_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Views
+         * @description The views you saved and the ones shared with you.
+         */
+        get: operations["list_views_api_v1_planning_views_get"];
+        put?: never;
+        /**
+         * Create View
+         * @description Save the table with a name. Its projects are fixed when you save it: a project made
+         *     later isn't added by itself.
+         */
+        post: operations["create_view_api_v1_planning_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get View
+         * @description A saved view with the rows of the projects you can see.
+         */
+        get: operations["get_view_api_v1_planning_views__view_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete View
+         * @description Its owner deletes it; its public link stops opening.
+         */
+        delete: operations["delete_view_api_v1_planning_views__view_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update View
+         * @description Change it: its owner, or someone it is shared with to change it. Rows of projects you
+         *     can't see stay as they were.
+         */
+        patch: operations["update_view_api_v1_planning_views__view_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/planning/views/{view_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish View
+         * @description A read-only link that opens without an account. It shows only the projects you
+         *     administer, with the view's columns.
+         */
+        post: operations["publish_view_api_v1_planning_views__view_id__link_post"];
+        /**
+         * Revoke Link
+         * @description The link stops opening now. A new one will have another address.
+         */
+        delete: operations["revoke_link_api_v1_planning_views__view_id__link_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/planning/views/{view_id}/shares": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Share View
+         * @description Say who sees the view and who may change it. Sharing it never lets anyone into a
+         *     project: each person sees the rows of their own projects.
+         */
+        put: operations["share_view_api_v1_planning_views__view_id__shares_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects": {
         parameters: {
             query?: never;
@@ -4511,6 +4945,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{key}/calibrated-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calibrated Estimate
+         * @description The same for a ticket that does not exist yet.
+         */
+        get: operations["calibrated_estimate_api_v1_projects__key__calibrated_estimate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/context": {
         parameters: {
             query?: never;
@@ -4614,6 +5068,67 @@ export interface paths {
         head?: never;
         /** Patch Field */
         patch: operations["patch_field_api_v1_projects__key__fields__field_key__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/fixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fixes
+         * @description The project's bugs, and the tickets that repaired something by their tags, area, title
+         *     or pull requests, newest first. Tickets with a security level are never here.
+         */
+        get: operations["list_fixes_api_v1_projects__key__fixes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project Github
+         * @description The repos of the Context that live on GitHub, and which ones are connected.
+         */
+        get: operations["get_project_github_api_v1_projects__key__github_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/github/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Github Items
+         * @description The issues and pull requests of the connected repos, the last to change first.
+         */
+        get: operations["list_github_items_api_v1_projects__key__github_items_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/projects/{key}/group-roles": {
@@ -4909,6 +5424,73 @@ export interface paths {
         patch: operations["patch_repo_api_v1_projects__key__repos__name__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{key}/repos/{name}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Connect Github
+         * @description Checks the token with GitHub, keeps it encrypted and brings the issues and pull
+         *     requests. On a connected repo it changes the token.
+         */
+        put: operations["connect_github_api_v1_projects__key__repos__name__github_put"];
+        post?: never;
+        /**
+         * Disconnect Github
+         * @description Deletes the token and what Radicle kept of the repo. Nothing changes on GitHub.
+         */
+        delete: operations["disconnect_github_api_v1_projects__key__repos__name__github_delete"];
+        options?: never;
+        head?: never;
+        /** Patch Github */
+        patch: operations["patch_github_api_v1_projects__key__repos__name__github_patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}/github/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Github
+         * @description Reads the repo now, without waiting for the next two minutes.
+         */
+        post: operations["sync_github_api_v1_projects__key__repos__name__github_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{key}/repos/{name}/github/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Github Webhook
+         * @description The URL and the secret to paste in the repo's webhooks on GitHub, so it tells Radicle at
+         *     once. A new secret replaces the one before.
+         */
+        post: operations["new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{key}/save-as-template": {
         parameters: {
             query?: never;
@@ -5172,7 +5754,7 @@ export interface paths {
         /**
          * Report
          * @description burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,
-         *     distribution, milestone_progress or time. Only tickets you can see count.
+         *     distribution, milestone_progress, time or estimates. Only tickets you can see count.
          */
         get: operations["report_api_v1_reports__kind__get"];
         put?: never;
@@ -5301,6 +5883,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skill-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Skill Packs
+         * @description The packages Radicle offers, with their review, and which ones are installed.
+         */
+        get: operations["list_skill_packs_api_v1_skill_packs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Skill Pack */
+        get: operations["get_skill_pack_api_v1_skill_packs__pack_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Uninstall Skill Pack
+         * @description Removes the package's skills, their versions and who loads them.
+         */
+        delete: operations["uninstall_skill_pack_api_v1_skill_packs__pack_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Skill Pack Changes
+         * @description Asks GitHub what the repository has now that the installed package doesn't.
+         */
+        get: operations["get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Install Skill Pack
+         * @description Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are
+         *     approved; what the review marks high arrives turned off.
+         */
+        post: operations["install_skill_pack_api_v1_skill_packs__pack_id__install_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skill-packs/{pack_id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Skill Pack
+         * @description Sends the changes to To approve. Agents keep the approved versions until then.
+         */
+        post: operations["update_skill_pack_api_v1_skill_packs__pack_id__update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills": {
         parameters: {
             query?: never;
@@ -5358,6 +6042,26 @@ export interface paths {
         post?: never;
         /** Unassign Skill */
         delete: operations["unassign_skill_api_v1_skills__slug__agents__handle__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/skills/{slug}/allowed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Allow Skill
+         * @description Turn a skill on or off for every agent, without changing who has it assigned.
+         */
+        put: operations["allow_skill_api_v1_skills__slug__allowed_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5828,6 +6532,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tickets/{key}/calibrated-estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ticket Calibrated Estimate
+         * @description The ticket's estimate in minutes with agents, from what closed tickets took.
+         */
+        get: operations["ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tickets/{key}/checklist/{index}": {
         parameters: {
             query?: never;
@@ -5922,6 +6646,46 @@ export interface paths {
          * @description Comment in markdown. @handles outside code are recorded as mentions.
          */
         post: operations["create_comment_api_v1_tickets__key__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/estimate-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose Estimate
+         * @description Propose another estimate. The ticket keeps its own until a person approves it.
+         */
+        post: operations["propose_estimate_api_v1_tickets__key__estimate_proposal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/estimate-proposal/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide Estimate
+         * @description Approve or reject the estimate that waits on a ticket.
+         */
+        post: operations["decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6064,6 +6828,68 @@ export interface paths {
          */
         post: operations["start_flow_run_api_v1_tickets__key__flow_runs_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ticket Github
+         * @description The ticket's issues and pull requests, and where an issue can be opened from it.
+         */
+        get: operations["get_ticket_github_api_v1_tickets__key__github_get"];
+        put?: never;
+        /**
+         * Link Github Item
+         * @description Links an issue or a pull request that Radicle already read.
+         */
+        post: operations["link_github_item_api_v1_tickets__key__github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/github/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Github Issue
+         * @description Opens an issue on GitHub with the connected token and links it. On a public repo
+         *     anyone reads it.
+         */
+        post: operations["open_github_issue_api_v1_tickets__key__github_issues_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tickets/{key}/github/{repo}/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unlink Github Item */
+        delete: operations["unlink_github_item_api_v1_tickets__key__github__repo___number__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6348,7 +7174,10 @@ export interface paths {
          */
         get: operations["list_users_api_v1_users_get"];
         put?: never;
-        /** Create User */
+        /**
+         * Create User
+         * @description A person's account. Without a password, `invite` is the link to send them.
+         */
         post: operations["create_user_api_v1_users_post"];
         delete?: never;
         options?: never;
@@ -6372,6 +7201,27 @@ export interface paths {
         head?: never;
         /** Patch User */
         patch: operations["patch_user_api_v1_users__handle__patch"];
+        trace?: never;
+    };
+    "/api/v1/users/{handle}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invite User
+         * @description Another link, for someone who lost theirs or forgot their password. The one before
+         *     stops working; their password stays until they make a new one.
+         */
+        post: operations["invite_user_api_v1_users__handle__invite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/users/{handle}/tokens": {
@@ -7739,6 +8589,40 @@ export interface components {
             /** Items */
             items: components["schemas"]["CalendarOut"][];
         };
+        /** CalibratedEstimateOut */
+        CalibratedEstimateOut: {
+            /**
+             * Agent Minutes
+             * @description The likely time with agents (P50)
+             */
+            agent_minutes: number;
+            /**
+             * Agent Minutes Max
+             * @description Nine of ten tickets stay under it (P90)
+             */
+            agent_minutes_max: number;
+            /** Estimate Hours */
+            estimate_hours: number;
+            /** Project */
+            project: string;
+            similar: components["schemas"]["SimilarOut"] | null;
+            /**
+             * Source
+             * @description Whose closed tickets it comes from: the project's, every project you see, or Radicle's starting point
+             * @enum {string}
+             */
+            source: "project" | "instance" | "starting";
+            /**
+             * Suggested Hours
+             * @description The estimate to propose; null when the current one is fine
+             */
+            suggested_hours: number | null;
+            /**
+             * Tickets
+             * @description How many closed tickets it comes from
+             */
+            tickets: number;
+        };
         /** CandidateGroup */
         CandidateGroup: {
             /** Description */
@@ -7871,6 +8755,13 @@ export interface components {
             status: "draft" | "published" | "in_review" | "verified" | "outdated";
             /** Title */
             title: string;
+        };
+        /** CategoryCount */
+        CategoryCount: {
+            /** Count */
+            count: number;
+            /** Value */
+            value: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other";
         };
         /** CategoryCounts */
         CategoryCounts: {
@@ -8731,6 +9622,11 @@ export interface components {
         EmbeddingModelOut: {
             /** Active */
             active: boolean;
+            /**
+             * Command
+             * @description What to run in a terminal so Ollama has it
+             */
+            command: string | null;
             /** Default */
             default: boolean;
             /** Dims */
@@ -8755,13 +9651,18 @@ export interface components {
              */
             repo: string;
             /**
+             * Runner
+             * @description radicle: it downloads and runs it; ollama: Ollama does
+             */
+            runner: string;
+            /**
              * Size Bytes
              * @description What it takes on disk once downloaded
              */
             size_bytes: number;
             /**
              * State
-             * @description available, queued, downloading, ready or failed
+             * @description available, queued, downloading, ready or failed; missing when Ollama answers and doesn't have it
              */
             state: string;
         };
@@ -8776,6 +9677,7 @@ export interface components {
             embedded: components["schemas"]["EmbeddedOut"] | null;
             /** Models */
             models: components["schemas"]["EmbeddingModelOut"][];
+            ollama: components["schemas"]["OllamaOut"];
         };
         /** EntryIn */
         EntryIn: {
@@ -8818,6 +9720,50 @@ export interface components {
             name?: string | null;
             /** Position */
             position?: number | null;
+        };
+        /** EstimateDecide */
+        EstimateDecide: {
+            /** Approve */
+            approve: boolean;
+        };
+        /** EstimateProposalOut */
+        EstimateProposalOut: {
+            /** Agent Minutes */
+            agent_minutes: number;
+            /** Agent Minutes Max */
+            agent_minutes_max: number;
+            /** Created At */
+            created_at: string;
+            /** From Hours */
+            from_hours: number | null;
+            /** Proposed By */
+            proposed_by: string | null;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "approved" | "rejected";
+            /** Ticket */
+            ticket: string;
+            /** Title */
+            title: string;
+            /** To Hours */
+            to_hours: number;
+        };
+        /** EstimatePropose */
+        EstimatePropose: {
+            /**
+             * Estimate Hours
+             * @description The new estimate, in hours of hand work
+             */
+            estimate_hours: number | string;
+            /**
+             * Reason
+             * @description Why, with the closed tickets that show it
+             */
+            reason: string;
         };
         /** EvalCaseCreate */
         EvalCaseCreate: {
@@ -9194,6 +10140,61 @@ export interface components {
              */
             summary?: string;
         };
+        /** FixOut */
+        FixOut: {
+            /**
+             * About
+             * @description Its description, cut
+             */
+            about: string;
+            /** Area */
+            area: string | null;
+            /**
+             * At
+             * @description When it was closed, or reported if it is still open
+             */
+            at: string;
+            /** Closed */
+            closed: boolean;
+            /**
+             * Comments
+             * @description The last three, cut
+             */
+            comments: string[];
+            /** Key */
+            key: string;
+            /** Pull Requests */
+            pull_requests: components["schemas"]["FixPullRequestOut"][];
+            /**
+             * Reopened
+             * @description Times it went back from done
+             */
+            reopened: number;
+            /** Status */
+            status: string;
+            /** Tags */
+            tags: string[];
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
+        /** FixPullRequestOut */
+        FixPullRequestOut: {
+            /** Branch */
+            branch: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** FixesOut */
+        FixesOut: {
+            /** Items */
+            items: components["schemas"]["FixOut"][];
+            /** Total */
+            total: number;
+        };
         /**
          * FlowApprovalOut
          * @description A step that waits for the caller: a review, an approval or an answer.
@@ -9319,6 +10320,11 @@ export interface components {
              * @default
              */
             note?: string;
+            /**
+             * Since
+             * @description The flow's updated_at you started from: 409 if someone changed it since
+             */
+            since?: string | null;
         };
         /** FlowOut */
         FlowOut: {
@@ -10030,6 +11036,186 @@ export interface components {
          * @enum {string}
          */
         Gate: "automatic" | "agent" | "human";
+        /** GitHubConnect */
+        GitHubConnect: {
+            /**
+             * Token
+             * @description Fine-grained: Issues read and write; Pull requests and Contents read
+             */
+            token: string;
+        };
+        /** GitHubConnectionOut */
+        GitHubConnectionOut: {
+            /**
+             * Broad
+             * @description A classic token that opens every repo of its owner
+             */
+            broad: boolean;
+            /**
+             * Full Name
+             * @description owner/repo on GitHub
+             */
+            full_name: string;
+            /** Issues To Inbox */
+            issues_to_inbox: boolean;
+            /**
+             * Login
+             * @description Whose token it is, on GitHub
+             */
+            login: string;
+            /** Private */
+            private: boolean;
+            /**
+             * Problem
+             * @description Code of what failed in the last reading
+             */
+            problem: string | null;
+            /** Problem Detail */
+            problem_detail: string | null;
+            /** Synced At */
+            synced_at: string | null;
+            /**
+             * Webhook
+             * @description GitHub calls Radicle when something changes
+             */
+            webhook: boolean;
+        };
+        /** GitHubDraftOut */
+        GitHubDraftOut: {
+            /** Body */
+            body: string;
+            /** Title */
+            title: string;
+        };
+        /** GitHubIssueIn */
+        GitHubIssueIn: {
+            /**
+             * Body
+             * @description Markdown. Default: the ticket's description and the way back to it
+             */
+            body?: string | null;
+            /**
+             * Repo
+             * @description The repo's name in the project's Context
+             */
+            repo: string;
+            /**
+             * Title
+             * @description Default: the ticket's title
+             */
+            title?: string | null;
+        };
+        /** GitHubItemOut */
+        GitHubItemOut: {
+            /** Author */
+            author: string;
+            /** Base */
+            base: string | null;
+            /** Branch */
+            branch: string | null;
+            /** Changed At */
+            changed_at: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Draft */
+            draft: boolean;
+            /** Full Name */
+            full_name: string;
+            kind: components["schemas"]["GitHubKind"];
+            /** Number */
+            number: number;
+            /** Opened At */
+            opened_at: string;
+            /**
+             * Repo
+             * @description Its name in the project's Context
+             */
+            repo: string;
+            state: components["schemas"]["GitHubState"];
+            /**
+             * Tickets
+             * @description The linked tickets you can see
+             */
+            tickets: components["schemas"]["GitHubTicketOut"][];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * GitHubKind
+         * @enum {string}
+         */
+        GitHubKind: "issue" | "pr";
+        /** GitHubLinkIn */
+        GitHubLinkIn: {
+            /** Number */
+            number: number;
+            /**
+             * Repo
+             * @description The repo's name in the project's Context
+             */
+            repo: string;
+        };
+        /** GitHubPatch */
+        GitHubPatch: {
+            /**
+             * Issues To Inbox
+             * @description New issues become drafts in the Inbox
+             */
+            issues_to_inbox: boolean;
+        };
+        /** GitHubRepoOut */
+        GitHubRepoOut: {
+            connection: components["schemas"]["GitHubConnectionOut"] | null;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Name
+             * @description Its name in the project's Context
+             */
+            name: string;
+        };
+        /**
+         * GitHubState
+         * @enum {string}
+         */
+        GitHubState: "open" | "closed" | "merged";
+        /** GitHubTargetOut */
+        GitHubTargetOut: {
+            /** Full Name */
+            full_name: string;
+            /**
+             * Login
+             * @description Whose token it is: GitHub shows them as the author
+             */
+            login: string;
+            /**
+             * Private
+             * @description False: anyone on the internet reads what you open there
+             */
+            private: boolean;
+            /** Repo */
+            repo: string;
+        };
+        /** GitHubTicketOut */
+        GitHubTicketOut: {
+            /** Key */
+            key: string;
+            status: components["schemas"]["StatusRef"];
+            /** Title */
+            title: string;
+        };
+        /** GitHubWebhookOut */
+        GitHubWebhookOut: {
+            /**
+             * Secret
+             * @description Shown only this once
+             */
+            secret: string;
+            /** Url */
+            url: string;
+        };
         /** GlossarySource */
         GlossarySource: {
             /**
@@ -10617,6 +11803,57 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** InstalledSkill */
+        InstalledSkill: {
+            /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
+            /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Created By */
+            created_by: string | null;
+            /** Description */
+            description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
+            latest: components["schemas"]["SkillVersionOut"] | null;
+            /** Name */
+            name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
+            /**
+             * Pack Slug
+             * @description Its name in the package
+             */
+            pack_slug: string;
+            /**
+             * Project
+             * @description Project key it is labeled with
+             */
+            project: string | null;
+            /** Slug */
+            slug: string;
+            /** Updated At */
+            updated_at: string;
+            /** When To Use */
+            when_to_use: string;
+        };
         /** InstanceSettingsIn */
         InstanceSettingsIn: {
             /** Password Login Enabled */
@@ -10702,6 +11939,33 @@ export interface components {
             message: string;
             /** Ok */
             ok: boolean;
+        };
+        /** InviteAccept */
+        InviteAccept: {
+            /** Password */
+            password: string;
+        };
+        /**
+         * InviteFor
+         * @description Who a link is for, before they make their password.
+         */
+        InviteFor: {
+            /** Display Name */
+            display_name: string;
+            /** Expires At */
+            expires_at: string;
+            /** Handle */
+            handle: string;
+        };
+        /** InviteOut */
+        InviteOut: {
+            /** Expires At */
+            expires_at: string;
+            /**
+             * Url
+             * @description Shown only now. It works once
+             */
+            url: string;
         };
         /** JobOut */
         JobOut: {
@@ -10903,6 +12167,24 @@ export interface components {
              */
             without_minutes: number;
         };
+        /** LocalNetworkIn */
+        LocalNetworkIn: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** LocalNetworkOut */
+        LocalNetworkOut: {
+            /**
+             * Enabled
+             * @description Others on this Mac's network can open Radicle
+             */
+            enabled: boolean;
+            /**
+             * Url
+             * @description Where they open it; null when the Mac is on no network
+             */
+            url: string | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -10941,7 +12223,7 @@ export interface components {
             created_at: string;
             /**
              * Desktop
-             * @description This is the Mac app: the owner enters without a password (ADR 0051)
+             * @description The owner in the Mac app: they enter without a password (ADR 0051)
              * @default false
              */
             desktop: boolean;
@@ -11732,6 +13014,36 @@ export interface components {
             /** Unread */
             unread: number;
         };
+        /** OllamaIn */
+        OllamaIn: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Url
+             * @description This computer's address for Ollama; others are refused. Default: as it was
+             */
+            url?: string | null;
+        };
+        /** OllamaOut */
+        OllamaOut: {
+            /**
+             * Answers
+             * @description Whether Ollama answered just now; false when it is off
+             */
+            answers: boolean;
+            /**
+             * Enabled
+             * @description Off until an admin turns it on
+             */
+            enabled: boolean;
+            /**
+             * Error
+             * @description What to do when it is on and doesn't answer
+             */
+            error: string | null;
+            /** Url */
+            url: string;
+        };
         /**
          * Origin
          * @enum {string}
@@ -11753,6 +13065,95 @@ export interface components {
              * @description Handle of the new owner, e.g. @ana
              */
             owner: string;
+        };
+        /** PackChange */
+        PackChange: {
+            /**
+             * Action
+             * @description new, changed or gone
+             */
+            action: string;
+            /** Files */
+            files: string[];
+            /** Slug */
+            slug: string;
+        };
+        /** PackChanges */
+        PackChanges: {
+            /**
+             * Commit
+             * @description Where the repository is now
+             */
+            commit: string;
+            /**
+             * Since
+             * @description The installed commit
+             */
+            since: string;
+            /** Skills */
+            skills: components["schemas"]["PackChange"][];
+        };
+        /** PackInstall */
+        PackInstall: {
+            /**
+             * Skills
+             * @description Only these, by their name in the package
+             */
+            skills?: string[] | null;
+        };
+        /** PackInstalled */
+        PackInstalled: {
+            /** At */
+            at: string;
+            /** By */
+            by: string | null;
+            /** Commit */
+            commit: string;
+            /** Skills */
+            skills: number;
+            /**
+             * Waiting
+             * @description Versions of its skills in To approve
+             */
+            waiting: number;
+        };
+        /** PackRemoved */
+        PackRemoved: {
+            /** Skills */
+            skills: string[];
+        };
+        /** PackSkillOut */
+        PackSkillOut: {
+            /** Files */
+            files: number;
+            /**
+             * Found
+             * @description The kinds of finding, most severe first
+             */
+            found: string[];
+            /**
+             * Kind
+             * @description code, write, visual, security, data or plan
+             */
+            kind: string;
+            /**
+             * Risk
+             * @description What SkillSpector said: low, medium, high or critical
+             */
+            risk: string;
+            /**
+             * Slug
+             * @description Its name in the package
+             */
+            slug: string;
+        };
+        /** PackUpdate */
+        PackUpdate: {
+            /**
+             * Commit
+             * @description The commit whose changes you looked at
+             */
+            commit: string;
         };
         /** PageAnalyticsOut */
         PageAnalyticsOut: {
@@ -11887,6 +13288,13 @@ export interface components {
         Page_FolioThreadOut_: {
             /** Items */
             items: components["schemas"]["FolioThreadOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[GitHubItemOut] */
+        Page_GitHubItemOut_: {
+            /** Items */
+            items: components["schemas"]["GitHubItemOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -12044,17 +13452,17 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
-        /** Page[UserOut] */
-        Page_UserOut_: {
-            /** Items */
-            items: components["schemas"]["UserOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
         /** Page[UserRef] */
         Page_UserRef_: {
             /** Items */
             items: components["schemas"]["UserRef"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[UserRow] */
+        Page_UserRow_: {
+            /** Items */
+            items: components["schemas"]["UserRow"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -12104,6 +13512,250 @@ export interface components {
             viewer?: {
                 [key: string]: boolean;
             };
+        };
+        /** PersonOut */
+        PersonOut: {
+            /** Display Name */
+            display_name: string;
+            /** Handle */
+            handle: string;
+            kind: components["schemas"]["UserKind"];
+        };
+        /** PlanLinkOut */
+        PlanLinkOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Left Out
+             * @description Keys of the view's projects it doesn't show: you don't administer them
+             */
+            left_out: string[];
+            /**
+             * Url
+             * @description Opens without an account until it is revoked
+             */
+            url: string;
+        };
+        /**
+         * PlanRowIn
+         * @description Leave a field out to keep it; null goes back to the calculated date, or to no lead.
+         */
+        PlanRowIn: {
+            /** End */
+            end?: string | null;
+            /**
+             * Lead
+             * @description Handle of who leads it
+             */
+            lead?: string | null;
+            /** Start */
+            start?: string | null;
+        };
+        /** PlanRowOut */
+        PlanRowOut: {
+            /** Done */
+            done: number;
+            /**
+             * End
+             * @description Typed in the view, else the last end among its open milestones
+             */
+            end: string | null;
+            lead: components["schemas"]["PersonOut"] | null;
+            /** Next Date */
+            next_date: string | null;
+            /** Next Milestone */
+            next_milestone: string | null;
+            /** Percent */
+            percent: number;
+            /** Project Key */
+            project_key: string;
+            /** Project Name */
+            project_name: string;
+            /**
+             * Start
+             * @description Typed in the view, else the first start among its open milestones
+             */
+            start: string | null;
+            /**
+             * State
+             * @description The worst of its open milestones
+             * @enum {string}
+             */
+            state: "on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones";
+            /**
+             * Tickets
+             * @description Tickets of its open milestones that you can see
+             */
+            tickets: number;
+            /**
+             * Typed
+             * @description Which dates someone typed
+             */
+            typed: ("start" | "end")[];
+        };
+        /** PlanShareIn */
+        PlanShareIn: {
+            /**
+             * Can Edit
+             * @default false
+             */
+            can_edit?: boolean;
+            /**
+             * Name
+             * @description A handle or a group name
+             */
+            name: string;
+        };
+        /** PlanShareOut */
+        PlanShareOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "user" | "group";
+            /**
+             * Label
+             * @description How to show it
+             */
+            label: string;
+            /**
+             * Name
+             * @description A handle or a group name
+             */
+            name: string;
+        };
+        /**
+         * PlanSharesIn
+         * @description Everyone who sees the view: whoever isn't here stops seeing it.
+         */
+        PlanSharesIn: {
+            /** Groups */
+            groups?: components["schemas"]["PlanShareIn"][];
+            /** People */
+            people?: components["schemas"]["PlanShareIn"][];
+        };
+        /** PlanTableOut */
+        PlanTableOut: {
+            /** Rows */
+            rows: components["schemas"]["PlanRowOut"][];
+        };
+        /** PlanViewIn */
+        PlanViewIn: {
+            /** Columns */
+            columns?: ("lead" | "start" | "end" | "progress" | "state" | "next")[] | null;
+            /** Name */
+            name: string;
+            /**
+             * Projects
+             * @description Keys in order; default: all yours today
+             */
+            projects?: string[] | null;
+            /**
+             * Rows
+             * @description Dates and lead by project key, over the calculated ones
+             */
+            rows?: {
+                [key: string]: components["schemas"]["PlanRowIn"];
+            } | null;
+            /** States */
+            states?: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[] | null;
+        };
+        /** PlanViewOut */
+        PlanViewOut: {
+            /** Can Edit */
+            can_edit: boolean;
+            /** Columns */
+            columns: ("lead" | "start" | "end" | "progress" | "state" | "next")[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            owner: components["schemas"]["PersonOut"];
+            /**
+             * Projects
+             * @description Its project keys, in order; only ones you can see
+             */
+            projects: string[];
+            /** @description Only its owner sees it */
+            public_link: components["schemas"]["PlanLinkOut"] | null;
+            /**
+             * Rows
+             * @description Only of projects you can see
+             */
+            rows: components["schemas"]["PlanRowOut"][];
+            /** Shared With */
+            shared_with: components["schemas"]["PlanShareOut"][];
+            /**
+             * States
+             * @description Only rows in these states; empty for all
+             */
+            states: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PlanViewPatch
+         * @description Leave a field out to keep it. `rows` changes only the projects and fields it has.
+         */
+        PlanViewPatch: {
+            /** Columns */
+            columns?: ("lead" | "start" | "end" | "progress" | "state" | "next")[] | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Projects
+             * @description Keys in order; default: all yours today
+             */
+            projects?: string[] | null;
+            /**
+             * Rows
+             * @description Dates and lead by project key, over the calculated ones
+             */
+            rows?: {
+                [key: string]: components["schemas"]["PlanRowIn"];
+            } | null;
+            /** States */
+            states?: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones")[] | null;
+        };
+        /** PlanViewSummary */
+        PlanViewSummary: {
+            /** Can Edit */
+            can_edit: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Name */
+            name: string;
+            owner: components["schemas"]["PersonOut"];
+            /** Shared With */
+            shared_with: components["schemas"]["PlanShareOut"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PlanViewsOut */
+        PlanViewsOut: {
+            /** Items */
+            items: components["schemas"]["PlanViewSummary"][];
         };
         /** PlanningMilestone */
         PlanningMilestone: {
@@ -12457,6 +14109,21 @@ export interface components {
             /** Workflows */
             workflows: components["schemas"]["WorkflowOut"][];
         };
+        /** ProjectGitHubOut */
+        ProjectGitHubOut: {
+            /**
+             * Host
+             * @description github.com, or your GitHub Enterprise
+             */
+            host: string;
+            /** Repos */
+            repos: components["schemas"]["GitHubRepoOut"][];
+            /**
+             * Webhooks
+             * @description False when only this computer reaches Radicle
+             */
+            webhooks: boolean;
+        };
         /** ProjectOut */
         ProjectOut: {
             /** Archived */
@@ -12786,6 +14453,44 @@ export interface components {
             title: string;
             /** Version */
             version: number;
+        };
+        /** PublicPlanOut */
+        PublicPlanOut: {
+            /** Columns */
+            columns: ("lead" | "start" | "end" | "progress" | "state" | "next")[];
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: components["schemas"]["PublicPlanRow"][];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PublicPlanRow
+         * @description A row for a stranger: only the view's columns, and names without handles.
+         */
+        PublicPlanRow: {
+            /** End */
+            end: string | null;
+            /** Lead */
+            lead: string | null;
+            /** Next Date */
+            next_date: string | null;
+            /** Next Milestone */
+            next_milestone: string | null;
+            /** Percent */
+            percent: number | null;
+            /** Project Key */
+            project_key: string;
+            /** Project Name */
+            project_name: string;
+            /** Start */
+            start: string | null;
+            /** State */
+            state: ("on_track" | "at_risk" | "no_forecast" | "done" | "no_milestones") | null;
         };
         /** PublicSpaceOut */
         PublicSpaceOut: {
@@ -13352,6 +15057,26 @@ export interface components {
              */
             notified: string[];
         };
+        /**
+         * SimilarOut
+         * @description Closed tickets like this one.
+         */
+        SimilarOut: {
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "area" | "type" | "tag";
+            /** Name */
+            name: string;
+            /** Tickets */
+            tickets: number;
+            /**
+             * Times Normal
+             * @description 1.4: they took 1.4 times what is normal here
+             */
+            times_normal: number;
+        };
         /** SimilarityIn */
         SimilarityIn: {
             /** Passage */
@@ -13394,6 +15119,11 @@ export interface components {
             /** Views */
             views: number;
         };
+        /** SkillAllowed */
+        SkillAllowed: {
+            /** Allowed */
+            allowed: boolean;
+        };
         /** SkillCreate */
         SkillCreate: {
             /**
@@ -13430,6 +15160,11 @@ export interface components {
              */
             agents: string[];
             /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
              * Approved Version
              * @description The version agents load
              */
@@ -13438,9 +15173,19 @@ export interface components {
             created_by: string | null;
             /** Description */
             description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
             latest: components["schemas"]["SkillVersionOut"] | null;
             /** Name */
             name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
             /**
              * Project
              * @description Project key it is labeled with
@@ -13491,6 +15236,11 @@ export interface components {
              */
             agents: string[];
             /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
              * Approved Version
              * @description The version agents load
              */
@@ -13499,9 +15249,19 @@ export interface components {
             created_by: string | null;
             /** Description */
             description: string;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
             latest: components["schemas"]["SkillVersionOut"] | null;
             /** Name */
             name: string;
+            /**
+             * Pack
+             * @description The package it came with
+             */
+            pack: string | null;
             /**
              * Project
              * @description Project key it is labeled with
@@ -13513,6 +15273,101 @@ export interface components {
             updated_at: string;
             /** When To Use */
             when_to_use: string;
+        };
+        /** SkillPackDetail */
+        SkillPackDetail: {
+            /**
+             * About
+             * @description What it is for, by language
+             */
+            about: {
+                [key: string]: string;
+            };
+            /**
+             * Commit
+             * @description The reviewed commit that gets installed
+             */
+            commit: string;
+            /**
+             * Here
+             * @description Its skills in this instance
+             */
+            here: components["schemas"]["InstalledSkill"][];
+            /** Id */
+            id: string;
+            installed: components["schemas"]["PackInstalled"] | null;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What has to be installed apart
+             */
+            needs: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Off
+             * @description Installed with every skill turned off
+             */
+            off: boolean;
+            /**
+             * Repo
+             * @description owner/name on GitHub
+             */
+            repo: string;
+            /** Reviewed At */
+            reviewed_at: string;
+            /** Reviewer */
+            reviewer: string;
+            /** Skills */
+            skills: components["schemas"]["PackSkillOut"][];
+        };
+        /** SkillPackOut */
+        SkillPackOut: {
+            /**
+             * About
+             * @description What it is for, by language
+             */
+            about: {
+                [key: string]: string;
+            };
+            /**
+             * Commit
+             * @description The reviewed commit that gets installed
+             */
+            commit: string;
+            /** Id */
+            id: string;
+            installed: components["schemas"]["PackInstalled"] | null;
+            /** License */
+            license: string;
+            /** Name */
+            name: string;
+            /**
+             * Needs
+             * @description What has to be installed apart
+             */
+            needs: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Off
+             * @description Installed with every skill turned off
+             */
+            off: boolean;
+            /**
+             * Repo
+             * @description owner/name on GitHub
+             */
+            repo: string;
+            /** Reviewed At */
+            reviewed_at: string;
+            /** Reviewer */
+            reviewer: string;
+            /** Skills */
+            skills: components["schemas"]["PackSkillOut"][];
         };
         /**
          * SkillStatus
@@ -13793,7 +15648,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "specs" | "decisions" | "guides" | "docs";
+            key: "specs" | "decisions" | "guides" | "docs" | "ui";
             /**
              * Visible
              * @default true
@@ -13816,7 +15671,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "specs" | "decisions" | "guides" | "docs";
+            key: "specs" | "decisions" | "guides" | "docs" | "ui";
             /** Visible */
             visible: boolean;
         };
@@ -14072,6 +15927,15 @@ export interface components {
          * @enum {string}
          */
         SprintState: "future" | "active" | "closed";
+        /** StarterIn */
+        StarterIn: {
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language?: "es" | "en";
+        };
         /**
          * StatusCategory
          * @enum {string}
@@ -14405,6 +16269,157 @@ export interface components {
              */
             tags: components["schemas"]["TagCheckOut"][];
         };
+        /** TeamRuleCaseOut */
+        TeamRuleCaseOut: {
+            /** Key */
+            key: string;
+            /** Status */
+            status: string | null;
+            /**
+             * Title
+             * @description Null when you can't see the ticket
+             */
+            title: string | null;
+            /**
+             * What
+             * @description What broke in that ticket
+             */
+            what: string;
+        };
+        /** TeamRuleDraftOut */
+        TeamRuleDraftOut: {
+            /**
+             * Missing
+             * @description Metadata and sections it still needs to be published
+             */
+            missing: string[];
+            node: components["schemas"]["NodeRef"];
+        };
+        /** TeamRuleIn */
+        TeamRuleIn: {
+            /**
+             * Check
+             * @description How to check it
+             */
+            check?: string | null;
+            /**
+             * Description
+             * @description From the rule itself if left out
+             */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description Whose rule it is
+             */
+            project?: string | null;
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Tickets
+             * @description One per ticket: "PA-4: what broke there"
+             */
+            tickets?: string[] | null;
+            /**
+             * Title
+             * @description What kept breaking
+             */
+            title: string;
+            /** Why */
+            why?: string | null;
+        };
+        /** TeamRuleOut */
+        TeamRuleOut: {
+            /**
+             * Cases
+             * @description The tickets where it happened
+             */
+            cases: components["schemas"]["TeamRuleCaseOut"][];
+            /**
+             * Check
+             * @description How to check it
+             */
+            check: string;
+            node: components["schemas"]["NodeRef"];
+            /** Project */
+            project: string | null;
+            /** Rule */
+            rule: string;
+            /** Space */
+            space: string;
+            /**
+             * Submission Id
+             * @description Set while it waits in To approve
+             */
+            submission_id: string | null;
+            /**
+             * Title
+             * @description What kept breaking
+             */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+            /** Why */
+            why: string;
+        };
+        /**
+         * TeamRulePatch
+         * @description The sections to change; what is left out stays as it was written.
+         */
+        TeamRulePatch: {
+            /**
+             * Check
+             * @description How to check it
+             */
+            check?: string | null;
+            /**
+             * Description
+             * @description From the rule itself if left out
+             */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Project
+             * @description Whose rule it is
+             */
+            project?: string | null;
+            /** Rule */
+            rule?: string | null;
+            /**
+             * Tickets
+             * @description One per ticket: "PA-4: what broke there"
+             */
+            tickets?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Why */
+            why?: string | null;
+        };
+        /** TeamRulesOut */
+        TeamRulesOut: {
+            /**
+             * Items
+             * @description Published: the ones that happened most go first
+             */
+            items: components["schemas"]["TeamRuleOut"][];
+            /**
+             * Waiting
+             * @description Sent to To approve, for who decides or sent them
+             */
+            waiting: components["schemas"]["TeamRuleOut"][];
+        };
         /** TemplateConfig */
         TemplateConfig: {
             /** Areas */
@@ -14649,6 +16664,18 @@ export interface components {
              * @enum {string}
              */
             type?: "task" | "bug" | "draft";
+        };
+        /** TicketGitHubOut */
+        TicketGitHubOut: {
+            /** @description What an issue opened from here would say; null on a restricted ticket */
+            draft: components["schemas"]["GitHubDraftOut"] | null;
+            /** Items */
+            items: components["schemas"]["GitHubItemOut"][];
+            /**
+             * Repos
+             * @description Where an issue can be opened
+             */
+            repos: components["schemas"]["GitHubTargetOut"][];
         };
         /** TicketOut */
         TicketOut: {
@@ -15079,6 +17106,21 @@ export interface components {
              */
             token: string;
         };
+        /** TokenIn */
+        TokenIn: {
+            /**
+             * Dark
+             * @default
+             */
+            dark?: string;
+            /**
+             * Light
+             * @default
+             */
+            light?: string;
+            /** Name */
+            name: string;
+        };
         /** TokenOut */
         TokenOut: {
             /** Created At */
@@ -15328,6 +17370,190 @@ export interface components {
             area?: string | null;
             type: components["schemas"]["TicketType"];
         };
+        /** UiCatalogOut */
+        UiCatalogOut: {
+            /**
+             * Categories
+             * @description Before filtering by category
+             */
+            categories: components["schemas"]["CategoryCount"][];
+            /** Items */
+            items: components["schemas"]["UiElementOut"][];
+            /** Total */
+            total: number;
+        };
+        /** UiCodeOut */
+        UiCodeOut: {
+            /** Code */
+            code: string;
+            /** Language */
+            language: string;
+        };
+        /** UiElementDraftOut */
+        UiElementDraftOut: {
+            /**
+             * Missing
+             * @description Metadata and sections it still needs to be published
+             */
+            missing: string[];
+            node: components["schemas"]["NodeRef"];
+        };
+        /** UiElementIn */
+        UiElementIn: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid?: string[] | null;
+            /** Category */
+            category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | null;
+            /**
+             * Code
+             * @description What people copy
+             */
+            code?: string | null;
+            /** Code Language */
+            code_language?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Preview
+             * @description HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state="hover"] in its CSS adds that state
+             */
+            preview?: string | null;
+            /** Title */
+            title: string;
+            /** Tokens */
+            tokens?: components["schemas"]["TokenIn"][] | null;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use?: string[] | null;
+            /** Variants */
+            variants?: string[] | null;
+        };
+        /** UiElementOut */
+        UiElementOut: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid: string[];
+            /** Category */
+            category: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other";
+            /** Code */
+            code: components["schemas"]["UiCodeOut"][];
+            /** Description */
+            description: string;
+            /** Language */
+            language: string;
+            node: components["schemas"]["NodeRef"];
+            /**
+             * Notes
+             * @description The rest of the page (TipTap)
+             */
+            notes: {
+                [key: string]: unknown;
+            } | null;
+            preview: components["schemas"]["UiPreviewOut"] | null;
+            /** Space */
+            space: string;
+            /**
+             * States
+             * @description What the preview draws besides its normal state
+             */
+            states: string[];
+            /** Tokens */
+            tokens: components["schemas"]["UiTokenOut"][];
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use: string[];
+            /** Variants */
+            variants: string[];
+            /** Version */
+            version: number;
+        };
+        /**
+         * UiElementPatch
+         * @description The sections to change; what is left out stays as it was written.
+         */
+        UiElementPatch: {
+            /**
+             * Avoid
+             * @description When not to
+             */
+            avoid?: string[] | null;
+            /** Category */
+            category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | null;
+            /**
+             * Code
+             * @description What people copy
+             */
+            code?: string | null;
+            /** Code Language */
+            code_language?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Language */
+            language?: ("es" | "en") | null;
+            /**
+             * Owner
+             * @description Handle of the person it belongs to
+             */
+            owner?: string | null;
+            /**
+             * Preview
+             * @description HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state="hover"] in its CSS adds that state
+             */
+            preview?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Tokens */
+            tokens?: components["schemas"]["TokenIn"][] | null;
+            /**
+             * Use
+             * @description When to use it
+             */
+            use?: string[] | null;
+            /** Variants */
+            variants?: string[] | null;
+        };
+        /** UiPreviewOut */
+        UiPreviewOut: {
+            /**
+             * Code
+             * @description Shown in the Visual block's sandbox, in light and dark
+             */
+            code: string;
+            /** Description */
+            description: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "svg" | "html";
+        };
+        /** UiTokenOut */
+        UiTokenOut: {
+            /** Dark */
+            dark: string;
+            /** Light */
+            light: string;
+            /** Name */
+            name: string;
+        };
         /** UnsplashPhotoOut */
         UnsplashPhotoOut: {
             /** Author */
@@ -15400,9 +17626,37 @@ export interface components {
             is_instance_admin?: boolean;
             /**
              * Password
-             * @description Temporary password the user should change
+             * @description Leave it out: `invite` lets them make their own
              */
-            password: string;
+            password?: string | null;
+        };
+        /** UserCreated */
+        UserCreated: {
+            /**
+             * Auth Source
+             * @default local
+             */
+            auth_source: string;
+            /** Created At */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string | null;
+            /** Handle */
+            handle: string;
+            /** @description When no password was sent */
+            invite: components["schemas"]["InviteOut"] | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Instance Admin */
+            is_instance_admin: boolean;
+            kind: components["schemas"]["UserKind"];
+            /**
+             * Mcp Tools
+             * @description Agents: the MCP tools it may call; null means all of them
+             */
+            mcp_tools: string[] | null;
         };
         /**
          * UserKind
@@ -15460,6 +17714,37 @@ export interface components {
             /** Handle */
             handle: string;
             kind: components["schemas"]["UserKind"];
+        };
+        /** UserRow */
+        UserRow: {
+            /**
+             * Auth Source
+             * @default local
+             */
+            auth_source: string;
+            /** Created At */
+            created_at: string;
+            /** Display Name */
+            display_name: string;
+            /** Email */
+            email: string | null;
+            /** Handle */
+            handle: string;
+            /**
+             * Invite Expires At
+             * @description They have a link and have not used it
+             */
+            invite_expires_at: string | null;
+            /** Is Active */
+            is_active: boolean;
+            /** Is Instance Admin */
+            is_instance_admin: boolean;
+            kind: components["schemas"]["UserKind"];
+            /**
+             * Mcp Tools
+             * @description Agents: the MCP tools it may call; null means all of them
+             */
+            mcp_tools: string[] | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -16041,6 +18326,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+        };
+    };
+    use_ollama_api_v1_admin_embeddings_ollama_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OllamaIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmbeddingModelsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -18579,6 +20897,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_network_api_v1_desktop_network_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalNetworkOut"];
+                };
+            };
+        };
+    };
+    put_network_api_v1_desktop_network_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalNetworkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalNetworkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_estimate_proposals_api_v1_estimate_proposals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"][];
                 };
             };
         };
@@ -21691,6 +24082,41 @@ export interface operations {
             };
         };
     };
+    update_rule_api_v1_folio_nodes__node_id__rule_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamRulePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRuleDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     share_node_api_v1_folio_nodes__node_id__share_post: {
         parameters: {
             query?: never;
@@ -21974,6 +24400,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioTicketLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ui_element_api_v1_folio_nodes__node_id__ui_element_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UiElementPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementDraftOut"];
                 };
             };
             /** @description Validation Error */
@@ -22617,6 +25078,40 @@ export interface operations {
             };
         };
     };
+    list_rules_api_v1_folio_rules_get: {
+        parameters: {
+            query?: {
+                /** @description Project key; every one if not */
+                project?: string | null;
+                /** @description In its text or its tickets */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRulesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_api_v1_folio_search_get: {
         parameters: {
             query: {
@@ -23115,6 +25610,41 @@ export interface operations {
             };
         };
     };
+    create_rule_api_v1_folio_spaces__key__rules_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamRuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamRuleDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_sections_api_v1_folio_spaces__key__sections_put: {
         parameters: {
             query?: never;
@@ -23210,6 +25740,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TreeItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ui_element_api_v1_folio_spaces__key__ui_elements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UiElementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StarterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeRef"][];
                 };
             };
             /** @description Validation Error */
@@ -23567,6 +26167,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioTicketQueryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ui_elements_api_v1_folio_ui_elements_get: {
+        parameters: {
+            query?: {
+                /** @description Space key; all you can read if not */
+                space?: string | null;
+                category?: ("actions" | "containers" | "forms" | "data" | "messages" | "navigation" | "tokens") | "other" | null;
+                /** @description In its name, uses or tokens */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiCatalogOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ui_element_api_v1_folio_ui_elements__ref__get: {
+        parameters: {
+            query?: {
+                space?: string | null;
+            };
+            header?: never;
+            path: {
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiElementOut"];
                 };
             };
             /** @description Validation Error */
@@ -24034,6 +26702,39 @@ export interface operations {
             };
         };
     };
+    github_webhook_api_v1_hooks_github__connection_id__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-hub-signature-256"?: string;
+            };
+            path: {
+                connection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_integrations_api_v1_integrations_get: {
         parameters: {
             query?: never;
@@ -24237,6 +26938,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrationTestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_invite_api_v1_invites__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteFor"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_invite_api_v1_invites__token__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
             /** @description Validation Error */
@@ -25099,6 +27866,334 @@ export interface operations {
             };
         };
     };
+    known_people_api_v1_planning_people_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberCandidates"];
+                };
+            };
+        };
+    };
+    open_public_api_v1_planning_pub__token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_table_api_v1_planning_table_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated project keys, like RAD,VG; default: all yours */
+                projects?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanTableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_views_api_v1_planning_views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewsOut"];
+                };
+            };
+        };
+    };
+    create_view_api_v1_planning_views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_view_api_v1_planning_views__view_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_view_api_v1_planning_views__view_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_view_api_v1_planning_views__view_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanViewPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_view_api_v1_planning_views__view_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_link_api_v1_planning_views__view_id__link_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    share_view_api_v1_planning_views__view_id__shares_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanSharesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_projects_api_v1_projects_get: {
         parameters: {
             query?: {
@@ -25460,6 +28555,43 @@ export interface operations {
             };
         };
     };
+    calibrated_estimate_api_v1_projects__key__calibrated_estimate_get: {
+        parameters: {
+            query: {
+                /** @description The estimate, in hours of hand work */
+                hours: number | string;
+                area?: string | null;
+                type?: components["schemas"]["TicketType"];
+                tag?: string[] | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibratedEstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_context_api_v1_projects__key__context_get: {
         parameters: {
             query?: never;
@@ -25674,6 +28806,113 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomFieldOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_fixes_api_v1_projects__key__fixes_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_github_api_v1_projects__key__github_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_github_items_api_v1_projects__key__github_items_get: {
+        parameters: {
+            query?: {
+                repo?: string | null;
+                kind?: components["schemas"]["GitHubKind"] | null;
+                state?: components["schemas"]["GitHubState"] | null;
+                /** @description With a ticket, or without one */
+                linked?: boolean | null;
+                /** @description In the title, or a number */
+                q?: string;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_GitHubItemOut_"];
                 };
             };
             /** @description Validation Error */
@@ -26448,6 +29687,172 @@ export interface operations {
             };
         };
     };
+    connect_github_api_v1_projects__key__repos__name__github_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubConnect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_github_api_v1_projects__key__repos__name__github_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_github_api_v1_projects__key__repos__name__github_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_github_api_v1_projects__key__repos__name__github_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubConnectionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GitHubWebhookOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     save_as_template_api_v1_projects__key__save_as_template_post: {
         parameters: {
             query?: never;
@@ -26973,7 +30378,7 @@ export interface operations {
                 field?: string | null;
                 /** @description created_resolved: day or week */
                 interval?: string;
-                /** @description time: ticket, milestone, area or assignee */
+                /** @description time and estimates: ticket, milestone, area... */
                 by?: string;
                 /** @description velocity: how many closed sprints */
                 count?: number;
@@ -27230,6 +30635,189 @@ export interface operations {
             };
         };
     };
+    list_skill_packs_api_v1_skill_packs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackOut"][];
+                };
+            };
+        };
+    };
+    get_skill_pack_api_v1_skill_packs__pack_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    uninstall_skill_pack_api_v1_skill_packs__pack_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackRemoved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    install_skill_pack_api_v1_skill_packs__pack_id__install_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackInstall"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillPackDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_skill_pack_api_v1_skill_packs__pack_id__update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pack_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_skills_api_v1_skills_get: {
         parameters: {
             query?: never;
@@ -27357,6 +30945,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    allow_skill_api_v1_skills__slug__allowed_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkillAllowed"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -28395,6 +32018,37 @@ export interface operations {
             };
         };
     };
+    ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibratedEstimateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_checklist_item_api_v1_tickets__key__checklist__index__patch: {
         parameters: {
             query?: never;
@@ -28619,6 +32273,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_estimate_api_v1_tickets__key__estimate_proposal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimatePropose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimateDecide"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstimateProposalOut"];
                 };
             };
             /** @description Validation Error */
@@ -28888,6 +32612,138 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FlowRunOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ticket_github_api_v1_tickets__key__github_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_github_item_api_v1_tickets__key__github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_github_issue_api_v1_tickets__key__github_issues_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubIssueIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketGitHubOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlink_github_item_api_v1_tickets__key__github__repo___number__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                repo: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -29487,7 +33343,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_UserOut_"];
+                    "application/json": components["schemas"]["Page_UserRow_"];
                 };
             };
             /** @description Validation Error */
@@ -29520,7 +33376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["UserCreated"];
                 };
             };
             /** @description Validation Error */
@@ -29587,6 +33443,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_user_api_v1_users__handle__invite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteOut"];
                 };
             };
             /** @description Validation Error */

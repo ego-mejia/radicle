@@ -12,6 +12,7 @@ const GOOD: Metadata = {
   docket_project: '',
   docket_milestones: [],
   docket_areas: [],
+  ui_category: '',
 };
 
 describe('publishing rules', () => {
@@ -53,5 +54,16 @@ describe('publishing rules', () => {
     expect(toDraft(GOOD)).not.toHaveProperty('docket_project');
     const linked = { ...GOOD, docket_project: 'PA', docket_milestones: ['V1'] };
     expect(toDraft(linked)).toMatchObject({ docket_project: 'PA', docket_milestones: ['V1'] });
+  });
+
+  it('keep what the draft has and the form does not show', () => {
+    const raw = { decision_status: 'accepted', docket_project: 'PA', ui_category: 'forms' };
+    const saved = toDraft(GOOD, raw);
+    expect(saved.decision_status).toBe('accepted');
+    // These two are in the form: cleared there, or of another type, they go away.
+    expect(saved).not.toHaveProperty('docket_project');
+    expect(saved).not.toHaveProperty('ui_category');
+    const element = { ...GOOD, doc_type: 'ui-element', ui_category: 'actions' };
+    expect(toDraft(element, raw).ui_category).toBe('actions');
   });
 });

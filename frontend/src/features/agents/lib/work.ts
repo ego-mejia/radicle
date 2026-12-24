@@ -3,11 +3,15 @@ import type { TicketSummary } from '../../../services/api/types';
 
 export type Department = { name: string; agents: Agent[] };
 
-/** Agents by department, in order of first appearance; agents with none go last. */
-export function byDepartment(agents: Agent[]): Department[] {
+/** Agents by department, in order of first appearance; agents with none go last. `nameOf`
+ * says a department in the app's language. */
+export function byDepartment(
+  agents: Agent[],
+  nameOf: (agent: Agent) => string = (a) => a.department,
+): Department[] {
   const groups = new Map<string, Agent[]>();
   for (const agent of agents) {
-    const name = agent.department.trim();
+    const name = nameOf(agent).trim();
     groups.set(name, [...(groups.get(name) ?? []), agent]);
   }
   const named = [...groups]

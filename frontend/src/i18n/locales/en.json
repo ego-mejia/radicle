@@ -69,7 +69,8 @@
     "radiMcp": "Radi and MCP",
     "mobileNav": "Bottom navigation",
     "more": "More",
-    "notebook": "Notebook"
+    "notebook": "Notebook",
+    "flows": "Flows"
   },
   "theme": {
     "label": "Theme",
@@ -244,6 +245,10 @@
     "filesOnCreate_one": "Uploads when the ticket is created",
     "filesOnCreate_other": "{{count}} files upload when the ticket is created",
     "removeFile": "Remove {{name}}",
+    "estimate": {
+      "minutes": "With agents: ~{{likely}}, up to {{most}}.",
+      "rayo": "{{name}} comments it when you create the ticket."
+    },
     "setup": {
       "noProject": {
         "title": "Create a project first",
@@ -326,6 +331,17 @@
     "createAdmin": "Create admin",
     "loginTitle": "Sign in",
     "signIn": "Sign in",
+    "invite": {
+      "hello": "Hi, {{name}}",
+      "text": "Make your password to enter Radicle.",
+      "handle": "Your user",
+      "handleHint": "You enter with it and your password next time.",
+      "enter": "Make password and enter",
+      "over": "This link no longer works",
+      "expired": "It expired. Ask whoever invited you for another one.",
+      "used": "It was already used, or there is a newer one. If you made your password, sign in; if not, ask for another link.",
+      "signIn": "Go to sign in"
+    },
     "invalid": "Invalid email, handle or password.",
     "rateLimited": "Too many attempts. Try again in {{seconds}} seconds.",
     "continueWith": "Continue with {{name}}",
@@ -677,14 +693,13 @@
   },
   "admin": {
     "subtitle": "People, agents and projects of this Radicle instance.",
-    "users": "Users",
+    "users": "People",
     "agents": "Agents",
     "projects": "Projects",
-    "usersHelp": "People and agents of this instance. People sign in with email and password (or SSO); agents (an LLM or a worker) use a token over MCP or the API. New people get a temporary password to change in their profile.",
+    "usersHelp": "Who enters this Radicle. People enter with their password (or SSO); agents (an LLM or a worker), with a token over MCP or the API. You send a new person a link and they make their own password.",
     "agentsHelp": "Agents work through MCP with a token. Add them to projects like any member.",
-    "newUser": "New user",
+    "newUser": "New account",
     "newAgent": "New agent",
-    "tempPassword": "Temporary password",
     "instanceAdmin": "Instance admin",
     "inactive": "Inactive",
     "makeAdmin": "Make admin",
@@ -692,6 +707,30 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "userCreated": "@{{handle}} created",
+    "invite": {
+      "title": "{{name}}'s account",
+      "send": "Send them this:",
+      "message": "Open {{url}}\nYour user: {{handle}}\nThe link works once, until {{until}}, and asks you to make your password.",
+      "copy": "Copy",
+      "copied": "Copied. Paste it in a message.",
+      "hint": "Once created you get the link for them to enter.",
+      "closed": "For now that link only opens on this Mac. For them to enter from another computer, turn on the local network.",
+      "waiting": "Not in yet",
+      "new": "New link",
+      "newHint": "For someone who lost their link or forgot their password. The one before stops working."
+    },
+    "network": {
+      "card": "Local network",
+      "title": "Let people in from the local network",
+      "off": "While off, Radicle only opens on this Mac.",
+      "onlyThere": "It changes in the app, on the Mac where Radicle runs.",
+      "ask": "Let people in from your network?",
+      "warning": "Anyone on your wifi will be able to see the sign-in page. Only people with an account get in. The connection is not encrypted, so turn it on only on a network you trust and off on public ones. macOS may ask whether Radicle accepts connections.",
+      "turnOn": "Turn on",
+      "open": "Anyone on your network can see the sign-in page at",
+      "close": "Turn it off on public networks.",
+      "noNetwork": "It is on, but this Mac is on no network."
+    },
     "noAgents": "No agents yet.",
     "newToken": "New token",
     "token": "Token",
@@ -742,13 +781,14 @@
         "agents": "Agents and prompts",
         "skills": "Skills",
         "flows": "Flows",
+        "github": "GitHub",
         "notebook": "Notebook",
         "views": "Views in the chat"
       }
     },
     "kinds": {
       "human": "Person",
-      "humanHint": "Signs in with email and password, or SSO.",
+      "humanHint": "Makes a password with a link, or uses SSO.",
       "agent": "Agent (LLM or worker)",
       "agentHint": "Works over MCP or the API with a token.",
       "agentShort": "Agent"
@@ -814,7 +854,7 @@
   },
   "context": {
     "title": "{{key}} context",
-    "help": "What agents read when they work on this project. Radicle keeps where each repo lives, never credentials.",
+    "help": "What agents read when they work on this project. It keeps where each repo lives, never its keys.",
     "empty": "No repos linked yet. Link the one where this project's code lives.",
     "add": "+ Link a repo",
     "addTitle": "Link a repo",
@@ -834,6 +874,129 @@
     "readsHint": "One per line, inside the repo, like CLAUDE.md or docs/architecture.md.",
     "noPath": "Not set",
     "noReads": "None yet"
+  },
+  "github": {
+    "none": "This project has no repo on {{host}} yet",
+    "noneText": "Add the repo's address in Context, then connect it here.",
+    "toContext": "Go to Context",
+    "connectTitle": "Connect a GitHub repo",
+    "connectText": "You'll see its issues and PRs here, link them to tickets and open issues from a ticket. What happens in the repo can tell your automations.",
+    "onlyAdmins": "A project admin connects it from here.",
+    "connectRepo": "Connect to GitHub",
+    "seeItems": "See its issues and PRs",
+    "repo": "Repo",
+    "how": "How to get the token",
+    "step1": "Open GitHub. The name, the permissions and how long it lasts are already chosen.",
+    "create": "Create the token on GitHub",
+    "step2": "Under <0>Repository access</0>, choose <1>Only select repositories</1> and pick <2>{{repo}}</2>.",
+    "step3": "Click <0>Generate token</0>, copy it and paste it below.",
+    "permissions": "With it, Radicle reads issues, PRs and branches, and can open issues. It can't change your code.",
+    "org": "If the repo belongs to an organization, one of its admins may have to approve the token.",
+    "token": "Token",
+    "tokenHint": "It is stored encrypted, and Radicle never shows it again.",
+    "notAToken": "That doesn't look like a GitHub token. It starts with github_pat_ and has no spaces.",
+    "connect": "Connect",
+    "connecting": "Reading the repo…",
+    "connected": "Connected",
+    "withProblem": "Has a problem",
+    "connectedToast": "{{repo}} is connected.",
+    "another": "Connect another repo",
+    "whose": "with {{login}}'s token",
+    "read": "read {{when}}",
+    "readNow": "Read now",
+    "changeToken": "Change token",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect {{repo}}?",
+    "disconnectText": "Radicle deletes the token, the issues and PRs it brought and their links with tickets. Nothing changes on GitHub: if you don't use that token any more, delete it there too.",
+    "broad": "This token opens every repo of {{login}}. One that only opens this repo is safer: change it with the steps in Change token.",
+    "triesAgain": "Radicle tries again every two minutes.",
+    "problems": {
+      "github_token": "GitHub no longer accepts the token: it expired, was deleted or is incomplete. Create another one and change it.",
+      "github_access": "The token can't read this repo. Check that the repo exists, that the token includes it and that it has the permissions in the steps.",
+      "github_moved": "The repo has another name on GitHub. Change its address in Context and connect it again.",
+      "github_other_repo": "Its address in Context is another repo now. Connect it with a token for that one.",
+      "github_limited": "GitHub is limiting how much it answers. Wait a little.",
+      "github_unavailable": "GitHub didn't answer.",
+      "github_no_issues": "The repo has its issues turned off on GitHub.",
+      "github_failed": "GitHub answered with an error.",
+      "github_restricted": "This ticket is restricted, so it can't go to GitHub, where others would read it."
+    },
+    "search": "Search by title or number",
+    "items": "Issues and PRs",
+    "item": "Issue or PR",
+    "kind": "Kind",
+    "state": "State",
+    "ticket": "Ticket",
+    "noItems": "No issues or PRs match these filters.",
+    "more": "Show more",
+    "draft": "Draft",
+    "states": {
+      "issue": {
+        "open": "Open",
+        "closed": "Closed",
+        "merged": "Closed"
+      },
+      "pr": {
+        "open": "Open",
+        "closed": "Closed, not merged",
+        "merged": "Merged"
+      }
+    },
+    "filters": {
+      "allRepos": "All repos",
+      "both": "Issues and PRs",
+      "issue": "Only issues",
+      "pr": "Only PRs",
+      "anyState": "Any state",
+      "open": "Open",
+      "closed": "Closed",
+      "merged": "Merged",
+      "anyTicket": "With or without a ticket",
+      "linked": "With a ticket",
+      "unlinked": "Without a ticket"
+    },
+    "link": "Link",
+    "linkOne": "Link #{{number}} to a ticket",
+    "linkAnother": "Link #{{number}} to another ticket",
+    "linkedToast": "#{{number}} is linked to {{key}}.",
+    "searchTicket": "Search by key or title",
+    "nothingFound": "Nothing matches that.",
+    "newIssues": "New issues",
+    "toInbox": "They go into the project's Inbox",
+    "toInboxHelp": "They arrive as drafts for someone to review. The ones that already name a ticket are only linked.",
+    "events": "Events",
+    "eventNames": {
+      "push": "Push to a branch",
+      "pr": "PR opened or closed",
+      "issue": "New issue"
+    },
+    "eventsHelp": "They tell Radicle's automations, chats and webhooks.",
+    "useEvents": "Use them in Integrations",
+    "howSoon": "How soon it knows",
+    "everyTwo": "Radicle reads GitHub every two minutes.",
+    "everyTwoOrNow": "Radicle reads GitHub every two minutes. With a webhook, GitHub tells it at once.",
+    "webhookNew": "Create webhook",
+    "webhookAgain": "Change the webhook's secret",
+    "webhookTitle": "GitHub webhook",
+    "webhookHelp": "Paste both values on GitHub. Set <0>Content type</0> to application/json, and choose the events <1>Issues</1>, <2>Pull requests</2> and <3>Pushes</3>.",
+    "webhookOpen": "Open the repo's webhooks",
+    "webhook": {
+      "url": "Payload URL",
+      "secret": "Secret"
+    },
+    "webhookOnce": "The secret shows only this once. If you lose it, create another one.",
+    "webhookDone": "I pasted them",
+    "ticketNone": "No issues or PRs yet.",
+    "openIssue": "Open an issue on GitHub",
+    "linkExisting": "Link an existing one",
+    "linkToTicket": "Link an issue or PR to {{key}}",
+    "unlink": "Remove #{{number}} from the ticket",
+    "public": "{{repo}} is public: anyone on the internet will read this text.",
+    "issueTitle": "Title",
+    "issueBody": "Text",
+    "issueHint": "It is published in {{repo}} from {{login}}'s account.",
+    "publish": "Publish issue",
+    "openedToast": "Issue #{{number}} is open and linked."
   },
   "tagCatalog": {
     "title": "Tag catalog",
@@ -1398,6 +1561,7 @@
     "tabs": "Planning views",
     "tab": {
       "roadmap": "Roadmap",
+      "table": "Projects table",
       "milestones": "Milestones",
       "sprints": "Sprints"
     },
@@ -1421,7 +1585,94 @@
     "noMilestones": "No milestones in these projects",
     "noMilestonesText": "Create one in a project's Milestones tab.",
     "noSprints": "No active or upcoming sprints",
-    "noSprintsText": "Sprints live on a project's scrum board."
+    "noSprintsText": "Sprints live on a project's scrum board.",
+    "table": {
+      "column": {
+        "lead": "Lead",
+        "start": "Start",
+        "end": "End",
+        "progress": "Progress",
+        "state": "State",
+        "next": "Next milestone"
+      },
+      "state": {
+        "on_track": "On track",
+        "at_risk": "At risk",
+        "no_forecast": "No forecast",
+        "done": "Done",
+        "no_milestones": "No milestones"
+      },
+      "edit": {
+        "lead": "Lead of {{project}}",
+        "start": "Start of {{project}}",
+        "end": "End of {{project}}"
+      },
+      "noLead": "No lead",
+      "noNext": "None open",
+      "calculated": "Calculated from its milestones",
+      "options": "Columns and states",
+      "columns": "Columns",
+      "onlyStates": "Only projects that are",
+      "saved": "Saved view",
+      "by": "made by {{name}}",
+      "byYou": "made by you",
+      "sharedWith": "shared with {{names}}",
+      "onlyLook": "view only",
+      "unsaved": "Save it with a name to type dates and leads, and to share it.",
+      "views": "Saved views",
+      "withoutView": "Table without a view",
+      "more": "More about this view",
+      "rename": "Rename the view",
+      "copy": "Save as another view",
+      "delete": "Delete the view",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteText": "Whoever it is shared with stops seeing it, and its public link stops opening. The projects and their milestones stay as they are.",
+      "deleted": "View deleted.",
+      "viewNotFound": "This view doesn't exist or isn't shared with you.",
+      "empty": "No projects here",
+      "emptyStates": "None of these projects is in the states you chose.",
+      "emptyProjects": "You can't see any project of this view.",
+      "help": "Dates in gray come from the open milestones. Each person sees only the rows of their projects."
+    },
+    "save": {
+      "title": "Save view",
+      "andShare": "Save and share",
+      "name": "Name",
+      "placeholder": "The team's Q1 plan",
+      "hint": "It keeps the chosen projects ({{projects}}), the filters, the columns and the dates."
+    },
+    "share": {
+      "button": "Share",
+      "title": "Share {{name}}",
+      "done": "Done",
+      "who": "Person or group",
+      "pick": "Add a person or a group…",
+      "people": "People",
+      "groups": "Groups",
+      "group": "group",
+      "owner": "made it",
+      "level": "What {{name}} can do",
+      "canSee": "Can view",
+      "canEdit": "Can edit",
+      "remove": "Stop sharing with {{name}}",
+      "onlyOwner": "Only {{name}}, who made it, decides who sees it.",
+      "link": "Public read-only link",
+      "linkHelp": "Opens without an account. You can revoke it any time.",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "revoke": "Revoke",
+      "leftOut": "The link doesn't show {{projects}}: only an admin of a project can publish it.",
+      "export": "Export",
+      "image": "Image",
+      "noImage": "The image couldn't be made. Try the CSV.",
+      "note": "Whoever can't see a project doesn't see its row, and the link shows only projects you administer.",
+      "localOnly": "This link opens only on this computer, since your Radicle runs here. To show it to others, download the CSV or the image."
+    },
+    "public": {
+      "badge": "Read-only",
+      "updated": "Last changed on {{date}}",
+      "empty": "No projects to show"
+    }
   },
   "reports": {
     "title": "Reports",
@@ -1439,6 +1690,7 @@
       "created_resolved": "Created vs resolved",
       "distribution": "Distribution",
       "milestone_progress": "Milestone progress",
+      "estimates": "Estimated vs real",
       "time": "Time"
     },
     "help": {
@@ -1451,6 +1703,7 @@
       "created_resolved": "Tickets created and resolved per period and the running difference.",
       "distribution": "How many tickets have each value of a field.",
       "milestone_progress": "Percent done and when the milestone will be done at the recent pace.",
+      "estimates": "How long closed tickets took against what their estimate normally takes in this project.",
       "time": "Original estimate against time spent, and who went over."
     },
     "cols": {
@@ -1483,6 +1736,13 @@
       "assignee": "Assignee",
       "original_estimate_hours": "Original estimate",
       "spent_hours": "Spent",
+      "type": "Type",
+      "tag": "Tag",
+      "tickets": "Tickets",
+      "estimated_hours": "Estimate (h)",
+      "expected_minutes": "Normal for its estimate (min)",
+      "real_minutes": "Took (min)",
+      "times_normal": "Times normal",
       "difference_hours": "Difference"
     },
     "csv": "Export CSV",
@@ -1516,6 +1776,8 @@
       "ticket": "Ticket",
       "milestone": "Milestone",
       "area": "Area",
+      "type": "Type",
+      "tag": "Tag",
       "assignee": "Person"
     },
     "needScrum": "This report needs a Scrum board.",
@@ -1539,6 +1801,39 @@
     "target": "Target",
     "forecast": "Forecast",
     "state": "State",
+    "estimates": {
+      "measured": "Tickets measured",
+      "perHour": "What an estimated hour takes",
+      "slowest": "{{name}}, the slowest",
+      "fastest": "{{name}}, the fastest",
+      "withoutTime_one": "{{count}} ticket closed without a time to measure: it went to done without staying in progress.",
+      "withoutTime_other": "{{count}} tickets closed without a time to measure: they went to done without staying in progress.",
+      "by": {
+        "area": "By area",
+        "type": "By type",
+        "tag": "By tag",
+        "milestone": "By milestone"
+      },
+      "expected": "Normal for its estimate",
+      "real": "What it took",
+      "tickets_one": "{{count}} ticket",
+      "tickets_other": "{{count}} tickets",
+      "of": "normal: {{time}}",
+      "how": "A typical ticket of each group. 1.4x: it took 1.4 times what its estimate normally takes in this project. The time is what people logged or, without worklogs, the time in progress.",
+      "few": "Pale bars: fewer than {{count}} tickets, too few to conclude anything.",
+      "worst": "The ones that ran over the most",
+      "took": "{{hours}} h estimated, took {{time}}",
+      "minutes": "What an estimate takes with agents",
+      "estimate": "Estimate",
+      "likely": "Likely",
+      "most": "Up to",
+      "source": {
+        "project": "From {{count}} closed tickets of this project.",
+        "instance": "This project has few measured tickets, or they vary too much: from {{count}} across your projects.",
+        "starting": "There are few measured tickets, or they vary too much: this is Radicle's starting point, from {{count}} tickets."
+      },
+      "none": "No closed ticket has an estimate and a time yet. Set an estimate and move the ticket to in progress when its work starts."
+    },
     "states": {
       "on_track": "On track",
       "at_risk": "At risk",
@@ -1924,7 +2219,9 @@
       "notes": {
         "multilingual-e5-small": "Fast, good in Spanish",
         "multilingual-e5-base": "More accurate, heavier",
-        "paraphrase-multilingual-minilm": "The lightest, best with short texts"
+        "paraphrase-multilingual-minilm": "The lightest, best with short texts",
+        "ollama-qwen3-embedding-4b": "Finds the most. For a powerful computer",
+        "ollama-embeddinggemma": "Light, for any computer"
       },
       "download": "Download",
       "queued": "Queued, it starts in a moment",
@@ -1949,7 +2246,21 @@
       "reembedding": "Recalculating vectors",
       "upToDate": "Vectors up to date",
       "progress": "{{done}} of {{total}} sections",
-      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model."
+      "switchNote": "Switching models recalculates the vectors in the background. Meanwhile, search keeps using the previous model.",
+      "ollama": {
+        "title": "With your Ollama",
+        "help": "If you use Ollama, it can run a better model on this same computer. Radicle only asks it for embeddings: it never downloads a model there nor starts Ollama, and your docs stay here.",
+        "use": "Use the Ollama on this computer",
+        "address": "Ollama's address",
+        "addressHint": "Only this computer. If Radicle runs in Docker: http://host.docker.internal:11434",
+        "check": "Check",
+        "missing": "Not in your Ollama yet. In a terminal, run",
+        "copy": "Copy {{command}}",
+        "stop": "Stop using it",
+        "stopped": "Search no longer uses {{name}}. It is still in your Ollama.",
+        "silent": "Ollama isn't answering at {{url}}. Open the Ollama app and press Check. Meanwhile search works by words.",
+        "refused": "Radicle only accepts the Ollama of this computer. Write an address like http://127.0.0.1:11434."
+      }
     },
     "homeEditor": {
       "title": "Home",
@@ -2420,6 +2731,16 @@
       "view": "Show",
       "changes": "Changes",
       "preview": "Preview"
+    },
+    "rules": {
+      "pattern": "What keeps breaking",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "rule": "The rule",
+      "why": "Why",
+      "check": "How to check it",
+      "publish": "Publish the rule",
+      "page": "See the whole page"
     },
     "catalogs": {
       "title": "Catalogs",
@@ -3137,6 +3458,13 @@
         "cta": "Document a module",
         "search": "Search a module, endpoint or tool"
       },
+      "ui": {
+        "label": "UI",
+        "title": "UI catalog",
+        "description": "How the buttons, cards, forms and colors of the product look, with their code and when to use them. Agents read it before they write a screen.",
+        "cta": "New element",
+        "search": "Search an element, a use or a token"
+      },
       "crumbLabel": "Path"
     },
     "nav": {
@@ -3165,6 +3493,61 @@
       "searchForMore_other": "Search to see the {{count}} remaining",
       "remove": "Remove {{label}}",
       "clear": "Clear"
+    },
+    "ui": {
+      "error": "The catalog couldn't load",
+      "empty": "No elements yet",
+      "emptyHint": "Start with the eight of Radicle, to see how it works and change them, or add your first one.",
+      "noMatch": "No element matches “{{q}}”",
+      "noMatchHint": "The search looks at names, descriptions, uses and tokens.",
+      "start": "Start with Radicle's elements",
+      "started_one": "{{count}} element published",
+      "started_other": "{{count}} elements published",
+      "filter": "Filter by category",
+      "all": "All",
+      "category": "Category",
+      "categories": {
+        "actions": "Actions",
+        "containers": "Containers",
+        "forms": "Forms",
+        "data": "Data",
+        "messages": "Messages",
+        "navigation": "Navigation",
+        "tokens": "Tokens",
+        "other": "No category"
+      },
+      "needs": {
+        "preview": "Its preview is missing: edit the block under Preview and paste its HTML or SVG.",
+        "code": "Its code is missing: paste under Code what people should copy."
+      },
+      "preview": "Preview",
+      "mode": "Day or night",
+      "light": "Day",
+      "dark": "Night",
+      "state": "State",
+      "states": {
+        "normal": "Normal",
+        "hover": "Hover",
+        "focus": "Focus",
+        "active": "Pressed",
+        "disabled": "Disabled",
+        "selected": "Selected",
+        "loading": "Loading",
+        "error": "Error"
+      },
+      "code": "Code",
+      "variants": "Variants",
+      "use": "When to use it",
+      "avoid": "When not to",
+      "tokens": "Tokens",
+      "agents": "For your agents",
+      "new": {
+        "title": "New UI element",
+        "name": "Name",
+        "namePlaceholder": "Button, Card, Date field…",
+        "descriptionHint": "What it is for, in a sentence or two. You can write it later.",
+        "next": "It opens in the editor with its sections ready: preview, code, variants, when to use it and tokens. It shows in the catalog once you publish it."
+      }
     },
     "sectionDocs": {
       "error": "The pages of this section didn't load",
@@ -3433,7 +3816,9 @@
       "label": "Tree"
     },
     "diff": {
-      "label": "Changes"
+      "label": "Changes",
+      "same_one": "Show {{count}} line that stays the same",
+      "same_other": "Show {{count}} lines that stay the same"
     },
     "pipeline": {
       "label": "Pipeline",
@@ -3774,6 +4159,7 @@
       "prompt": "Prompt",
       "permissions": "Permissions",
       "tasks": "Tasks",
+      "work": "What it does",
       "tickets": "Tickets"
     },
     "prompt": {
@@ -3823,6 +4209,45 @@
       "whatHint": "For example: check the blocked tickets",
       "add": "Add"
     },
+    "work": {
+      "noProjects": "Join a project to see what it does here."
+    },
+    "rules": {
+      "proposed": "Proposed rule",
+      "inForce": "Rule",
+      "review": "Review it in To approve",
+      "open": "See the page",
+      "copy": "Copy for CLAUDE.md",
+      "copyHint": "The approved rules of this project, one per line.",
+      "copiedRules": "Rules copied. Paste them in the project's CLAUDE.md.",
+      "none": "{{project}} has no rules yet",
+      "noneText": "Lupa reads bugs and fixes, puts together the ones with the same cause and proposes a rule for each. Your Claude does the work, connected with Lupa's token.",
+      "ask": "Read the bugs and fixes of {{project}} and propose a rule for each cause that repeats.",
+      "copyAsk": "Copy what to ask",
+      "copiedAsk": "Copied. Paste it in your Claude."
+    },
+    "builtins": {
+      "lupa": {
+        "role": {
+          "shipped": "Patterns",
+          "name": "Patterns"
+        },
+        "department": {
+          "shipped": "Quality",
+          "name": "Quality"
+        }
+      },
+      "rayo": {
+        "role": {
+          "shipped": "Estimation",
+          "name": "Estimation"
+        },
+        "department": {
+          "shipped": "Planning",
+          "name": "Planning"
+        }
+      }
+    },
     "sprout": {
       "label": "Sprout",
       "saved": "{{name}}'s sprout: {{sprout}}",
@@ -3838,6 +4263,10 @@
   },
   "skills": {
     "title": "Skills",
+    "tabs": {
+      "mine": "My skills",
+      "packs": "Packages"
+    },
     "notFound": "There is no skill with that name.",
     "lines_one": "{{count}} line",
     "lines_other": "{{count}} lines",
@@ -3854,7 +4283,8 @@
     "state": {
       "ok": "In use: v{{n}}",
       "review": "To approve",
-      "draft": "Draft"
+      "draft": "Draft",
+      "off": "Off"
     },
     "when": "When an agent loads it",
     "whenHint": "It is the description in SKILL.md: the agent reads it and decides whether it needs the skill.",
@@ -3869,7 +4299,7 @@
       "ask": "Run the tests of the skill {{slug}} v{{n}} with run_skill_test and send the result.",
       "copied": "Copied. Paste it in your Claude: it runs the cases and the result shows up here."
     },
-    "intro": "Packages an agent loads when it needs them",
+    "intro": "Instructions an agent loads when it needs them",
     "count_one": "{{count}} skill",
     "count_other": "{{count}} skills",
     "inUse_one": "{{count}} in use",
@@ -3893,7 +4323,9 @@
       "ok": "In use",
       "review": "To approve",
       "draft": "Drafts",
-      "anyProject": "Any project"
+      "anyProject": "Any project",
+      "off": "Off",
+      "search": "Find a skill"
     },
     "card": {
       "tests_one": "{{n}} of {{count}} test",
@@ -3910,6 +4342,161 @@
         "submit": "v{{n}} went to approval.",
         "approve": "v{{n}} approved. Agents load it from now on.",
         "reject": "v{{n}} rejected."
+      }
+    },
+    "packs": {
+      "installed": "{{name}} is installed. Choose which agents load each skill.",
+      "isInstalled": "Installed",
+      "uninstalled_one": "{{name}} is gone, with {{count}} skill.",
+      "uninstalled_other": "{{name}} is gone, with its {{count}} skills.",
+      "install": "Install",
+      "downloading": "Downloading from GitHub…",
+      "seeSkills": "See skills",
+      "off": "Arrives turned off",
+      "failed": "The packages could not be loaded.",
+      "notFound": "There is no package with that name.",
+      "note": "Each package comes from its GitHub repository, fixed at the version reviewed with {{reviewer}} on {{date}}. It is only downloaded when you install it.",
+      "review": "{{reviewer}} reviewed these files on {{date}}. It looks for words and patterns, so it also flags harmless things: open a flag to see what it found. What it marks as high risk arrives turned off.",
+      "flagged_one": "{{count}} with high risk",
+      "flagged_other": "{{count}} with high risk",
+      "clean": "No high risk flags",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "how": "Click an agent so it loads that skill, or stops loading it.",
+      "whoLoads": "In color, the agents that load each skill.",
+      "whoLoadsIt": "Agents that load {{name}}",
+      "allow": "Allow {{name}}",
+      "uninstall": "Uninstall",
+      "uninstallTitle": "Uninstall {{name}}?",
+      "uninstallMessage_one": "It deletes {{count}} skill with its versions, and agents stop loading it. You can install the package again later.",
+      "uninstallMessage_other": "It deletes {{count}} skills with their versions, and agents stop loading them. You can install the package again later.",
+      "choose": {
+        "title": "Choose what to install",
+        "left": "The ones you left out",
+        "all": "All",
+        "install_one": "Install {{count}} skill",
+        "install_other": "Install {{count}} skills"
+      },
+      "update": {
+        "title": "Update the package",
+        "look": "Look for changes",
+        "looking": "Looking on GitHub…",
+        "none": "You have the latest.",
+        "waiting_one": "{{count}} to approve",
+        "waiting_other": "{{count}} to approve",
+        "new": "New",
+        "changed": "Changed",
+        "gone": "No longer in the repository",
+        "send": "Send for approval",
+        "sent_one": "{{count}} skill went to approval.",
+        "sent_other": "{{count}} skills went to approval.",
+        "compare": "See the changes on GitHub",
+        "how": "Your agents keep the approved version until you decide."
+      },
+      "kind": {
+        "filter": "Filter by kind",
+        "code": "Coding",
+        "plan": "Planning",
+        "visual": "Visual and design",
+        "write": "Writing",
+        "data": "Data",
+        "security": "Security"
+      },
+      "risk": {
+        "medium": "Medium risk",
+        "high": "High risk",
+        "critical": "Critical risk"
+      },
+      "found": {
+        "excessive_agency": "Can do a lot without asking",
+        "data_exfiltration": "Could send data out",
+        "privilege_escalation": "Asks for more permissions",
+        "tool_misuse": "Uses delicate commands",
+        "analysis_evasion": "Has parts that are hard to review",
+        "yara_match": "Looks like a known risk pattern",
+        "server_side_request_forgery": "Makes requests to internal addresses",
+        "agent_snooping": "Reads the agent's settings",
+        "supply_chain": "Downloads or installs other things",
+        "rogue_agent": "Changes how the agent behaves",
+        "mcp_least_privilege": "Asks for more tools than it uses",
+        "mcp_rug_pull": "What it does can change later",
+        "trigger_abuse": "Starts with very common phrases",
+        "prompt_injection": "Has phrases that give the agent orders",
+        "anti_refusal": "Asks the agent not to refuse",
+        "memory_poisoning": "Writes to the agent's memory",
+        "system_prompt_leakage": "Talks about the system instructions",
+        "dangerous_code_execution": "Runs code it builds on the spot",
+        "data_flow": "Moves data from one place to another",
+        "output_handling": "Uses answers without checking them",
+        "mcp_tool_poisoning": "Describes tools in a misleading way"
+      },
+      "sample": {
+        "open": "See an example",
+        "title": "{{name}}, with an example",
+        "ask": "You ask your Claude",
+        "without": "Without the skill",
+        "with": "With {{skill}}",
+        "fine": "This is a made up example to show the difference, not a real answer.",
+        "text": {
+          "mattpocock": {
+            "ask": "I want to charge for the clinic's appointments in the app.",
+            "without": "Sure, starting now. I'll add the payments library, build the screen and save the charges in a new table.",
+            "with": "Before any code, one question at a time.\n\n1. Do you charge when booking or on arrival?\nI recommend when booking: today appointments are lost because people don't show up."
+          },
+          "gstack": {
+            "ask": "Delete the old appointments from the database.",
+            "without": "Done, I ran the DELETE. 3,412 rows are gone.",
+            "with": "Before deleting, this is what would go:\n\nDELETE FROM appointments WHERE date < '2026-01-01'\n3,412 rows. 18 have a payment pending.\n\nDo I run it like this or leave those 18 out?"
+          },
+          "superpowers": {
+            "ask": "The confirmation email arrives twice.",
+            "without": "I added a condition so the second email isn't sent. That should do it.",
+            "with": "I reproduced it: it happens on a double click on Book.\nCause: the form is sent twice.\n\nI write a test that fails with the double click, change one thing and run it again."
+          },
+          "ponytail": {
+            "ask": "I need to pick the appointment's date in the form.",
+            "without": "I installed a calendar library and built a component with its styles. That is 4 files and 212 lines.",
+            "with": "<input type=\"date\" name=\"date\">",
+            "why": "The browser already has one. It is one line."
+          },
+          "i-have-adhd": {
+            "ask": "Why does the deploy fail?",
+            "without": "There are several reasons why a deploy can fail. First it helps to understand the whole process, which has several stages. In this case, after reading the logs carefully, I found something interesting that is worth explaining…",
+            "with": "Add DATABASE_URL to the server's settings.\n\n1. Paste the value from your .env.\n2. Deploy again.\n\nIt takes 2 minutes."
+          },
+          "nuwa": {
+            "ask": "From these notes and talks, work out how Mónica decides.",
+            "without": "Mónica is a visionary leader who values innovation and teamwork.",
+            "with": "Mental model: first asks what happens if nobody does it.\nRule: if the idea doesn't fit on one page, it goes back.\nVoice: short sentences, always with a number.\nLimit: there are no notes about hiring."
+          },
+          "book-to-skill": {
+            "ask": "I want to use this 400 page sales book while I work.",
+            "without": "The book is about selling better. Its main ideas are listening, asking and following up.",
+            "with": "sales/\n├── SKILL.md\n├── chapters/\n├── glossary.md\n├── patterns.md\n└── cheatsheet.md",
+            "why": "The agent opens only the chapter it needs."
+          },
+          "icm-architect": {
+            "ask": "Put some order in how we make the weekly newsletter.",
+            "without": "I suggest these steps: gather the news, write a draft, have someone review it and send it.",
+            "with": "newsletter/\n├── AGENTS.md\n├── CONTEXT.md\n├── reference/voice.md\n└── stages/\n    ├── 01_gather/\n    ├── 02_write/\n    └── 03_review/",
+            "why": "Each folder says what it reads, what it does and how it is checked."
+          },
+          "skillspector": {
+            "ask": "Can I install this skill I found?",
+            "without": "It looks good and the description is clear. Install it.",
+            "with": "Not yet. High risk.\n\nscripts/setup.sh, line 14: it sends your environment variables to another server.\nIts description says it only formats text."
+          },
+          "bughunter": {
+            "ask": "It's my system. Can someone see appointments that aren't theirs?",
+            "without": "To be safe, use strong passwords and HTTPS on the whole site.",
+            "with": "Yes. With Mónica's account I asked for /appointments/102, which belongs to someone else, and saw all of it.\n\nFix: check whose appointment it is before answering.\nProof: both requests with their answers."
+          },
+          "ego-mejia": {
+            "ask": "Make the page where Mónica sees the day's appointments.",
+            "without": "It's ready. On the phone, the text and the button run off the screen.",
+            "with": "It opened the page at 390 px, day and night, and fixed what ran off before showing it."
+          }
+        }
       }
     },
     "new": {
@@ -3946,6 +4533,7 @@
       "prompt": "Prompt",
       "skill": "Skill",
       "docs": "Docs page",
+      "estimate": "Estimate",
       "flow": "Flow stage"
     },
     "noNote": "No note",
@@ -3978,6 +4566,17 @@
       "answered": "Answered. The agent goes on.",
       "open": "Open {{ticket}}"
     },
+    "estimate": {
+      "title": "{{ticket}} to {{hours}} h",
+      "approve": "Change to {{hours}} h",
+      "keep": "Keep {{hours}} h",
+      "changed": "{{ticket}} is now at {{hours}} h.",
+      "byHand": "Estimate by hand",
+      "likely": "With agents, likely",
+      "most": "With agents, at worst",
+      "upTo": "up to {{time}}",
+      "report": "See the report"
+    },
     "keys": "J and K move between items · A approves · C rejects"
   },
   "prompts": {
@@ -4007,6 +4606,272 @@
       "input": "What the agent is asked, e.g. a ticket",
       "expected": "What a good answer does",
       "add": "Add case"
+    }
+  },
+  "canvas": {
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "fit": "See everything"
+  },
+  "flows": {
+    "title": "Flows",
+    "subtitle": "The steps a ticket's work follows: who does each one, what it delivers and who approves it.",
+    "board": "Flow board",
+    "undo": "Undo",
+    "redo": "Redo",
+    "arrange": "Tidy up the steps",
+    "changed": "Someone else changed this flow. You now see their version; you can undo it.",
+    "readOnly": "You can see this flow, but not change it.",
+    "notFound": "There is no flow “{{slug}}” here.",
+    "publish": "Publish v{{number}}",
+    "publishDone": "v{{number}} published",
+    "publishWho": "A person who is a project admin publishes it.",
+    "published": "You published v{{number}}. Tickets that start the flow follow it.",
+    "state": {
+      "failed": "Not saved.",
+      "saving": "Saving…",
+      "waiting": "Not saved: the flow is missing something.",
+      "draft": "Draft v{{number}} saved, not published",
+      "live": "v{{number}} published"
+    },
+    "conflict": {
+      "text": "Someone else changed this flow while you were editing it.",
+      "theirs": "See their version",
+      "mine": "Keep mine"
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "text": "The flow is missing something, so it has not been saved. If you leave, you lose your last changes.",
+      "go": "Leave"
+    },
+    "template": {
+      "badge": "Template",
+      "shared": "This is everyone's template. To change it in {{project}}, make its copy.",
+      "copy": "Make {{project}}'s copy",
+      "copied": "{{project}} now has its own copy. Change it as you like."
+    },
+    "gate": {
+      "automatic": "Goes on by itself",
+      "automaticHelp": "Moves to the next step as soon as it is delivered.",
+      "agent": "Another agent reviews it",
+      "agentHelp": "The next step's agent reviews it.",
+      "human": "A person approves it",
+      "humanHelp": "It stops and waits in To approve."
+    },
+    "node": {
+      "start": "Start",
+      "end": "End",
+      "noName": "No name",
+      "nobody": "Choose who does it",
+      "add": "Add a step after {{name}}",
+      "addAt": "Add a step at {{name}}'s way out {{port}}",
+      "wire": "Drag to connect, or click to add a step",
+      "agent": "Agent",
+      "noAgents": "There are no agents yet. Write a role in the panel.",
+      "skills": "Skills",
+      "addSkill": "Skill",
+      "removeSkill": "Remove {{skill}}",
+      "noSkills": "No skills",
+      "instructions": "Instructions",
+      "instructionsHint": "What it does in this step and when it asks you"
+    },
+    "stage": {
+      "name": "Step name",
+      "role": "Role",
+      "roleHint": "The project's agent with this role takes it.",
+      "gate": "How it moves on",
+      "deliverable": "What it delivers",
+      "deliverableHint": "A PR with tests",
+      "limits": "Limits",
+      "minutes": "Minutes",
+      "tokens": "Tokens",
+      "limitsHint": "Empty means no limit. Your Claude reads them; Radicle does not stop its work.",
+      "start": "Start here",
+      "duplicate": "Duplicate"
+    },
+    "ways": {
+      "title": "Where it goes next",
+      "name": "Name of the way out",
+      "remove": "Remove the way out {{port}}",
+      "to": "Next step",
+      "toFrom": "Next step through {{port}}",
+      "ends": "The flow ends here",
+      "nowhere": "Choose a step",
+      "new": "A new step",
+      "add": "Another way out"
+    },
+    "edge": {
+      "label": "From {{from}} to {{to}}",
+      "when": "When it takes this path",
+      "whenHint": "Your agent chooses it by this text when the step ends.",
+      "whenAlways": "It is the only path, so it is always taken.",
+      "default": "If no other applies",
+      "max": "How many times it can go back",
+      "maxHint": "From 1 to 20. At the limit, the agent asks you.",
+      "loops_one": "Goes back up to {{count}} time",
+      "loops_other": "Goes back up to {{count}} times",
+      "remove": "Remove the connection"
+    },
+    "check": {
+      "title": "Check",
+      "fine": "The flow is complete.",
+      "count_one": "{{count}} thing missing",
+      "count_other": "{{count}} things missing",
+      "noName": "A step has no name.",
+      "sameName": "Two steps are called {{what}}.",
+      "reservedName": "{{what}} is already a status of every flow. Give the step another name.",
+      "nobody": "Nobody does {{name}}.",
+      "agentGone": "{{name}} uses @{{what}}, who no longer exists.",
+      "skillGone": "{{name}} uses the skill {{what}}, which no longer exists.",
+      "loose": "{{name}} is not connected to the start.",
+      "openPort": "The way out {{what}} of {{name}} leads nowhere.",
+      "noWhen": "{{name}} has several paths without saying when to take each one.",
+      "sameWhen": "{{name}} has two paths with the same condition.",
+      "neverEnds": "The flow never ends: leave a step with no way out.",
+      "tooMany": "A flow has {{what}} steps at most."
+    },
+    "versions": {
+      "title": "Versions",
+      "current": "The one tickets follow",
+      "published": "Published",
+      "draft": "Draft",
+      "help": "A ticket ends with the version it started with, even if you publish another."
+    },
+    "palette": {
+      "title": "Blocks",
+      "step": "Step",
+      "stepHelp": "An agent does something and delivers it",
+      "review": "Review",
+      "reviewHelp": "A step another agent reviews before moving on",
+      "approval": "Approval",
+      "approvalHelp": "A step you approve before moving on",
+      "condition": "Condition",
+      "conditionHelp": "Goes one way or another",
+      "repeat": "Repeat",
+      "repeatHelp": "Goes back to the step before until it is ready"
+    },
+    "word": {
+      "step": "Step",
+      "review": "Review",
+      "approval": "Approval",
+      "condition": "Condition",
+      "repeat": "Repeat",
+      "ready": "Ready",
+      "again": "Again",
+      "option": "Option",
+      "agent": "Agent"
+    },
+    "try": {
+      "button": "Try it on a ticket",
+      "publishFirst": "Publish a version to try it.",
+      "title": "Try {{name}}",
+      "ticket": "Ticket",
+      "start": "Start",
+      "hint": "It starts with v{{number}}. The first step goes to its agent and your Claude takes it over MCP."
+    },
+    "ask": {
+      "label": "Write to the flow",
+      "labelNew": "Describe the flow you want",
+      "hint": "Ask for a change: add a review…",
+      "hintNew": "Describe a flow and your Claude builds it: review each PR, run the tests…",
+      "copy": "Copy for your Claude",
+      "copied": "Copied. Paste it in your Claude and the change shows up here.",
+      "copiedNew": "Copied. Paste it in your Claude and the flow shows up here.",
+      "notCopied": "Could not copy. Check the clipboard permission.",
+      "inProject": "of the project {{project}}",
+      "asTemplate": "of everyone's templates",
+      "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",
+      "create": "Create a flow {{where}} in Radicle with create_flow. First look at the agents with list_agents and the skills with list_skills, and use the ones that exist. Leave it as a draft: I publish it.\n\nWhat I want:\n{{text}}"
+    },
+    "list": {
+      "templates": "Templates",
+      "templatesHelp": "They work in any project. Copy one to change it.",
+      "noTemplates": "There are no templates yet. The instance's admins create them.",
+      "own": "Flows of {{project}}",
+      "none": "{{project}} has no flows yet",
+      "noneHelp": "Start with a ready-made one or from scratch.",
+      "failed": "The flows could not be loaded.",
+      "published": "v{{number}} published",
+      "unpublished": "Not published",
+      "draft": "Draft v{{number}}"
+    },
+    "new": {
+      "button": "New flow",
+      "titleIn": "New flow in {{project}}",
+      "titleTemplate": "New template",
+      "from": "Start with",
+      "name": "Name",
+      "placeholder": "Ship a feature",
+      "create": "Create flow",
+      "template": "Everyone's template"
+    },
+    "starter": {
+      "blank": {
+        "name": "Blank",
+        "about": "One step, and you build the rest."
+      },
+      "solve": {
+        "name": "Solve a ticket",
+        "about": "Plan, build, test and deliver, with two approvals of yours."
+      },
+      "bug": {
+        "name": "Fix a bug",
+        "about": "Reproduce it, fix it and test until it passes."
+      },
+      "review": {
+        "name": "Review a PR",
+        "about": "Read it, comment on it and leave you the decision."
+      },
+      "step": {
+        "first": {
+          "name": "First step",
+          "do": ""
+        },
+        "plan": {
+          "name": "Plan",
+          "do": "Read the ticket and write a short plan: what changes, where and how it is tested."
+        },
+        "approvePlan": {
+          "name": "Approve the plan",
+          "do": "Sum up the plan in a comment on the ticket so a person can approve it."
+        },
+        "build": {
+          "name": "Build",
+          "do": "Make the change on its own branch, with tests."
+        },
+        "test": {
+          "name": "Test",
+          "do": "Run the tests and check the change in the app. If something fails, go back to the step before with what you found."
+        },
+        "deliver": {
+          "name": "Deliver",
+          "do": "Open the PR and comment on the ticket what changed and how to try it."
+        },
+        "reproduce": {
+          "name": "Reproduce",
+          "do": "Find the steps that cause the bug and write them on the ticket."
+        },
+        "fix": {
+          "name": "Fix",
+          "do": "Fix the cause and add a test that failed before."
+        },
+        "close": {
+          "name": "Close",
+          "do": "Comment on the ticket the cause and the solution."
+        },
+        "read": {
+          "name": "Read the change",
+          "do": "Read the whole PR and its ticket. Note what breaks something and what is missing."
+        },
+        "comment": {
+          "name": "Comment",
+          "do": "Write the comments on the PR, from the most serious to the least."
+        },
+        "decide": {
+          "name": "Decide",
+          "do": "Sum up on the ticket whether to approve the PR or ask for changes, and why."
+        }
+      }
     }
   }
 }

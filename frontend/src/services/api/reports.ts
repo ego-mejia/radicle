@@ -11,7 +11,7 @@ export type ReportParams = {
   to?: string;
   field?: string;
   interval?: 'day' | 'week';
-  by?: 'ticket' | 'milestone' | 'area' | 'assignee';
+  by?: 'ticket' | 'milestone' | 'area' | 'assignee' | 'type' | 'tag';
 };
 
 export const reportKeys = {

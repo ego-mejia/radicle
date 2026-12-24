@@ -157,14 +157,14 @@
     {
       "target": "admin.tab.users",
       "action": "click",
-      "en": "Users has people and agents.",
-      "es": "Users tiene personas y agentes."
+      "en": "People has people and agents.",
+      "es": "Personas tiene personas y agentes."
     },
     {
       "target": "users.new",
       "action": "click",
-      "en": "Click New user.",
-      "es": "Da clic en New user."
+      "en": "Click New account.",
+      "es": "Da clic en Nueva cuenta."
     },
     {
       "target": "user-form.kind",

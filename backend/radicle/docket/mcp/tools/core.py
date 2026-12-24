@@ -423,6 +423,24 @@ def register(server: MCPServer) -> None:
         }
 
     @server.tool()
+    async def invite_person(
+        ctx: Context,
+        handle: Annotated[str, Field(description="Their user, e.g. monica")],
+        display_name: Annotated[str | None, Field(description="To make a new account")] = None,
+        email: Annotated[str | None, Field(description="To make a new account")] = None,
+    ) -> dict[str, Any]:
+        """Create a person's account, or make another link for one who lost theirs (send only
+        the handle). Returns the link they open to make their password: it works once, for
+        seven days. Give it to whoever asked. Only for instance admins."""
+        async with api(ctx) as client:
+            if display_name and email:
+                body = {"handle": handle, "display_name": display_name, "email": email}
+                made = (await client.call("POST", "/users", json=body))["invite"]
+            else:
+                made = await client.call("POST", f"/users/{handle.lstrip('@')}/invite")
+        return {"handle": handle.lstrip("@"), "link": made["url"], "expires_at": made["expires_at"]}
+
+    @server.tool()
     async def remove_collaborator(ctx: Context, key: Key, handle: str) -> dict[str, Any]:
         """Remove a collaborator from a ticket."""
         async with api(ctx) as client:
