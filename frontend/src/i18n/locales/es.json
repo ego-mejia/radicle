@@ -3491,6 +3491,18 @@
         "submission_pending": "{{actor}} mandó «{{page}}» a aprobación",
         "task_assigned": "{{actor}} te asignó una tarea en «{{page}}»",
         "page_outdated": "«{{page}}» está desactualizada"
+      },
+      "docket": {
+        "flow_step_ready": {
+          "ready": "{{page}}: {{stage}} es tuya",
+          "answered": "{{page}}: respondieron tu pregunta sobre {{stage}}",
+          "unassigned": "{{page}}: ningún agente puede tomar {{stage}}"
+        },
+        "flow_step_waiting": {
+          "review": "{{page}}: {{stage}} espera tu revisión",
+          "approval": "{{page}}: {{stage}} espera tu aprobación",
+          "asking": "{{page}}: un agente te pregunta sobre {{stage}}"
+        }
       }
     }
   },
@@ -3838,7 +3850,8 @@
     "kind": {
       "prompt": "Prompt",
       "skill": "Skill",
-      "docs": "Página de Docs"
+      "docs": "Página de Docs",
+      "flow": "Etapa de flujo"
     },
     "noNote": "Sin nota",
     "approve": "Aprobar",
@@ -3853,6 +3866,22 @@
     "done": {
       "approved": "Aprobado.",
       "rejected": "Rechazado."
+    },
+    "flow": {
+      "title": "{{stage}} · {{ticket}}",
+      "waits": {
+        "review": "Etapa de flujo por revisar",
+        "approval": "Etapa de flujo por aprobar",
+        "asking": "Pregunta de un agente"
+      },
+      "delivered": "Lo que entregó",
+      "question": "La pregunta",
+      "outcome": "Salida que tomó: {{outcome}}",
+      "note": "Nota para el agente (opcional)",
+      "answer": "Tu respuesta",
+      "send": "Mandar respuesta",
+      "answered": "Respondida. El agente sigue.",
+      "open": "Abrir {{ticket}}"
     },
     "keys": "J y K mueven entre elementos · A aprueba · C rechaza"
   },
