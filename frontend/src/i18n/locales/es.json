@@ -530,7 +530,21 @@
     },
     "docs": "Docs de {{name}}",
     "docsTitle_one": "{{count}} doc",
-    "docsTitle_other": "{{count}} docs"
+    "docsTitle_other": "{{count}} docs",
+    "notFound": "Este milestone no existe o no puedes verlo.",
+    "waves": {
+      "see": "Ver olas",
+      "hint": "Cada ola empieza cuando termina la anterior. Arrastra un ticket desde su agarradera a otra ola, o usa su menú.",
+      "drag": "Arrastrar {{key}} a otra ola",
+      "move": "Mover {{key}} a otra ola",
+      "moveTo": "Mover a la ola {{wave}}",
+      "moveNew": "Mover a una ola nueva ({{wave}})",
+      "follow": "Volver a seguir sus dependencias",
+      "byHand": "Movido a mano",
+      "dropNew": "Suelta aquí para la ola {{wave}}",
+      "moved": "{{key}} ahora está en la ola {{wave}}.",
+      "followed": "{{key}} sigue otra vez sus dependencias."
+    }
   },
   "myTickets": {
     "subtitle": "Tickets abiertos asignados a ti en todos los proyectos, lo más urgente primero.",

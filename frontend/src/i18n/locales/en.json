@@ -530,7 +530,21 @@
     },
     "docs": "Docs of {{name}}",
     "docsTitle_one": "{{count}} doc",
-    "docsTitle_other": "{{count}} docs"
+    "docsTitle_other": "{{count}} docs",
+    "notFound": "This milestone doesn't exist or you can't see it.",
+    "waves": {
+      "see": "See waves",
+      "hint": "Each wave starts when the one before it ends. Drag a ticket by its handle to another wave, or use its menu.",
+      "drag": "Drag {{key}} to another wave",
+      "move": "Move {{key}} to another wave",
+      "moveTo": "Move to wave {{wave}}",
+      "moveNew": "Move to a new wave ({{wave}})",
+      "follow": "Follow its links again",
+      "byHand": "Moved by hand",
+      "dropNew": "Drop here for wave {{wave}}",
+      "moved": "{{key}} is now in wave {{wave}}.",
+      "followed": "{{key}} follows its links again."
+    }
   },
   "myTickets": {
     "subtitle": "Open tickets assigned to you in every project, most urgent first.",
