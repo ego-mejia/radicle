@@ -2274,6 +2274,18 @@
       "showMe": "Muéstrame"
     }
   },
+  "help": {
+    "title": "Ayuda",
+    "heading": "Qué hace Radicle",
+    "intro": "Una tarjeta por función. Pídele ayuda a Radi y te lleva paso a paso en la pantalla real.",
+    "seenCount": "{{seen}} de {{total}} vistas",
+    "seen": "Vista",
+    "how": "Cómo se usa:",
+    "ask": "Pídele ayuda a Radi",
+    "again": "Verla otra vez",
+    "done": "Listo. Quedó marcada como vista en Ayuda.",
+    "failed": "No se pudo cargar la ayuda."
+  },
   "celebration": {
     "title": "¡Milestone completado!",
     "badge": "Milestone completado",
