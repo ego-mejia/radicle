@@ -126,4 +126,9 @@ export type KitEntry = {
   description: string;
   schema: JsonSchema;
   example: Block;
+  /** With a project (RAD-202): `example` has its data, or is the kit's when it has none yet. */
+  live?: boolean;
+  /** The MCP tool that draws it in the chat and what to ask for it. */
+  tool?: string;
+  prompt?: string;
 };

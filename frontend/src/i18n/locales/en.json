@@ -4039,7 +4039,9 @@
       "data": "Example data",
       "usedIn": "Used in",
       "docs": "Docs pages",
-      "chat": "Views in the chat"
+      "chat": "Views in the chat",
+      "prompt": "Ask for it",
+      "live": "With your data"
     },
     "kit": {
       "title": "Block kit",

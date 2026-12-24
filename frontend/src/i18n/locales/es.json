@@ -4039,7 +4039,9 @@
       "data": "Datos del ejemplo",
       "usedIn": "Se usa en",
       "docs": "Páginas de Docs",
-      "chat": "Vistas en el chat"
+      "chat": "Vistas en el chat",
+      "prompt": "Pídelo así",
+      "live": "Con tus datos"
     },
     "kit": {
       "title": "Kit de bloques",
