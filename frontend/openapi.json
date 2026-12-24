@@ -17114,6 +17114,11 @@
       },
       "PackSkillOut": {
         "properties": {
+          "description": {
+            "description": "What it does, in its author's words and shortened",
+            "title": "Description",
+            "type": "string"
+          },
           "files": {
             "title": "Files",
             "type": "integer"
@@ -17144,6 +17149,7 @@
         },
         "required": [
           "slug",
+          "description",
           "kind",
           "files",
           "risk",
@@ -23847,6 +23853,152 @@
         "title": "SkillFileOut",
         "type": "object"
       },
+      "SkillMatch": {
+        "properties": {
+          "agents": {
+            "description": "Handles of the agents that load it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "approved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version agents load",
+            "title": "Approved Version"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "found": {
+            "description": "The kinds of finding, most severe first",
+            "items": {
+              "type": "string"
+            },
+            "title": "Found",
+            "type": "array"
+          },
+          "installed": {
+            "description": "Off, it is in a package this instance can install",
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
+          "likeness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "To what was asked, with a search model: up to 1",
+            "title": "Likeness"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it comes with",
+            "title": "Pack"
+          },
+          "pack_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pack Name"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What SkillSpector said: low, medium, high or critical",
+            "title": "Risk"
+          },
+          "slug": {
+            "description": "Its slug here, or its name in the package if not installed",
+            "title": "Slug",
+            "type": "string"
+          },
+          "why": {
+            "description": "The part of the skill most like what was asked",
+            "title": "Why",
+            "type": "string"
+          },
+          "words": {
+            "description": "The words of the question it says",
+            "items": {
+              "type": "string"
+            },
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "kind",
+          "installed",
+          "pack",
+          "pack_name",
+          "approved_version",
+          "allowed",
+          "agents",
+          "risk",
+          "found",
+          "why",
+          "words",
+          "likeness"
+        ],
+        "title": "SkillMatch",
+        "type": "object"
+      },
       "SkillOut": {
         "properties": {
           "agents": {
@@ -24167,6 +24319,34 @@
           "installed"
         ],
         "title": "SkillPackOut",
+        "type": "object"
+      },
+      "SkillSearchOut": {
+        "properties": {
+          "by_meaning": {
+            "description": "Off, there is no search model and only words count",
+            "title": "By Meaning",
+            "type": "boolean"
+          },
+          "indexing": {
+            "description": "Some skills are still being read by the search model",
+            "title": "Indexing",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SkillMatch"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "by_meaning",
+          "indexing"
+        ],
+        "title": "SkillSearchOut",
         "type": "object"
       },
       "SkillStatus": {
@@ -54678,6 +54858,65 @@
           }
         },
         "summary": "Update Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-search": {
+      "get": {
+        "description": "The skills most like what you describe, best first and with why: the ones here and the\nones of the packages, installed or not. Nothing leaves this computer.",
+        "operationId": "search_skills_api_v1_skill_search_get",
+        "parameters": [
+          {
+            "description": "What it should do",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "description": "What it should do",
+              "maxLength": 300,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillSearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Skills",
         "tags": [
           "skills"
         ]

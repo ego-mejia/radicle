@@ -104,6 +104,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
     ),
     "skills": (
         "list_skills",
+        "search_skills",
         "get_skill",
         "create_skill",
         "update_skill_file",
@@ -210,6 +211,7 @@ READ_ONLY: frozenset[str] = frozenset(
         "export_agent",
         "export_bundle",
         "list_skills",
+        "search_skills",
         "get_skill",
         "list_corrections",
         "list_skill_packs",

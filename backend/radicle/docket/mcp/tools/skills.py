@@ -25,6 +25,22 @@ def _summary(s: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _match(s: dict[str, Any]) -> dict[str, Any]:
+    if not s["installed"]:
+        load = (
+            f"Not installed. An admin installs it with install_skill_pack, pack '{s['pack']}' "
+            f"and skills ['{s['slug']}']"
+        )
+    elif not s["allowed"]:
+        load = "It is turned off. An admin turns it on with allow_skill"
+    elif not s["approved_version"]:
+        load = "No version is approved yet. A person approves it in To approve"
+    else:
+        load = f"get_skill with slug '{s['slug']}'"
+    keep = ("slug", "name", "description", "installed", "pack", "agents", "risk", "found", "why")
+    return {**{key: s[key] for key in keep}, "load": load}
+
+
 async def _files(client: Any, slug: str, number: int | None) -> tuple[int, list[dict[str, str]]]:
     skill = await client.call("GET", f"/skills/{slug}")
     n = number or (skill["latest"] or {}).get("number")
@@ -41,6 +57,25 @@ def register(server: MCPServer) -> None:
         that load it."""
         async with api(ctx) as client:
             return [_summary(s) for s in await client.call("GET", "/skills")]
+
+    @server.tool()
+    async def search_skills(
+        ctx: Context,
+        query: Annotated[
+            str,
+            Field(min_length=2, max_length=300, description="What it should do, in your words"),
+        ],
+        limit: Annotated[int, Field(ge=1, le=20)] = 5,
+    ) -> dict[str, Any]:
+        """Find a skill by what it does before you write a new one. Looks in the skills here and
+        in the packages, installed or not. Each result says why it matches and how to load it."""
+        async with api(ctx) as client:
+            found = await client.call("GET", "/skill-search", params={"q": query, "limit": limit})
+        return {
+            "skills": [_match(s) for s in found["items"]],
+            "by_meaning": found["by_meaning"],
+            "indexing": found["indexing"],
+        }
 
     @server.tool()
     async def get_skill(
