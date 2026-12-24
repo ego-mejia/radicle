@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query
 
 from radicle.docket.api.schemas.flows import (
     FlowCopy,
+    FlowCostOut,
     FlowCreate,
     FlowDetail,
     FlowDraft,
@@ -19,7 +20,7 @@ from radicle.docket.api.schemas.flows import (
     FlowVersionOut,
     FlowWorkflowOut,
 )
-from radicle.docket.services import flow_prompt, flows
+from radicle.docket.services import flow_costs, flow_prompt, flows
 from radicle.platform.api.deps import CurrentPrincipal, Db, LinkBase
 from radicle.platform.services import audit
 
@@ -28,6 +29,7 @@ router = APIRouter(tags=["flows"])
 ProjectKey = Annotated[
     str | None, Query(description="Project key; leave out for the global templates")
 ]
+InProject = Annotated[str, Query(description="The project it runs in")]
 
 
 @router.get("/flows", response_model=list[FlowOut])
@@ -95,6 +97,19 @@ async def get_flow_prompt(
     """The flow with a ticket in it, as a prompt for your Claude, Codex or agent."""
     text = await flow_prompt.for_ticket(db, principal.user, slug, ticket, base_url=base, lang=lang)
     return FlowPromptOut(text=text)
+
+
+@router.get("/flows/{slug}/cost", response_model=FlowCostOut)
+async def get_flow_cost(
+    slug: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    project: InProject,
+    ticket: Annotated[str | None, Query(description="The ticket it would run on")] = None,
+) -> FlowCostOut:
+    """What running it may take, in minutes of your agents and in tokens."""
+    cost = await flow_costs.estimate(db, principal.user, slug, project, ticket)
+    return FlowCostOut.build(cost)
 
 
 @router.get("/flows/{slug}/versions/{number}", response_model=FlowVersionDetail)
