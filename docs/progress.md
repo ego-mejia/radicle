@@ -1170,6 +1170,21 @@ Del 24 de diciembre de 2026, con la ADR 0067 y la maqueta S.
 - `uv run pytest -k github` y `pnpm vitest run github GitHubPanel`.
 - En la app: un proyecto con un repo de GitHub en Contexto › GitHub › Conectar.
 
+## Catálogo de UI en Docs (RAD-193)
+
+Del 24 de diciembre de 2026, con la ADR 0068 y la maqueta S.
+
+- **Sección UI** en cada espacio: los elementos en mosaico, con chips por categoría y buscador. Vacía, ofrece empezar con los ocho de Radicle.
+- **La ficha de un elemento** es su página: vista previa de día y de noche y en cada estado, código con Copiar, variantes, cuándo usarlo y cuándo no, y tokens con su color.
+- **Nuevo elemento** abre el editor con las secciones puestas. Publicar sin vista previa o sin código dice qué falta.
+- **MCP de Docs**: `get_ui_catalog`, `get_ui_element` y `save_ui_element`. Lo que propone un agente pasa por Aprobaciones.
+- Publicar desde el editor ya no borra datos que el formulario no muestra.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k ui_element` y `pnpm vitest run Ui NewElementDialog PublishDialog`.
+- En la app: Docs › un espacio › UI › Empezar con los de Radicle.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
