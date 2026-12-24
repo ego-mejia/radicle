@@ -1,13 +1,18 @@
 export default {
   connect: {
     title: 'Connect your Radicle',
-    help: 'In Radicle, open your profile, create a personal token and paste it here. This panel sees what you see.',
+    help: 'This panel sees what you see. It asks for a personal token to come in.',
+    how: 'How to get your token',
+    step1: 'Open the Radicle app, or your server in the browser.',
+    step2: 'Scroll to the end of the sidebar, click your name and choose Profile.',
+    step3: 'Under Personal tokens, write orca and click New token.',
+    step4: 'Copy the Token box and paste it here. It shows only that once.',
     address: 'Address',
     addressHint: 'The Mac app answers at http://127.0.0.1:47800',
     token: 'Personal token',
     submit: 'Connect',
     busy: 'Connecting',
-    profile: 'Open my profile in Radicle',
+    profile: 'Open my profile in the browser',
     kept: 'The token stays on this computer, encrypted by the system.',
   },
   problem: {
