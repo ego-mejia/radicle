@@ -134,4 +134,4 @@ async def trial(
         TrialHit(str(r[0]), r[1], r[2] or "", _cosine(question, v))
         for r, v in zip(rows, docs, strict=True)
     ]
-    return sorted(hits, key=lambda h: h.score, reverse=True)[:limit]
+    return sorted(hits, key=lambda h: (-h.score, h.title or ""))[:limit]  # ties by title

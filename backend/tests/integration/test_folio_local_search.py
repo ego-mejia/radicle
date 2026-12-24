@@ -157,7 +157,7 @@ async def test_trying_a_model_ranks_docs_by_description(
     client: AsyncClient, db: AsyncSession, team: Team, docs: dict[str, str]
 ) -> None:
     i, url = team.instance.headers, f"{API}/search/try"
-    body = {"model": BASE, "q": "riego de rosas", "limit": 1}
+    body = {"model": BASE, "q": "riego del jardín", "limit": 1}
     r = await client.post(url, headers=i, json=body)
     assert r.status_code == 409 and "Download it first" in r.json()["detail"]
     db.add(EmbeddingModel(model_id=BASE, state="ready"))
