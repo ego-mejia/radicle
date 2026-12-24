@@ -26,6 +26,7 @@ const TONE = { create: 'accent', update: 'warning', unchanged: 'neutral' } as co
 
 function Detail({ item }: { item: BundleItem }) {
   const { t } = useTranslation();
+  if (item.kind === 'view') return <small>{t('agents.bundle.viewNote')}</small>;
   const parts = [item.kind === 'skill' ? item.ref : `@${item.ref}`];
   if (item.kind !== 'agent' && item.version)
     parts.push(t(`agents.bundle.version.${item.action}`, { n: item.version }));
@@ -75,7 +76,7 @@ function Plan({ plan }: { plan: BundlePlan }) {
           ))}
         </S.Warnings>
       )}
-      <S.Note>{t('agents.bundle.note')}</S.Note>
+      {plan.kind !== 'view' && <S.Note>{t('agents.bundle.note')}</S.Note>}
       <S.Files>
         <summary>{t('agents.bundle.files', { count: plan.files.length })}</summary>
         <ul>
@@ -93,7 +94,7 @@ function Plan({ plan }: { plan: BundlePlan }) {
 type Props = { file: File; onClose: () => void };
 
 /** What a .radicle file brings and what it creates or updates; importing sends every version
- * to To approve (ADR 0054). A prompt can go to another agent than its own. */
+ * to To approve (ADR 0054), and a view to your Views. A prompt can go to another agent than its own. */
 export function ImportBundle({ file, onClose }: Props) {
   const { t } = useTranslation();
   const toast = useToast();
@@ -119,9 +120,10 @@ export function ImportBundle({ file, onClose }: Props) {
     mutationFn: () => importBundle(file, agent || undefined),
     onSuccess: (done) => {
       void queryClient.invalidateQueries();
-      toast(t('agents.bundle.imported', { name: done.name }));
+      const view = done.kind === 'view';
+      toast(t(view ? 'agents.bundle.importedView' : 'agents.bundle.imported', { name: done.name }));
       onClose();
-      void navigate({ to: '/approvals' });
+      void navigate({ to: view ? '/views' : '/approvals' });
     },
     onError: (e) => toast(errorMessage(e), 'error'),
   });

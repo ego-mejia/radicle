@@ -22,6 +22,7 @@ import { ReportsView } from './features/reports/views/ReportsView';
 import { InboxView } from './features/inbox/views/InboxView';
 import { CustomViewsView } from './features/customViews/views/CustomViewsView';
 import { CustomViewView } from './features/customViews/views/CustomViewView';
+import { NewViewView } from './features/customViews/views/NewViewView';
 import { DashboardsView } from './features/dashboards/views/DashboardsView';
 import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
@@ -160,6 +161,12 @@ const customViewsRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/views',
   component: CustomViewsView,
+});
+
+const newViewRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/views/new',
+  component: NewViewView,
 });
 
 const customViewRoute = createRoute({
@@ -400,6 +407,7 @@ const routeTree = rootRoute.addChildren([
     dashboardsRoute,
     dashboardRoute,
     customViewsRoute,
+    newViewRoute,
     customViewRoute,
     summaryRoute,
     listRoute,

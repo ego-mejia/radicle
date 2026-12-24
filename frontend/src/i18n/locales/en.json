@@ -1909,6 +1909,8 @@
   "customViews": {
     "title": "Views",
     "intro": "Put together with blocks, always with today's data",
+    "new": "New view",
+    "newHelp": "Start from this one and change its blocks",
     "none": "You have no views yet",
     "noneHelp": "Ask your Claude for one, like your week or how a project is going, and save it. Or start a new one here.",
     "notFound": "This view doesn't exist, or it wasn't shared with you.",
@@ -1930,6 +1932,11 @@
     "unsaved": "You have changes that aren't saved.",
     "drop": "Discard",
     "save": "Save changes",
+    "saveNew": "Save view",
+    "starter": {
+      "title": "My progress",
+      "late": "Late"
+    },
     "details": {
       "name": "Name",
       "nameHint": "Your Claude opens it by this name: show me my progress.",
@@ -4326,11 +4333,12 @@
       },
       "open": "Import .radicle",
       "drop": "Drop the .radicle file to import it",
-      "openHint": "Import an agent, a skill or a prompt from another Radicle. You can also drop the file on the app.",
+      "openHint": "Import an agent, a skill, a prompt or a view from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
       "kind": {
         "agent": "Agent",
         "skill": "Skill",
+        "view": "View",
         "prompt": "Prompt"
       },
       "from": "made with Radicle {{version}}",
@@ -4352,6 +4360,7 @@
         "permissions_kept": "The agent already exists: its MCP permissions here stay as they are. Change them on its page.",
         "too_many_tasks": "{{items}} standing tasks don't fit (30 at most) and are left out."
       },
+      "viewNote": "It arrives as yours, and only you see it. It asks this Radicle for its figures.",
       "note": "Everything it brings waits in To approve: importing approves nothing.",
       "files_one": "{{count}} file",
       "files_other": "{{count}} files",
@@ -4360,6 +4369,7 @@
       "pick": "Choose an agent",
       "import": "Import",
       "nothing": "Nothing new",
+      "importedView": "{{name}} is in Views",
       "imported": "{{name}} is in To approve"
     },
     "tabs": {
