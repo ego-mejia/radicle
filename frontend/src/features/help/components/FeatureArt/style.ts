@@ -1,4 +1,5 @@
 import styled, { css } from 'styled-components';
+import { CURSOR_FILL } from '../../../assistant/lib/tour';
 
 export const Stage = styled.div<{ $tint: 'accent' | 'info' | 'violet' | 'warning' }>`
   display: grid;
@@ -127,6 +128,15 @@ export const Drawing = styled.svg`
     }
     .dash {
       stroke-dasharray: 3 5;
+    }
+    .stop {
+      fill: ${color.surface};
+    }
+    /* A real pointer: white, in light and dark. */
+    .hand {
+      fill: ${CURSOR_FILL};
+      stroke: ${color.onAccent};
+      stroke-width: 1.8;
     }
     .grid {
       stroke: ${color.border};
