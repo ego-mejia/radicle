@@ -1096,3 +1096,17 @@ Del 23 de diciembre de 2026, con la ADR 0061 y las maquetas T1 y T2.
 
 - `uv run pytest -k "waves or agent_minutes"` y `pnpm vitest run milestones Waves AgentTime`.
 - En el chat: "muéstrame las olas de V1".
+
+## Plugin de Orca (RAD-215)
+
+Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
+
+- **Barra derecha:** Pizarrón, Tickets, Olas y Por aprobar, con los datos de tu Radicle y tu token personal.
+- **Pizarrón:** guarda olas, carga, el mapa de un ticket, un ticket y los tickets abiertos por proyecto. Se renombran, se fijan y se ordenan; en la pestaña del centro se arrastran o se abren en grande.
+- **Barra de estado:** cuántas cosas esperan tu aprobación.
+- **Falta** lo que todavía no está en la API: las ramas con su avance (RAD-171) y las vistas que arma Claude (RAD-178). Cuando estén, son otro tipo de vista del mismo Pizarrón.
+
+**Cómo verificarlo**
+
+- `scripts/orca-plugin.sh` revisa formato, tipos, manifiesto y pruebas. Necesita la línea de comandos de Orca.
+- En Orca, sigue la guía de `integrations/orca/README.es.md`.
