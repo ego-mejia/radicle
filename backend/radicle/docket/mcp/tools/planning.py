@@ -9,6 +9,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import BaseModel, ConfigDict, Field
 
 from radicle.docket.mcp.tools.common import APIErrorMessage, compact
+from radicle.docket.mcp.tools.views import UI
 from radicle.platform.mcp.api import api
 
 Board = Annotated[str, Field(description="Board id, from list_boards")]
@@ -222,6 +223,48 @@ def register(server: MCPServer) -> None:
                 params={"project": project, "milestone": milestone},
             )
         return dict(report["summary"])
+
+    @server.tool(meta=UI)
+    async def get_milestone_waves(
+        ctx: Context,
+        project: Project,
+        milestone: Annotated[str, Field(description="Milestone name, e.g. V1")],
+        lang: Annotated[Literal["en", "es"], Field(description="The person's language")] = "en",
+    ) -> dict[str, Any]:
+        """The milestone's tickets in waves: what can be done at the same time, what waits,
+        which wave is the current one, how long each takes by hand and with agents, and the
+        load per ticket. Hosts that draw MCP Apps show `blocks` inline; otherwise tell it in
+        a few lines. Move a ticket with update_ticket's `wave`; null follows its links."""
+        async with api(ctx) as client:
+            found = await client.call(
+                "GET",
+                f"/projects/{project}/milestones/{quote(milestone, safe='')}/waves",
+                params={"lang": lang},
+            )
+        return {
+            "title": f"{found['project']} · {found['milestone']}",
+            "blocks": found["blocks"],
+            "current": found["current"],
+            "total": found["total"],
+            "waves": [
+                {
+                    "wave": w["wave"],
+                    "load": w["load"],
+                    "tickets": [
+                        {
+                            "key": t["key"],
+                            "title": t["title"],
+                            "status": t["status"]["name"],
+                            "blocked_by": t["blocked_by"],
+                            "early": t["early"],
+                            "version": t["version"],
+                        }
+                        for t in w["tickets"]
+                    ],
+                }
+                for w in found["waves"]
+            ],
+        }
 
     @server.tool()
     async def get_planning(

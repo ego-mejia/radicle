@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import Field
 
 from radicle.docket.api.schemas.tickets import StatusRef, UserRef
@@ -45,3 +47,4 @@ class MilestoneWavesOut(Output):
     current: int | None = Field(description="The first wave with work left; null when done")
     total: LoadOut
     waves: list[WaveOut]
+    blocks: list[dict[str, Any]] = Field(description="The same, as blocks of the UI kit")
