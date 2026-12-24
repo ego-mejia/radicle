@@ -1,3 +1,4 @@
+import type { Source } from '../board/model';
 import type { TicketDetail, TicketRef } from '../protocol';
 import { html, type Html, type Piece } from '../ui/html';
 import { t } from '../ui/i18n';
@@ -24,6 +25,13 @@ function checklist({ checklist: steps }: TicketDetail): Piece {
     </ul>`;
 }
 
+const mapButton = (ticket: string): Html => {
+  const source: Source = { kind: 'map', ticket };
+  return html`<button class="btn sm" data-a="wide" data-source="${JSON.stringify(source)}">
+    ${icon('map')}${t('board.map')}
+  </button>`;
+};
+
 export function ticketBody(ticket: TicketDetail): Html {
   const time = duration(ticket);
   const { key, wave } = ticket;
@@ -44,5 +52,6 @@ export function ticketBody(ticket: TicketDetail): Html {
       ${time && line(t('ticket.time'), time)}
     </dl>
     ${ticket.description && html`<p class="text">${ticket.description}</p>`} ${checklist(ticket)}
-    ${list(t('ticket.waitsFor'), ticket.waitsFor)} ${list(t('ticket.unblocks'), ticket.unblocks)}`;
+    ${list(t('ticket.waitsFor'), ticket.waitsFor)} ${list(t('ticket.unblocks'), ticket.unblocks)}
+    ${ticket.waitsFor.length + ticket.unblocks.length > 1 && mapButton(key)}`;
 }

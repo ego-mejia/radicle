@@ -72,7 +72,7 @@ test('shows a ticket with its time, its steps and what surrounds it', () => {
     waitsFor: [{ key: 'PA-7', title: 'Modelo', status: { name: 'Done', category: 'done' } }],
     unblocks: [],
   };
-  const { text } = ticketView({ ok: true, data: detail });
+  const { text } = ticketView('PA-5', { ok: true, data: detail });
   assert.match(text, /35 min con agentes, hasta 80/);
   assert.match(text, /1 de 2/);
   assert.match(text, /V2 · ola 2/);
@@ -80,7 +80,7 @@ test('shows a ticket with its time, its steps and what surrounds it', () => {
   assert.ok(!/Destraba/.test(text));
 
   const byHand = { ...detail, minutes: null, minutesMax: null, checklist: [], milestone: null };
-  const { text: plain } = ticketView({ ok: true, data: byHand });
+  const { text: plain } = ticketView('PA-5', { ok: true, data: byHand });
   assert.match(plain, /12 h a mano/);
   assert.ok(!/Hecho cuando|Milestone/.test(plain));
 });
