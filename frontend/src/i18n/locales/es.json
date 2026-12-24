@@ -3989,6 +3989,18 @@
       "current": "Ahora",
       "done": "{{done}} de {{total}} listos"
     },
+    "visuals": {
+      "alike": "parecido {{score}}",
+      "similarity": "Qué tan cerca está en significado de lo que pediste, hasta 1",
+      "open": "Abrir su página",
+      "none": "Ninguno",
+      "kinds": {
+        "diagram": "Diagrama",
+        "image": "Imagen",
+        "chart": "Gráfica",
+        "interactive": "Interactivo"
+      }
+    },
     "names": {
       "tiles": "Cifras",
       "bars": "Barras",
@@ -4002,6 +4014,7 @@
       "diff": "Cambios",
       "pipeline": "Flujo",
       "waves": "Olas",
+      "visuals": "Visuales",
       "note": "Nota",
       "confirm": "Confirmar",
       "tabs": "Pestañas"
@@ -4019,6 +4032,7 @@
       "diff": "Dos versiones de un texto, línea por línea.",
       "pipeline": "Lo que entra, los pasos por los que pasa y lo que sale.",
       "waves": "Tickets en olas: qué va al mismo tiempo y qué espera.",
+      "visuals": "Diagramas, imágenes y gráficas en tarjetas, para elegir la que buscas.",
       "note": "Un comentario corto: información, buena noticia o aviso.",
       "confirm": "Pregunta antes de una acción; nada pasa hasta que dices que sí.",
       "tabs": "Otros bloques en pestañas, una pestaña a la vez."
