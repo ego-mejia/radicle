@@ -6,7 +6,13 @@ const PICTURES = import.meta.glob<string>('../art/packs/*.jpg', {
   import: 'default',
 });
 
-export const packPicture = (id: string): string | undefined => PICTURES[`../art/packs/${id}.jpg`];
+/** One added with a link has its picture in the server, since it was read. */
+export const packPicture = (pack: Pick<SkillPack, 'id' | 'link'>): string | undefined =>
+  pack.link
+    ? pack.link.picture
+      ? `/api/v1/skill-packs/${pack.id}/picture`
+      : undefined
+    : PICTURES[`../art/packs/${pack.id}.jpg`];
 
 export const KINDS = ['code', 'plan', 'visual', 'write', 'data', 'security'] as const;
 export type Kind = (typeof KINDS)[number];

@@ -36,6 +36,7 @@ const pack = (extra: object = {}) => ({
     inPack('qa'),
   ],
   installed: null,
+  link: null,
   here: [],
   ...extra,
 });

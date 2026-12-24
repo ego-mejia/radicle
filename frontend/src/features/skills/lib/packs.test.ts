@@ -19,7 +19,7 @@ const catalog = JSON.parse(readFileSync(file, 'utf8')) as {
 describe('skill packages', () => {
   it('has a picture and an example, in both languages, for every package', () => {
     for (const pack of catalog.packs) {
-      expect(packPicture(pack.id), pack.id).toBeTruthy();
+      expect(packPicture({ id: pack.id, link: null }), pack.id).toBeTruthy();
       expect(
         pack.skills.map((s) => s.slug),
         pack.id,
@@ -65,5 +65,9 @@ describe('skill packages', () => {
     ]);
     expect(commitUrl(pack)).toBe('https://github.com/monica/tools/tree/abc/skills');
     expect(commitUrl({ ...pack, commit: '' })).toBe('https://github.com/monica/tools');
+    expect(packPicture(pack)).toBeUndefined();
+    expect(packPicture({ ...pack, link: { ...link, picture: true } } as SkillPack)).toBe(
+      '/api/v1/skill-packs/x/picture',
+    );
   });
 });

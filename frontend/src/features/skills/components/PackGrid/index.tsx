@@ -25,7 +25,7 @@ export function PackGrid() {
         onRetry={() => void packs.refetch()}
       />
     );
-  const first = packs.data[0];
+  const first = packs.data.find((p) => !p.link);
   const count = packs.data.reduce((sum, pack) => sum + pack.skills.length, 0);
   return (
     <>
