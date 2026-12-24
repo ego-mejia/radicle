@@ -19,6 +19,8 @@ TOOLS = {
     "add_repo",
     "update_repo",
     "remove_repo",
+    "get_tag_catalog",
+    "set_tag_catalog",
     "create_ticket",
     "update_ticket",
     "get_transitions",

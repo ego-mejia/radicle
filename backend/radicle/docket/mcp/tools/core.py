@@ -80,13 +80,20 @@ def register(server: MCPServer) -> None:
     async def get_project(
         ctx: Context, project: Annotated[str, Field(description="Project key, e.g. PA")]
     ) -> dict[str, Any]:
-        """Areas, open milestones, statuses and transitions per type, and member handles.
+        """Areas, open milestones, statuses and transitions per type, member handles and
+        the tag catalog (what each tag means and when it goes).
 
         Use it before creating or moving tickets to know valid names.
         """
         async with api(ctx) as client:
             p = await client.call("GET", f"/projects/{project}")
-        return project_schema(p)
+            tags = await client.call("GET", f"/projects/{project}/tag-catalog")
+        return project_schema(p) | {
+            "tag_catalog": [
+                {"tag": e["tag"], "description": e["description"], "rules": e["rules"]}
+                for e in tags["entries"]
+            ]
+        }
 
     @server.tool()
     async def search_tickets(
