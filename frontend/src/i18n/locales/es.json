@@ -4320,6 +4320,7 @@
         "page_published": "Se publica una página que sigues",
         "page_mention": "Te mencionan en una página",
         "submission_pending": "La página de un agente espera aprobación",
+        "cleanup_pending": "Un plan para ordenar un espacio espera aprobación",
         "task_assigned": "Te asignan una tarea",
         "page_shared": "Alguien comparte una página contigo",
         "page_outdated": "Una página de la que eres dueño quedó desactualizada"
@@ -4337,6 +4338,7 @@
         "page_published": "{{actor}} publicó «{{page}}» (v{{version}})",
         "page_mention": "{{actor}} te mencionó en «{{page}}»",
         "submission_pending": "{{actor}} mandó «{{page}}» a aprobación",
+        "cleanup_pending": "{{actor}} mandó un plan para ordenar {{space}}",
         "task_assigned": "{{actor}} te asignó una tarea en «{{page}}»",
         "page_outdated": "«{{page}}» está desactualizada"
       },
@@ -4927,6 +4929,7 @@
       "skill": "Skill",
       "docs": "Página de Docs",
       "estimate": "Estimado",
+      "cleanup": "Limpieza de Docs",
       "flow": "Etapa de flujo"
     },
     "noNote": "Sin nota",
@@ -4969,6 +4972,21 @@
       "most": "Con agentes, en el peor caso",
       "upTo": "hasta {{time}}",
       "report": "Ver el reporte"
+    },
+    "cleanup": {
+      "title_one": "{{count}} cambio para ordenar {{space}}",
+      "title_other": "{{count}} cambios para ordenar {{space}}",
+      "hint_one": "Revisó {{count}} página. Quita la marca de lo que no quieras.",
+      "hint_other": "Revisó {{count}} páginas. Quita la marca de lo que no quieras.",
+      "apply_one": "Aplicar {{count}} marcado",
+      "apply_other": "Aplicar {{count}} marcados",
+      "discard": "Descartar el plan",
+      "undoable": "La papelera no borra para siempre. Puedes deshacer el plan completo desde la página de Atlas, o regresar una sola página desde Administrar, en el espacio.",
+      "applied_one": "Listo: {{count}} cambio. Lo puedes deshacer en la página de Atlas.",
+      "applied_other": "Listo: {{count}} cambios. Los puedes deshacer en la página de Atlas.",
+      "some_one": "{{count}} cambio hecho y {{failed}} que no se pudo. La página de Atlas dice por qué.",
+      "some_other": "{{count}} cambios hechos y {{failed}} que no se pudo. La página de Atlas dice por qué.",
+      "discarded": "Descartado. No cambió nada."
     },
     "keys": "J y K mueven entre elementos · A aprueba · C rechaza"
   },
