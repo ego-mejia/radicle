@@ -511,6 +511,14 @@ El sidebar empieza con **Por aprobar**, **Planeación**, **Tickets** y **Docs**;
 - **Editor de flujos.** Arma un flujo en un lienzo, como en n8n: agrega pasos, revisiones, aprobaciones, condiciones y repeticiones, conéctalos, y escribe el agente, los skills y las instrucciones dentro de cada nodo. El borrador se guarda solo y dice qué le falta; lo publicas y lo pruebas con un ticket. Pídele un cambio a tu Claude con el prompt que arma la página y míralo aparecer en el lienzo ([ADR 0065](docs/decisions/0065-editor-de-flujos.md)).
 - **Corridas de flujos.** Un ticket corre la versión publicada de un flujo y Radicle guarda cada paso; nunca corre al agente ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Tu Claude lo mueve por MCP: `start_flow`, `start_step`, `finish_step` (con la salida cuando la etapa tiene varias), `ask_human`, `review_step`, `get_flow_run` y `cancel_flow_run`. Al terminar una etapa se toma la arista que corresponde, se respeta `max_loops` y se aplica el gate de la etapa: automático le pasa la siguiente al agente de su rol (nunca a una persona), de agente espera la revisión de otro agente y de persona espera en **Por aprobar**. Las preguntas de un agente también esperan ahí. Cada etapa lista, cada espera y cada fin salen por el outbox: un aviso despierta al siguiente agente o a los admins del proyecto, y webhooks, chat y reglas reciben `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`. El ticket muestra su corrida, solo de lectura.
 
+### 17. Radicle en Orca
+
+Si corres tus agentes en [Orca](https://github.com/stablyai/orca), un plugin pone Radicle junto a ellos: tus proyectos, tickets, olas, ramas y Por aprobar en la barra derecha, y un Pizarrón para las vistas que quieres tener a la mano, que también se abre como pestaña en el centro.
+
+![La pestaña de Radicle en la barra derecha de Orca y el Pizarrón en el centro](docs/images/orca-plugin-es.png)
+
+Usa tu token personal y hace lo mismo que tú puedes hacer en Radicle, nada más. Búscalo en **Settings › Plugins** de Orca, o corre `orca plugin install ego-mejia/radicle-orca`; la [guía](integrations/orca/README.es.md) dice para qué es cada permiso.
+
 ## ⚙️ Configuración
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Las perillas para quien administra Radicle.

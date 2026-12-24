@@ -1153,3 +1153,20 @@ Del 24 de diciembre de 2026, con la ADR 0066 y la maqueta S.
 
 - `uv run pytest -k "pack"` y `pnpm vitest run skills approvals`.
 - En la app: Skills › Paquetes › Ponytail › Instalar.
+
+## Plugin de Orca (RAD-215 y RAD-218)
+
+Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
+
+- **Barra derecha:** Pizarrón, Tickets, Olas, Ramas y Por aprobar, con los datos de tu Radicle y tu token personal.
+- **Pizarrón:** un botón lo arma con lo que está en curso. Guarda olas, ramas, carga, el mapa de un ticket, un ticket y los tickets abiertos por proyecto. Se renombran, se fijan y se ordenan; en la pestaña del centro se arrastran o se abren en grande.
+- **Barra de estado:** cuántas cosas esperan tu aprobación.
+- **Ramas:** lo integrado, lo listo y lo que se está escribiendo, por ticket, leído de git en esta computadora.
+- **Con Radicle 0.1.0** también hay olas y carga: el plugin las arma con los tickets y sus bloqueos.
+- **Publicado** en `ego-mejia/radicle-orca`, de donde lo toma el directorio de Orca. `scripts/orca-plugin-publish.sh` sube cada versión.
+- **Falta** lo que todavía no está en la API: las vistas que arma Claude (RAD-178).
+
+**Cómo verificarlo**
+
+- `scripts/orca-plugin.sh` revisa formato, tipos, manifiesto y pruebas. Necesita la línea de comandos de Orca.
+- En Orca, sigue la guía de `integrations/orca/README.es.md`.

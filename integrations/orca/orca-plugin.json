@@ -1,0 +1,91 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "radicle",
+  "name": "Radicle",
+  "version": "0.2.1",
+  "description": "Your Radicle projects, tickets, waves, branches and approvals beside your agents, plus a board for the views you keep.",
+  "license": "AGPL-3.0-only",
+  "repository": "https://github.com/ego-mejia/radicle",
+  "homepage": "https://github.com/ego-mejia/radicle/tree/main/integrations/orca",
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Radi, the seedling of Radicle, next to its panel in Orca with the waves of a milestone"
+  },
+  "screenshots": [
+    {
+      "path": "images/board.png",
+      "alt": "The board in a wide tab with waves, branches and load, and the Radicle panel beside it",
+      "caption": "A board for the views you keep",
+      "theme": "light"
+    },
+    {
+      "path": "images/sections.png",
+      "alt": "The panel showing the board, the branches of each ticket and the list of tickets",
+      "caption": "Waves, branches and tickets in the sidebar",
+      "theme": "dark"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.274"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "radicle",
+        "title": "Radicle",
+        "entry": "panel.html",
+        "icon": {
+          "path": "M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z",
+          "mode": "stroke"
+        }
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "board",
+        "title": "Radicle",
+        "entry": "board.html",
+        "extensions": [".radicle-board"]
+      }
+    ],
+    "newFiles": [
+      {
+        "id": "board",
+        "title": "Radicle board",
+        "extension": ".radicle-board"
+      }
+    ],
+    "commands": [
+      {
+        "id": "approvals",
+        "title": "Radicle: what waits for your approval"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "approvals",
+        "icon": "check",
+        "command": "approvals"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    }
+  ]
+}

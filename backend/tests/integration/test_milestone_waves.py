@@ -88,19 +88,37 @@ async def test_moving_a_ticket_stays_in_its_history(
     assert r.json()["wave"] is None
 
 
-async def test_the_current_wave_is_the_first_with_work_left(
+async def move(client: AsyncClient, team: Team, key: str, *statuses: str) -> None:
+    for status in statuses:
+        r = await client.post(
+            f"{API}/tickets/{key}/transitions",
+            headers=team.admin.headers,
+            json={"to_status": status, "resolution": "done" if status == "Done" else None},
+        )
+        assert r.status_code == 200, r.text
+
+
+async def test_the_current_wave_is_the_furthest_under_way(
     client: AsyncClient, board: Team, plan: list[str]
 ) -> None:
-    for key in (plan[0], plan[2]):
-        for status in ("In Progress", "In Review", "Done"):
-            r = await client.post(
-                f"{API}/tickets/{key}/transitions",
-                headers=board.admin.headers,
-                json={"to_status": status, "resolution": "done" if status == "Done" else None},
-            )
-            assert r.status_code == 200, r.text
+    first, second, third = plan
+
+    async def current() -> int | None:
+        body = (await client.get(WAVES, headers=board.member.headers)).json()
+        assert [w["wave"] for w in body["waves"] if w["current"]] == [body["current"]]
+        number: int | None = body["current"]
+        return number
+
+    assert await current() == 1  # nobody started: the first with work left
+    await move(client, board, first, "In Progress", "In Review")
+    await move(client, board, second, "In Progress")
+    assert await current() == 2  # the first one still waits for its review
+    await move(client, board, second, "In Review", "Done")
+    assert await current() == 1
+    await move(client, board, first, "Done")
+    await move(client, board, third, "In Progress", "In Review", "Done")
     body = (await client.get(WAVES, headers=board.member.headers)).json()
-    assert body["current"] == 2 and body["waves"][0]["load"]["done"] == 2
+    assert body["current"] is None and body["total"]["done"] == 3
 
 
 async def test_waves_need_the_project_and_a_milestone_that_exists(
