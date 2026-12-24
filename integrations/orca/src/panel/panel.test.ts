@@ -95,6 +95,14 @@ test('asks to connect saying what was wrong, and never writes the token back', (
   assert.match(offlineView({ kind: 'offline', url }).text, /no responde en http.*Reintentar/s);
 });
 
+test('says how to get a token, and offers the browser only for a server', () => {
+  const mac = connectView({ problem: null, url: 'http://127.0.0.1:47800' }).text;
+  assert.match(mac, /clic en tu nombre y elige Perfil.*Nuevo token.*id="token"/s);
+  assert.match(mac, /data-a="profile"\s+hidden/);
+  const server = connectView({ problem: null, url: 'https://radicle.example.com' }).text;
+  assert.ok(!/data-a="profile"\s+hidden/.test(server));
+});
+
 test('remembers where the person was, not what they were looking for', () => {
   const saved = new Map<string, string>();
   const storage = {
