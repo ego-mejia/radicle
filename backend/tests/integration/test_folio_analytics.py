@@ -88,9 +88,8 @@ async def test_acceptance_the_admin_sees_what_is_searched_without_results(
     await analytics.record_click(db, member, hit.id, page.id)
     await analytics.record_view(db, member, page)
 
-    gaps, unanswered = await analytics.search_gaps(db, admin)
+    gaps = await analytics.search_gaps(db, admin)
     assert [(g.query, g.times) for g in gaps] == [("vpn", 2), ("onboarding", 1)]
-    assert unanswered == []
     site = await analytics.site_stats(db, admin, days=30)
     assert (site.views, site.active_users, site.searches) == (1, 2, 4)
     assert [(p.title, p.views) for p in site.top_pages] == [("Deploy", 1)]

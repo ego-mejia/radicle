@@ -18,7 +18,6 @@ import { HomeEditor } from '../../components/HomeEditor';
 import { ImportWizard } from '../../components/ImportWizard';
 import { SearchModels } from '../../components/SearchModels';
 import { TemplatesAdmin } from '../../components/TemplatesAdmin';
-import { UnansweredQuestions } from '../../components/UnansweredQuestions';
 
 // Charts load only when the Analytics tab opens.
 const SiteAnalytics = lazy(() =>
@@ -158,15 +157,7 @@ function AddGrant() {
 }
 
 type Section =
-  | 'roles'
-  | 'templates'
-  | 'home'
-  | 'glossary'
-  | 'chat'
-  | 'analytics'
-  | 'import'
-  | 'models'
-  | FolioCatalog;
+  'roles' | 'templates' | 'home' | 'glossary' | 'analytics' | 'import' | 'models' | FolioCatalog;
 const CATALOGS: FolioCatalog[] = ['doc-types', 'audiences', 'languages'];
 
 /** Folio, Admin: global roles (Folio 0.5), the metadata catalogs (Folio 1.3), templates
@@ -192,7 +183,6 @@ export function FolioAdminView() {
           { id: 'templates', label: t('folio.templates.title') },
           { id: 'home', label: t('folio.homeEditor.title') },
           { id: 'glossary', label: t('folio.glossary.title') },
-          { id: 'chat', label: t('folio.chat.unanswered.tab') },
           { id: 'import', label: t('folio.imports.tab') },
           { id: 'analytics', label: t('folio.analytics.site.tab') },
           ...(account?.is_instance_admin
@@ -209,8 +199,6 @@ export function FolioAdminView() {
           <HomeEditor />
         ) : section === 'glossary' ? (
           <GlossaryAdmin />
-        ) : section === 'chat' ? (
-          <UnansweredQuestions />
         ) : section === 'import' ? (
           <ImportWizard />
         ) : section === 'models' ? (

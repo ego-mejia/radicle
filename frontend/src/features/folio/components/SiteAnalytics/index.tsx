@@ -112,20 +112,6 @@ export function SiteAnalytics() {
                 </S.Ranked>
               )}
             </SettingsCard>
-            <SettingsCard title={t('folio.analytics.site.unanswered')}>
-              {s.unanswered.length === 0 ? (
-                <S.Muted>{t('folio.chat.unanswered.empty')}</S.Muted>
-              ) : (
-                <S.Ranked>
-                  {s.unanswered.slice(0, 10).map((u, i) => (
-                    <li key={i}>
-                      <S.Query>{u.question}</S.Query>
-                      <small>{formatDateTime(u.asked_at)}</small>
-                    </li>
-                  ))}
-                </S.Ranked>
-              )}
-            </SettingsCard>
           </S.Columns>
         </>
       )}
