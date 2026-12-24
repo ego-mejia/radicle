@@ -43,6 +43,7 @@ ACTIONS = (
     "skill.test",
     "skill.assign",
     "skill.unassign",
+    "bundle.import",
     "flow.create",
     "flow.draft",
     "flow.publish",

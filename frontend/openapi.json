@@ -2158,6 +2158,60 @@
         "title": "Body_create_import_api_v1_folio_imports_post",
         "type": "object"
       },
+      "Body_import_bundle_api_v1_bundles_import_post": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prompts only: the agent that takes it, if not its own",
+            "title": "Agent"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The .radicle file",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_import_bundle_api_v1_bundles_import_post",
+        "type": "object"
+      },
+      "Body_preview_bundle_api_v1_bundles_preview_post": {
+        "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prompts only: the agent that takes it, if not its own",
+            "title": "Agent"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The .radicle file",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_bundle_api_v1_bundles_preview_post",
+        "type": "object"
+      },
       "Body_upload_asset_api_v1_folio_nodes__node_id__assets_post": {
         "properties": {
           "file": {
@@ -2519,6 +2573,176 @@
           "error"
         ],
         "title": "BulkTicketResult",
+        "type": "object"
+      },
+      "BundleItemOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "create",
+              "update",
+              "unchanged"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "prompt",
+              "skill"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "new_cases": {
+            "title": "New Cases",
+            "type": "integer"
+          },
+          "new_tasks": {
+            "title": "New Tasks",
+            "type": "integer"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "name",
+          "action",
+          "version",
+          "new_tasks",
+          "new_cases"
+        ],
+        "title": "BundleItemOut",
+        "type": "object"
+      },
+      "BundlePlanOut": {
+        "description": "What a .radicle file brings and what importing it creates, updates or leaves as is.",
+        "properties": {
+          "exported_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exported At"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "imported": {
+            "title": "Imported",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BundleItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "prompt",
+              "skill"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "radicle_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radicle Version"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/BundleWarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "version",
+          "radicle_version",
+          "exported_at",
+          "files",
+          "imported",
+          "items",
+          "warnings"
+        ],
+        "title": "BundlePlanOut",
+        "type": "object"
+      },
+      "BundleWarningOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "items"
+        ],
+        "title": "BundleWarningOut",
         "type": "object"
       },
       "CalendarEventIn": {
@@ -27420,6 +27644,90 @@
         "summary": "Create Sprint",
         "tags": [
           "sprints"
+        ]
+      }
+    },
+    "/api/v1/bundles/import": {
+      "post": {
+        "description": "Import the file: every skill and prompt version waits in To approve. Importing it twice\nchanges nothing the second time.",
+        "operationId": "import_bundle_api_v1_bundles_import_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_bundle_api_v1_bundles_import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundlePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Import Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
+    "/api/v1/bundles/preview": {
+      "post": {
+        "description": "What the file brings and what importing it would create, update or leave as it is.\nWrites nothing.",
+        "operationId": "preview_bundle_api_v1_bundles_preview_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_bundle_api_v1_bundles_preview_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BundlePlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Bundle",
+        "tags": [
+          "bundles"
         ]
       }
     },
