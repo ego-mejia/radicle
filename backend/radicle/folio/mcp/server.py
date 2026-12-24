@@ -20,6 +20,7 @@ from radicle.folio.mcp import (
     livedocs,
     prompts,
     read,
+    reports,
     rules,
     templates,
     tickets,
@@ -81,6 +82,7 @@ visuals.register(server)
 visual_search.register(server)
 ui_elements.register(server)
 rules.register(server)
+reports.register(server)
 cleanups.register(server)
 tickets.register(server)
 tickets.register_build_spec(server)

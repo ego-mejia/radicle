@@ -64,6 +64,7 @@ PROPOSE_TOOLS = frozenset(
         "propose_estimate",
         "save_rule",
         "propose_cleanup",
+        "save_report",
     }
 )
 

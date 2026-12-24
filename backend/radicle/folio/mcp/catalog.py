@@ -59,9 +59,10 @@ WRITE = (
     "save_ui_element",
     "save_rule",
     "propose_cleanup",
+    "save_report",
 )
 
-# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195).
+# Also on /mcp, where most chats connect: main.py puts them there (RAD-204, RAD-195, RAD-192).
 ON_BOTH = (
     "search_visuals",
     "get_visual",
@@ -69,6 +70,7 @@ ON_BOTH = (
     "scan_space",
     "get_page",
     "propose_cleanup",
+    "save_report",
 )
 
 CATALOG: tuple[Tool, ...] = (
