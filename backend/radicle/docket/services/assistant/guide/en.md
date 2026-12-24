@@ -92,10 +92,10 @@ Click your name at the bottom left to open your profile: change your name, passw
 **Planning** puts the milestones of all your projects together. Choose one, some or all of them at the top. **Roadmap** shows the dates, the table compares progress and state, and **Canvas** shows what blocks what in a milestone, with the steps to solve each ticket. Save what you see as a view and share it with people, groups or a read-only link.
 
 ## To approve {#approvals}
-**To approve** is where everything your agents propose arrives: prompts, skills, Docs pages, estimates and steps of a flow. Read what changes, line by line, and approve it or ask for something else. Nothing changes until a person says yes. Use `j` and `k` to move and `a` to approve.
+**To approve** is where everything your agents propose arrives: prompts, skills, Docs pages, plans to tidy a space, estimates and steps of a flow. Read what changes, line by line, and approve it or ask for something else. Nothing changes until a person says yes. Use `j` and `k` to move and `a` to approve.
 
 ## The agents that come with Radicle {#builtin-agents}
-Radicle brings its own agents, like Lupa, who looks for patterns in bugs, and Rayo, who corrects estimates. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
+Radicle brings its own agents, like Lupa, who looks for patterns in bugs, Rayo, who corrects estimates, and Atlas, who tidies your docs. They arrive turned off: open one in **Agents** and turn it on. Radicle runs no model: your Claude reads the agent's instructions and skills over MCP and works as that agent. Its proposals wait in **To approve**.
 
 ## Skills {#skills}
 A skill says how something is done well, in a `SKILL.md` with its files. **Skills** lists yours, with their versions and the agents that use them. In **Packs** you install skills from public repositories, all of them or the ones you choose. Every new version waits for approval.
@@ -110,7 +110,7 @@ A flow is the steps a ticket follows: who does each one, what they hand in and w
 **Views** are reports made of blocks, always with today's data. Tell your Claude what you want to see, or put one together with **New view**. You can share it, put it in a Docs page or take it to another Radicle.
 
 ## Docs {#docs}
-**Docs** holds the guides, specs and decisions of each project, in spaces. Go into a space to read, or click **Write**. Press `/` in the editor to add diagrams, tables, charts and more. Search finds pages by what they mean, and visuals by what they show.
+**Docs** holds the guides, specs and decisions of each project, in spaces. Go into a space to read, or click **Write**. Press `/` in the editor to add diagrams, tables, charts and more. Search finds pages by what they mean, and visuals by what they show. **Review my docs**, in a space, gives you the prompt for your Claude to find empty, repeated and forgotten pages; its plan waits in **To approve**. A deleted page goes to the trash of its space, in **Manage**, and can be restored.
 
 ## GitHub {#github}
 Add the repository in the project's **Context** tab, then connect it in **GitHub** with a token that can only read and write issues. Its issues and PRs show up next to the tickets, and they are linked by themselves when the title or the branch names a ticket.
