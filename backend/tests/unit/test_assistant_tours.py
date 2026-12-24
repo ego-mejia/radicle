@@ -1,9 +1,11 @@
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from radicle.docket.services.assistant import guide, tours
+from radicle.platform.errors import ValidationFailed
 
 
 def test_clean_keeps_known_targets_and_never_submits() -> None:
@@ -53,3 +55,48 @@ def test_every_target_is_marked_in_the_web_app() -> None:
         key for key in tours.TARGETS if key not in marked and key.rsplit(".", 1)[0] not in prefixes
     ]
     assert not missing, f"Add data-tour to these targets: {missing}"
+
+
+def test_the_openers_exist_and_can_be_clicked() -> None:
+    """A tour someone makes has to click them before showing what is in their dialog."""
+    for prefix, by in tours.OPENS.items():
+        assert not tours.TARGETS[by].submit
+        assert any(name.startswith(prefix) for name in tours.TARGETS), prefix
+
+
+OPEN = {"target": "projects.create", "action": "click", "text": "Open it"}
+NAME = {"target": "project-form.name", "text": " Its **name** "}
+MENU = {"target": "nav.approvals", "action": "point", "text": "Here"}
+
+
+def test_a_tour_someone_writes_is_checked_step_by_step() -> None:
+    steps = tours.parse([OPEN, NAME])
+    assert steps[1] == tours.Step("project-form.name", "point", "Its **name**")
+
+
+@pytest.mark.parametrize(
+    ("steps", "why"),
+    [
+        ("nav.approvals", "between 1 and 12 steps"),
+        ([], "between 1 and 12 steps"),
+        ([MENU] * 13, "between 1 and 12 steps"),
+        (["nav.approvals"], "Step 1: it needs a target"),
+        ([MENU, MENU | {"target": "nav.aprovals"}], "Step 2: nothing on the screen is called"),
+        ([MENU | {"target": "nav.aprovals"}], "Did you mean nav.approvals"),
+        ([MENU | {"target": "nav.xyzxyzxyz"}], "Did you mean nav."),
+        ([MENU | {"target": "zzz"}], "'zzz'. GET /api/v1/assistant/tour-targets lists them"),
+        ([MENU | {"text": " "}], "1 to 400 characters"),
+        ([MENU | {"text": "x" * 401}], "1 to 400 characters"),
+        ([MENU | {"action": "type"}], "point or click"),
+        ([NAME], "Add a step before that clicks projects.create"),
+        ([OPEN | {"action": "point"}, NAME], "clicks projects.create"),
+        (
+            [OPEN, {"target": "project-form.submit", "action": "click", "text": "Save"}],
+            "never presses project-form.submit",
+        ),
+    ],
+)
+def test_a_step_that_cannot_be_played_says_why(steps: Any, why: str) -> None:
+    with pytest.raises(ValidationFailed) as e:
+        tours.parse(steps)
+    assert e.value.code == "invalid_tour" and why in e.value.detail
