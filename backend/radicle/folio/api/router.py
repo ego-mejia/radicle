@@ -11,6 +11,7 @@ from radicle.folio.api import assets as assets_api
 from radicle.folio.api import build_spec as build_spec_api
 from radicle.folio.api import calendars as calendars_api
 from radicle.folio.api import catalogs as catalogs_api
+from radicle.folio.api import cleanups as cleanups_api
 from radicle.folio.api import collab as collab_api
 from radicle.folio.api import comments as comments_api
 from radicle.folio.api import covers as covers_api
@@ -183,6 +184,7 @@ router.include_router(visuals_api.router)
 router.include_router(visual_library.router)
 router.include_router(ui_elements_api.router)
 router.include_router(rules_api.router)
+router.include_router(cleanups_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)
 router.include_router(build_spec_api.router)
