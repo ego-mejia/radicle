@@ -1,5 +1,6 @@
 """Admin, search models: the local embedding models Docs search runs on this machine
-(RAD-203). Pick one, download it, try it on two phrases and switch to it."""
+(RAD-203). Pick one, download it, try it on two phrases and switch to it. Turning on this
+computer's Ollama adds two that it runs (RAD-216)."""
 
 import time
 from datetime import datetime
@@ -10,7 +11,7 @@ from pydantic import Field
 from radicle.platform.api.deps import Db, InstanceAdmin
 from radicle.platform.api.schemas import Input, Output
 from radicle.platform.db.models import User
-from radicle.platform.services import audit, embeddings
+from radicle.platform.services import audit, embeddings, ollama
 
 router = APIRouter(tags=["ai"])
 
@@ -24,7 +25,12 @@ class EmbeddingModelOut(Output):
     dims: int
     size_bytes: int = Field(description="What it takes on disk once downloaded")
     default: bool
-    state: str = Field(description="available, queued, downloading, ready or failed")
+    runner: str = Field(description="radicle: it downloads and runs it; ollama: Ollama does")
+    command: str | None = Field(description="What to run in a terminal so Ollama has it")
+    state: str = Field(
+        description="available, queued, downloading, ready or failed; missing when Ollama "
+        "answers and doesn't have it"
+    )
     downloaded_bytes: int
     error: str | None
     active: bool
@@ -36,8 +42,25 @@ class EmbeddedOut(Output):
     total: int = Field(description="Vectors there are to make")
 
 
+class OllamaOut(Output):
+    enabled: bool = Field(description="Off until an admin turns it on")
+    url: str
+    answers: bool = Field(description="Whether Ollama answered just now; false when it is off")
+    error: str | None = Field(description="What to do when it is on and doesn't answer")
+
+
+class OllamaIn(Input):
+    enabled: bool
+    url: str | None = Field(
+        default=None,
+        max_length=200,
+        description="This computer's address for Ollama; others are refused. Default: as it was",
+    )
+
+
 class EmbeddingModelsOut(Output):
     models: list[EmbeddingModelOut]
+    ollama: OllamaOut
     active: str | None = Field(description="The model Docs search uses; null: search by words")
     embedded: EmbeddedOut | None = Field(description="Re-embedding progress of the active model")
 
@@ -53,13 +76,26 @@ class SimilarityOut(Output):
 
 
 async def _list(db: Db) -> EmbeddingModelsOut:
-    models = [EmbeddingModelOut(**m) for m in await embeddings.status(db)]
+    config = await ollama.load(db)
+    library = await ollama.library(config.url) if config.enabled else None
+    models = [EmbeddingModelOut(**m) for m in await embeddings.status(db, library)]
     active = next((m.id for m in models if m.active), None)
     embedded = None
     if active:
         done, total = await embeddings.embedded(db, active)
         embedded = EmbeddedOut(done=done, total=total)
-    return EmbeddingModelsOut(models=models, active=active, embedded=embedded)
+    error = library.error if library else None
+    return EmbeddingModelsOut(
+        models=models,
+        active=active,
+        embedded=embedded,
+        ollama=OllamaOut(
+            enabled=config.enabled,
+            url=config.url,
+            answers=library is not None and error is None,
+            error=error,
+        ),
+    )
 
 
 def _audit(db: Db, admin: User, action: str, model_id: str) -> None:
@@ -75,6 +111,15 @@ def _audit(db: Db, admin: User, action: str, model_id: str) -> None:
 
 @router.get("/admin/embeddings", response_model=EmbeddingModelsOut)
 async def list_models(_: InstanceAdmin, db: Db) -> EmbeddingModelsOut:
+    return await _list(db)
+
+
+@router.put("/admin/embeddings/ollama", response_model=EmbeddingModelsOut)
+async def use_ollama(body: OllamaIn, admin: InstanceAdmin, db: Db) -> EmbeddingModelsOut:
+    """Use the Ollama of this computer for search models, or stop using it. Radicle never
+    downloads a model there nor starts it."""
+    await embeddings.use_ollama(db, body.enabled, body.url)
+    _audit(db, admin, "ollama_on" if body.enabled else "ollama_off", "ollama")
     return await _list(db)
 
 
@@ -98,7 +143,8 @@ async def activate_model(model_id: str, admin: InstanceAdmin, db: Db) -> Embeddi
 
 @router.delete("/admin/embeddings/{model_id}", status_code=204)
 async def delete_model(model_id: str, admin: InstanceAdmin, db: Db) -> Response:
-    """Delete its files. Deleting the active model turns semantic search off."""
+    """Delete its files; one of Ollama's only stops being used. Deleting the active model
+    turns semantic search off."""
     await embeddings.remove(db, model_id)
     _audit(db, admin, "delete", model_id)
     return Response(status_code=204)
