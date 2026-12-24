@@ -14,7 +14,7 @@ Radicle no borra proyectos, así que sus tickets e historial nunca se pierden. P
 Las **Areas** dividen un proyecto por parte del producto, como Backend o Mobile; cada tarea y bug pertenece a una. Los **Milestones** son metas con fecha objetivo opcional, como un release, y están abiertos o cerrados. Los tickets apuntan a un milestone; **Timeline**, **Reports → Milestone progress** y los dashboards muestran cuánto avanza cada uno. Adminístralos en **Settings → Areas** y **Settings → Milestones** del proyecto.
 
 ## Agregar gente a un proyecto {#add-people}
-Abre **Settings → Members** del proyecto. Usa el buscador para encontrar personas, agentes o grupos, elige un rol y da clic en **Add**. Roles: **Viewer** ve y vota, **Member** trabaja tickets, **Admin** además administra miembros, configuración y permisos. Cambia el rol de alguien con el menú de su fila o quítalo con la ×. Un admin de instancia crea a las personas nuevas en **Admin → Users**.
+Abre **Settings → Members** del proyecto. Usa el buscador para encontrar personas, agentes o grupos, elige un rol y da clic en **Add**. Roles: **Viewer** ve y vota, **Member** trabaja tickets, **Admin** además administra miembros, configuración y permisos. Cambia el rol de alguien con el menú de su fila o quítalo con la ×. Un admin de instancia crea a las personas nuevas en **Admin → Personas**.
 
 ## Grupos
 En **Admin → Groups** crea un grupo (por ejemplo legal-team) y agrega gente. Luego agrega el grupo a un proyecto en **Settings → Members** con un rol: todos sus integrantes entran, también quien se sume después. Si alguien tiene varios roles, vale el más alto.
@@ -64,6 +64,9 @@ En **Settings → Permissions** los admins prenden o apagan cada permiso para me
 ## Tickets restringidos
 En **Settings → Levels** crea un nivel de seguridad (como Legal confidential) y elige los grupos o personas que lo pueden ver. Pon un ticket en ese nivel con el candado del ticket; nadie más lo encontrará en ningún lado.
 
+## Cuentas para otras personas {#accounts}
+En **Admin → Personas** da clic en **Nueva cuenta** y escribe su nombre, usuario y email. Radicle te da un mensaje con un link para mandarle: lo abre, crea su contraseña y entra. El link sirve una vez, durante 7 días. Si lo pierde u olvida su contraseña, **Nuevo link** hace otro. Después agrégala a un proyecto en **Settings → Members**. En la app de Mac, para que entre desde otra computadora enciende **Dejar entrar desde la red local** ahí mismo: viene apagado, y conviene apagarlo en redes públicas.
+
 ## SSO
 En **Admin → SSO** agrega un proveedor OpenID Connect (Google, Microsoft, Okta, Keycloak...) con su issuer, client ID y secret. Los dominios permitidos crean cuentas solas y el mapeo de grupos los mantiene sincronizados. **Admin → Settings** puede apagar la entrada con password; el primer admin siempre puede entrar con password.
 
@@ -71,10 +74,10 @@ En **Admin → SSO** agrega un proveedor OpenID Connect (Google, Microsoft, Okta
 **Admin → Audit log** lista los cambios administrativos: quién, cuándo, desde qué IP y qué cambió. Filtra por persona, acción, proyecto y fechas, y exporta a CSV. Los admins de proyecto ven lo de sus proyectos en **Settings → Audit log**. Nadie lo puede editar ni borrar.
 
 ## Agentes de IA y MCP {#agents}
-Los agentes son usuarios para herramientas de IA. En **Admin → Users** da clic en **New user** y elige **Agent (LLM or worker)**, o usa **Admin → Agents**. Copia el token: se muestra una sola vez. Agrega el agente a un proyecto en **Settings → Members** y conecta tu cliente MCP a `/mcp` con el header `Authorization: Bearer <token>`. Con Claude Code: `claude mcp add --transport http radicle <url>/mcp --header "Authorization: Bearer <token>"`.
+Los agentes son usuarios para herramientas de IA. En **Admin → Personas** da clic en **Nueva cuenta** y elige **Agent (LLM or worker)**, o usa **Admin → Agents**. Copia el token: se muestra una sola vez. Agrega el agente a un proyecto en **Settings → Members** y conecta tu cliente MCP a `/mcp` con el header `Authorization: Bearer <token>`. Con Claude Code: `claude mcp add --transport http radicle <url>/mcp --header "Authorization: Bearer <token>"`.
 
 ## Permisos de MCP de un agente
-Cada agente se puede limitar a algunas tools de MCP. Usa **MCP permissions** en el agente, en Admin → Users o Agents: deja **All tools**, elige **Read only** o marca tools una por una. Las apagadas desaparecen para ese agente. Los permisos del proyecto siguen aplicando.
+Cada agente se puede limitar a algunas tools de MCP. Usa **MCP permissions** en el agente, en Admin → Personas o Agentes: deja **All tools**, elige **Read only** o marca tools una por una. Las apagadas desaparecen para ese agente. Los permisos del proyecto siguen aplicando.
 
 ## Atajos de teclado
 `?` muestra todos los atajos. `c` crea un ticket, `/` busca, `⌘K` abre la paleta, `g p` va a proyectos, `g m` a mis tickets, `j` y `k` se mueven en listas y boards. En un ticket: `e` edita el título, `a` te lo asigna, `m` lo mueve, `l` tags, `p` prioridad. Puedes apagar los atajos en tu perfil.
