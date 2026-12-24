@@ -1269,6 +1269,22 @@ Del 24 de diciembre de 2026, con la ADR 0073 y la maqueta S.
 - `uv run pytest -k "flow"` y `pnpm vitest run src/features/flows`.
 - En la app: Agentes › Flujos › un flujo publicado › Inicio › Evento de GitHub, hacer un push al repo y ver la corrida en Corridas.
 
+## El canvas de tickets (RAD-199)
+
+Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
+
+- **Planeación › Canvas**: los tickets de un milestone en columnas, una por ola, con flechas de lo que bloquea a lo que espera. Cada tarjeta dice en qué paso va y si espera a una persona.
+- **Se arrastra** un ticket a otra ola, su punto al ticket que tiene que esperar, y uno sin milestone al mapa. La flecha se quita en su centro.
+- **Entrar a un ticket** abre sus pasos en vivo, o los pasos que seguiría y **Empezar**.
+- **Plantilla de 8 pasos**, del problema a las pruebas, con dos aprobaciones. Se crea con un clic y se edita en Flujos.
+- **Crear tickets desde tu planeación**: se pega la lista y salen los tickets con su checklist, sus olas y lo que va en paralelo. Por MCP es `plan_tickets`.
+- Sin migración: usa las olas, las ligas y las corridas que ya había.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
+- En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
