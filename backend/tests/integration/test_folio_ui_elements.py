@@ -146,8 +146,9 @@ async def test_changes_one_section_and_keeps_the_page(
 
 
 async def test_only_who_can_write_adds_elements(client: AsyncClient, team: Team, eng: str) -> None:
-    r = await client.post(eng, headers=team.viewer.headers, json=BUTTON)
-    assert r.status_code == 403, r.text
+    for url, body in ((eng, BUTTON), (f"{eng}/starter", {"language": "es"})):
+        r = await client.post(url, headers=team.viewer.headers, json=body)
+        assert r.status_code == 403, r.text
     page = (await add(client, team))["id"]
     r = await client.patch(
         f"{API}/nodes/{page}/ui-element", headers=team.viewer.headers, json={"use": ["x"]}
@@ -171,3 +172,14 @@ async def test_a_restricted_element_shows_only_to_its_people(
         assert r.status_code == 404, ref
     r = await client.get(f"{API}/ui-elements/{page}", headers=team.instance.headers)
     assert r.json()["node"]["title"] == "Button"
+
+
+async def test_starts_with_radicles_own_elements(client: AsyncClient, team: Team, eng: str) -> None:
+    i = team.instance.headers
+    r = await client.post(f"{eng}/starter", headers=i, json={"language": "es"})
+    assert r.status_code == 201 and len(r.json()) == 8, r.text
+    assert (await names(client, team))[:3] == ["Botón", "Tarjeta", "Campo de texto"]
+    e = (await client.get(f"{API}/ui-elements/boton", headers=i)).json()
+    assert e["states"] == ["hover", "focus", "disabled"] and len(e["variants"]) == 4
+    r = await client.post(f"{eng}/starter", headers=i, json={"language": "es"})
+    assert r.json() == []  # each one once
