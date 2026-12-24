@@ -54,4 +54,12 @@ describe('publishing rules', () => {
     const linked = { ...GOOD, docket_project: 'PA', docket_milestones: ['V1'] };
     expect(toDraft(linked)).toMatchObject({ docket_project: 'PA', docket_milestones: ['V1'] });
   });
+
+  it('keep what the draft has and the form does not show', () => {
+    const raw = { decision_status: 'accepted', docket_project: 'PA' };
+    const saved = toDraft(GOOD, raw);
+    expect(saved.decision_status).toBe('accepted');
+    // This one is in the form: cleared there, it goes away.
+    expect(saved).not.toHaveProperty('docket_project');
+  });
 });
