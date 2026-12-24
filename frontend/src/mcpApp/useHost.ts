@@ -7,7 +7,11 @@ import { useEffect, useState } from 'react';
 const PROTOCOL = '2026-01-26';
 
 export type HostContext = { theme?: 'light' | 'dark'; locale?: string };
-type ToolResult = { structuredContent?: unknown; content?: { text?: string }[]; isError?: boolean };
+export type ToolResult = {
+  structuredContent?: unknown;
+  content?: { text?: string }[];
+  isError?: boolean;
+};
 type Message = {
   id?: number | string;
   method?: string;
@@ -34,11 +38,20 @@ export function request(method: string, params: Record<string, unknown>): Promis
   });
 }
 
-/** What the host has told this view so far: its context, the tool's arguments and result. */
+/** Call another of Radicle's tools through the chat, as the person who has it open. */
+export async function callTool<T>(name: string, args: Record<string, unknown>): Promise<T> {
+  const reply = (await request('tools/call', { name, arguments: args })) as ToolResult;
+  if (reply.isError) throw new Error(reply.content?.[0]?.text ?? name);
+  return reply.structuredContent as T;
+}
+
+/** What the host has told this view so far: its context, the tool's arguments and result, and
+ * whether the view may call tools. */
 export function useHost() {
   const [context, setContext] = useState<HostContext>({});
   const [args, setArgs] = useState<Record<string, unknown>>({});
   const [result, setResult] = useState<ToolResult | null>(null);
+  const [canCall, setCanCall] = useState(false);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent<Message>) => {
@@ -64,7 +77,9 @@ export function useHost() {
       appCapabilities: {},
     })
       .then((reply) => {
-        setContext((reply as { hostContext?: HostContext }).hostContext ?? {});
+        const host = reply as { hostContext?: HostContext; hostCapabilities?: object };
+        setContext(host.hostContext ?? {});
+        setCanCall('serverTools' in (host.hostCapabilities ?? {}));
         post({ method: 'ui/notifications/initialized', params: {} });
       })
       .catch(() => undefined);
@@ -82,5 +97,5 @@ export function useHost() {
     };
   }, []);
 
-  return { context, args, result };
+  return { context, args, result, canCall };
 }
