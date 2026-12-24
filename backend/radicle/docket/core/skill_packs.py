@@ -32,7 +32,7 @@ Files = dict[str, str]  # path inside the skill -> git blob hash
 class PackSkill:
     slug: str
     dir: str  # where it is in the repository; empty when the repository is the skill
-    kind: str
+    kind: str | None
     files: Files
     description: str = ""  # its author's words, shortened, to choose it before installing it
     risk: str = "low"
@@ -49,7 +49,7 @@ class Pack:
     repo: str
     commit: str
     name: str
-    license: str
+    license: str | None
     about: dict[str, str]  # by language
     skills: list[PackSkill]
     off: bool = False  # installed with every skill turned off
