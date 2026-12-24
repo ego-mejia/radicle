@@ -39,13 +39,17 @@ export async function getSession(orca: OrcaWorkerApi): Promise<Session> {
   return whoami(await connection(orca));
 }
 
+/** Radicle shows a new token next to ready-made MCP commands that hold it: any of them works. */
+const tokenIn = (pasted: string) =>
+  /rdc_[0-9A-Za-z]{40}(?![0-9A-Za-z])/.exec(pasted)?.[0] ?? pasted.trim();
+
 export async function connect(
   orca: OrcaWorkerApi,
   input: { url: string; token: string },
 ): Promise<Session> {
   const url = parseAddress(input.url);
   if (!url) throw new RadicleError({ kind: 'address' });
-  const tried = { url, token: input.token.trim() };
+  const tried = { url, token: tokenIn(input.token) };
   // A header cannot carry spaces or line breaks: a token with them was not copied whole.
   if (!/^[\x21-\x7e]+$/.test(tried.token)) throw new RadicleError({ kind: 'token', url });
   const session = await whoami(tried);
