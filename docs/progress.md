@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Pixel escribe reportes directos (RAD-192)
+
+Del 24 de diciembre de 2026, con la maqueta S y la ADR 0079.
+
+- **Agentes › Pixel** enseña, por proyecto, los números que un reporte puede usar, los reportes que hay, los tickets cerrados sin documentar y el mismo reporte con y sin criterio.
+- **Escribir un reporte** y **Documentar** dicen cuánto cuesta y copian el prompt para tu Claude. También están en los Reportes del proyecto y en un ticket cerrado.
+- **Radicle comprueba cada número** antes de guardar la página, escribe la tabla de dónde sale y la manda a Por aprobar. Uno equivocado o sin fuente no pasa.
+- **Tres arreglos de paso:** ordenar por la fecha de cierre, que `get_skill` dé la versión aprobada y que una página nueva se lea primero en Por aprobar.
+- **Probado** con Haiku y Sonnet en la app de prueba: el reporte de dos proyectos (uno es una copia de RAD) y dos tickets cerrados, en 11 a 32 segundos cada uno. Radicle rechazó un número que el ticket decía con letras; ahora lo lee.
+- **Falta** probarlo en la app de Mac 0.2.0.
+
+**Cómo verificarlo**
+
+- `cd backend && uv run pytest -k "report_numbers or folio_reports or report_doc or direct_reports"` y `cd frontend && pnpm vitest run src/features/agents src/features/reports src/features/tickets`.
+- En la app: abrir un ticket cerrado, **Documentar**, pegar el prompt en tu Claude y abrir Por aprobar.
+
 ## Cada proyecto con su color (RAD-207)
 
 Del 24 de diciembre de 2026.
