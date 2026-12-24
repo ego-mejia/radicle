@@ -33,7 +33,7 @@ El documento de control pide que `/api/v1` solo cambie de forma aditiva, y quita
 - **D5. Radi se queda con la guía.** Responde con la guía de uso y ofrece sus recorridos. En Docs aparece el mismo Radi que en Tickets, en lugar del chat de los docs.
 - **D6. La migración 0083 borra lo guardado:**
   - las tablas `ai_settings` y `ai_calls`, con la llave cifrada;
-  - el ajuste `assistant` de Radi en `app_settings`;
+  - el ajuste `assistant` de Radi en `instance_settings`;
   - las sesiones y mensajes del chat de Docs;
   - la columna `folio_spaces.ai_enabled`;
   - los vectores que hizo el proveedor en `folio_chunks`. El modelo local de búsqueda (RAD-203) los vuelve a calcular.
@@ -46,4 +46,5 @@ El documento de control pide que `/api/v1` solo cambie de forma aditiva, y quita
 
 - Un cliente de la API que usaba estos endpoints recibe 404. El CHANGELOG de v0.2.0 lo dice.
 - Preguntarle a los docs, resumir, reescribir, revisar y armar el glosario necesitan un cliente MCP conectado.
-- `retrieval.py` y la evaluación del chat se van con el chat: la búsqueda de Docs (`search_docs`) ya devuelve la sección y su link.
+- `retrieval.py` se va con el chat: la búsqueda de Docs (`search_docs`) ya devuelve la sección y su link. Las 50 preguntas de la evaluación del chat se quedan y ahora miden esa búsqueda.
+- La portada de Docs pierde el bloque del chat; la migración también lo quita de las portadas guardadas.
