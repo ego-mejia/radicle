@@ -1924,7 +1924,9 @@
       "notes": {
         "multilingual-e5-small": "Rápido, bueno en español",
         "multilingual-e5-base": "Más preciso, más pesado",
-        "paraphrase-multilingual-minilm": "El más ligero, mejor con textos cortos"
+        "paraphrase-multilingual-minilm": "El más ligero, mejor con textos cortos",
+        "ollama-qwen3-embedding-4b": "El que más encuentra. Para una computadora potente",
+        "ollama-embeddinggemma": "Ligero, para cualquier computadora"
       },
       "download": "Descargar",
       "queued": "En cola, empieza en un momento",
@@ -1949,7 +1951,21 @@
       "reembedding": "Recalculando vectores",
       "upToDate": "Vectores al día",
       "progress": "{{done}} de {{total}} secciones",
-      "switchNote": "Cambiar de modelo recalcula los vectores en segundo plano. Mientras tanto la búsqueda sigue con el modelo anterior."
+      "switchNote": "Cambiar de modelo recalcula los vectores en segundo plano. Mientras tanto la búsqueda sigue con el modelo anterior.",
+      "ollama": {
+        "title": "Con tu Ollama",
+        "help": "Si usas Ollama, puede correr un modelo mejor en esta misma computadora. Radicle solo le pide embeddings: no descarga modelos ahí ni enciende Ollama, y tus docs no salen de aquí.",
+        "use": "Usar el Ollama de esta computadora",
+        "address": "Dirección de Ollama",
+        "addressHint": "Solo esta computadora. Si Radicle corre en Docker: http://host.docker.internal:11434",
+        "check": "Revisar",
+        "missing": "Todavía no está en tu Ollama. En una terminal corre",
+        "copy": "Copiar {{command}}",
+        "stop": "Dejar de usar",
+        "stopped": "La búsqueda ya no usa {{name}}. Sigue en tu Ollama.",
+        "silent": "Ollama no responde en {{url}}. Abre la app de Ollama y presiona Revisar. Mientras tanto la búsqueda funciona por palabras.",
+        "refused": "Radicle solo acepta el Ollama de esta computadora. Escribe una dirección como http://127.0.0.1:11434."
+      }
     },
     "homeEditor": {
       "title": "Home",
