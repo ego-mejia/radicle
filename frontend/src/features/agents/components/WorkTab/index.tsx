@@ -5,10 +5,11 @@ import { Field } from '../../../../components/ui/Field';
 import { Select } from '../../../../components/ui/Input';
 import { useMe } from '../../../../hooks/useMe';
 import { EstimatesWork } from '../EstimatesWork';
+import { RulesWork } from '../RulesWork';
 import * as S from './style';
 
 /** What each agent that comes with Radicle does with your own data, project by project. */
-const WORK = { rayo: EstimatesWork };
+const WORK = { rayo: EstimatesWork, lupa: RulesWork };
 
 export function WorkTab({ handle }: { handle: string }) {
   const { t } = useTranslation();
