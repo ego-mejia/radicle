@@ -11148,6 +11148,62 @@
         "title": "LiveOut",
         "type": "object"
       },
+      "LoadOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "hours": {
+            "description": "Estimated hours by hand",
+            "title": "Hours",
+            "type": "number"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents: a wave lasts as long as its slowest ticket, a milestone the sum of its waves. null when no ticket has them",
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents",
+            "title": "Minutes Max"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "without_minutes": {
+            "description": "Tickets with no minutes with agents yet",
+            "title": "Without Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tickets",
+          "done",
+          "hours",
+          "minutes",
+          "minutes_max",
+          "without_minutes"
+        ],
+        "title": "LoadOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -11849,6 +11905,49 @@
         ],
         "title": "MilestoneStatus",
         "type": "string"
+      },
+      "MilestoneWavesOut": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first wave with work left; null when done",
+            "title": "Current"
+          },
+          "milestone": {
+            "title": "Milestone",
+            "type": "string"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/LoadOut"
+          },
+          "waves": {
+            "items": {
+              "$ref": "#/components/schemas/WaveOut"
+            },
+            "title": "Waves",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project",
+          "milestone",
+          "current",
+          "total",
+          "waves"
+        ],
+        "title": "MilestoneWavesOut",
+        "type": "object"
       },
       "MoveIn": {
         "additionalProperties": false,
@@ -24125,6 +24224,139 @@
           "watching"
         ],
         "title": "WatchOut",
+        "type": "object"
+      },
+      "WaveOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "load": {
+            "$ref": "#/components/schemas/LoadOut"
+          },
+          "tickets": {
+            "items": {
+              "$ref": "#/components/schemas/WaveTicketOut"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "wave": {
+            "title": "Wave",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wave",
+          "current",
+          "load",
+          "tickets"
+        ],
+        "title": "WaveOut",
+        "type": "object"
+      },
+      "WaveTicketOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked_by": {
+            "description": "Tickets of the milestone that block it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Blocked By",
+            "type": "array"
+          },
+          "early": {
+            "description": "Blockers that are not in an earlier wave",
+            "items": {
+              "type": "string"
+            },
+            "title": "Early",
+            "type": "array"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Max"
+          },
+          "moved": {
+            "description": "Someone moved it to this wave; its links did not",
+            "title": "Moved",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/TicketType"
+          },
+          "version": {
+            "description": "Send it when you move the ticket",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "type",
+          "status",
+          "assignee",
+          "hours",
+          "minutes",
+          "minutes_max",
+          "moved",
+          "blocked_by",
+          "early",
+          "version"
+        ],
+        "title": "WaveTicketOut",
         "type": "object"
       },
       "WebhookCreatedOut": {
@@ -40768,6 +41000,58 @@
           }
         },
         "summary": "Get Milestone Recap",
+        "tags": [
+          "areas and milestones"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/milestones/{name}/waves": {
+      "get": {
+        "description": "The milestone's tickets in waves, from their blocking links: what can be done at the\nsame time and what waits. Move one by changing its `wave`; null follows its links.",
+        "operationId": "get_milestone_waves_api_v1_projects__key__milestones__name__waves_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestoneWavesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Milestone Waves",
         "tags": [
           "areas and milestones"
         ]

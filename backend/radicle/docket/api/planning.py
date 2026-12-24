@@ -1,3 +1,5 @@
+from dataclasses import asdict
+
 from fastapi import APIRouter, Response
 
 from radicle.docket.api import serializers as out
@@ -11,8 +13,15 @@ from radicle.docket.api.schemas.projects import (
     MilestoneRecapOut,
 )
 from radicle.docket.api.schemas.tickets import UserRef
+from radicle.docket.api.schemas.waves import (
+    LoadOut,
+    MilestoneWavesOut,
+    WaveOut,
+    WaveTicketOut,
+)
+from radicle.docket.api.ticket_views import status_ref, user_ref
 from radicle.docket.db.models import MilestoneStatus
-from radicle.docket.services import milestone_recap, planning
+from radicle.docket.services import milestone_recap, milestone_waves, planning
 from radicle.docket.services.access import project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.schemas import Page
@@ -157,3 +166,47 @@ async def patch_milestone(
     )
     milestone = await planning.update_milestone(db, access.project, milestone, changes)
     return (await out.milestones_out(db, [milestone]))[0]
+
+
+@router.get("/milestones/{name}/waves", response_model=MilestoneWavesOut)
+async def get_milestone_waves(
+    key: str, name: str, principal: CurrentPrincipal, db: Db
+) -> MilestoneWavesOut:
+    """The milestone's tickets in waves, from their blocking links: what can be done at the
+    same time and what waits. Move one by changing its `wave`; null follows its links."""
+    access = await project_access(db, principal.user, key)
+    milestone = await planning.get_milestone(db, access.project, name)
+    found = await milestone_waves.milestone_waves(db, principal.user, access.project, milestone)
+    return MilestoneWavesOut(
+        project=access.project.key,
+        milestone=milestone.name,
+        current=found.current,
+        total=LoadOut(**asdict(found.total)),
+        waves=[
+            WaveOut(
+                wave=w.number,
+                current=w.number == found.current,
+                load=LoadOut(**asdict(w.load)),
+                tickets=[_wave_ticket(t) for t in w.tickets],
+            )
+            for w in found.waves
+        ],
+    )
+
+
+def _wave_ticket(row: milestone_waves.WaveTicket) -> WaveTicketOut:
+    t = row.ticket
+    return WaveTicketOut(
+        key=row.key,
+        title=t.title,
+        type=t.type,
+        status=status_ref(t.status),
+        assignee=user_ref(t.assignee) if t.assignee else None,
+        hours=None if t.estimate_hours is None else float(t.estimate_hours),
+        minutes=t.agent_minutes,
+        minutes_max=t.agent_minutes_max,
+        moved=row.moved,
+        blocked_by=row.blocked_by,
+        early=row.early,
+        version=t.version,
+    )
