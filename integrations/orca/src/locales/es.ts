@@ -17,7 +17,7 @@ const es: Messages = {
     offlineHelp: 'Abre la app de Radicle, o prende tu servidor, y vuelve a intentar.',
     token: 'Radicle no aceptó el token',
     tokenHelp:
-      'Puede que haya vencido o que lo hayan borrado. Crea otro en tu perfil y pégalo aquí.',
+      'Empieza con rdc_ y tiene 44 caracteres. Si lo copiaste completo, venció o lo borraron: crea otro en tu perfil.',
     address: 'Esa dirección no sirve',
     addressHelp: 'Fuera de tu red local tiene que empezar con https://',
     older: 'Tu Radicle todavía no tiene esto',

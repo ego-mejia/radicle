@@ -1,7 +1,7 @@
 import { afterEach, assert, mockHost, mountWorker, test } from 'orca/testing';
 import { parseAddress } from '../address';
 import * as main from '../worker';
-import { fakeRadicle, type FakeRadicle } from './fakeRadicle';
+import { fakeRadicle, WHOLE_TOKEN, type FakeRadicle } from './fakeRadicle';
 
 const ME = { handle: 'monica', display_name: 'Mónica', is_instance_admin: true };
 let radicle: FakeRadicle | undefined;
@@ -35,6 +35,22 @@ test('keeps the address with its token once Radicle accepts them', async () => {
   assert.deepEqual(await worker.request('session.disconnect'), { ok: true, data: true });
   assert.deepEqual(host.data().secrets, {});
   assert.deepEqual(worker.refusals, []);
+});
+
+test('finds the token in the commands Radicle copies with it', async () => {
+  radicle = await fakeRadicle({ 'GET /me': { body: ME } });
+  const { url } = radicle;
+  const command = `claude mcp add --transport http radicle ${url}/mcp \\\n  --header "Authorization: Bearer ${WHOLE_TOKEN}"`;
+  const json = JSON.stringify({ headers: { Authorization: `Bearer ${WHOLE_TOKEN}` } }, null, 2);
+  for (const token of [command, json, `Bearer ${WHOLE_TOKEN}`]) {
+    const host = mockHost();
+    const worker = await mountWorker(main, { host });
+    assert.equal((await worker.request('session.connect', { url, token })).ok, true);
+    assert.deepEqual(JSON.parse(String(host.data().secrets.connection)), {
+      url,
+      token: WHOLE_TOKEN,
+    });
+  }
 });
 
 test('says what is wrong and keeps nothing', async () => {
