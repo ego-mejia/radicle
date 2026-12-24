@@ -3599,6 +3599,13 @@
         "cta": "New element",
         "search": "Search an element, a use or a token"
       },
+      "visuals": {
+        "label": "Visuals",
+        "title": "Visuals",
+        "description": "Every diagram, image and chart of this space's pages, with what it shows. Your agents find them from the chat.",
+        "cta": "Upload a visual",
+        "search": "What does it show?"
+      },
       "crumbLabel": "Path"
     },
     "nav": {
@@ -3684,6 +3691,15 @@
       }
     },
     "visuals": {
+      "error": "The visuals couldn't load",
+      "empty": "No visuals yet",
+      "emptyHint": "The diagrams, images and charts of the pages show here. You can also upload one on its own.",
+      "noMatch": "No visual matches “{{q}}”",
+      "noMatchHint": "Say it another way, or ask your agent to draw it.",
+      "filter": "Filter by kind",
+      "all": "All",
+      "label": "Visuals",
+      "more": "Showing {{shown}} of {{total}}. Search to find the others.",
       "new": {
         "file": "Choose a file",
         "drop": "Drop an SVG, an image or an HTML file here, or paste its code.",

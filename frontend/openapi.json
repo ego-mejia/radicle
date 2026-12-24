@@ -23377,7 +23377,8 @@
               "decisions",
               "guides",
               "docs",
-              "ui"
+              "ui",
+              "visuals"
             ],
             "title": "Key",
             "type": "string"
@@ -23415,7 +23416,8 @@
               "decisions",
               "guides",
               "docs",
-              "ui"
+              "ui",
+              "visuals"
             ],
             "title": "Key",
             "type": "string"
