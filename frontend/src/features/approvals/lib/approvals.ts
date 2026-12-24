@@ -1,4 +1,5 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { agentKeys, fetchAgents, fetchPromptVersions } from '../../../services/api/agents';
 import {
   estimateKeys,
@@ -6,6 +7,11 @@ import {
   type EstimateProposal,
 } from '../../../services/api/estimates';
 import { fetchFolioMe, fetchSubmissions, folioKeys } from '../../../services/api/folio';
+import {
+  type Cleanup,
+  cleanupKeys,
+  fetchPendingCleanups,
+} from '../../../services/api/folioCleanups';
 import { fetchFlowApprovals, flowRunKeys, type FlowApproval } from '../../../services/api/flowRuns';
 import { fetchSkills, skillKeys } from '../../../services/api/skills';
 
@@ -17,11 +23,14 @@ export type Approval =
   | (Base & { kind: 'skill'; slug: string; number: number })
   | (Base & { kind: 'docs'; submission: string })
   | (Base & { kind: 'flow'; flow: FlowApproval })
-  | (Base & { kind: 'estimate'; estimate: EstimateProposal });
+  | (Base & { kind: 'estimate'; estimate: EstimateProposal })
+  | (Base & { kind: 'cleanup'; cleanup: Cleanup });
 
 /** Proposed prompt versions, skill versions in review, new estimates (RAD-190), flow stages
- * waiting for you (RAD-114) and, for Docs admins, pages agents sent. */
+ * waiting for you (RAD-114), plans to tidy your spaces (RAD-195) and, for Docs admins, pages
+ * agents sent. */
 export function useApprovals(): { items: Approval[]; isPending: boolean } {
+  const { t } = useTranslation();
   const agents = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const skills = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
   const folio = useQuery({ queryKey: folioKeys.me, queryFn: fetchFolioMe, staleTime: 60_000 });
@@ -35,6 +44,11 @@ export function useApprovals(): { items: Approval[]; isPending: boolean } {
   const estimates = useQuery({
     queryKey: estimateKeys.proposals,
     queryFn: fetchEstimateProposals,
+  });
+  const cleanups = useQuery({
+    queryKey: cleanupKeys.pending,
+    queryFn: fetchPendingCleanups,
+    enabled: Boolean(folio.data?.role),
   });
   const waiting = (agents.data ?? []).filter((a) => a.prompts_pending > 0);
   const prompts = useQueries({
@@ -105,6 +119,17 @@ export function useApprovals(): { items: Approval[]; isPending: boolean } {
       at: e.created_at,
       note: e.reason,
       estimate: e,
+    });
+  }
+  for (const p of cleanups.data ?? []) {
+    items.push({
+      kind: 'cleanup',
+      id: `cleanup:${p.id}`,
+      title: t('approvals.cleanup.title', { count: p.changes.length, space: p.space_name }),
+      who: p.proposed_by,
+      at: p.created_at,
+      note: p.summary,
+      cleanup: p,
     });
   }
   items.sort((a, b) => b.at.localeCompare(a.at));
