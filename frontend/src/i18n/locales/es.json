@@ -3410,7 +3410,24 @@
       "needs": {
         "preview": "Falta su vista previa: edita el bloque de Vista previa y pega su HTML o SVG.",
         "code": "Falta su código: pega en Código lo que se debe copiar."
-      }
+      },
+      "preview": "Vista previa",
+      "mode": "Día o noche",
+      "light": "Día",
+      "dark": "Noche",
+      "state": "Estado",
+      "states": {
+        "normal": "Normal",
+        "hover": "Encima",
+        "focus": "Foco",
+        "active": "Presionado",
+        "disabled": "Desactivado",
+        "selected": "Elegido",
+        "loading": "Cargando",
+        "error": "Error"
+      },
+      "code": "Código",
+      "variants": "Variantes"
     },
     "sectionDocs": {
       "error": "No cargaron las páginas de esta sección",
