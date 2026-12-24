@@ -350,9 +350,13 @@ const planningRoute = createRoute({
   path: '/planning',
   component: PlanningView,
   // p: the chosen project keys, like RAD,VG; none means all of them (RAD-187).
-  validateSearch: (search: Record<string, unknown>): { p?: string; tab?: string } => ({
+  // view: a saved projects table, on its tab (RAD-188).
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { p?: string; tab?: string; view?: string } => ({
     p: str(search.p),
     tab: str(search.tab),
+    view: str(search.view),
   }),
 });
 
