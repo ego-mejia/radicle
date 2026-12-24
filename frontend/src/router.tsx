@@ -20,6 +20,7 @@ import { BacklogView } from './features/sprints/views/BacklogView';
 import { TimelineView } from './features/timeline/views/TimelineView';
 import { ReportsView } from './features/reports/views/ReportsView';
 import { InboxView } from './features/inbox/views/InboxView';
+import { CustomViewsView } from './features/customViews/views/CustomViewsView';
 import { DashboardsView } from './features/dashboards/views/DashboardsView';
 import { DashboardView } from './features/dashboards/views/DashboardView';
 import { ProjectSummaryView } from './features/dashboards/views/ProjectSummaryView';
@@ -152,6 +153,12 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/d/$id',
   component: DashboardView,
+});
+
+const customViewsRoute = createRoute({
+  getParentRoute: () => appLayout,
+  path: '/views',
+  component: CustomViewsView,
 });
 
 const summaryRoute = createRoute({
@@ -385,6 +392,7 @@ const routeTree = rootRoute.addChildren([
     inboxRoute,
     dashboardsRoute,
     dashboardRoute,
+    customViewsRoute,
     summaryRoute,
     listRoute,
     milestonesRoute,
