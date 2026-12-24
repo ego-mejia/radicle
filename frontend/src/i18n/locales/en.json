@@ -69,7 +69,8 @@
     "radiMcp": "Radi and MCP",
     "mobileNav": "Bottom navigation",
     "more": "More",
-    "notebook": "Notebook"
+    "notebook": "Notebook",
+    "flows": "Flows"
   },
   "theme": {
     "label": "Theme",
@@ -4119,6 +4120,8 @@
     "fit": "See everything"
   },
   "flows": {
+    "title": "Flows",
+    "subtitle": "The steps a ticket's work follows: who does each one, what it delivers and who approves it.",
     "board": "Flow board",
     "undo": "Undo",
     "redo": "Redo",
@@ -4285,6 +4288,18 @@
       "asTemplate": "of everyone's templates",
       "change": "Change the flow “{{name}}” ({{slug}}) {{where}} in Radicle. Read it with get_flow, apply this and save it with update_flow. Do not publish it: I publish it.\n\nWhat I want:\n{{text}}",
       "create": "Create a flow {{where}} in Radicle with create_flow. First look at the agents with list_agents and the skills with list_skills, and use the ones that exist. Leave it as a draft: I publish it.\n\nWhat I want:\n{{text}}"
+    },
+    "list": {
+      "templates": "Templates",
+      "templatesHelp": "They work in any project. Copy one to change it.",
+      "noTemplates": "There are no templates yet. The instance's admins create them.",
+      "own": "Flows of {{project}}",
+      "none": "{{project}} has no flows yet",
+      "noneHelp": "Start with a ready-made one or from scratch.",
+      "failed": "The flows could not be loaded.",
+      "published": "v{{number}} published",
+      "unpublished": "Not published",
+      "draft": "Draft v{{number}}"
     },
     "new": {
       "button": "New flow",

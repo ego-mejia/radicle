@@ -14,6 +14,7 @@ import {
   Puzzle,
   Shield,
   Ticket,
+  Workflow,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -110,6 +111,10 @@ export function AppNav({ open, onClose }: Props) {
             <FlaskConical />
             <span>{t('prompts.title')}</span>
             {count(waiting('prompt'))}
+          </NavLink>
+          <NavLink to="/flows" search={{}}>
+            <Workflow />
+            <span>{t('nav.flows')}</span>
           </NavLink>
         </S.Section>
 
