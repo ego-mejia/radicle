@@ -42,6 +42,14 @@ def _sentences(text: str) -> int:
     return max(1, len(SENTENCE_END.findall(text.strip())))
 
 
+async def can_own(db: AsyncSession, handle: str) -> bool:
+    """A page belongs to an active person who can read Docs, never to an agent."""
+    owner = await db.scalar(select(User).where(User.handle == handle))
+    if owner is None or not owner.is_active or owner.kind != UserKind.human:
+        return False
+    return (await authz.authorize(db, owner, "folio", "folio.read")).allowed
+
+
 async def validate_metadata(
     db: AsyncSession, node: FolioNode, metadata: dict[str, Any]
 ) -> dict[str, Any]:
@@ -78,16 +86,9 @@ async def validate_metadata(
         fail("labels", "lowercase letters, digits, - and _ (up to 50)")
     out["labels"] = labels
 
-    owner_handle = str(metadata.get("owner") or "").strip().lstrip("@").lower()
-    owner = await db.scalar(select(User).where(User.handle == owner_handle))
-    if (
-        owner is None
-        or not owner.is_active
-        or owner.kind != UserKind.human
-        or not (await authz.authorize(db, owner, "folio", "folio.read")).allowed
-    ):
+    out["owner"] = str(metadata.get("owner") or "").strip().lstrip("@").lower()
+    if not await can_own(db, out["owner"]):
         fail("owner", "an active person who can read Docs")
-    out["owner"] = owner_handle
 
     audiences = metadata.get("audiences")
     valid_audiences = await catalogs.active_keys(db, "audiences")
