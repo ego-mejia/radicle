@@ -10,6 +10,7 @@ from radicle import __version__
 from radicle.folio.mcp import (
     analytics,
     calendars,
+    cleanups,
     comments,
     covers,
     databases,
@@ -80,6 +81,7 @@ visuals.register(server)
 visual_search.register(server)
 ui_elements.register(server)
 rules.register(server)
+cleanups.register(server)
 tickets.register(server)
 tickets.register_build_spec(server)
 analytics.register(server)

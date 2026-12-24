@@ -132,6 +132,9 @@ EXEMPT = {
     "save_visual",
     # Rules and their tickets, a restricted one too: test_folio_rules.py
     "list_rules",
+    # What a plan may name and what it hides: test_folio_cleanups.py
+    "scan_space",
+    "propose_cleanup",
 }
 
 
@@ -260,6 +263,11 @@ async def test_every_tool_explains_missing_access(
         "save_ui_element": {"id": some_id, "use": ["x"]},
         "list_rules": {},
         "save_rule": {"id": some_id, "why": "x"},
+        "scan_space": {"space": "docs"},
+        "propose_cleanup": {
+            "space": "docs",
+            "changes": [{"action": "trash", "page": some_id, "reason": "x"}],
+        },
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:
