@@ -118,6 +118,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "list_flows",
         "get_flow",
         "create_flow",
+        "copy_flow",
         "update_flow",
         "publish_flow_version",
         "flow_workflow",

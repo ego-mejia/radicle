@@ -39,3 +39,8 @@ async def test_flow_tools(client: AsyncClient, team: Team, mcp_for: McpFor) -> N
         wf = payload(await mcp.call_tool("flow_workflow", pa))
         assert wf["version"] == 1 and wf["statuses"][1]["gate"] == "human"
         assert "no v9" in error_text(await mcp.call_tool("flow_workflow", {**pa, "version": 9}))
+        copy = {**pa, "name": "Ship again", "to": "PA", "publish": True}
+        made = payload(await mcp.call_tool("copy_flow", copy))
+        assert (made["slug"], made["published_version"]) == ("ship-again", 1)
+        no = await mcp.call_tool("copy_flow", {**pa, "name": "For everyone"})
+        assert "instance admins" in error_text(no)

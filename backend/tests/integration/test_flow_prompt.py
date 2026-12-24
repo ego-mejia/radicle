@@ -1,5 +1,5 @@
-"""RAD-201 (ADR 0072): changes for one ticket, and a person who
-decides on what their own Claude delivered."""
+"""RAD-201 (ADR 0072): changes for one ticket, copies and templates, and a person
+who decides on what their own Claude delivered."""
 
 from typing import Any
 
@@ -99,3 +99,46 @@ async def test_a_person_approves_in_the_app_what_their_claude_delivered(
     assert (waits["ticket"], waits["step"]["summary"]) == (key, "Released")
     r = await client.post(f"{run}/decide", headers=board.instance.headers, json={"approve": True})
     assert r.status_code == 200 and r.json()["status"] == "done"
+
+
+async def test_a_flow_becomes_a_template_that_any_ticket_uses(
+    client: AsyncClient, board: Team, key: str
+) -> None:
+    url = f"{API}/flows/{FLOW}/copy"
+    body = {"name": "Arreglar un bug", "publish": True}
+    here = {"project": "PA"}
+    r = await client.post(url, headers=board.instance.headers, params=here, json=body)
+    assert r.status_code == 201, r.text
+    made = r.json()
+    assert (made["slug"], made["scope"], made["published_version"]) == (
+        "arreglar-un-bug",
+        "global",
+        1,
+    )
+    assert [s["key"] for s in made["definition"]["stages"]] == ["build", "test", "ship"]
+    r = await client.post(
+        f"{API}/tickets/{key}/flow-runs",
+        headers=board.member.headers,
+        json={"flow": "arreglar-un-bug"},
+    )
+    assert r.status_code == 201 and r.json()["flow_name"] == "Arreglar un bug"
+
+
+async def test_who_may_copy_a_flow(client: AsyncClient, board: Team, key: str) -> None:
+    url = f"{API}/flows/{FLOW}/copy"
+    here = {"project": "PA"}
+    copy = {"name": "Build and test", "to": "PA"}
+    for slug in ("build-and-test-2", "build-and-test-3"):
+        r = await client.post(url, headers=board.agent.headers, params=here, json=copy)
+        assert r.status_code == 201 and r.json()["slug"] == slug, r.text
+        assert r.json()["published_version"] is None
+    for who, body, status in (
+        (board.member, {"name": "For all"}, 403),
+        (board.viewer, copy, 403),
+        (board.outsider, copy, 404),
+        (board.member, copy | {"publish": True}, 403),
+        (board.agent, copy | {"publish": True}, 403),
+        (board.member, copy | {"name": ""}, 422),
+    ):
+        r = await client.post(url, headers=who.headers, params=here, json=body)
+        assert r.status_code == status, (who.handle, body, r.text)

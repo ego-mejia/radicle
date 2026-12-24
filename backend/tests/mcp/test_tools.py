@@ -107,6 +107,7 @@ TOOLS = {
     "allow_skill",
     "list_flows",
     "get_flow",
+    "copy_flow",
     "create_flow",
     "update_flow",
     "publish_flow_version",
