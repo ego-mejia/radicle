@@ -1,6 +1,6 @@
 import type { Agent } from '../../../services/api/agents';
 
-export const AGENT_TABS = ['prompt', 'permissions', 'tasks', 'tickets'] as const;
+export const AGENT_TABS = ['prompt', 'skills', 'permissions', 'tasks', 'tickets'] as const;
 /** What an agent that comes with Radicle does, with your data; only some have it. */
 export type AgentTab = (typeof AGENT_TABS)[number] | 'work';
 
