@@ -55,7 +55,7 @@ def asset_path(asset_id: uuid.UUID) -> str:
 
 
 def cover_out(
-    owner: covers.Owner, asset_url: Callable[[uuid.UUID], str] = asset_path
+    owner: covers.HasCover, asset_url: Callable[[uuid.UUID], str] = asset_path
 ) -> CoverOut | None:
     found = covers.view(owner)
     if found is None:

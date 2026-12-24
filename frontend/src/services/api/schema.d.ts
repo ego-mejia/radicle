@@ -249,6 +249,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/unsplash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Unsplash */
+        get: operations["get_unsplash_api_v1_admin_unsplash_get"];
+        /**
+         * Put Unsplash
+         * @description Save the access key of your app on unsplash.com/developers, or remove it.
+         */
+        put: operations["put_unsplash_api_v1_admin_unsplash_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/agents": {
         parameters: {
             query?: never;
@@ -1792,6 +1813,47 @@ export interface paths {
          * @description Resolve the comment's thread: it and its highlight hide, and it stays in history.
          */
         post: operations["resolve_comment_api_v1_folio_comments__comment_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/covers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cover Options
+         * @description The covers a space or a page can pick from the catalog.
+         */
+        get: operations["cover_options_api_v1_folio_covers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/folio/covers/unsplash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Unsplash
+         * @description Landscape photos from Unsplash for a cover (Docs creators and admins). 409 while
+         *     Unsplash is off.
+         */
+        get: operations["search_unsplash_api_v1_folio_covers_unsplash_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7572,6 +7634,7 @@ export interface components {
             author: string | null;
             /** Author Name */
             author_name: string | null;
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -7817,6 +7880,100 @@ export interface components {
             count: number;
             /** Value */
             value: string;
+        };
+        /**
+         * CoverCreditOut
+         * @description Unsplash's guidelines: name the photographer and Unsplash, each with its link.
+         */
+        CoverCreditOut: {
+            /** Author */
+            author: string;
+            /**
+             * Author Url
+             * @description The photographer's profile on Unsplash
+             */
+            author_url: string;
+            /**
+             * Photo Url
+             * @description The photo's page on Unsplash
+             */
+            photo_url: string;
+            /**
+             * Source Url
+             * @description Unsplash itself
+             */
+            source_url: string;
+        };
+        /** CoverIn */
+        CoverIn: {
+            /**
+             * Asset Id
+             * @description An image uploaded to this page, or to the space for its cover
+             */
+            asset_id?: string | null;
+            /**
+             * Preset
+             * @description A key from GET /folio/covers
+             */
+            preset?: string | null;
+            /**
+             * Unsplash Id
+             * @description A photo id from GET /folio/covers/unsplash
+             */
+            unsplash_id?: string | null;
+        };
+        /** CoverOptionsOut */
+        CoverOptionsOut: {
+            /**
+             * Presets
+             * @description What `cover.preset` accepts
+             */
+            presets: components["schemas"]["CoverPresetOut"][];
+            /**
+             * Unsplash
+             * @description An instance admin turned Unsplash on
+             */
+            unsplash: boolean;
+        };
+        /** CoverOut */
+        CoverOut: {
+            /**
+             * Color
+             * @description Unsplash's average color, while the photo loads
+             */
+            color: string | null;
+            /** @description Show it with every Unsplash photo */
+            credit: components["schemas"]["CoverCreditOut"] | null;
+            /**
+             * Description
+             * @description What the Unsplash photo shows
+             */
+            description: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preset" | "image" | "unsplash";
+            /**
+             * Preset
+             * @description A catalog key, e.g. gradient-lime
+             */
+            preset: string | null;
+            /**
+             * Url
+             * @description The image to show: uploaded, or hotlinked from Unsplash (ADR 0060)
+             */
+            url: string | null;
+        };
+        /** CoverPresetOut */
+        CoverPresetOut: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "color" | "gradient" | "gallery";
         };
         /** CustomFieldCreate */
         CustomFieldCreate: {
@@ -8645,6 +8802,7 @@ export interface components {
             author: string | null;
             /** Author Name */
             author_name: string | null;
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -10906,6 +11064,8 @@ export interface components {
             content_json: {
                 [key: string]: unknown;
             } | null;
+            /** @description Null for none */
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Created At */
@@ -10956,6 +11116,8 @@ export interface components {
         };
         /** NodePatch */
         NodePatch: {
+            /** @description A preset or an image of this page; null removes it */
+            cover?: components["schemas"]["CoverIn"] | null;
             /**
              * Cover Asset Id
              * @description null removes it
@@ -12105,6 +12267,7 @@ export interface components {
             content_json: {
                 [key: string]: unknown;
             };
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Icon */
@@ -12136,6 +12299,7 @@ export interface components {
         };
         /** PublicSpaceOut */
         PublicSpaceOut: {
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Description */
@@ -13026,6 +13190,8 @@ export interface components {
         };
         /** SpaceOut */
         SpaceOut: {
+            /** @description Shown on the Start here card; null for none */
+            cover: components["schemas"]["CoverOut"] | null;
             /** Cover Asset Id */
             cover_asset_id: string | null;
             /** Created At */
@@ -13109,6 +13275,8 @@ export interface components {
         };
         /** SpacePatch */
         SpacePatch: {
+            /** @description Space admins; null removes it */
+            cover?: components["schemas"]["CoverIn"] | null;
             /** Description */
             description?: string | null;
             /**
@@ -14625,6 +14793,60 @@ export interface components {
             area?: string | null;
             type: components["schemas"]["TicketType"];
         };
+        /** UnsplashPhotoOut */
+        UnsplashPhotoOut: {
+            /** Author */
+            author: string;
+            /** Author Url */
+            author_url: string;
+            /** Color */
+            color: string | null;
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * @description Send it as `cover.unsplash_id`
+             */
+            id: string;
+            /**
+             * Thumb Url
+             * @description Hotlinked from Unsplash, for the picker
+             */
+            thumb_url: string;
+        };
+        /** UnsplashResultsOut */
+        UnsplashResultsOut: {
+            /** Items */
+            items: components["schemas"]["UnsplashPhotoOut"][];
+        };
+        /** UnsplashSettingsIn */
+        UnsplashSettingsIn: {
+            /**
+             * Access Key
+             * @description Write only; an empty string turns it off
+             */
+            access_key?: string | null;
+            /** App Name */
+            app_name?: string | null;
+        };
+        /** UnsplashSettingsOut */
+        UnsplashSettingsOut: {
+            /**
+             * App Name
+             * @description The app's name on Unsplash, for the credit links
+             */
+            app_name: string;
+            /**
+             * Enabled
+             * @description Docs can search Unsplash for covers
+             */
+            enabled: boolean;
+            /**
+             * Has Key
+             * @description The key is stored encrypted and never shown
+             */
+            has_key: boolean;
+        };
         /** UserCreate */
         UserCreate: {
             /** Display Name */
@@ -15704,6 +15926,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_unsplash_api_v1_admin_unsplash_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashSettingsOut"];
+                };
+            };
+        };
+    };
+    put_unsplash_api_v1_admin_unsplash_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnsplashSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashSettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -19096,6 +19371,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FolioThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cover_options_api_v1_folio_covers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverOptionsOut"];
+                };
+            };
+        };
+    };
+    search_unsplash_api_v1_folio_covers_unsplash_get: {
+        parameters: {
+            query: {
+                /** @description What to look for, e.g. mountains */
+                q: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnsplashResultsOut"];
                 };
             };
             /** @description Validation Error */
