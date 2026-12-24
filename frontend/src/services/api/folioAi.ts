@@ -59,7 +59,3 @@ export async function patchGlossaryTerm(
     }),
   );
 }
-
-export async function suggestGlossaryTerms(): Promise<GlossaryTerm[]> {
-  return unwrap(await api.POST('/api/v1/folio/glossary/suggestions')).items;
-}
