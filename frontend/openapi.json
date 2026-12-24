@@ -12715,6 +12715,59 @@
         "title": "NotePatch",
         "type": "object"
       },
+      "NoteStart": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required by tasks and bugs",
+            "title": "Area"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The branch you will work on",
+            "title": "Branch"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key. With it, an entry without ticket gets one",
+            "title": "Project"
+          },
+          "type": {
+            "default": "task",
+            "enum": [
+              "task",
+              "bug",
+              "draft"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "NoteStart",
+        "type": "object"
+      },
       "NoteTicketOut": {
         "properties": {
           "category": {
@@ -38101,6 +38154,60 @@
           }
         },
         "summary": "Reopen Entry",
+        "tags": [
+          "notebook"
+        ]
+      }
+    },
+    "/api/v1/me/notebook/{entry_id}/start": {
+      "post": {
+        "description": "Start it: on top as in progress. With `project` and no linked ticket, the ticket is\ncreated and assigned to you.",
+        "operationId": "start_entry_api_v1_me_notebook__entry_id__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Entry",
         "tags": [
           "notebook"
         ]

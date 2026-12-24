@@ -15,9 +15,10 @@ from radicle.docket.api.schemas.notebook import (
     NotePatch,
     NotesCreate,
     NotesOut,
+    NoteStart,
     NoteTicketOut,
 )
-from radicle.docket.db.models import NotebookEntry, User
+from radicle.docket.db.models import NotebookEntry, TicketType, User
 from radicle.docket.services import notebook
 from radicle.platform.api.deps import CurrentPrincipal, Db
 from radicle.platform.api.pagination import DEFAULT_LIMIT, Limit
@@ -112,6 +113,18 @@ async def patch_entry(
         clear_branch="branch" in sent and body.branch is None,
     )
     entry = await notebook.update_entry(db, principal.user, entry, changes)
+    return await entry_out(db, principal.user, entry)
+
+
+@router.post("/{entry_id}/start", response_model=NoteOut)
+async def start_entry(
+    entry_id: uuid.UUID, body: NoteStart, principal: CurrentPrincipal, db: Db
+) -> NoteOut:
+    """Start it: on top as in progress. With `project` and no linked ticket, the ticket is
+    created and assigned to you."""
+    entry = await notebook.get_entry(db, principal.user, entry_id)
+    spec = notebook.Start(**body.model_dump(exclude={"type"}), type=TicketType(body.type))
+    entry = await notebook.start_entry(db, principal.user, entry, spec)
     return await entry_out(db, principal.user, entry)
 
 
