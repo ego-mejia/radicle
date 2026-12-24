@@ -19,7 +19,7 @@ import { TasksTab } from '../../components/TasksTab';
 import { TicketsTab } from '../../components/TicketsTab';
 import { WorkTab } from '../../components/WorkTab';
 import { departmentOf, roleOf } from '../../lib/role';
-import { type AgentTab, tabsOf } from '../../lib/tabs';
+import { type AgentTab, OF_NO_PROJECT, tabsOf } from '../../lib/tabs';
 import * as S from './style';
 
 /** /agents/$handle: the agent's page, with its prompt, permissions, tasks and tickets. */
@@ -86,7 +86,12 @@ export function AgentView() {
           </S.Now>
           {agent.builtin && (
             <S.Builtin>
-              {t(agent.handle === 'atlas' ? 'agents.builtinNoteDocs' : 'agents.builtinNote')}
+              {t(
+                OF_NO_PROJECT.includes(agent.handle)
+                  ? 'agents.builtinNoteWhole'
+                  : 'agents.builtinNote',
+                { name: agent.display_name },
+              )}
             </S.Builtin>
           )}
           {me.is_instance_admin && <SproutPicker agent={agent} />}

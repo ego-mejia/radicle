@@ -4487,7 +4487,7 @@
     "inactive": "Deactivated",
     "builtin": "Comes with Radicle",
     "builtinNote": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. Turn it on, add it to the projects it should read and give your Claude a token from Admin › Agents: your Claude does the work.",
-    "builtinNoteDocs": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. The Claude you already connected can work as Atlas. For it to sign with its own name, turn it on, give it access to the space and give your Claude its token from Admin › Agents.",
+    "builtinNoteWhole": "Comes with Radicle: it reads, comments and proposes, and what it proposes waits in To approve. The Claude you already connected can work as {{name}}. For it to sign with its own name, turn it on, give it access to the projects and spaces it should read and give your Claude its token from Admin › Agents.",
     "builtinTools": "It comes with Radicle, so it can only have tools that read, comment or propose.",
     "switch": {
       "label": "Turn {{name}} on or off",
@@ -4628,9 +4628,29 @@
       "tokensMax": "more or less, up to {{n}}k"
     },
     "writing": {
+      "recent": "Recent corrections",
+      "none": "None to learn from. When someone changes a ticket or a page an agent wrote, or sends one back with a comment, it shows up here.",
+      "more_one": "and {{count}} more",
+      "more_other": "and {{count}} more",
       "changed": "Changed",
       "took": "Took out",
-      "said": "Said when sending it back"
+      "said": "Said when sending it back",
+      "proposes": "What it proposes",
+      "waits": "Version {{n}} of {{name}} waits for you to approve it.",
+      "inUse": "Version {{n}} of {{name}} is the one agents load.",
+      "learned_one": "It comes from {{count}} correction.",
+      "learned_other": "It comes from {{count}} corrections.",
+      "passes": "It passes {{passed}} of {{total}} test cases.",
+      "review": "See it in To approve",
+      "rules": "See its rules and who loads it",
+      "onlyPluma": "Only Pluma loads it. Give it to your other agents so they write this way too.",
+      "noSkill": "The skill clear-writing is not here. It comes back when Radicle restarts.",
+      "ask": "Improve the writing",
+      "intro": "Pluma reads what people changed in what agents wrote and turns it into rules, each one with its test case. The agents that load the skill write with them.",
+      "toRead_one": "correction to read",
+      "toRead_other": "corrections to read",
+      "prompt": "Work as Pluma, the Radicle agent that teaches the others to write. Read its instructions with get_prompt(\"pluma\") and its skills learn-writing and clear-writing with get_skill. Then read with list_corrections what people changed in what agents wrote, and send a new version of clear-writing with a test case for each rule. Approve nothing: I decide in To approve.",
+      "note": "Your connected Claude runs it, not Radicle. The new version arrives in To approve with its changes and its tests, and agents keep the one in use until you approve it."
     },
     "rules": {
       "proposed": "Proposed rule",
@@ -4661,6 +4681,16 @@
         "role": {
           "shipped": "Docs cleanup",
           "name": "Docs cleanup"
+        },
+        "department": {
+          "shipped": "Docs",
+          "name": "Docs"
+        }
+      },
+      "pluma": {
+        "role": {
+          "shipped": "Writing",
+          "name": "Writing"
         },
         "department": {
           "shipped": "Docs",
