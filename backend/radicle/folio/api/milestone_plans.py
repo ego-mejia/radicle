@@ -3,7 +3,7 @@
 import uuid
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from pydantic import Field
 
 from radicle.folio.api.publishing import BlockChangeOut
@@ -77,6 +77,14 @@ class MilestonePlanIn(Input):
     owner: str | None = Field(default=None, description="Handle of the person it belongs to")
     note: str | None = Field(default=None, max_length=500, description="What changed, and why")
     send: bool = Field(default=False, description="Send it to To approve")
+
+
+class PlanPageIn(Input):
+    node_id: uuid.UUID
+
+
+class PlanValidateIn(Input):
+    note: str | None = Field(default=None, max_length=500)
 
 
 async def _names(db: Db, versions: list[FolioVersion]) -> dict[uuid.UUID, str]:
@@ -164,4 +172,32 @@ async def put_milestone_plan(
     """Write its draft. The version a person validated stays until they validate this one."""
     data = milestone_plans.Written(**body.model_dump(exclude={"send"}))
     plan = await milestone_plans.write(db, principal.user, project, milestone, data, send=body.send)
+    return await _out(db, principal.user, plan)
+
+
+@router.put("/page", response_model=MilestonePlanOut)
+async def use_page_as_plan(
+    project: str, milestone: str, body: PlanPageIn, principal: CurrentPrincipal, db: Db
+) -> MilestonePlanOut:
+    """A page that already exists becomes the plan."""
+    plan = await milestone_plans.use_page(db, principal.user, project, milestone, body.node_id)
+    return await _out(db, principal.user, plan)
+
+
+@router.delete("/page", status_code=204)
+async def untie_plan_page(
+    project: str, milestone: str, principal: CurrentPrincipal, db: Db
+) -> Response:
+    """The milestone goes without a plan. The page stays in Docs."""
+    await milestone_plans.untie(db, principal.user, project, milestone)
+    return Response(status_code=204)
+
+
+@router.post("/validate", response_model=MilestonePlanOut)
+async def validate_milestone_plan(
+    project: str, milestone: str, body: PlanValidateIn, principal: CurrentPrincipal, db: Db
+) -> MilestonePlanOut:
+    """What is written becomes the version that counts. A person does it in the app: with a
+    token it answers 403 `validate_in_app`."""
+    plan = await milestone_plans.validate(db, principal.user, project, milestone, note=body.note)
     return await _out(db, principal.user, plan)
