@@ -1285,6 +1285,22 @@ Del 24 de diciembre de 2026, con la ADR 0074 y la maqueta S.
 - `uv run pytest -k "ticket_plans or milestone_waves"` y `pnpm vitest run src/features/planning src/features/flows`.
 - En la app: Planeación › un proyecto › Canvas › Crear tickets desde tu planeación, pegar una lista, y dar clic en un ticket para empezar sus pasos.
 
+## Elegir las skills de un agente (RAD-208)
+
+**Qué se hizo**
+
+- Pestaña **Skills** en la página de cada agente: una tarjeta por skill con su tipo, su versión en uso y su paquete, buscador, filtro por tipo y **Las que carga**. Toda la tarjeta es el botón; el nombre lleva a la skill. Quien no es admin las ve sin poder cambiarlas.
+- Pestaña **Historial**: qué cambió en el agente, cuándo y quién. Sale del registro de auditoría (`docket/services/agent_history.py`), así que llega hasta donde ese registro guarda (730 días). Un correo o una IP no salen de ahí.
+- Dar dos veces la misma skill ya no deja dos entradas en el registro.
+- Las skills que vienen con Radicle traen su tipo en `agent.json` (`kind`), y las que ya estaban lo reciben al actualizar.
+- REST: `GET /agents/{handle}/history`. MCP: `get_agent_history` (134 tools de Docket, 189 en total).
+- En el teléfono, la fila de pestañas se recorre sola hasta la que está abierta.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_agent_history.py tests/unit/test_builtin_agents_catalog.py` y `pnpm vitest run src/features/agents`.
+- En la app: instala `calibrated-estimate` en **Skills › Paquetes**, abre **Agentes › Rayo › Skills** y haz clic en su tarjeta. Sale en **Historial**, en la página de la skill y en la carpeta de Rayo.
+
 ## Pixel escribe reportes directos (RAD-192)
 
 Del 24 de diciembre de 2026, con la maqueta S y la ADR 0079.
