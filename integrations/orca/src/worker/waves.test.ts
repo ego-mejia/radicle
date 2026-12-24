@@ -1,7 +1,7 @@
 import { afterEach, assert, mockHost, mountWorker, test } from 'orca/testing';
 import * as main from '../worker';
 import { fakeRadicle, type FakeRadicle } from './fakeRadicle';
-import { place } from './olderWaves';
+import { place, plannedWave } from './olderWaves';
 
 const page = (items: unknown[]) => ({ body: { items, next_cursor: null } });
 const load = { tickets: 1, done: 0, hours: 12, minutes: 35, minutes_max: 80, without_minutes: 0 };
@@ -99,12 +99,19 @@ const older = {
 };
 
 /** A ticket as Radicle 0.1.0 gives it. */
-const detail = (key: string, category: string, blockers: string[], description_md = '') => ({
+const detail = (
+  key: string,
+  category: string,
+  blockers: string[],
+  description_md = '',
+  tags: string[] = [],
+) => ({
   body: {
     key,
     title: `Ticket ${key}`,
     status: { name: category, category },
     description_md,
+    tags,
     estimate_hours: 4,
     links: blockers.map((blocker) => ({ label: 'is blocked by', ticket: { key: blocker } })),
   },
@@ -152,6 +159,35 @@ test('an older Radicle does not know about waves: they come from what blocks wha
     ok: false,
     problem: { kind: 'refused', detail: 'No milestone V9.' },
   });
+});
+
+test('a tag puts a ticket in its planned wave, and the furthest one under way is the current', async () => {
+  const worker = await connected({
+    'GET /projects/PA/milestones/V2/waves': older,
+    'GET /tickets': page(['PA-1', 'PA-2', 'PA-3', 'PA-4', 'PA-5'].map((key) => ({ key }))),
+    'GET /tickets/PA-1': detail('PA-1', 'done', []),
+    'GET /tickets/PA-2': detail('PA-2', 'in_progress', ['PA-1']),
+    'GET /tickets/PA-3': detail('PA-3', 'in_progress', [], '', ['pagos', 'ola-3']),
+    'GET /tickets/PA-4': detail('PA-4', 'todo', ['PA-3']),
+    'GET /tickets/PA-5': detail('PA-5', 'todo', ['PA-2'], '', ['wave-5']),
+  });
+  const answer = await worker.request('milestone.waves', { project: 'PA', name: 'V2' });
+  assert.ok(answer.ok);
+  assert.deepEqual(
+    answer.data.waves.map(({ number, current, tickets }) => [
+      number,
+      current,
+      tickets.map((t) => t.key),
+    ]),
+    [
+      [1, false, ['PA-1']],
+      [2, false, ['PA-2']],
+      [3, true, ['PA-3']],
+      [4, false, ['PA-4']],
+      [5, false, ['PA-5']],
+    ],
+  );
+  assert.equal(plannedWave(['olas', 'ola-0', 'new-wave-2']), null);
 });
 
 test('links that go around in a circle do not hang the waves', () => {

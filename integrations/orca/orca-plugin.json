@@ -3,7 +3,7 @@
   "manifestVersion": 2,
   "id": "radicle",
   "name": "Radicle",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Your Radicle projects, tickets, waves, branches and approvals beside your agents, plus a board for the views you keep.",
   "license": "AGPL-3.0-only",
   "repository": "https://github.com/ego-mejia/radicle",
