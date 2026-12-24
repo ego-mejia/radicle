@@ -22,7 +22,7 @@ export function SuiteNodeView({ node, selected, editor, getPos, updateAttributes
   const missing = incomplete(node.toJSON());
   // A new visual, page list or live block opens its panel: it can't be saved without what it asks.
   const [open, setOpen] = useState(
-    ['visual', 'pageList', 'ticketTable', 'milestoneWaves'].includes(type) &&
+    ['visual', 'pageList', 'ticketTable', 'milestoneWaves', 'customView'].includes(type) &&
       missing !== null &&
       missing !== 'code',
   );

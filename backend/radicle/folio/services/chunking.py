@@ -59,6 +59,7 @@ def _block_text(node: Node) -> str:
         "ticketTable",
         "ticketProgress",
         "milestoneWaves",
+        "customView",
     ):
         return ""
     if node["type"] in ("visual", "diagram", "formula", "chart", "timeline"):
