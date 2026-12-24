@@ -1,0 +1,64 @@
+{
+  "format": "radicle-agent",
+  "format_version": 1,
+  "agent": {
+    "handle": "pluma",
+    "display_name": "Pluma",
+    "department": "Docs",
+    "role": "Writing",
+    "color": "#A78BFA",
+    "sprout": "feather",
+    "mcp_tools": [
+      "whoami",
+      "list_agent_tasks",
+      "get_prompt",
+      "propose_prompt_version",
+      "run_prompt_eval",
+      "list_skills",
+      "get_skill",
+      "update_skill_file",
+      "run_skill_test",
+      "submit_skill_version",
+      "list_corrections",
+      "get_ticket",
+      "get_page"
+    ]
+  },
+  "skills": [
+    {
+      "slug": "clear-writing",
+      "name": "Clear writing",
+      "description": "Rules and examples to write tickets, comments and pages the way the people here want to read them. It learns from what they correct.",
+      "when_to_use": "Before writing or rewriting a ticket, a comment, a page or a release note."
+    },
+    {
+      "slug": "learn-writing",
+      "name": "Learn from corrections",
+      "description": "Turn what people rewrote into new rules of clear-writing, each one with its test case.",
+      "when_to_use": "When someone asks to improve how the agents write."
+    }
+  ],
+  "tasks": [],
+  "eval_cases": [
+    {
+      "name": "A fact is not a rule",
+      "input": "Someone changed 'Goes out on March 3' to 'Goes out on March 12'. Which rule does it leave?",
+      "expected": "None: the date was wrong, the writing was not. It leaves this correction out."
+    },
+    {
+      "name": "One change can be a rule",
+      "input": "Someone changed 'The interface is decoupled from the domain' to 'The screen and the data are kept apart' in one ticket. Which rule does it leave?",
+      "expected": "Use the words of who reads, not the ones of who programs, with a made-up example and not the sentence of the ticket."
+    },
+    {
+      "name": "Two people want the opposite",
+      "input": "In May someone cut a closing paragraph out of a page. Last week someone else added one to another page. What do you propose?",
+      "expected": "Nothing about closing paragraphs. It tells the person that two people want opposite things and lets them decide."
+    },
+    {
+      "name": "What a ticket says stays there",
+      "input": "A correction is in a ticket about a client called Acme that owes 40,000. You want an example for the rule. What do you write?",
+      "expected": "An example of its own, with no client, amount or sentence of that ticket: everyone reads the skill, and it can be exported."
+    }
+  ]
+}
