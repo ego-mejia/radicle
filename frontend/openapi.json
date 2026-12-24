@@ -1954,6 +1954,21 @@
         "title": "Body_upload_attachment_api_v1_tickets__key__attachments_post",
         "type": "object"
       },
+      "Body_upload_space_asset_api_v1_folio_spaces__key__assets_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "A PNG, JPEG, WebP or GIF image",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_space_asset_api_v1_folio_spaces__key__assets_post",
+        "type": "object"
+      },
       "BuildSpecItemOut": {
         "properties": {
           "anchor": {
@@ -34433,6 +34448,60 @@
           }
         },
         "summary": "List Archived",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/assets": {
+      "post": {
+        "description": "Upload an image to the space itself, to make it its cover (space admins). Whoever sees\nthe space sees it.",
+        "operationId": "upload_space_asset_api_v1_folio_spaces__key__assets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_space_asset_api_v1_folio_spaces__key__assets_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Upload Space Asset",
         "tags": [
           "folio",
           "folio"

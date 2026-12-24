@@ -3304,6 +3304,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/folio/spaces/{key}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Space Asset
+         * @description Upload an image to the space itself, to make it its cover (space admins). Whoever sees
+         *     the space sees it.
+         */
+        post: operations["upload_space_asset_api_v1_folio_spaces__key__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/folio/spaces/{key}/decisions": {
         parameters: {
             query?: never;
@@ -7103,6 +7124,14 @@ export interface components {
              * @description Images: original, large, medium or small
              */
             resize?: string | null;
+        };
+        /** Body_upload_space_asset_api_v1_folio_spaces__key__assets_post */
+        Body_upload_space_asset_api_v1_folio_spaces__key__assets_post: {
+            /**
+             * File
+             * @description A PNG, JPEG, WebP or GIF image
+             */
+            file: string;
         };
         /** BuildSpecItemOut */
         BuildSpecItemOut: {
@@ -21959,6 +21988,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_ArchivedOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_space_asset_api_v1_folio_spaces__key__assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_space_asset_api_v1_folio_spaces__key__assets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetOut"];
                 };
             };
             /** @description Validation Error */

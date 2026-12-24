@@ -122,3 +122,52 @@ async def test_only_space_admins_choose_the_space_cover(
         f"{API}/spaces/docs", headers=team.member.headers, json={"cover": {"preset": "color-lime"}}
     )
     assert r.status_code == 403
+
+
+async def test_a_space_cover_can_be_an_image_uploaded_to_the_space(
+    client: AsyncClient, team: Team, page: dict
+) -> None:
+    i, url = team.instance.headers, f"{API}/spaces/docs"
+    image = await _upload(client, team, f"{url}/assets", "equipo.png", png(3000, 600))
+    assert image["width"] <= 2048
+    r = await client.patch(url, headers=i, json={"cover": {"asset_id": image["id"]}})
+    assert r.status_code == 200, r.text
+    assert r.json()["cover"] == {"kind": "image", "preset": None, "url": image["url"]}
+    seen = await client.get(url, headers=team.member.headers)
+    assert seen.json()["cover"]["url"] == image["url"]
+    shown = await client.get(image["url"], headers=team.member.headers)
+    assert shown.status_code == 200 and shown.headers["content-type"] == "image/png"
+    r = await client.patch(
+        f"{API}/nodes/{page['id']}", headers=i, json={"cover": {"asset_id": image["id"]}}
+    )
+    assert r.status_code == 422 and "not uploaded here" in r.json()["detail"]
+
+
+async def test_a_space_image_says_what_to_fix(client: AsyncClient, team: Team, page: dict) -> None:
+    i = team.instance.headers
+    pdf = {"file": ("spec.pdf", b"%PDF-1.4\n%fake\n")}
+    r = await client.post(f"{API}/spaces/docs/assets", headers=i, files=pdf)
+    assert r.status_code == 422 and "must be a PNG" in r.json()["detail"]
+    r = await client.post(f"{API}/spaces/docs/assets", headers=i, files={"file": ("x", b"")})
+    assert r.status_code == 422 and "empty" in r.json()["detail"]
+    image = {"file": ("x.png", png(9, 9))}
+    r = await client.post(f"{API}/spaces/nowhere/assets", headers=i, files=image)
+    assert r.status_code == 404
+
+
+async def test_only_space_admins_upload_to_the_space(
+    client: AsyncClient, team: Team, page: dict
+) -> None:
+    r = await client.post(
+        f"{API}/spaces/docs/assets",
+        headers=team.member.headers,
+        files={"file": ("x.png", png(9, 9))},
+    )
+    assert r.status_code == 403
+
+
+async def test_a_private_space_image_stays_private(client: AsyncClient, team: Team) -> None:
+    mine = (await client.get(f"{API}/me/personal-space", headers=team.instance.headers)).json()
+    image = await _upload(client, team, f"{API}/spaces/{mine['key']}/assets", "yo.png", png(12, 12))
+    assert (await client.get(image["url"], headers=team.instance.headers)).status_code == 200
+    assert (await client.get(image["url"], headers=team.member.headers)).status_code == 404
