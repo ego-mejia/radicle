@@ -20932,6 +20932,30 @@
       "TicketCreate": {
         "additionalProperties": false,
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -21060,6 +21084,18 @@
           },
           "type": {
             "$ref": "#/components/schemas/TicketType"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "required": [
@@ -21241,6 +21277,30 @@
       },
       "TicketOut": {
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -21587,6 +21647,18 @@
             },
             "title": "Warnings",
             "type": "array"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "required": [
@@ -21608,6 +21680,9 @@
           "due_date",
           "estimate_hours",
           "original_estimate_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "wave",
           "remaining_hours",
           "remaining_mode",
           "spent_hours",
@@ -21645,6 +21720,30 @@
         "additionalProperties": false,
         "description": "Only the fields you send change; null clears a field.",
         "properties": {
+          "agent_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likely minutes with agents",
+            "title": "Agent Minutes"
+          },
+          "agent_minutes_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most it should take with agents, in minutes",
+            "title": "Agent Minutes Max"
+          },
           "area": {
             "anyOf": [
               {
@@ -21866,6 +21965,18 @@
               }
             ],
             "title": "Title"
+          },
+          "wave": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wave of its milestone it was moved to; null follows its blocking links",
+            "title": "Wave"
           }
         },
         "title": "TicketPatch",
