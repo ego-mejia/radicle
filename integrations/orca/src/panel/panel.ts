@@ -7,8 +7,9 @@ import { readySources } from '../board/ready';
 import { createBoard } from '../board/store';
 import type { Problem, TicketFilter } from '../protocol';
 import { html, type Html } from '../ui/html';
-import { setLocale, t } from '../ui/i18n';
+import { t } from '../ui/i18n';
 import { icon } from '../ui/icons';
+import { speaker, type Language } from '../ui/language';
 import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '../ui/page';
 import { loading, number, problemOf, projectSquare } from '../ui/pieces';
 import { createQueries } from '../ui/queries';
@@ -192,10 +193,7 @@ async function submit(form: HTMLFormElement): Promise<void> {
   find(answer.problem.kind === 'token' ? '#token' : '#url')?.focus();
 }
 
-setLocale(window.orca.locale);
-document.documentElement.lang = window.orca.locale;
-// The worker writes in the status bar and has no other way to know the language.
-void window.orca.storage.set('locale', window.orca.locale);
+const language = speaker(window.orca.storage, window.orca.locale, () => render());
 reorder(body, cards, board.update);
 
 listen({
@@ -249,11 +247,15 @@ listen({
       html`<button role="menuitem" data-a="open" data-path="/">
           ${icon('external')}${t('header.open')}
         </button>
+        <button role="menuitem" data-a="language" data-tag="${t('header.otherLanguage')}">
+          ${icon('language')}${t('header.speakOther')}
+        </button>
         <hr />
         <button role="menuitem" data-a="disconnect">
           ${icon('unplug')}${t('header.disconnect')}
         </button>`,
     ),
+  language: ({ tag }) => language.choose(tag as Language),
   async disconnect() {
     const { url } = state.session ?? { url: DEFAULT_ADDRESS };
     await ask('session.disconnect');
@@ -355,5 +357,3 @@ document.addEventListener('keydown', (event) => {
 });
 window.addEventListener('focus', () => queries.refresh());
 setInterval(() => queries.refresh(), STALE_MS);
-
-render();

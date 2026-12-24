@@ -2,8 +2,9 @@
 import { empty, loading, problemBox } from '../ui/pieces';
 import type { Milestone } from '../protocol';
 import { html, type Html } from '../ui/html';
-import { setLocale, t } from '../ui/i18n';
+import { t } from '../ui/i18n';
 import { icon } from '../ui/icons';
+import { speaker } from '../ui/language';
 import { ask, copy, draw, find, listen, openRadicle, toast, toggleMenu } from '../ui/page';
 import { createQueries } from '../ui/queries';
 import { large, viewIcon, viewName } from '../views';
@@ -125,9 +126,6 @@ function choices(milestones: Milestone[]): Source[] {
   return [{ kind: 'projects' }, { kind: 'branches' }, ...of];
 }
 
-setLocale(window.orca.locale);
-document.documentElement.lang = window.orca.locale;
-
 const open = (path: string) => {
   const session = queries.read('session.get');
   if (session?.ok) openRadicle(session.data.url, path);
@@ -172,4 +170,4 @@ setInterval(() => !document.hidden && queries.refresh(), STALE_MS);
 // Orca waits for its editors to ask for the file. This one only says which tab it is.
 void window.orca.document?.get().catch(() => undefined);
 void answerRequest();
-render();
+speaker(window.orca.storage, window.orca.locale, () => render());

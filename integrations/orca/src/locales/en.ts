@@ -35,6 +35,8 @@ export default {
     refresh: 'Refresh',
     more: 'More options',
     open: 'Open Radicle',
+    otherLanguage: 'es',
+    speakOther: 'En español',
     disconnect: 'Disconnect',
     sections: 'Radicle',
   },
