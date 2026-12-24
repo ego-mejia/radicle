@@ -15,6 +15,7 @@ import radicle.folio.db.docket_links
 import radicle.folio.db.exports
 import radicle.folio.db.glossary
 import radicle.folio.db.imports
+import radicle.folio.db.milestone_plans
 import radicle.folio.db.models
 import radicle.folio.db.public_links
 import radicle.folio.db.templates
