@@ -97,6 +97,7 @@ TOOLS = {
     "export_bundle",
     "import_bundle",
     "list_skills",
+    "search_skills",
     "get_skill",
     "create_skill",
     "update_skill_file",

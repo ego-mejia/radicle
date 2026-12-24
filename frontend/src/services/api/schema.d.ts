@@ -6586,6 +6586,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skill-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Skills
+         * @description The skills most like what you describe, best first and with why: the ones here and the
+         *     ones of the packages, installed or not. Nothing leaves this computer.
+         */
+        get: operations["search_skills_api_v1_skill_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills": {
         parameters: {
             query?: never;
@@ -14892,6 +14913,11 @@ export interface components {
         };
         /** PackSkillOut */
         PackSkillOut: {
+            /**
+             * Description
+             * @description What it does, in its author's words and shortened
+             */
+            description: string;
             /** Files */
             files: number;
             /**
@@ -17406,6 +17432,75 @@ export interface components {
             /** Path */
             path: string;
         };
+        /** SkillMatch */
+        SkillMatch: {
+            /**
+             * Agents
+             * @description Handles of the agents that load it
+             */
+            agents: string[];
+            /**
+             * Allowed
+             * @description Off, no agent loads it
+             */
+            allowed: boolean;
+            /**
+             * Approved Version
+             * @description The version agents load
+             */
+            approved_version: number | null;
+            /** Description */
+            description: string;
+            /**
+             * Found
+             * @description The kinds of finding, most severe first
+             */
+            found: string[];
+            /**
+             * Installed
+             * @description Off, it is in a package this instance can install
+             */
+            installed: boolean;
+            /**
+             * Kind
+             * @description What it is for: code, write, visual, security...
+             */
+            kind: string | null;
+            /**
+             * Likeness
+             * @description To what was asked, with a search model: up to 1
+             */
+            likeness: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Pack
+             * @description The package it comes with
+             */
+            pack: string | null;
+            /** Pack Name */
+            pack_name: string | null;
+            /**
+             * Risk
+             * @description What SkillSpector said: low, medium, high or critical
+             */
+            risk: string | null;
+            /**
+             * Slug
+             * @description Its slug here, or its name in the package if not installed
+             */
+            slug: string;
+            /**
+             * Why
+             * @description The part of the skill most like what was asked
+             */
+            why: string;
+            /**
+             * Words
+             * @description The words of the question it says
+             */
+            words: string[];
+        };
         /** SkillOut */
         SkillOut: {
             /**
@@ -17546,6 +17641,21 @@ export interface components {
             reviewer: string;
             /** Skills */
             skills: components["schemas"]["PackSkillOut"][];
+        };
+        /** SkillSearchOut */
+        SkillSearchOut: {
+            /**
+             * By Meaning
+             * @description Off, there is no search model and only words count
+             */
+            by_meaning: boolean;
+            /**
+             * Indexing
+             * @description Some skills are still being read by the search model
+             */
+            indexing: boolean;
+            /** Items */
+            items: components["schemas"]["SkillMatch"][];
         };
         /**
          * SkillStatus
@@ -34252,6 +34362,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PackChanges"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_skills_api_v1_skill_search_get: {
+        parameters: {
+            query: {
+                /** @description What it should do */
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SkillSearchOut"];
                 };
             };
             /** @description Validation Error */
