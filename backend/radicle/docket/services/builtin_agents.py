@@ -159,15 +159,18 @@ def _files(folder: Path) -> tuple[dict[str, str], ...]:
 
 
 def _skill(folder: Path, data: dict[str, Any]) -> BuiltinSkill:
-    slug = _str(data, "slug")
+    """A skill of the agent, or one it shares: `from` names the agent whose folder has it."""
+    slug, owner = _str(data, "slug"), _optional(data, "from") or folder.name
     if not _KEY.match(slug) or len(slug) > 60:
         raise CatalogError(f"skill '{slug}': use lowercase letters, numbers and dashes")
+    if not _KEY.match(owner):
+        raise CatalogError(f"skill '{slug}': 'from' is the name of an agent's folder")
     return BuiltinSkill(
         slug=slug,
         name=_str(data, "name")[:120],
         description=_str(data, "description", required=False)[:1000],
         when_to_use=_str(data, "when_to_use", required=False)[:1000],
-        files=_files(folder / "skills" / slug),
+        files=_files(folder.parent / owner / "skills" / slug),
     )
 
 
