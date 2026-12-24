@@ -9101,6 +9101,121 @@
         "title": "GitHubConnectionOut",
         "type": "object"
       },
+      "GitHubItemOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "changed_at": {
+            "title": "Changed At",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GitHubKind"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "opened_at": {
+            "title": "Opened At",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Its name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GitHubState"
+          },
+          "tickets": {
+            "description": "The linked tickets you can see",
+            "items": {
+              "$ref": "#/components/schemas/GitHubTicketOut"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "full_name",
+          "number",
+          "kind",
+          "state",
+          "title",
+          "url",
+          "author",
+          "draft",
+          "branch",
+          "base",
+          "opened_at",
+          "changed_at",
+          "closed_at",
+          "tickets"
+        ],
+        "title": "GitHubItemOut",
+        "type": "object"
+      },
+      "GitHubKind": {
+        "enum": [
+          "issue",
+          "pr"
+        ],
+        "title": "GitHubKind",
+        "type": "string"
+      },
       "GitHubPatch": {
         "additionalProperties": false,
         "properties": {
@@ -9144,6 +9259,37 @@
           "connection"
         ],
         "title": "GitHubRepoOut",
+        "type": "object"
+      },
+      "GitHubState": {
+        "enum": [
+          "open",
+          "closed",
+          "merged"
+        ],
+        "title": "GitHubState",
+        "type": "string"
+      },
+      "GitHubTicketOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status"
+        ],
+        "title": "GitHubTicketOut",
         "type": "object"
       },
       "GlossarySource": {
@@ -14473,6 +14619,34 @@
           "next_cursor"
         ],
         "title": "Page[FolioThreadOut]",
+        "type": "object"
+      },
+      "Page_GitHubItemOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[GitHubItemOut]",
         "type": "object"
       },
       "Page_GrantOut_": {
@@ -42442,6 +42616,156 @@
           }
         },
         "summary": "Get Project Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/github/items": {
+      "get": {
+        "description": "The issues and pull requests of the connected repos, the last to change first.",
+        "operationId": "list_github_items_api_v1_projects__key__github_items_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Repo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GitHubKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GitHubState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "description": "With a ticket, or without one",
+            "in": "query",
+            "name": "linked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With a ticket, or without one",
+              "title": "Linked"
+            }
+          },
+          {
+            "description": "In the title, or a number",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "In the title, or a number",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_GitHubItemOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Github Items",
         "tags": [
           "github"
         ]

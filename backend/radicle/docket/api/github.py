@@ -1,19 +1,24 @@
 """GitHub in a project (RAD-198, ADR 0067). Members see; a project admin connects a
 repo. The token goes in and never comes out."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 
 from radicle.docket.api.schemas.github import (
     GitHubConnect,
     GitHubConnectionOut,
+    GitHubItemOut,
     GitHubPatch,
     ProjectGitHubOut,
 )
+from radicle.docket.db.models import GitHubKind, GitHubState
 from radicle.docket.services import github
 from radicle.docket.services.access import ProjectAccess, project_access
 from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser
+from radicle.platform.api.pagination import Limit
+from radicle.platform.api.schemas import Page
+from radicle.platform.errors import ValidationFailed
 from radicle.platform.services import audit
 
 router = APIRouter(tags=["github"])
@@ -81,3 +86,34 @@ async def sync_github(
     connection = await github.connection_of(db, access.project, name)
     await github.sync_now(db, connection)
     return GitHubConnectionOut.build(connection)
+
+
+@router.get("/projects/{key}/github/items", response_model=Page[GitHubItemOut])
+async def list_github_items(
+    key: str,
+    principal: CurrentPrincipal,
+    db: Db,
+    repo: str | None = None,
+    kind: GitHubKind | None = None,
+    state: GitHubState | None = None,
+    linked: Annotated[bool | None, Query(description="With a ticket, or without one")] = None,
+    q: Annotated[str, Query(max_length=200, description="In the title, or a number")] = "",
+    limit: Limit = 50,
+    cursor: str | None = None,
+) -> Page[GitHubItemOut]:
+    """The issues and pull requests of the connected repos, the last to change first."""
+    access = await project_access(db, principal.user, key)
+    if cursor and not cursor.isdecimal():
+        raise ValidationFailed(
+            "Invalid cursor. Use the next_cursor value from the previous page.",
+            errors=[{"field": "cursor", "message": "invalid"}],
+        )
+    offset = int(cursor or 0)
+    wanted = github.ItemFilter(repo=repo, kind=kind, state=state, linked=linked, text=q)
+    found, more = await github.list_items(
+        db, principal.user, access.project, wanted, limit=limit, offset=offset
+    )
+    return Page(
+        items=[GitHubItemOut.build(v) for v in found],
+        next_cursor=str(offset + limit) if more else None,
+    )
