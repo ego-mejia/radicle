@@ -16,12 +16,14 @@
   --ink: #1b2300;
   --edge: #7f9d17;
   --amber: #865000;
+  --green: #3f7a12;
   --mono: var(--orca-font-mono, ui-monospace, monospace);
   color-scheme: light;
 }
 :root.dark {
   --edge: var(--lime);
   --amber: #f2cd8b;
+  --green: #a6d95a;
   color-scheme: dark;
 }
 * {

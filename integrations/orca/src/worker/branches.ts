@@ -1,6 +1,9 @@
 import { basename, dirname } from 'node:path';
-import type { Branches, BranchGroup, BranchRow, Part } from '../protocol';
+import type { OrcaWorkerApi } from 'orca/worker';
+import type { Branches, BranchGroup, BranchRow, Part, Repository } from '../protocol';
+import type { Connection } from './client';
 import { gitIn, lines, linesOf, quiet, type Git } from './git';
+import { everything, listProjects } from './tickets';
 
 /** The branches of the repository on screen, read with git and nothing else: it never writes,
  * and it never goes to the network. */
@@ -297,4 +300,37 @@ export async function readBranches(
     prs,
     groups,
   };
+}
+
+/** The titles people read in Radicle, instead of those of the commits. */
+async function named(connection: Connection, found: Branches): Promise<Branches> {
+  const keys = found.groups.flatMap(({ rows }) => rows.flatMap(({ key }) => key ?? []));
+  if (!keys.length) return found;
+  const q = `key in (${[...new Set(keys)].join(', ')})`;
+  const path = `/tickets?${new URLSearchParams({ q, limit: '100' })}`;
+  const tickets = await everything<{ key: string; title: string }>(connection, path);
+  const titles = new Map(tickets.map(({ key, title }) => [key, title]));
+  const groups = found.groups.map(({ base, rows }) => ({
+    base,
+    rows: rows.map((row) => ({ ...row, title: titles.get(row.key ?? '') ?? row.title })),
+  }));
+  return { ...found, groups };
+}
+
+/** The repository of the workspace on screen, or why there is nothing to show. */
+export async function listBranches(
+  { host }: Pick<OrcaWorkerApi, 'host'>,
+  connection: Connection,
+): Promise<Repository> {
+  const here = await host.call('workspace.readContext', {});
+  const { workspaces } = await host.call('workspace.list', {});
+  const workspace = workspaces.find(({ id }) => id === here?.workspaceId);
+  if (!workspace) return { kind: 'nowhere' };
+  if (workspace.hostId && workspace.hostId !== 'local') return { kind: 'remote' };
+  const git = gitIn(workspace.path);
+  if (!(await quiet(git('rev-parse', '--git-dir')))) return { kind: 'none' };
+  const projects = (await listProjects(connection)).map(({ key }) => key);
+  const found = await readBranches(git, projects);
+  // A ticket this person may not see keeps the title of its commit.
+  return found ? named(connection, found).catch(() => found) : { kind: 'none' };
 }

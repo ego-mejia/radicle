@@ -46,7 +46,7 @@ test('reads what was kept and leaves out what it cannot draw', () => {
   const kept = [
     { source: SOURCES[1], name: 'Hoy', pinned: true, at: { x: 5, y: 6 } },
     { source: { kind: 'waves', project: 'PA' } },
-    { source: { kind: 'branches', project: 'PA' }, name: 'x' },
+    { source: { kind: 'agents', project: 'PA' }, name: 'x' },
     { source: SOURCES[0], name: '', at: { x: 'left' } },
     null,
   ];

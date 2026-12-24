@@ -9,7 +9,7 @@ import type { Queries } from '../ui/queries';
 
 /** What can be kept without looking for it: the projects, and the milestone one is in. */
 export function addable(milestone: Milestone | undefined): Html {
-  const sources: Source[] = [{ kind: 'projects' }];
+  const sources: Source[] = [{ kind: 'branches' }, { kind: 'projects' }];
   if (milestone) {
     const of = { project: milestone.project, milestone: milestone.name };
     sources.unshift({ kind: 'waves', ...of }, { kind: 'load', ...of });
