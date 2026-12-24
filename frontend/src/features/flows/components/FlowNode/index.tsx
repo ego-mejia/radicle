@@ -13,7 +13,6 @@ export type NodeProps = {
   stage: Stage;
   agents: Agent[];
   skills: Skill[];
-  start: boolean;
   /** Nothing comes after it. */
   end: boolean;
   selected: boolean;
@@ -38,7 +37,7 @@ export type NodeProps = {
 /** A step on the board, like in n8n or Langflow: its way in on the left, its ways out on the
  * right, and its own fields inside once selected. */
 export function FlowNode(props: NodeProps) {
-  const { stage, agents, start, end, selected, target, wrong, used, readOnly, look } = props;
+  const { stage, agents, end, selected, target, wrong, used, readOnly, look } = props;
   const { t } = useTranslation();
   const agent = agents.find((a) => a.handle === stage.agent);
   const several = stage.ports.out.length > 1;
@@ -54,8 +53,7 @@ export function FlowNode(props: NodeProps) {
       $wrong={wrong}
       $look={look}
     >
-      {start && <S.Tag>{t('flows.node.start')}</S.Tag>}
-      {end && <S.Tag $right>{t('flows.node.end')}</S.Tag>}
+      {end && <S.Tag>{t('flows.node.end')}</S.Tag>}
       <S.Head
         type="button"
         aria-expanded={selected}

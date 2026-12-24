@@ -15,7 +15,7 @@ import type { Me } from '../../../../services/api/types';
 import { makeClient, ME, mockFetch } from '../../../../test/renderWithProviders';
 import { SAVE_AFTER } from '../../hooks/useFlowDraft';
 import type { Definition } from '../../lib/definition';
-import { agent, detail, line } from '../../test/fixtures';
+import { agent, detail, line, trigger } from '../../test/fixtures';
 import { FlowView } from '.';
 
 const URL = '/api/v1/flows/ship';
@@ -63,6 +63,7 @@ function setup(first: FlowDetail, role = 'admin', me: Me = ME) {
       const { name, to } = body as { name: string; to: string | null };
       return { status: 201, body: { ...kept, slug: 'copy', name, project: to } };
     },
+    [`GET ${URL}/trigger`]: { status: 200, body: trigger() },
     [`GET ${URL}/cost`]: (request) => {
       const ticket = new globalThis.URL(request.url).searchParams.get('ticket');
       const cost = { runs: 0, minutes: ticket ? 40 : null, minutes_max: null };

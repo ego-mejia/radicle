@@ -63,6 +63,9 @@ describe('a ticket going through a flow', () => {
     const { moves } = setup(run(runStep(1, 'build', 'running')));
     expect(await node('Build')).toHaveTextContent('Working');
     expect(screen.getByText(/steps in green/)).toHaveTextContent('0 of 3 steps in green');
+    // What started it, and what it has taken.
+    expect(screen.getByText('Push to main · 38m of work · 71K tokens')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Start/ })).toBeDisabled();
     await moves(run(runStep(1, 'build', 'done', 'The branch is ready.'), runStep(2, 'test')));
     await waitFor(async () => expect(await node('Build')).toHaveTextContent('Done'));
     expect(await node('Test')).toHaveTextContent('Next');

@@ -9,22 +9,32 @@ import { useToast } from '../../../../hooks/useToast';
 import { asTicketKey } from '../../../../lib/format';
 import { agentKeys, fetchAgents } from '../../../../services/api/agents';
 import { createFlow, fetchFlow, flowKeys } from '../../../../services/api/flows';
+import { fetchFlowTrigger, flowTriggerKeys } from '../../../../services/api/flowTriggers';
 import { fetchProjects, projectKeys } from '../../../../services/api/projects';
 import { fetchSkills, skillKeys } from '../../../../services/api/skills';
 import { FlowEditor } from '../../components/FlowEditor';
 import { FlowLive } from '../../components/FlowLive';
 import { flowAccess } from '../../lib/access';
+import type { FlowSearch } from '../../lib/search';
 
 /** What your Claude changes over MCP shows up here within a few seconds. */
 const EVERY = 4000;
 
 /** /flows/$slug?project=KEY: a project's flow, or a template without a project. With
- * `&ticket=KEY-1`, that ticket going through it. */
+ * `&ticket=KEY-1`, that ticket going through it, in its last run or in the one of `&run`. */
 export function FlowView() {
   const { slug } = useParams({ strict: false }) as { slug: string };
-  const search = useSearch({ strict: false }) as { project?: string; ticket?: string };
+  const search = useSearch({ strict: false }) as FlowSearch;
   const ticket = asTicketKey(search.ticket ?? '');
-  if (ticket) return <FlowLive key={`${slug}/${ticket}`} slug={slug} ticket={ticket} />;
+  if (ticket)
+    return (
+      <FlowLive
+        key={`${slug}/${ticket}/${search.run ?? ''}`}
+        slug={slug}
+        ticket={ticket}
+        run={search.run}
+      />
+    );
   return <Editor slug={slug} project={search.project} />;
 }
 
@@ -39,6 +49,12 @@ function Editor({ slug, project }: { slug: string; project?: string }) {
     queryKey: flowKeys.detail(slug, project),
     queryFn: () => fetchFlow(slug, project),
     refetchInterval: (query) => (query.state.data ? EVERY : false),
+  });
+  const trigger = useQuery({
+    queryKey: flowTriggerKeys.trigger(slug, project ?? ''),
+    queryFn: () => fetchFlowTrigger(slug, project!),
+    enabled: Boolean(project),
+    refetchInterval: EVERY,
   });
   const agents = useQuery({ queryKey: agentKeys.all, queryFn: fetchAgents });
   const skills = useQuery({ queryKey: skillKeys.all, queryFn: fetchSkills });
@@ -87,6 +103,7 @@ function Editor({ slug, project }: { slug: string; project?: string }) {
       skills={skills.data ?? []}
       canEdit={access.edit}
       canPublish={access.publish}
+      trigger={trigger.data}
       onCopy={access.copy ? () => copy.mutate() : undefined}
     />
   );

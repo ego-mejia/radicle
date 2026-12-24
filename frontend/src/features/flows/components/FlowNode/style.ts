@@ -87,10 +87,10 @@ export const Now = styled.span<{ $look: Look }>`
   }
 `;
 
-export const Tag = styled.span<{ $right?: boolean }>`
+export const Tag = styled.span`
   position: absolute;
   top: -20px;
-  ${({ $right }) => ($right ? 'right' : 'left')}: 2px;
+  right: 2px;
   color: ${({ theme }) => theme.color.textMuted};
   font-size: ${({ theme }) => theme.fontSize.xs};
   font-weight: 600;

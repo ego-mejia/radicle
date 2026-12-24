@@ -12,11 +12,14 @@ export type FlowStep = S['FlowStepOut'];
 export type FlowApproval = S['FlowApprovalOut'];
 /** What started a run. */
 export type FlowCause = S['FlowCauseOut'];
+/** A run in a list. */
+export type FlowRunRow = S['FlowRunRow'];
 
 export const flowRunKeys = {
   approvals: ['flow-approvals'] as const,
   ticket: (key: string) => ['tickets', key, 'flow-runs'] as const,
   detail: (key: string, id: string) => ['tickets', key, 'flow-runs', id] as const,
+  list: (flow: string, project?: string) => ['flow-runs', project ?? '', flow] as const,
 };
 
 /** Flow stages waiting for you: reviews, approvals and questions (RAD-114). */
@@ -64,6 +67,13 @@ export async function startFlow(
       params: { path: { key } },
       body: { flow, changes },
     }),
+  );
+}
+
+/** The runs of a flow, the newest first. */
+export async function fetchFlowRunRows(flow: string, project?: string, cursor?: string) {
+  return unwrap(
+    await api.GET('/api/v1/flow-runs', { params: { query: { flow, project, cursor, limit: 30 } } }),
   );
 }
 

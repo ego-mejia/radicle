@@ -8,6 +8,7 @@ import { ApprovalsView } from './features/approvals/views/ApprovalsView';
 import { NotebookView } from './features/notebook/views/NotebookView';
 import { PlanningView } from './features/planning/views/PlanningView';
 import { PromptsView } from './features/prompts/views/PromptsView';
+import { flowSearch } from './features/flows/lib/search';
 import { FlowsView } from './features/flows/views/FlowsView';
 import { FlowView } from './features/flows/views/FlowView';
 import { SkillView } from './features/skills/views/SkillView';
@@ -414,11 +415,7 @@ const flowRoute = createRoute({
   getParentRoute: () => appLayout,
   path: '/flows/$slug',
   component: FlowView,
-  // ticket: shows it going through the flow, instead of the editor (RAD-201).
-  validateSearch: (search: Record<string, unknown>): { project?: string; ticket?: string } => ({
-    project: str(search.project),
-    ticket: str(search.ticket),
-  }),
+  validateSearch: flowSearch,
 });
 
 const adminRoute = createRoute({
