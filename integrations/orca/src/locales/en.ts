@@ -15,7 +15,7 @@ export default {
     offlineHelp: 'Open the Radicle app, or start your server, and try again.',
     token: 'Radicle did not accept the token',
     tokenHelp:
-      'It may have expired or been deleted. Create another in your profile and paste it here.',
+      'It starts with rdc_ and has 44 characters. If you copied it whole, it expired or was deleted: create another in your profile.',
     address: 'That address does not work',
     addressHelp: 'Outside your local network it has to start with https://',
     older: 'Your Radicle does not have this yet',
