@@ -6,7 +6,7 @@ from radicle.platform.api.schemas import Output
 
 
 class BundleItemOut(Output):
-    kind: Literal["agent", "prompt", "skill"]
+    kind: Literal["agent", "prompt", "skill", "view"]
     ref: str
     name: str
     action: Literal["create", "update", "unchanged"]
@@ -23,7 +23,7 @@ class BundleWarningOut(Output):
 class BundlePlanOut(Output):
     """What a .radicle file brings and what importing it creates, updates or leaves as is."""
 
-    kind: Literal["agent", "prompt", "skill"]
+    kind: Literal["agent", "prompt", "skill", "view"]
     name: str
     version: int | None
     radicle_version: str | None

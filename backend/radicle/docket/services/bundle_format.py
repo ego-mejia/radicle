@@ -20,7 +20,7 @@ FORMAT = "radicle"
 FORMAT_VERSION = 1
 MEDIA_TYPE = "application/vnd.radicle+zip"
 MANIFEST = "manifest.json"
-KINDS = ("agent", "skill", "prompt")
+KINDS = ("agent", "skill", "prompt", "view")
 
 # Limits on reading a file (ADR 0054, D6).
 MAX_BYTES = 5 * 1024 * 1024  # the .radicle file itself
@@ -170,8 +170,8 @@ def _check_manifest(text: str) -> dict[str, Any]:
         isinstance(contents, list) and all(_entry_ok(e) for e in contents)
     ):
         raise _invalid(
-            "manifest.json does not say what the file carries: it needs a kind (agent, skill "
-            "or prompt) and its contents, each with a kind and a ref."
+            "manifest.json does not say what the file carries: it needs a kind (agent, skill, "
+            "prompt or view) and its contents, each with a kind and a ref."
         )
     return meta
 

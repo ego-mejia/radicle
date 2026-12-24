@@ -1,6 +1,9 @@
 """Views put together with the blocks of the UI kit (RAD-178, ADR 0075): what each block works
 out, what is not a block, and who sees what of a saved one."""
 
+import io
+import json
+import zipfile
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -10,6 +13,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import CustomView, Ticket
+from radicle.docket.services import bundle_format
 from tests.conftest import Actor, Team, make_project, new_ticket, patch_ticket
 from tests.integration.test_milestone_recap import finish
 
@@ -272,3 +276,36 @@ async def test_a_ticket_with_a_security_level_never_counts(client: AsyncClient, 
     assert r.status_code == 200, r.text
     tiles, late = await drawn(client, work.viewer, PROGRESS[0], PROGRESS[3])
     assert tiles["items"][1]["value"] == 0 and late["tickets"] == []
+
+
+async def test_a_view_goes_to_another_radicle(client: AsyncClient, work: Team) -> None:
+    h = work.member.headers
+    view = (await save(client, work.member, title="Mi avance: ¡ya!", query="project = PA"))["view"]
+    url = f"{API}/views/{view['id']}"
+    assert (await client.get(f"{url}/bundle", headers=work.outsider.headers)).status_code == 404
+    r = await client.get(f"{url}/bundle", headers=h)
+    assert r.status_code == 200 and 'filename="mi-avance-ya.radicle"' in str(r.headers)
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        carried = json.loads(z.read("view/view.json"))
+        assert z.namelist() == ["manifest.json", "view/view.json"]
+    assert carried["blocks"] == PROGRESS and "tickets" not in json.dumps(carried["blocks"])
+
+    async def send(verb: str, who: Actor, data: bytes) -> Response:
+        files = {"file": ("view.radicle", data)}
+        return await client.post(f"{API}/bundles/{verb}", headers=who.headers, files=files)
+
+    same = (await send("import", work.member, r.content)).json()
+    assert [i["action"] for i in same["items"]] == ["unchanged"]
+    plan = (await send("preview", work.outsider, r.content)).json()
+    assert plan["kind"] == "view" and plan["items"][0]["action"] == "create"
+    mine = f"{API}/views"
+    assert (await client.get(mine, headers=work.outsider.headers)).json()["items"] == []
+    # A project that isn't theirs doesn't stop it: the view is saved and shows nothing yet.
+    done = (await send("import", work.outsider, r.content)).json()
+    opened = await client.get(f"{mine}/{done['items'][0]['ref']}", headers=work.outsider.headers)
+    assert opened.json()["view"]["mine"] and opened.json()["blocks"][0]["items"][0]["value"] == 0
+
+    for wrong in ({"title": "X"}, carried | {"range": "year"}, carried | {"owner": "ana"}):
+        meta = bundle_format.manifest("view", "X", None, [{"kind": "view", "ref": "x"}])
+        data = bundle_format.pack(meta, [("view/view.json", json.dumps(wrong))])
+        assert (await send("import", work.member, data)).status_code == 422

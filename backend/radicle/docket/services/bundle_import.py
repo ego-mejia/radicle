@@ -18,7 +18,14 @@ from radicle.docket.db.models import (
     User,
     UserKind,
 )
-from radicle.docket.services import agents, bundle_format, prompt_evals, prompts, skills
+from radicle.docket.services import (
+    agents,
+    bundle_format,
+    custom_views,
+    prompt_evals,
+    prompts,
+    skills,
+)
 from radicle.docket.services.bundle_format import Bundle
 from radicle.platform import mcp_tools
 from radicle.platform.errors import Conflict, Forbidden, NotFound, ValidationFailed
@@ -31,7 +38,7 @@ _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 @dataclass
 class Item:
-    kind: str  # agent, prompt or skill
+    kind: str  # agent, prompt, skill or view
     ref: str  # its handle or slug here
     name: str
     action: Action
@@ -314,6 +321,30 @@ async def _import_agent(
                 )
 
 
+async def _view(db: AsyncSession, by: User, bundle: Bundle, *, dry: bool) -> Item:
+    """A view of the person who imports it, that only they see. It asks this Radicle for its
+    figures, so a project or a milestone it names may not be here: that block says so."""
+    try:
+        data = json.loads(bundle.files["view/view.json"])
+    except (KeyError, ValueError):
+        data = None
+    keys = ("title", "description", "range", "query", "blocks")
+    if not isinstance(data, dict) or not {"title", "blocks"} <= data.keys() <= set(keys):
+        raise _invalid("The file carries a view but no valid view/view.json.")
+    if data.get("range", "week") not in ("week", "month") or not all(
+        isinstance(data.get(k) or "", str) for k in ("title", "description", "query")
+    ):
+        raise _invalid("view/view.json needs a title, a range (week or month) and its blocks.")
+    d = custom_views.draft(**data)
+    for view in await custom_views.list_views(db, by):
+        if view.owner_id == by.id and custom_views.saved(view) == d:
+            return Item("view", str(view.id), d.title, "unchanged")
+    if dry:
+        return Item("view", str(_one(bundle, "view")["ref"]), d.title, "create")
+    made = await custom_views.add(db, by, d)
+    return Item("view", str(made.id), d.title, "create")
+
+
 async def _import(db: AsyncSession, by: User, data: bytes, agent: str | None, *, dry: bool) -> Plan:
     bundle = bundle_format.unpack(data)
     m = bundle.manifest
@@ -331,6 +362,8 @@ async def _import(db: AsyncSession, by: User, data: bytes, agent: str | None, *,
     elif plan.kind == "prompt":
         target = await _target(db, agent or str(_one(bundle, "prompt")["ref"]))
         plan.items.append(await _prompt(db, by, bundle, target, dry=dry))
+    elif plan.kind == "view":
+        plan.items.append(await _view(db, by, bundle, dry=dry))
     else:
         plan.items.append(await _skill(db, by, bundle, _one(bundle, "skill"), dry=dry))
     return plan
