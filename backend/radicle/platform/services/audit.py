@@ -45,6 +45,8 @@ ACTIONS = (
     "skill.unassign",
     "skill.allow",
     "skill.disallow",
+    "skill_pack.install",
+    "skill_pack.uninstall",
     "bundle.import",
     "flow.create",
     "flow.draft",
