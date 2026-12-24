@@ -9,6 +9,23 @@ const SIGN = { equal: '', added: '+', removed: '−' } as const;
 
 type Props = { diff: FolioDiff };
 
+/** Block by block: what stays, what is added and what goes. */
+export function DiffBlocks({ blocks }: { blocks: FolioDiff['blocks'] }) {
+  const { t } = useTranslation();
+  return blocks.map((b, i) => (
+    <S.Block
+      key={i}
+      $op={b.op}
+      aria-label={b.op === 'equal' ? undefined : t(`folio.history.ops.${b.op}`)}
+    >
+      <S.Sign aria-hidden>{SIGN[b.op]}</S.Sign>
+      <S.Rendered>
+        <DocContent doc={{ type: 'doc', content: [b.block as DocNode] }} />
+      </S.Rendered>
+    </S.Block>
+  ));
+}
+
 /** What changed between two versions: the title, the metadata fields and block by block. */
 export function DiffView({ diff }: Props) {
   const { t } = useTranslation();
@@ -44,18 +61,7 @@ export function DiffView({ diff }: Props) {
       <S.Section>
         <h3>{t('folio.history.content')}</h3>
         {!changed && <S.Muted>{t('folio.history.sameContent')}</S.Muted>}
-        {diff.blocks.map((b, i) => (
-          <S.Block
-            key={i}
-            $op={b.op}
-            aria-label={b.op === 'equal' ? undefined : t(`folio.history.ops.${b.op}`)}
-          >
-            <S.Sign aria-hidden>{SIGN[b.op]}</S.Sign>
-            <S.Rendered>
-              <DocContent doc={{ type: 'doc', content: [b.block as DocNode] }} />
-            </S.Rendered>
-          </S.Block>
-        ))}
+        <DiffBlocks blocks={diff.blocks} />
       </S.Section>
     </S.Wrap>
   );
