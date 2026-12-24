@@ -3431,7 +3431,14 @@
       "use": "When to use it",
       "avoid": "When not to",
       "tokens": "Tokens",
-      "agents": "For your agents"
+      "agents": "For your agents",
+      "new": {
+        "title": "New UI element",
+        "name": "Name",
+        "namePlaceholder": "Button, Card, Date field…",
+        "descriptionHint": "What it is for, in a sentence or two. You can write it later.",
+        "next": "It opens in the editor with its sections ready: preview, code, variants, when to use it and tokens. It shows in the catalog once you publish it."
+      }
     },
     "sectionDocs": {
       "error": "The pages of this section didn't load",
