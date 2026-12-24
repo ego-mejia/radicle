@@ -40,6 +40,16 @@ describe('ConnectForm', () => {
     expect(screen.getByLabelText('Token')).toHaveValue('');
   });
 
+  it('asks for more permissions only when you want Radicle to write', async () => {
+    renderWithProviders(<ConnectForm project="PA" host="github.com" repos={[REPO]} />);
+    const create = await screen.findByRole('link', { name: 'Create the token on GitHub' });
+    expect(create).toHaveAttribute('href', expect.stringContaining('contents=read'));
+    expect(screen.getByText(/It can't change your code/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('switch', { name: /open pull requests/ }));
+    expect(create).toHaveAttribute('href', expect.stringContaining('contents=write'));
+    expect(screen.getByText(/always when someone asks and confirms/)).toBeInTheDocument();
+  });
+
   it('stops what is not a token before sending it, and explains what GitHub said', async () => {
     const calls = mockFetch({ [`PUT ${URL}`]: { status: 409, body: problem('github_access') } });
     renderWithProviders(<ConnectForm project="PA" host="github.com" repos={[REPO]} />);
