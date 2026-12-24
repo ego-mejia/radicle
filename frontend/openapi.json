@@ -16977,6 +16977,23 @@
         "title": "OwnerIn",
         "type": "object"
       },
+      "PackAdd": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "description": "A public repository on GitHub, or a folder of it: https://github.com/mattpocock/skills/tree/main/skills",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "PackAdd",
+        "type": "object"
+      },
       "PackChange": {
         "properties": {
           "action": {
@@ -17035,6 +17052,12 @@
       "PackInstall": {
         "additionalProperties": false,
         "properties": {
+          "accept": {
+            "default": false,
+            "description": "For one added with a link: a person looked at its `doubts` and wants it",
+            "title": "Accept",
+            "type": "boolean"
+          },
           "skills": {
             "anyOf": [
               {
@@ -17096,6 +17119,103 @@
         "title": "PackInstalled",
         "type": "object"
       },
+      "PackLinkOut": {
+        "description": "How a package added with a link to GitHub is going.",
+        "properties": {
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "done": {
+            "description": "Skills reviewed so far",
+            "title": "Done",
+            "type": "integer"
+          },
+          "doubts": {
+            "description": "What to look at before installing it whole: license, unreviewed, findings",
+            "items": {
+              "enum": [
+                "license",
+                "unreviewed",
+                "findings"
+              ],
+              "type": "string"
+            },
+            "title": "Doubts",
+            "type": "array"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it could not be read",
+            "title": "Error"
+          },
+          "folder": {
+            "description": "Empty for the whole repository",
+            "title": "Folder",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Skills larger than Radicle takes",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "picture": {
+            "description": "GET /skill-packs/{id}/picture has it",
+            "title": "Picture",
+            "type": "boolean"
+          },
+          "ref": {
+            "description": "Branch, tag or commit; HEAD for the main branch",
+            "title": "Ref",
+            "type": "string"
+          },
+          "state": {
+            "description": "reading, ready or failed",
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "ref",
+          "folder",
+          "state",
+          "done",
+          "total",
+          "error",
+          "by",
+          "picture",
+          "left_out",
+          "doubts"
+        ],
+        "title": "PackLinkOut",
+        "type": "object"
+      },
       "PackRemoved": {
         "properties": {
           "skills": {
@@ -17132,12 +17252,19 @@
             "type": "array"
           },
           "kind": {
-            "description": "code, write, visual, security, data or plan",
-            "title": "Kind",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "code, write, visual, security, data or plan; null in one added with a link",
+            "title": "Kind"
           },
           "risk": {
-            "description": "What SkillSpector said: low, medium, high or critical",
+            "description": "What SkillSpector said: low, medium, high or critical; partial when it could not finish, and unknown when nobody reviewed it",
             "title": "Risk",
             "type": "string"
           },
@@ -23957,7 +24084,7 @@
                 "type": "null"
               }
             ],
-            "description": "What SkillSpector said: low, medium, high or critical",
+            "description": "What SkillSpector said: low to critical, or unknown",
             "title": "Risk"
           },
           "slug": {
@@ -24160,8 +24287,27 @@
             ]
           },
           "license": {
-            "title": "License",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when it has none GitHub knows",
+            "title": "License"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null in the ones Radicle offers"
           },
           "name": {
             "title": "Name",
@@ -24197,8 +24343,16 @@
             "type": "string"
           },
           "reviewer": {
-            "title": "Reviewer",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nobody reviewed it",
+            "title": "Reviewer"
           },
           "skills": {
             "items": {
@@ -24221,6 +24375,7 @@
           "reviewer",
           "skills",
           "installed",
+          "link",
           "here"
         ],
         "title": "SkillPackDetail",
@@ -24256,8 +24411,27 @@
             ]
           },
           "license": {
-            "title": "License",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when it has none GitHub knows",
+            "title": "License"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null in the ones Radicle offers"
           },
           "name": {
             "title": "Name",
@@ -24293,8 +24467,16 @@
             "type": "string"
           },
           "reviewer": {
-            "title": "Reviewer",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nobody reviewed it",
+            "title": "Reviewer"
           },
           "skills": {
             "items": {
@@ -24316,7 +24498,8 @@
           "reviewed_at",
           "reviewer",
           "skills",
-          "installed"
+          "installed",
+          "link"
         ],
         "title": "SkillPackOut",
         "type": "object"
@@ -54629,6 +54812,46 @@
         "tags": [
           "skills"
         ]
+      },
+      "post": {
+        "description": "Reads a public repository on GitHub, or a folder of it, at its commit of now: its skills,\nlicense and picture, with a security review if SkillSpector is on this computer. Installs\nnothing. It takes some seconds per skill: `link.state` says how it goes.",
+        "operationId": "add_skill_pack_api_v1_skill_packs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillPackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Skill Pack",
+        "tags": [
+          "skills"
+        ]
       }
     },
     "/api/v1/skill-packs/{pack_id}": {
@@ -54759,7 +54982,7 @@
     },
     "/api/v1/skill-packs/{pack_id}/install": {
       "post": {
-        "description": "Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are\napproved; what the review marks high arrives turned off.",
+        "description": "Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are\napproved; what the review marks high arrives turned off. One added with a link that has no\nlicense, no review or findings answers 409 until `accept` says a person looked at it.",
         "operationId": "install_skill_pack_api_v1_skill_packs__pack_id__install_post",
         "parameters": [
           {
@@ -54805,6 +55028,78 @@
           }
         },
         "summary": "Install Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/link": {
+      "delete": {
+        "description": "Takes a package added with a link off the list. Uninstall it first if it is installed.",
+        "operationId": "remove_skill_pack_link_api_v1_skill_packs__pack_id__link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Skill Pack Link",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/picture": {
+      "get": {
+        "description": "The owner's picture of a package added with a link, kept here since it was read.",
+        "operationId": "get_skill_pack_picture_api_v1_skill_packs__pack_id__picture_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Pack Picture",
         "tags": [
           "skills"
         ]
