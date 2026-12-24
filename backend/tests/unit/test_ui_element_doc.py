@@ -2,7 +2,7 @@
 
 import pytest
 
-from radicle.folio.services import schema
+from radicle.folio.services import schema, ui_starter, visuals
 from radicle.folio.services.parse_markdown import from_markdown
 from radicle.folio.services.ui_element_doc import (
     Code,
@@ -101,6 +101,17 @@ def test_says_what_is_missing_to_publish() -> None:
     assert set(missing({}, empty)) == {"preview", "code"}
     assert set(missing({"ui_category": "tokens"}, empty)) == {"preview"}
     assert missing({}, build(BUTTON, title="Button")) == {}
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_the_starter_elements_work_in_the_sandbox(language: str) -> None:
+    items = ui_starter.elements(language)
+    assert len({i.title for i in items}) == 8
+    for i in items:
+        assert 40 <= len(i.description) <= 400, i.title
+        report = visuals.check("html", i.preview, i.description)
+        assert report.valid and not report.warnings, (i.title, report)
+        assert i.code and i.use and i.avoid and i.tokens
 
 
 @pytest.mark.parametrize("language", ["es", "en"])
