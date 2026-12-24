@@ -18,6 +18,13 @@ export const Main = styled.div`
   min-width: 0;
 `;
 
+export const Side = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.space.lg};
+  min-width: 0;
+`;
+
 export const Conflict = styled.div`
   display: flex;
   align-items: center;

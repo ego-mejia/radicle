@@ -8,7 +8,7 @@ import { PageSpinner } from '../../../../components/ui/Spinner';
 import { Textarea } from '../../../../components/ui/Input';
 import { useErrorMessage } from '../../../../hooks/useErrorMessage';
 import { useMe } from '../../../../hooks/useMe';
-import { isApiError } from '../../../../services/api/client';
+import { isApiError, type ApiError } from '../../../../services/api/client';
 import {
   fetchDraft,
   fetchMetadataSchema,
@@ -101,6 +101,17 @@ function Form({
     errors[field] ??= message;
   }
 
+  /** What failed and isn't a field here: a UI element without its preview or its code. */
+  const unseen = (error: ApiError): string | null => {
+    const shown = [...Object.keys(value), 'title'];
+    const left = error.problem.errors.map((e) => e.field ?? '').filter((f) => !shown.includes(f));
+    if (!left.length) return null;
+    const known = left.filter((f) => f === 'preview' || f === 'code');
+    return known.length === left.length
+      ? known.map((f) => t(`folio.ui.needs.${f}`)).join(' ')
+      : errorMessage(error);
+  };
+
   const submit = async (confirm = false) => {
     setTouched(new Set([...Object.keys(problems), ...touched] as Name[]));
     if (Object.keys(problems).length) return;
@@ -108,7 +119,7 @@ function Form({
     setFailure(null);
     setServer({});
     try {
-      await saveDraft(nodeId, { metadata: toDraft(value) });
+      await saveDraft(nodeId, { metadata: toDraft(value, initial) });
       const result = await publishNode(nodeId, { change_note: note.trim() || null, confirm });
       await queryClient.invalidateQueries({ queryKey: ['folio', 'nodes', nodeId] });
       onOpenChange(false);
@@ -117,6 +128,7 @@ function Form({
       if (isApiError(error, 409)) setConflict(true);
       else if (isApiError(error, 422) && error.problem.errors.some((e) => e.field)) {
         setServer(Object.fromEntries(error.problem.errors.map((e) => [e.field, e.message])));
+        setFailure(unseen(error));
       } else setFailure(errorMessage(error));
     } finally {
       setBusy(false);

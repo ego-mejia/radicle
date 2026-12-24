@@ -50,6 +50,42 @@ class UserOut(Output):
     )
 
 
+class UserRow(UserOut):
+    invite_expires_at: UtcDatetime | None = Field(
+        default=None, description="They have a link and have not used it"
+    )
+
+
+class InviteOut(Output):
+    url: str = Field(description="Shown only now. It works once")
+    expires_at: UtcDatetime
+
+
+class UserCreated(UserOut):
+    invite: InviteOut | None = Field(default=None, description="When no password was sent")
+
+
+class InviteFor(Output):
+    """Who a link is for, before they make their password."""
+
+    handle: str
+    display_name: str
+    expires_at: UtcDatetime
+
+
+class InviteAccept(Input):
+    password: str = Field(repr=False)
+
+
+class LocalNetworkIn(Input):
+    enabled: bool
+
+
+class LocalNetworkOut(Output):
+    enabled: bool = Field(description="Others on this Mac's network can open Radicle")
+    url: str | None = Field(description="Where they open it; null when the Mac is on no network")
+
+
 class MeProject(Output):
     key: str
     name: str
@@ -69,7 +105,7 @@ class MeOut(UserOut):
     )
     desktop: bool = Field(
         default=False,
-        description="This is the Mac app: the owner enters without a password (ADR 0051)",
+        description="The owner in the Mac app: they enter without a password (ADR 0051)",
     )
 
 
@@ -93,7 +129,9 @@ class UserCreate(Input):
     handle: str
     display_name: str
     email: EmailStr
-    password: str = Field(repr=False, description="Temporary password the user should change")
+    password: str | None = Field(
+        default=None, repr=False, description="Leave it out: `invite` lets them make their own"
+    )
     is_instance_admin: bool = False
 
 

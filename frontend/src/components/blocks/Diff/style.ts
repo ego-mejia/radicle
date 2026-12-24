@@ -53,3 +53,24 @@ export const Line = styled.div<{ $kind: DiffLine['kind'] }>`
     text-decoration: none;
   }
 `;
+
+export const Fold = styled.button`
+  display: block;
+  width: 100%;
+  padding: 2px ${({ theme }) => theme.space.md};
+  border: 0;
+  background: ${({ theme }) => theme.color.surface2};
+  color: ${({ theme }) => theme.color.textMuted};
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: ${({ theme }) => theme.color.text};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.color.accent};
+    outline-offset: -2px;
+  }
+`;

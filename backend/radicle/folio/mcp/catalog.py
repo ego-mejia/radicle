@@ -24,6 +24,9 @@ READ = (
     "list_calendar_events",
     "export_page",
     "list_covers",
+    "get_ui_catalog",
+    "get_ui_element",
+    "list_rules",
 )
 
 WRITE = (
@@ -49,6 +52,8 @@ WRITE = (
     "add_calendar_event",
     "suggest_glossary_terms",
     "set_cover",
+    "save_ui_element",
+    "save_rule",
 )
 
 CATALOG: tuple[Tool, ...] = (

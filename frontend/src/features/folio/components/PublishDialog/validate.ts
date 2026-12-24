@@ -12,11 +12,14 @@ export type Metadata = {
   docket_project: string;
   docket_milestones: string[];
   docket_areas: string[];
+  /** What a UI element is for (RAD-193); only those have it. */
+  ui_category: string;
 };
 
 export type Field = keyof Metadata | 'title';
 export type Problems = Partial<Record<Field, string>>;
 
+export const UI_ELEMENT = 'ui-element';
 const LABEL = /^[a-z0-9][a-z0-9_-]{0,49}$/;
 const SENTENCE_END = /[.!?…](?:\s|$)/g;
 
@@ -64,13 +67,21 @@ export function fromDraft(raw: Record<string, unknown>, owner: string): Metadata
     docket_project: text(raw.docket_project).toUpperCase(),
     docket_milestones: list(raw.docket_milestones),
     docket_areas: list(raw.docket_areas),
+    ui_category: text(raw.ui_category),
   };
 }
 
-/** What the draft saves: the Docket links only when set, so docs without them stay as
- * they were. */
-export function toDraft(m: Metadata): Record<string, unknown> {
-  const { docket_project, docket_milestones, docket_areas, ...rest } = m;
-  if (!docket_project) return rest;
-  return { ...rest, docket_project, docket_milestones, docket_areas };
+/** What the draft saves. The Docket links and the UI category go only when they apply, so
+ * docs without them stay as they were; what the draft has and the form doesn't show (a
+ * decision's status, say) is kept. */
+export function toDraft(m: Metadata, raw: Record<string, unknown> = {}): Record<string, unknown> {
+  const { docket_project, docket_milestones, docket_areas, ui_category, ...rest } = m;
+  const shown = new Set(Object.keys(m));
+  const kept = Object.fromEntries(Object.entries(raw).filter(([field]) => !shown.has(field)));
+  return {
+    ...kept,
+    ...rest,
+    ...(docket_project && { docket_project, docket_milestones, docket_areas }),
+    ...(m.doc_type === UI_ELEMENT && ui_category && { ui_category }),
+  };
 }

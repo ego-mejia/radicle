@@ -14,7 +14,7 @@ Radicle does not delete projects, so their tickets and history are never lost. T
 **Areas** split a project by part of the product, like Backend or Mobile; every task and bug belongs to one. **Milestones** are goals with an optional target date, like a release, and are open or closed. Tickets point to a milestone; **Timeline**, **Reports → Milestone progress** and dashboards show how far along each one is. Manage them in the project's **Settings → Areas** and **Settings → Milestones**.
 
 ## Add people to a project {#add-people}
-Open the project's **Settings → Members**. Use the search box to find people, agents or groups, pick a role and click **Add**. Roles: **Viewer** reads and votes, **Member** works tickets, **Admin** also manages members, settings and permissions. Change someone's role with the dropdown on their row, or remove them with the ×. New people are created by an instance admin in **Admin → Users**.
+Open the project's **Settings → Members**. Use the search box to find people, agents or groups, pick a role and click **Add**. Roles: **Viewer** reads and votes, **Member** works tickets, **Admin** also manages members, settings and permissions. Change someone's role with the dropdown on their row, or remove them with the ×. New people are created by an instance admin in **Admin → People**.
 
 ## Groups
 In **Admin → Groups** create a group (for example legal-team) and add people. Then add the group to a project in **Settings → Members** with a role: everyone in it gets access, also people who join later. When someone has several roles, the highest one wins.
@@ -64,6 +64,9 @@ In **Settings → Permissions** admins switch each permission on or off for memb
 ## Restricted tickets
 In **Settings → Levels** create a security level (like Legal confidential) and choose the groups or people who may see it. Put a ticket in that level from the lock button on the ticket; nobody else will find it anywhere.
 
+## Accounts for other people {#accounts}
+In **Admin → People** click **New account** and type their name, user and email. Radicle gives you a message with a link to send them: they open it, make their password and enter. The link works once, for 7 days. If they lose it or forget their password, **New link** makes another. Then add them to a project in **Settings → Members**. In the Mac app, for them to enter from another computer turn on **Let people in from the local network** right there: it comes turned off, and it is best off on public networks.
+
 ## Single sign-on
 In **Admin → SSO** add an OpenID Connect provider (Google, Microsoft, Okta, Keycloak...) with its issuer, client ID and secret. Allowed domains create accounts automatically and group mapping keeps groups in sync. **Admin → Settings** can turn password sign-in off; the first admin can always still sign in with a password.
 
@@ -71,10 +74,10 @@ In **Admin → SSO** add an OpenID Connect provider (Google, Microsoft, Okta, Ke
 **Admin → Audit log** lists administrative changes: who, when, from which IP and what changed. Filter by person, action, project and dates, and export to CSV. Project admins see their projects' entries in **Settings → Audit log**. Nobody can edit or delete it.
 
 ## AI agents and MCP {#agents}
-Agents are users for AI tools. In **Admin → Users** click **New user** and choose **Agent (LLM or worker)**, or use **Admin → Agents**. Copy the token: it is shown only once. Add the agent to a project in **Settings → Members**, then connect your MCP client to `/mcp` with the header `Authorization: Bearer <token>`. With Claude Code: `claude mcp add --transport http radicle <url>/mcp --header "Authorization: Bearer <token>"`.
+Agents are users for AI tools. In **Admin → People** click **New account** and choose **Agent (LLM or worker)**, or use **Admin → Agents**. Copy the token: it is shown only once. Add the agent to a project in **Settings → Members**, then connect your MCP client to `/mcp` with the header `Authorization: Bearer <token>`. With Claude Code: `claude mcp add --transport http radicle <url>/mcp --header "Authorization: Bearer <token>"`.
 
 ## Agent MCP permissions
-Each agent can be limited to some MCP tools. Use **MCP permissions** on the agent in Admin → Users or Agents: keep **All tools**, choose **Read only**, or tick tools one by one. Tools that are off disappear for that agent. Project permissions still apply.
+Each agent can be limited to some MCP tools. Use **MCP permissions** on the agent in Admin → People or Agents: keep **All tools**, choose **Read only**, or tick tools one by one. Tools that are off disappear for that agent. Project permissions still apply.
 
 ## Keyboard shortcuts
 `?` shows all shortcuts. `c` creates a ticket, `/` searches, `⌘K` opens the palette, `g p` goes to projects, `g m` to my tickets, `j` and `k` move through lists and boards. On a ticket: `e` edit title, `a` assign to me, `m` move, `l` tags, `p` priority. You can turn shortcuts off in your profile.

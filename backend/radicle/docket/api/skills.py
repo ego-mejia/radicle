@@ -4,6 +4,7 @@ review; only a person who administers the instance approves or rejects a version
 from fastapi import APIRouter
 
 from radicle.docket.api.schemas.skills import (
+    SkillAllowed,
     SkillCreate,
     SkillDetail,
     SkillDraft,
@@ -156,3 +157,12 @@ async def assign_skill(slug: str, handle: str, admin: InstanceAdmin, db: Db) -> 
 @router.delete("/skills/{slug}/agents/{handle}", response_model=SkillOut)
 async def unassign_skill(slug: str, handle: str, admin: InstanceAdmin, db: Db) -> SkillOut:
     return await _assign(slug, handle, admin, db, on=False)
+
+
+@router.put("/skills/{slug}/allowed", response_model=SkillOut)
+async def allow_skill(slug: str, body: SkillAllowed, admin: InstanceAdmin, db: Db) -> SkillOut:
+    """Turn a skill on or off for every agent, without changing who has it assigned."""
+    await skills.allow(db, await skills.get_skill(db, slug), on=body.allowed)
+    action = "skill.allow" if body.allowed else "skill.disallow"
+    audit.record(db, admin, action, target_type="skill", target_id=slug)
+    return SkillOut.build(await skills.get_skill(db, slug))

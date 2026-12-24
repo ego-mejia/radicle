@@ -15,7 +15,8 @@ from radicle.docket.db.models import Milestone, Status, User
 from radicle.docket.services import boards, search, sprints
 from radicle.docket.services.access import project_access
 from radicle.docket.services.reports import agile, general
-from radicle.docket.services.reports.common import Report, fail, parse_workdays
+from radicle.docket.services.reports.common import Report, day_ends, fail, parse_workdays
+from radicle.docket.services.reports.estimates import estimates_report
 
 __all__ = ["TYPES", "Params", "Report", "run", "to_csv"]
 
@@ -30,6 +31,7 @@ TYPES = (
     "distribution",
     "milestone_progress",
     "time",
+    "estimates",
 )
 
 
@@ -163,6 +165,12 @@ async def run(
             raise fail("field", "Say which field to count by, e.g. field=area.")
         return await general.distribution(
             db, user, ticket_filter=scope.ticket_filter, field=p.field
+        )
+    if kind == "estimates":
+        since = day_ends([p.start - timedelta(days=1)], tz)[0] if p.start else None
+        until = day_ends([p.end], tz)[0] if p.end else None
+        return await estimates_report(
+            db, user, ticket_filter=scope.ticket_filter, by=p.by, since=since, until=until
         )
     return await general.time_report(db, user, ticket_filter=scope.ticket_filter, by=p.by)
 

@@ -12,7 +12,7 @@ from radicle.docket.db.models import (
 )
 from radicle.docket.services import inbox, public_form, tickets
 from radicle.docket.services.access import project_access
-from radicle.platform.api.deps import AppSettings, CurrentPrincipal, Db
+from radicle.platform.api.deps import CurrentPrincipal, Db, LinkBase
 from radicle.platform.api.schemas import Input, Output
 from radicle.platform.services import audit
 
@@ -137,22 +137,22 @@ class InboxSettingsIn(Input):
 def _settings_out(view: dict[str, object], base_url: str) -> InboxSettingsOut:
     return InboxSettingsOut(
         **view,
-        public_url=f"{base_url.rstrip('/')}/b/{view['public_slug']}",
+        public_url=f"{base_url}/b/{view['public_slug']}",
     )
 
 
 @router.get("/projects/{key}/inbox-settings", response_model=InboxSettingsOut)
 async def get_inbox_settings(
-    key: str, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    key: str, principal: CurrentPrincipal, db: Db, base: LinkBase
 ) -> InboxSettingsOut:
     access = await project_access(db, principal.user, key, need=ProjectRole.admin)
     row = await public_form.get_settings_for(db, access.project)
-    return _settings_out(public_form.public_view(row), settings.base_url)
+    return _settings_out(public_form.public_view(row), base)
 
 
 @router.put("/projects/{key}/inbox-settings", response_model=InboxSettingsOut)
 async def put_inbox_settings(
-    key: str, body: InboxSettingsIn, principal: CurrentPrincipal, db: Db, settings: AppSettings
+    key: str, body: InboxSettingsIn, principal: CurrentPrincipal, db: Db, base: LinkBase
 ) -> InboxSettingsOut:
     """The public form at /b/{slug}: turn it on, texts, kinds, email, files, captcha."""
     access = await project_access(db, principal.user, key, need=ProjectRole.admin, write=True)
@@ -169,4 +169,4 @@ async def put_inbox_settings(
         before=before,
         after=after,
     )
-    return _settings_out(after, settings.base_url)
+    return _settings_out(after, base)

@@ -31,6 +31,7 @@ from radicle.folio.api import print_view as print_view_api
 from radicle.folio.api import public_links as public_links_api
 from radicle.folio.api import publishing as publishing_api
 from radicle.folio.api import query as query_api
+from radicle.folio.api import rules as rules_api
 from radicle.folio.api import search as search_api
 from radicle.folio.api import sections as sections_api
 from radicle.folio.api import sharing as sharing_api
@@ -41,6 +42,7 @@ from radicle.folio.api import submissions as submissions_api
 from radicle.folio.api import tasks as tasks_api
 from radicle.folio.api import templates as templates_api
 from radicle.folio.api import tickets as tickets_api
+from radicle.folio.api import ui_elements as ui_elements_api
 from radicle.folio.api import visuals as visuals_api
 from radicle.folio.api import whiteboards as whiteboards_api
 from radicle.folio.db.models import FolioRole, GranteeType
@@ -177,6 +179,8 @@ router.include_router(page_list_api.router)
 router.include_router(sections_api.router)
 router.include_router(databases_api.router)
 router.include_router(visuals_api.router)
+router.include_router(ui_elements_api.router)
+router.include_router(rules_api.router)
 router.include_router(whiteboards_api.router)
 router.include_router(tickets_api.router)
 router.include_router(build_spec_api.router)

@@ -13,7 +13,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL v3" src="https://img.shields.io/badge/license-AGPLv3-4D7C0F?style=flat-square"></a>
   <a href="CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-C6F432?style=flat-square&labelColor=1A2E05"></a>
-  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-146%20tools-C6F432?style=flat-square&labelColor=1A2E05">
+  <img alt="MCP tools" src="https://img.shields.io/badge/MCP-169%20tools-C6F432?style=flat-square&labelColor=1A2E05">
   <a href="README.es.md"><img alt="Leer en español" src="https://img.shields.io/badge/lee%20en-espa%C3%B1ol-F1F2F4?style=flat-square"></a>
 </p>
 
@@ -63,7 +63,7 @@
 | 🤖 **Agents are teammates** | A Model Context Protocol (MCP) server ships inside the app. Claude, Cursor or any MCP client can take a ticket, move it, tick its checklist, log time and comment, and it all shows up in the history as done by that agent. |
 | 📮 **Hear your users** | Every project can open a public form. Complaints and ideas land in an **Inbox**, you score them on an impact × effort matrix and turn the good ones into tasks or bugs. The sender follows it with a tracking code. |
 | 🔒 **Serious access control** | Groups, a permission matrix per project, restricted tickets that are invisible everywhere (search, boards, reports, MCP), OpenID Connect SSO and an append-only audit log. |
-| 🗺️ **Plan and see** | Kanban and Scrum boards, sprints, a timeline with forecasts, ten agile and general reports and drag-and-drop dashboards. |
+| 🗺️ **Plan and see** | Kanban and Scrum boards, sprints, a timeline with forecasts, eleven agile and general reports and drag-and-drop dashboards. |
 | 🟢 **A guide inside** | Radi, the mascot, answers how-to questions from the usage guide and shows you where things are, step by step. |
 | 📚 **Docs next to the tickets** | **Folio**, the second app, keeps the team's documentation: spaces, a block editor, versions, per-page permissions, search and a chat that answer with citations, real-time editing, templates, visual blocks, whiteboards and databases, links to Docket tickets, public pages, import from Confluence and Notion, export to PDF, Slack and Teams, webhooks, calendars, analytics, and an MCP so agents read and propose docs that an admin approves. |
 | ⚡ **Fast to work in** | A query language (RQL), a command palette, keyboard shortcuts for everything and light and dark themes. In English and Spanish. |
@@ -107,6 +107,8 @@ open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
 
 Radi hops on the start screen while it opens. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
 
+Others can use the Radicle on your Mac too. Create their account in **Admin → People → New account**, turn on **Let people in from the local network** and send them the link. They open it from any browser on the same network while your Mac is on and Radicle is open. The network is off until you turn it on. The connection is not encrypted, so use it only on a network you trust. See [ADR 0071](docs/decisions/0071-cuentas-desde-la-app-de-mac-y-red-local.md).
+
 ## 🟢 Meet Radi
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** That's me! Click me in the bottom-right corner of any page and ask how to do something. My eyes follow your pointer, and I get a little bigger when you hover me.
@@ -144,7 +146,7 @@ To rename a project or change its description, hover its card in **Projects** an
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Projects are better with company. Here is how to bring people, groups and agents in.
 
-People are created by an instance admin in **Admin → Users**, or arrive through [SSO](#11-single-sign-on-sso). To give them access to a project, open **Settings → Members**, search for a person, agent or group in the dropdown, pick a role and click **Add**. Change a role from the dropdown on each row:
+An instance admin creates each person's account in **Admin → People → New account** and sends them the link it gives. The person opens it, makes a password and is in. The link works once and lasts 7 days; **New link** makes another, also for someone who forgot their password. People can also arrive through [SSO](#11-single-sign-on-sso). To give them access to a project, open **Settings → Members**, search for a person, agent or group in the dropdown, pick a role and click **Add**. Change a role from the dropdown on each row:
 
 | Role | Can |
 | --- | --- |
@@ -255,7 +257,7 @@ Create a board of kind **Scrum** to plan in sprints. Then, in **Backlog**:
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Numbers, charts and a CSV for each one. Every person only sees the tickets they may see.
 
-**Reports** has burndown, burnup, velocity, cumulative flow, control chart, sprint report, created vs resolved, distribution, milestone progress (with a forecast and an "at risk" flag) and time. Each one comes with its data table and **Export CSV**.
+**Reports** has burndown, burnup, velocity, cumulative flow, control chart, sprint report, created vs resolved, distribution, milestone progress (with a forecast and an "at risk" flag), time and estimated vs real. Each one comes with its data table and **Export CSV**.
 
 <p align="center"><img src="docs/images/reports.png" alt="Cumulative flow report" width="820"></p>
 
@@ -334,14 +336,14 @@ The log is **append-only**: the database itself rejects updates and deletes. Ent
 
 Agents are users of kind *agent*, with their own handle, tokens, history and permissions.
 
-1. Go to **Admin → Users → New user**, choose **Agent (LLM or worker)** and copy the token (`rdc_...`). It is shown only once, together with ready-to-paste MCP snippets. (**Admin → Agents → New agent** does the same.)
+1. Go to **Admin → People → New account**, choose **Agent (LLM or worker)** and copy the token (`rdc_...`). It is shown only once, together with ready-to-paste MCP snippets. (**Admin → Agents → New agent** does the same.)
 2. Choose what it may do over MCP. Leave **All tools** on, pick **Read only**, or tick the exact tools: for example, a triage bot that can only read and score the Inbox.
 3. Add the agent to a project in **Settings → Members**, usually as **Member**.
 4. Connect your MCP client.
 
 <p align="center"><img src="docs/images/agent-mcp-permissions.png" alt="MCP permissions of an agent" width="820"></p>
 
-You can change an agent's tools any time with **MCP permissions** in Users or Agents. Tools that are off disappear from the agent's tool list and are refused if called. They add to the project permissions and security levels; they never replace them. Every change is recorded in the audit log.
+You can change an agent's tools any time with **MCP permissions** in People or Agents. Tools that are off disappear from the agent's tool list and are refused if called. They add to the project permissions and security levels; they never replace them. Every change is recorded in the audit log.
 
 **Claude Code**
 
@@ -368,23 +370,26 @@ Clients that only speak stdio can use [`mcp-remote`](https://www.npmjs.com/packa
 
 **Your notebook.** Tell your Claude what is on your plate ("note that tomorrow I review PA-4, here is the link and a screenshot") and, once you confirm, it lands in **Notebook** with its date. "Where did I leave off?" brings the day's summary into the chat. Validated entries move to **Closed**, and starting one can create its ticket. Only you see your notebook.
 
+**GitHub.** Connect a repo of the project's Context in its **GitHub** tab and see its issues and pull requests next to your tickets. One whose title or branch names a ticket (`PA-7`, `feat/pa-7-card`) links itself; link the rest with a click. Open an issue from a ticket after reading what will be published, and let new issues arrive in the Inbox as drafts. The tab walks you through a token that only opens that repo and can't change your code; Radicle keeps it encrypted, never shows it again and deletes it when you disconnect. It reads GitHub every two minutes, or at once with a webhook when your Radicle has a public address. Pushes, pull requests and new issues are also events for automation rules, chats and webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
+
 **Waves and load.** Each milestone shows its tickets in waves, from what blocks what: what can be done at the same time, what waits and how long each wave takes, by hand and with agents. Drag a ticket to another wave, ask your Claude to "show me the waves of V1" in the chat, or put the same view in a Docs page.
 
 <details>
-<summary><b>All 102 tools</b></summary>
+<summary><b>All 120 tools</b></summary>
 
 | Group | Tools |
 | --- | --- |
 | Context | `whoami`, `list_projects`, `get_project`, `get_ticket_schema`, `get_project_context` |
-| Find work | `search_tickets`, `my_tickets`, `next_ticket`, `list_filters`, `run_filter`, `save_filter` |
+| Find work | `search_tickets`, `my_tickets`, `next_ticket`, `list_fixes`, `list_filters`, `run_filter`, `save_filter` |
 | Tickets | `get_ticket`, `create_ticket`, `update_ticket`, `get_transitions`, `transition_ticket`, `change_ticket_type`, `set_checklist_item`, `clone_ticket`, `move_ticket`, `bulk_update`, `rank_ticket`, `get_history` |
-| Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator` |
+| Collaboration | `add_comment`, `list_comments`, `link_tickets`, `unlink_tickets`, `add_collaborator`, `remove_collaborator`, `invite_person` |
 | Files and time | `upload_attachment`, `list_attachments`, `read_attachment`, `log_work`, `list_worklogs` |
-| Planning | `create_area`, `update_area`, `get_tag_catalog`, `set_tag_catalog`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_milestone_waves`, `get_planning`, `get_report` |
+| Planning | `create_area`, `update_area`, `get_tag_catalog`, `set_tag_catalog`, `add_repo`, `update_repo`, `remove_repo`, `create_milestone`, `update_milestone`, `list_boards`, `get_board`, `list_sprints`, `get_sprint`, `add_to_sprint`, `remove_from_sprint`, `start_sprint`, `complete_sprint`, `get_milestone_progress`, `get_milestone_waves`, `get_planning`, `list_planning_views`, `get_planning_table`, `save_planning_view`, `share_planning_view`, `get_report`, `get_calibrated_estimate`, `propose_estimate`, `decide_estimate` |
 | Inbox | `list_inbox`, `score_inbox_item`, `approve_inbox_item`, `discard_inbox_item`, `mark_inbox_duplicate` |
 | Agents and prompts | `list_approvals`, `get_prompt`, `propose_prompt_version`, `approve_prompt_version`, `add_eval_case`, `run_prompt_eval`, `update_agent_profile`, `list_agent_tasks`, `export_agent`, `export_bundle`, `import_bundle` |
-| Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill` |
+| Skills | `list_skills`, `get_skill`, `create_skill`, `update_skill_file`, `submit_skill_version`, `run_skill_test`, `approve_skill_version`, `assign_skill`, `allow_skill`, `list_skill_packs`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` |
 | Flows | `list_flows`, `get_flow`, `create_flow`, `update_flow`, `publish_flow_version`, `flow_workflow`, `start_flow`, `get_flow_run`, `start_step`, `finish_step`, `ask_human`, `review_step`, `cancel_flow_run` |
+| GitHub | `list_github_items`, `link_github_item`, `unlink_github_item`, `open_github_issue` |
 | Notebook | `list_notes`, `get_notebook_summary`, `add_notes`, `update_note`, `close_note`, `reopen_note`, `start_note`, `delete_note`, `attach_note_image` |
 | Views | `list_view_blocks` |
 
@@ -483,6 +488,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 - **Templates.** Start a page from a template (Build spec, Decision log, How-to, Meeting notes, Product requirements, Retrospective) or a whole space from a space template such as **Equipo de ingeniería** (an engineering team), with its folders and pages. Folio admins edit them in **Folio → Admin → Templates**.
 - **The home, your way.** **Folio → Admin → Home** is a 12-column grid: add featured posts, announcements, lists by space or label, RQL queries, For you, the most read and text, then preview and publish. Each reader only sees what they can read.
 - **Visual blocks.** From `/`: Mermaid diagrams, charts (also from the table above them), timelines, side-by-side comparisons, KaTeX formulas, a live list of pages by label, and the **Visual** block for your own animated SVG or HTML, sandboxed and following the light or dark theme. Agents add them over MCP (`insert_visual`, `insert_diagram`, `insert_chart`, `insert_timeline`).
+- **UI catalog.** Each space has a **UI** section with the buttons, cards, forms and colors of your product: a live preview by day and by night and in every state, the code to copy, when to use each one and its tokens. Start with eight of Radicle's and change them, or write yours as pages of type `ui-element`. Agents read it over MCP before they write a screen (`get_ui_catalog`, `get_ui_element`) and can propose elements that a person approves (`save_ui_element`) ([ADR 0068](docs/decisions/0068-elementos-de-ui-en-docs.md)).
 - **Whiteboards and databases.** Draw together on an Excalidraw whiteboard and drop it into any page. A database keeps rows with typed columns, seen as a table, cards or a board you drag cards across; embed any view in a page.
 - **Embeds.** Paste a YouTube or Figma link on its own line and it plays in the page; other links become a card with their preview.
 - **Tickets inside docs.** Paste a Docket key or link and it becomes a chip with the ticket's live status and assignee; the **Ticket table** block lists the tickets of a Docket RQL query. Select text and press **Create ticket** (or use the button on an action item) to open a ticket linked to that section. Each ticket in Docket has a **Docs** panel with the docs that mention or link it, and each milestone lists the docs that name it in their publishing metadata.
@@ -520,7 +526,7 @@ In the app it is called **Docs** and the ticket tracker **Tickets**; in the code
 
 <p align="center"><img src="docs/images/folio-search.png" alt="Search results with highlighted matches" width="820"></p>
 
-- **Search models.** **Folio → Admin → Search models** downloads an embedding model from Hugging Face and runs it on your machine: your docs stay there and nothing downloads until an admin asks for it. Without one, search uses words only.
+- **Search models.** **Folio → Admin → Search models** downloads an embedding model from Hugging Face and runs it on your machine: your docs stay there and nothing downloads until an admin asks for it. Without one, search uses words only. If you use [Ollama](https://ollama.com), turn it on there to search with Qwen3 Embedding 4B or EmbeddingGemma, which find more; it is off by default and only the Ollama on the same computer is accepted.
 - **Folio's MCP.** `/mcp/folio` takes the same tokens as `/mcp`. Agents search (`search_docs`, `query_docs`), read pages in Markdown (`get_page`), learn what publishing needs (`get_metadata_schema`), write (`create_page`, `update_draft`) and send for approval (`submit_for_publication`, `list_my_submissions`). They also link docs to tickets (`link_ticket`, `get_docs_for_ticket`) and turn a build spec into tickets (`create_tickets_from_build_spec`, a dry run unless `dry_run=false`). They export a page (`export_page`), read and add calendar events (`list_calendar_events`, `add_calendar_event`) and see a page's readers and what people search without finding (`get_page_analytics`, `get_search_gaps`). Eight prompts tell your client what to do: the five above, and three for an agent working in a codebase (`weekly_changes_post`, `document_module` and `build_spec_from_discussion`), which end waiting for approval. Admins pick which Folio tools each agent may use, as with Docket's.
 
 ```bash
@@ -534,14 +540,19 @@ claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/fo
 
 The sidebar starts with **To approve**, **Planning**, **Tickets** and **Docs**, then the **Agents** group (Agents, Skills and Prompts), your projects and saved views. Counts show what waits for you. Signing in, the logo and the Mac app open **To approve**. On a phone a bottom bar holds To approve, Planning, Tickets and **More**, which opens the sidebar. Radi is not in the sidebar: open its chat from its button at the bottom right, or with **Talk to Radi** in ⌘K.
 
-- **To approve.** One inbox for what waits for a person: proposed prompt versions, skill versions in review, Docs pages agents sent to publish and flow stages waiting for you (approve or send back, or answer an agent's question). Each item shows its change against what is in use, line by line. Move with <kbd>j</kbd> and <kbd>k</kbd>, approve with <kbd>a</kbd> and reject with <kbd>c</kbd>. Agents read the same list with `list_approvals`.
+- **Planning.** The roadmap, a table, the milestones and the sprints of all your projects or the ones you pick. The **Projects table** has a row per project: lead, start, end, progress, state and next milestone. Save it with a name to type dates and leads, then share it with people and groups to view or edit, or with a public read-only link you can revoke, or download it as CSV or an image. Each person sees only the rows of their projects, and the link shows only projects you administer.
+- **To approve.** One inbox for what waits for a person: proposed prompt versions, skill versions in review, Docs pages agents sent to publish, new estimates and flow stages waiting for you (approve or send back, or answer an agent's question). Each item shows its change against what is in use, line by line. Move with <kbd>j</kbd> and <kbd>k</kbd>, approve with <kbd>a</kbd> and reject with <kbd>c</kbd>. Agents read the same list with `list_approvals`.
 - **Agents.** Every agent in a row, with what it is working on, drawn like Radi in its own color and with its own sprout: two leaves, a bolt, pixels, a magnifier, a feather or a fan. Its role suggests one; an instance admin picks another on the agent's page. An agent's page has its tickets, its prompt, its MCP permissions and its standing tasks. **New agent** creates one with its token.
 - **Skills.** A skill is a `SKILL.md` with its files: instructions an agent loads to do one kind of work. The catalog filters by state and project. A skill's page shows its instructions, files, agents, versions and last test run. **Edit** saves a draft; **Send to approval** puts it in To approve, and an instance admin approves or rejects it. A switch per agent assigns it. **New skill** starts from a template.
+- **Skill packages.** **Skills › Packages** has 11 public repositories ready to install, with 212 skills: Matt Pocock, gstack, Superpowers, Ponytail and more. Each card says what it is for, its license and an example of what changes with it. Install the whole package or only the skills you choose; then turn each one on or off and click the agents that load it. Radicle downloads them from GitHub only when you install, at the commit that was reviewed with SkillSpector, and checks every file against its hash; what the review marked as high risk arrives turned off. **Look for changes** lists what is new, changed or gone, and sending it puts one version per skill in To approve: your agents keep the approved one until you decide. Over MCP: `list_skill_packs`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` and `allow_skill` ([ADR 0066](docs/decisions/0066-paquetes-de-skills.md)).
 - **Prompts.** The prompt lab: pick an agent and compare its proposed prompt with the one in use, then approve or reject it. **Test cases** keep an eval set per agent (an input and what a good answer does) and show each version's score, case by case.
-- **Over MCP.** The **Agents and prompts** and **Skills** groups add 17 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
+- **Over MCP.** The **Agents and prompts** and **Skills** groups add 24 tools: agents propose prompt versions (`propose_prompt_version`), write and test skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) and record eval runs (`run_prompt_eval`). Approving needs a human instance admin; an agent can never approve its own work.
 - **An agent is a folder.** Radicle never calls a model or runs an agent: Claude, Codex or any MCP client does the work. `export_agent`, `GET /api/v1/agents/{handle}/folder` and `GET /api/v1/agents/{handle}/folder.zip` hand over the agent as an ICM folder: `AGENTS.md`, `CONTEXT.md`, the approved prompt and every version, approved skills, permissions, standing tasks, the eval set and `agent.json`. It never includes a token.
-- **Agents that come with Radicle.** A new install and an upgraded one get the built-in agents, turned off. An instance admin turns any agent on or off with the switch on its card or its page; off, its tokens stop working. They only read, comment and propose: what they propose (prompt versions, skill versions, Docs pages) waits in **To approve**, and an admin can take tools away from them but not add others (`builtin_agent_tools`). Radicle never runs them: turn one on, add it to the projects it should read in **Settings → Members**, give your Claude or Codex a token from **Admin → Agents**, and your client does the work with its own model ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Each one is a folder in `backend/radicle/docket/builtin_agents/`, shaped like the exported folder: adding an agent is adding a folder. A newer prompt or skill in a later release arrives as a version to approve, never in use.
+- **Agents that come with Radicle.** A new install and an upgraded one get the built-in agents, turned off. An instance admin turns any agent on or off with the switch on its card or its page; off, its tokens stop working. They only read, comment and propose: what they propose (prompt versions, skill versions, Docs pages, rules, estimates) waits in **To approve**, and an admin can take tools away from them but not add others (`builtin_agent_tools`). Radicle never runs them: turn one on, add it to the projects it should read in **Settings → Members**, give your Claude or Codex a token from **Admin → Agents**, and your client does the work with its own model ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Each one is a folder in `backend/radicle/docket/builtin_agents/`, shaped like the exported folder: adding an agent is adding a folder. A newer prompt or skill in a later release arrives as a version to approve, never in use.
+- **Rayo, the estimation agent.** It compares what each closed ticket was estimated at with what it took. Its **What it does** tab (also **Reports → Estimated vs real**) shows the areas, types, tags and milestones that take more or less than normal, the tickets that ran furthest over, and how many minutes an estimate takes with agents. While Rayo is on and in the project, every new ticket with an estimate gets its comment: `With agents: ~48 min (up to 1 h 16 min)`. When tickets like it clearly take more or less, it proposes a new estimate in **To approve**. The numbers come from your own closed tickets, or from a starting point until there are eight with a measured time, and Radicle calls no model for this ([ADR 0069](docs/decisions/0069-estimado-contra-real.md)). Move a ticket to in progress when work starts: that is the time it measures.
+- **Lupa, the bug patterns agent.** Your Claude, working as Lupa, reads a project's bugs and fixes with `list_fixes`, groups them by what caused them and proposes one short rule (`save_rule`) for each cause that repeats: what to do, why, how to check it and the tickets where it happened. A rule is a Docs page of type `rule` that waits in **To approve**. Lupa's **What it does** tab shows what keeps breaking in each project and copies the approved rules for your `CLAUDE.md`; any agent reads them with `list_rules` before it changes code. Tickets with a security level never appear in `list_fixes` ([ADR 0070](docs/decisions/0070-reglas-del-equipo.md)). Say the cause when you close a bug, in the ticket or a comment: that is what Lupa reads.
 - **Share as a .radicle file.** **Share** on an agent, a skill or the Prompts page downloads a `.radicle` file: a zip with `manifest.json` and the files as they are (ADR 0054). Another Radicle imports it with **Import .radicle** on the Agents or Skills page, or by dropping the file anywhere in the app. It first shows what the file brings and what it will create, update or leave as it is; every prompt and skill version then waits in To approve, and importing the same file twice changes nothing. Over MCP: `export_bundle` and `import_bundle`. A file never carries tokens, keys, emails or ticket data, and the reader refuses zip bombs and paths that leave the file.
+- **Flow editor.** Build a flow on a board, like in n8n: add steps, reviews, approvals, conditions and repeats, connect them, and write the agent, skills and instructions inside each node. The draft saves by itself and says what it is missing; publish it and try it on a ticket. Ask your own Claude for a change with the prompt the page makes, and watch it appear on the board ([ADR 0065](docs/decisions/0065-editor-de-flujos.md)).
 - **Flow runs.** A ticket runs a flow's published version and Radicle records each step; it never runs an agent ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Your Claude moves it over MCP: `start_flow`, `start_step`, `finish_step` (with the outcome when a stage has several ways out), `ask_human`, `review_step`, `get_flow_run` and `cancel_flow_run`. Finishing a stage takes the matching edge, honors `max_loops` and applies the stage's gate: automatic hands the next stage to the agent with its role (never to a person), agent waits for another agent's review, human waits in **To approve**. An agent's questions wait there too. Each ready, waiting and finished stage goes through the outbox: a notification wakes the next agent or the project's admins, and webhooks, chat and rules get `flow.step_ready`, `flow.step_waiting` and `flow.run_finished`. The ticket shows its run, read only.
 
 ### 17. Radicle in Orca
@@ -569,6 +580,7 @@ Everything is set with environment variables (see [`.env.example`](.env.example)
 | `RADICLE_MAX_UPLOAD_MB` | `25` | Maximum size per file. |
 | `RADICLE_IMAGE_DEFAULT_RESIZE` | `large` | Default image size: `original`, `large` (2048 px), `medium` or `small`. |
 | `RADICLE_AUDIT_RETENTION_DAYS` | `730` | Days the audit log is kept. |
+| `RADICLE_GITHUB_API_URL` | `https://api.github.com` | Your GitHub Enterprise API, like `https://git.example.com/api/v3`. |
 | `RADICLE_SESSION_DAYS` | `14` | Session length (sliding). |
 | `RADICLE_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM`, `_TLS` | unset, `587` | Email notifications. Without a host, notifications are in-app only. Port 465 uses implicit TLS. |
 | `RADICLE_LOGIN_RATE_LIMIT_PER_MINUTE` | `10` | Sign-in attempts per IP per minute. |

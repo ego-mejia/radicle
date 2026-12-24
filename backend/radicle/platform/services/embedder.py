@@ -1,7 +1,8 @@
 """Local embedding models (RAD-203): the catalog the admin picks from and the ONNX runner.
-Each model is pinned to a commit of its authors' own repository, with every file's size and
-SHA-256, so a download is checked before it is used. Vectors are computed on the CPU, offline;
-Radicle never calls an LLM for this."""
+Each model Radicle downloads is pinned to a commit of its authors' own repository, with every
+file's size and SHA-256, so it is checked before it is used. Vectors are computed on the CPU,
+offline; Radicle never calls an LLM for this. Two more run in the computer's own Ollama
+(RAD-216, `ollama.py`)."""
 
 import asyncio
 import platform
@@ -30,14 +31,16 @@ class ModelSpec:
     id: str
     name: str
     repo: str
-    revision: str  # pinned commit, so a file never changes under us
     license: str
     languages: int  # how many languages it was trained on, per its model card
     dims: int
     max_tokens: int
     query_prefix: str
     passage_prefix: str
-    files: tuple[ModelFile, ...]
+    revision: str = ""  # pinned commit, so a file never changes under us
+    files: tuple[ModelFile, ...] = ()
+    ollama: str | None = None  # its name there, when Ollama keeps it and runs it
+    ollama_size: int = 0
 
     def files_here(self) -> list[ModelFile]:
         machine = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
@@ -45,7 +48,7 @@ class ModelSpec:
 
     @property
     def size(self) -> int:
-        return sum(f.size for f in self.files_here())
+        return self.ollama_size or sum(f.size for f in self.files_here())
 
 
 def _e5(
@@ -120,6 +123,33 @@ CATALOG: dict[str, ModelSpec] = {
                     "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
                 ),
             ),
+        ),
+        ModelSpec(
+            id="ollama-qwen3-embedding-4b",
+            name="Qwen3 Embedding 4B",
+            repo="Qwen/Qwen3-Embedding-4B",
+            license="Apache-2.0",
+            languages=100,
+            dims=1536,  # of its 2560: a vector index takes 2000 at most (ADR 0063)
+            max_tokens=32768,
+            query_prefix="Instruct: Given a web search query, retrieve relevant passages that "
+            "answer the query\nQuery:",
+            passage_prefix="",
+            ollama="qwen3-embedding:4b",
+            ollama_size=2496704041,
+        ),
+        ModelSpec(
+            id="ollama-embeddinggemma",
+            name="EmbeddingGemma",
+            repo="google/embeddinggemma-300m",
+            license="Gemma",
+            languages=100,
+            dims=768,
+            max_tokens=2048,
+            query_prefix="task: search result | query: ",
+            passage_prefix="title: none | text: ",
+            ollama="embeddinggemma",
+            ollama_size=621875917,
         ),
     )
 }

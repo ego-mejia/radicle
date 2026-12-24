@@ -1,6 +1,6 @@
 # 0051. App de Mac sin iniciar sesión y arranque rápido
 
-Fecha: 2026-12-21 · Estado: aceptada · RAD-163, RAD-164 · complementa a la ADR 0048
+Fecha: 2026-12-21 · Estado: aceptada · RAD-163, RAD-164 · complementa a la ADR 0048 · E3 y E4 cambian con la ADR 0071: valen solo para el dueño en su Mac
 
 ## Contexto
 

@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { mockFetch, renderWithProviders } from '../../../../test/renderWithProviders';
+import {
+  ME,
+  makeClient,
+  mockFetch,
+  renderWithProviders,
+} from '../../../../test/renderWithProviders';
 import { SkillsView } from '.';
 
 const version = (number: number, status: string, extra: object = {}) => ({
@@ -28,19 +33,40 @@ const skill = (slug: string, extra: object) => ({
   approved_version: null,
   agents: [],
   latest: version(1, 'draft'),
+  allowed: true,
+  kind: null,
+  pack: null,
   updated_at: '2026-12-18T10:00:00Z',
   ...extra,
 });
 
-function setup(skills: unknown[]) {
-  mockFetch({
+const PACK = {
+  id: 'ponytail',
+  name: 'Ponytail',
+  repo: 'DietrichGebert/ponytail',
+  commit: 'a'.repeat(40),
+  license: 'MIT',
+  about: { en: 'The best code is the code you never write.', es: 'El mejor código no se escribe.' },
+  needs: null,
+  off: false,
+  reviewed_at: '2026-12-23',
+  reviewer: 'SkillSpector 2.14.0',
+  skills: [{ slug: 'ponytail', kind: 'code', files: 1, risk: 'low', found: [] }],
+  installed: null,
+};
+
+function setup(skills: unknown[], path = '/') {
+  const calls = mockFetch({
+    'GET /api/v1/skill-packs': { status: 200, body: [PACK] },
+    'POST /api/v1/skill-packs/ponytail/install': { status: 201, body: { ...PACK, here: [] } },
     'GET /api/v1/skills': { status: 200, body: skills },
     'GET /api/v1/agents': {
       status: 200,
       body: [{ handle: 'bolt', display_name: 'Bolt', color: '#F0A33A' }],
     },
   });
-  renderWithProviders(<SkillsView />);
+  renderWithProviders(<SkillsView />, makeClient({ ...ME, is_instance_admin: true }), path);
+  return calls;
 }
 
 describe('SkillsView', () => {
@@ -66,6 +92,9 @@ describe('SkillsView', () => {
     expect(screen.queryByRole('link', { name: /import jira/ })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Find a skill' }), 'TRI');
+    expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
+    await userEvent.clear(screen.getByRole('searchbox'));
     await userEvent.click(screen.getByRole('button', { name: 'MONI' }));
     expect(screen.getAllByRole('link', { name: /jira|spec|triage/ })).toHaveLength(1);
   });
@@ -73,5 +102,33 @@ describe('SkillsView', () => {
   it('says how to start when there are no skills', async () => {
     setup([]);
     expect(await screen.findByText(/No skills yet/)).toBeInTheDocument();
+  });
+
+  it('says which skills are off and the package they came with', async () => {
+    setup([
+      skill('careful', { approved_version: 1, allowed: false, kind: 'security', pack: 'gstack' }),
+    ]);
+    const card = await screen.findByRole('link', { name: /careful/ });
+    expect(screen.getByText(/1 skill · 0 in use/)).toBeInTheDocument();
+    expect(within(card).getByText('Off')).toBeInTheDocument();
+    expect(within(card).getByText('gstack')).toBeInTheDocument();
+    expect(within(card).getByRole('img', { name: 'Security' })).toBeInTheDocument();
+  });
+
+  it('shows the packages in their own tab, with an example, and installs one', async () => {
+    const calls = setup([], '/skills?tab=packs');
+    const card = await screen.findByRole('article', { name: 'Ponytail' });
+    expect(
+      within(card).getByText('The best code is the code you never write.'),
+    ).toBeInTheDocument();
+
+    await userEvent.click(within(card).getByRole('button', { name: 'See an example' }));
+    const dialog = screen.getByRole('dialog', { name: 'Ponytail, with an example' });
+    expect(within(dialog).getByText('<input type="date" name="date">')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+
+    await userEvent.click(within(card).getByRole('button', { name: 'Install' }));
+    expect(await screen.findByText(/Ponytail is installed/)).toBeInTheDocument();
+    expect(calls.some((c) => c.method === 'POST')).toBe(true);
   });
 });

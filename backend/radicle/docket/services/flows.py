@@ -12,6 +12,7 @@ agents follow them over MCP, and Radicle never runs them (RAD-205).
 
 import re
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import func, select
@@ -251,15 +252,28 @@ async def _add_version(
 
 
 async def save_draft(
-    db: AsyncSession, view: FlowView, by: User, definition: dict[str, Any], note: str
+    db: AsyncSession,
+    view: FlowView,
+    by: User,
+    definition: dict[str, Any],
+    note: str,
+    *,
+    since: datetime | None = None,
 ) -> FlowVersion:
-    """Edit the newest version while it is a draft; once published, start a new draft."""
+    """Edit the newest version while it is a draft; once published, start a new draft. With
+    `since`, the `updated_at` the change started from, nobody's later change is lost."""
+    if since is not None and view.flow.updated_at != since:
+        raise Conflict(
+            f"Flow '{view.flow.slug}' changed while you were editing it. Get it again and "
+            "apply your change on top.",
+            code="flow_changed",
+        )
     clean = await checked(db, definition)
+    view.flow.updated_at = utcnow()
     latest = view.latest
     if latest is not None and latest.status is FlowVersionStatus.draft:
         latest.definition = clean
         latest.note = note.strip()[:200] or latest.note
-        view.flow.updated_at = utcnow()
         await db.flush()
         return latest
     return await _add_version(db, view.flow, by, clean, note)

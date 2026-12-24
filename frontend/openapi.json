@@ -2888,6 +2888,77 @@
         "title": "CalendarsOut",
         "type": "object"
       },
+      "CalibratedEstimateOut": {
+        "properties": {
+          "agent_minutes": {
+            "description": "The likely time with agents (P50)",
+            "title": "Agent Minutes",
+            "type": "integer"
+          },
+          "agent_minutes_max": {
+            "description": "Nine of ten tickets stay under it (P90)",
+            "title": "Agent Minutes Max",
+            "type": "integer"
+          },
+          "estimate_hours": {
+            "title": "Estimate Hours",
+            "type": "number"
+          },
+          "project": {
+            "title": "Project",
+            "type": "string"
+          },
+          "similar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SimilarOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "description": "Whose closed tickets it comes from: the project's, every project you see, or Radicle's starting point",
+            "enum": [
+              "project",
+              "instance",
+              "starting"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "suggested_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The estimate to propose; null when the current one is fine",
+            "title": "Suggested Hours"
+          },
+          "tickets": {
+            "description": "How many closed tickets it comes from",
+            "title": "Tickets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project",
+          "estimate_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "source",
+          "tickets",
+          "similar",
+          "suggested_hours"
+        ],
+        "title": "CalibratedEstimateOut",
+        "type": "object"
+      },
       "CandidateGroup": {
         "properties": {
           "description": {
@@ -3343,6 +3414,41 @@
           "status"
         ],
         "title": "CardOut",
+        "type": "object"
+      },
+      "CategoryCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "CategoryCount",
         "type": "object"
       },
       "CategoryCounts": {
@@ -5472,6 +5578,18 @@
             "title": "Active",
             "type": "boolean"
           },
+          "command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to run in a terminal so Ollama has it",
+            "title": "Command"
+          },
           "default": {
             "title": "Default",
             "type": "boolean"
@@ -5528,13 +5646,18 @@
             "title": "Repo",
             "type": "string"
           },
+          "runner": {
+            "description": "radicle: it downloads and runs it; ollama: Ollama does",
+            "title": "Runner",
+            "type": "string"
+          },
           "size_bytes": {
             "description": "What it takes on disk once downloaded",
             "title": "Size Bytes",
             "type": "integer"
           },
           "state": {
-            "description": "available, queued, downloading, ready or failed",
+            "description": "available, queued, downloading, ready or failed; missing when Ollama answers and doesn't have it",
             "title": "State",
             "type": "string"
           }
@@ -5548,6 +5671,8 @@
           "dims",
           "size_bytes",
           "default",
+          "runner",
+          "command",
           "state",
           "downloaded_bytes",
           "error",
@@ -5588,10 +5713,14 @@
             },
             "title": "Models",
             "type": "array"
+          },
+          "ollama": {
+            "$ref": "#/components/schemas/OllamaOut"
           }
         },
         "required": [
           "models",
+          "ollama",
           "active",
           "embedded"
         ],
@@ -5706,6 +5835,128 @@
           }
         },
         "title": "EntryPatch",
+        "type": "object"
+      },
+      "EstimateDecide": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "EstimateDecide",
+        "type": "object"
+      },
+      "EstimateProposalOut": {
+        "properties": {
+          "agent_minutes": {
+            "title": "Agent Minutes",
+            "type": "integer"
+          },
+          "agent_minutes_max": {
+            "title": "Agent Minutes Max",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "from_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Hours"
+          },
+          "proposed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed By"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "ticket": {
+            "title": "Ticket",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "to_hours": {
+            "title": "To Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "ticket",
+          "title",
+          "from_hours",
+          "to_hours",
+          "agent_minutes",
+          "agent_minutes_max",
+          "reason",
+          "status",
+          "proposed_by",
+          "created_at"
+        ],
+        "title": "EstimateProposalOut",
+        "type": "object"
+      },
+      "EstimatePropose": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate_hours": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "The new estimate, in hours of hand work",
+            "title": "Estimate Hours"
+          },
+          "reason": {
+            "description": "Why, with the closed tickets that show it",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "estimate_hours",
+          "reason"
+        ],
+        "title": "EstimatePropose",
         "type": "object"
       },
       "EvalCaseCreate": {
@@ -6740,6 +6991,145 @@
         "title": "FinishStep",
         "type": "object"
       },
+      "FixOut": {
+        "properties": {
+          "about": {
+            "description": "Its description, cut",
+            "title": "About",
+            "type": "string"
+          },
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "at": {
+            "description": "When it was closed, or reported if it is still open",
+            "title": "At",
+            "type": "string"
+          },
+          "closed": {
+            "title": "Closed",
+            "type": "boolean"
+          },
+          "comments": {
+            "description": "The last three, cut",
+            "items": {
+              "type": "string"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "pull_requests": {
+            "items": {
+              "$ref": "#/components/schemas/FixPullRequestOut"
+            },
+            "title": "Pull Requests",
+            "type": "array"
+          },
+          "reopened": {
+            "description": "Times it went back from done",
+            "title": "Reopened",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "title",
+          "status",
+          "closed",
+          "area",
+          "tags",
+          "at",
+          "reopened",
+          "about",
+          "comments",
+          "pull_requests"
+        ],
+        "title": "FixOut",
+        "type": "object"
+      },
+      "FixPullRequestOut": {
+        "properties": {
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "branch"
+        ],
+        "title": "FixPullRequestOut",
+        "type": "object"
+      },
+      "FixesOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FixOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "FixesOut",
+        "type": "object"
+      },
       "FlowApprovalOut": {
         "description": "A step that waits for the caller: a review, an approval or an answer.",
         "properties": {
@@ -7018,6 +7408,19 @@
             "maxLength": 200,
             "title": "Note",
             "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The flow's updated_at you started from: 409 if someone changed it since",
+            "title": "Since"
           }
         },
         "required": [
@@ -8970,6 +9373,421 @@
         "title": "Gate",
         "type": "string"
       },
+      "GitHubConnect": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "description": "Fine-grained: Issues read and write; Pull requests and Contents read",
+            "maxLength": 255,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "GitHubConnect",
+        "type": "object"
+      },
+      "GitHubConnectionOut": {
+        "properties": {
+          "broad": {
+            "description": "A classic token that opens every repo of its owner",
+            "title": "Broad",
+            "type": "boolean"
+          },
+          "full_name": {
+            "description": "owner/repo on GitHub",
+            "title": "Full Name",
+            "type": "string"
+          },
+          "issues_to_inbox": {
+            "title": "Issues To Inbox",
+            "type": "boolean"
+          },
+          "login": {
+            "description": "Whose token it is, on GitHub",
+            "title": "Login",
+            "type": "string"
+          },
+          "private": {
+            "title": "Private",
+            "type": "boolean"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Code of what failed in the last reading",
+            "title": "Problem"
+          },
+          "problem_detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem Detail"
+          },
+          "synced_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Synced At"
+          },
+          "webhook": {
+            "description": "GitHub calls Radicle when something changes",
+            "title": "Webhook",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "full_name",
+          "private",
+          "login",
+          "broad",
+          "issues_to_inbox",
+          "webhook",
+          "synced_at",
+          "problem",
+          "problem_detail"
+        ],
+        "title": "GitHubConnectionOut",
+        "type": "object"
+      },
+      "GitHubDraftOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ],
+        "title": "GitHubDraftOut",
+        "type": "object"
+      },
+      "GitHubIssueIn": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 65000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Markdown. Default: the ticket's description and the way back to it",
+            "title": "Body"
+          },
+          "repo": {
+            "description": "The repo's name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Default: the ticket's title",
+            "title": "Title"
+          }
+        },
+        "required": [
+          "repo"
+        ],
+        "title": "GitHubIssueIn",
+        "type": "object"
+      },
+      "GitHubItemOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "changed_at": {
+            "title": "Changed At",
+            "type": "string"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "draft": {
+            "title": "Draft",
+            "type": "boolean"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GitHubKind"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "opened_at": {
+            "title": "Opened At",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Its name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GitHubState"
+          },
+          "tickets": {
+            "description": "The linked tickets you can see",
+            "items": {
+              "$ref": "#/components/schemas/GitHubTicketOut"
+            },
+            "title": "Tickets",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "full_name",
+          "number",
+          "kind",
+          "state",
+          "title",
+          "url",
+          "author",
+          "draft",
+          "branch",
+          "base",
+          "opened_at",
+          "changed_at",
+          "closed_at",
+          "tickets"
+        ],
+        "title": "GitHubItemOut",
+        "type": "object"
+      },
+      "GitHubKind": {
+        "enum": [
+          "issue",
+          "pr"
+        ],
+        "title": "GitHubKind",
+        "type": "string"
+      },
+      "GitHubLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "maximum": 2000000000.0,
+            "minimum": 1.0,
+            "title": "Number",
+            "type": "integer"
+          },
+          "repo": {
+            "description": "The repo's name in the project's Context",
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "number"
+        ],
+        "title": "GitHubLinkIn",
+        "type": "object"
+      },
+      "GitHubPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "issues_to_inbox": {
+            "description": "New issues become drafts in the Inbox",
+            "title": "Issues To Inbox",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "issues_to_inbox"
+        ],
+        "title": "GitHubPatch",
+        "type": "object"
+      },
+      "GitHubRepoOut": {
+        "properties": {
+          "connection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitHubConnectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "name": {
+            "description": "Its name in the project's Context",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "full_name",
+          "connection"
+        ],
+        "title": "GitHubRepoOut",
+        "type": "object"
+      },
+      "GitHubState": {
+        "enum": [
+          "open",
+          "closed",
+          "merged"
+        ],
+        "title": "GitHubState",
+        "type": "string"
+      },
+      "GitHubTargetOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "login": {
+            "description": "Whose token it is: GitHub shows them as the author",
+            "title": "Login",
+            "type": "string"
+          },
+          "private": {
+            "description": "False: anyone on the internet reads what you open there",
+            "title": "Private",
+            "type": "boolean"
+          },
+          "repo": {
+            "title": "Repo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "full_name",
+          "private",
+          "login"
+        ],
+        "title": "GitHubTargetOut",
+        "type": "object"
+      },
+      "GitHubTicketOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusRef"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status"
+        ],
+        "title": "GitHubTicketOut",
+        "type": "object"
+      },
+      "GitHubWebhookOut": {
+        "properties": {
+          "secret": {
+            "description": "Shown only this once",
+            "title": "Secret",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "secret"
+        ],
+        "title": "GitHubWebhookOut",
+        "type": "object"
+      },
       "GlossarySource": {
         "properties": {
           "id": {
@@ -10500,6 +11318,135 @@
         "title": "InboxSettingsOut",
         "type": "object"
       },
+      "InstalledSkill": {
+        "properties": {
+          "agents": {
+            "description": "Handles of the agents that load it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Agents",
+            "type": "array"
+          },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
+          "approved_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The version agents load",
+            "title": "Approved Version"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SkillVersionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
+          },
+          "pack_slug": {
+            "description": "Its name in the package",
+            "title": "Pack Slug",
+            "type": "string"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Project key it is labeled with",
+            "title": "Project"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "when_to_use": {
+            "title": "When To Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "description",
+          "when_to_use",
+          "project",
+          "created_by",
+          "approved_version",
+          "agents",
+          "allowed",
+          "kind",
+          "pack",
+          "latest",
+          "updated_at",
+          "pack_slug"
+        ],
+        "title": "InstalledSkill",
+        "type": "object"
+      },
       "InstanceSettingsIn": {
         "additionalProperties": false,
         "properties": {
@@ -10696,6 +11643,63 @@
           "message"
         ],
         "title": "IntegrationTestOut",
+        "type": "object"
+      },
+      "InviteAccept": {
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "title": "InviteAccept",
+        "type": "object"
+      },
+      "InviteFor": {
+        "description": "Who a link is for, before they make their password.",
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "expires_at"
+        ],
+        "title": "InviteFor",
+        "type": "object"
+      },
+      "InviteOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "url": {
+            "description": "Shown only now. It works once",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "title": "InviteOut",
         "type": "object"
       },
       "JobOut": {
@@ -11204,6 +12208,47 @@
         "title": "LoadOut",
         "type": "object"
       },
+      "LocalNetworkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "LocalNetworkIn",
+        "type": "object"
+      },
+      "LocalNetworkOut": {
+        "properties": {
+          "enabled": {
+            "description": "Others on this Mac's network can open Radicle",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where they open it; null when the Mac is on no network",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "enabled",
+          "url"
+        ],
+        "title": "LocalNetworkOut",
+        "type": "object"
+      },
       "LoginIn": {
         "additionalProperties": false,
         "properties": {
@@ -11268,7 +12313,7 @@
           },
           "desktop": {
             "default": false,
-            "description": "This is the Mac app: the owner enters without a password (ADR 0051)",
+            "description": "The owner in the Mac app: they enter without a password (ADR 0051)",
             "title": "Desktop",
             "type": "boolean"
           },
@@ -13380,6 +14425,71 @@
         "title": "NotificationsPage",
         "type": "object"
       },
+      "OllamaIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This computer's address for Ollama; others are refused. Default: as it was",
+            "title": "Url"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "OllamaIn",
+        "type": "object"
+      },
+      "OllamaOut": {
+        "properties": {
+          "answers": {
+            "description": "Whether Ollama answered just now; false when it is off",
+            "title": "Answers",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Off until an admin turns it on",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What to do when it is on and doesn't answer",
+            "title": "Error"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "url",
+          "answers",
+          "error"
+        ],
+        "title": "OllamaOut",
+        "type": "object"
+      },
       "Origin": {
         "enum": [
           "team",
@@ -13424,6 +14534,197 @@
           "owner"
         ],
         "title": "OwnerIn",
+        "type": "object"
+      },
+      "PackChange": {
+        "properties": {
+          "action": {
+            "description": "new, changed or gone",
+            "title": "Action",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "action",
+          "files"
+        ],
+        "title": "PackChange",
+        "type": "object"
+      },
+      "PackChanges": {
+        "properties": {
+          "commit": {
+            "description": "Where the repository is now",
+            "title": "Commit",
+            "type": "string"
+          },
+          "since": {
+            "description": "The installed commit",
+            "title": "Since",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackChange"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "commit",
+          "since",
+          "skills"
+        ],
+        "title": "PackChanges",
+        "type": "object"
+      },
+      "PackInstall": {
+        "additionalProperties": false,
+        "properties": {
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only these, by their name in the package",
+            "title": "Skills"
+          }
+        },
+        "title": "PackInstall",
+        "type": "object"
+      },
+      "PackInstalled": {
+        "properties": {
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "By"
+          },
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
+          "skills": {
+            "title": "Skills",
+            "type": "integer"
+          },
+          "waiting": {
+            "description": "Versions of its skills in To approve",
+            "title": "Waiting",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "commit",
+          "by",
+          "at",
+          "skills",
+          "waiting"
+        ],
+        "title": "PackInstalled",
+        "type": "object"
+      },
+      "PackRemoved": {
+        "properties": {
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "title": "PackRemoved",
+        "type": "object"
+      },
+      "PackSkillOut": {
+        "properties": {
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "found": {
+            "description": "The kinds of finding, most severe first",
+            "items": {
+              "type": "string"
+            },
+            "title": "Found",
+            "type": "array"
+          },
+          "kind": {
+            "description": "code, write, visual, security, data or plan",
+            "title": "Kind",
+            "type": "string"
+          },
+          "risk": {
+            "description": "What SkillSpector said: low, medium, high or critical",
+            "title": "Risk",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Its name in the package",
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "kind",
+          "files",
+          "risk",
+          "found"
+        ],
+        "title": "PackSkillOut",
+        "type": "object"
+      },
+      "PackUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "description": "The commit whose changes you looked at",
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Commit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commit"
+        ],
+        "title": "PackUpdate",
         "type": "object"
       },
       "PageAnalyticsOut": {
@@ -13912,6 +15213,34 @@
           "next_cursor"
         ],
         "title": "Page[FolioThreadOut]",
+        "type": "object"
+      },
+      "Page_GitHubItemOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[GitHubItemOut]",
         "type": "object"
       },
       "Page_GrantOut_": {
@@ -14530,34 +15859,6 @@
         "title": "Page[TokenOut]",
         "type": "object"
       },
-      "Page_UserOut_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/UserOut"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[UserOut]",
-        "type": "object"
-      },
       "Page_UserRef_": {
         "properties": {
           "items": {
@@ -14584,6 +15885,34 @@
           "next_cursor"
         ],
         "title": "Page[UserRef]",
+        "type": "object"
+      },
+      "Page_UserRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[UserRow]",
         "type": "object"
       },
       "Page_VersionOut_": {
@@ -14720,6 +16049,674 @@
           }
         },
         "title": "PermissionsPut",
+        "type": "object"
+      },
+      "PersonOut": {
+        "properties": {
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "kind"
+        ],
+        "title": "PersonOut",
+        "type": "object"
+      },
+      "PlanLinkOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "Keys of the view's projects it doesn't show: you don't administer them",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "url": {
+            "description": "Opens without an account until it is revoked",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "left_out",
+          "created_at"
+        ],
+        "title": "PlanLinkOut",
+        "type": "object"
+      },
+      "PlanRowIn": {
+        "additionalProperties": false,
+        "description": "Leave a field out to keep it; null goes back to the calculated date, or to no lead.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of who leads it",
+            "title": "Lead"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "title": "PlanRowIn",
+        "type": "object"
+      },
+      "PlanRowOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed in the view, else the last end among its open milestones",
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PersonOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Milestone"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed in the view, else the first start among its open milestones",
+            "title": "Start"
+          },
+          "state": {
+            "description": "The worst of its open milestones",
+            "enum": [
+              "on_track",
+              "at_risk",
+              "no_forecast",
+              "done",
+              "no_milestones"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tickets": {
+            "description": "Tickets of its open milestones that you can see",
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "typed": {
+            "description": "Which dates someone typed",
+            "items": {
+              "enum": [
+                "start",
+                "end"
+              ],
+              "type": "string"
+            },
+            "title": "Typed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_key",
+          "project_name",
+          "lead",
+          "start",
+          "end",
+          "typed",
+          "tickets",
+          "done",
+          "percent",
+          "state",
+          "next_milestone",
+          "next_date"
+        ],
+        "title": "PlanRowOut",
+        "type": "object"
+      },
+      "PlanShareIn": {
+        "additionalProperties": false,
+        "properties": {
+          "can_edit": {
+            "default": false,
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A handle or a group name",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlanShareIn",
+        "type": "object"
+      },
+      "PlanShareOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "user",
+              "group"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "How to show it",
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "A handle or a group name",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "label",
+          "can_edit"
+        ],
+        "title": "PlanShareOut",
+        "type": "object"
+      },
+      "PlanSharesIn": {
+        "additionalProperties": false,
+        "description": "Everyone who sees the view: whoever isn't here stops seeing it.",
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareIn"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareIn"
+            },
+            "title": "People",
+            "type": "array"
+          }
+        },
+        "title": "PlanSharesIn",
+        "type": "object"
+      },
+      "PlanTableOut": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "title": "PlanTableOut",
+        "type": "object"
+      },
+      "PlanViewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "lead",
+                    "start",
+                    "end",
+                    "progress",
+                    "state",
+                    "next"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "projects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keys in order; default: all yours today",
+            "title": "Projects"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PlanRowIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dates and lead by project key, over the calculated ones",
+            "title": "Rows"
+          },
+          "states": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "on_track",
+                    "at_risk",
+                    "no_forecast",
+                    "done",
+                    "no_milestones"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "States"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "PlanViewIn",
+        "type": "object"
+      },
+      "PlanViewOut": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "columns": {
+            "items": {
+              "enum": [
+                "lead",
+                "start",
+                "end",
+                "progress",
+                "state",
+                "next"
+              ],
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "projects": {
+            "description": "Its project keys, in order; only ones you can see",
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "public_link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanLinkOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only its owner sees it"
+          },
+          "rows": {
+            "description": "Only of projects you can see",
+            "items": {
+              "$ref": "#/components/schemas/PlanRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "shared_with": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
+          "states": {
+            "description": "Only rows in these states; empty for all",
+            "items": {
+              "enum": [
+                "on_track",
+                "at_risk",
+                "no_forecast",
+                "done",
+                "no_milestones"
+              ],
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "can_edit",
+          "shared_with",
+          "updated_at",
+          "projects",
+          "columns",
+          "states",
+          "rows",
+          "public_link"
+        ],
+        "title": "PlanViewOut",
+        "type": "object"
+      },
+      "PlanViewPatch": {
+        "additionalProperties": false,
+        "description": "Leave a field out to keep it. `rows` changes only the projects and fields it has.",
+        "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "lead",
+                    "start",
+                    "end",
+                    "progress",
+                    "state",
+                    "next"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "projects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keys in order; default: all yours today",
+            "title": "Projects"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PlanRowIn"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dates and lead by project key, over the calculated ones",
+            "title": "Rows"
+          },
+          "states": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "on_track",
+                    "at_risk",
+                    "no_forecast",
+                    "done",
+                    "no_milestones"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "States"
+          }
+        },
+        "title": "PlanViewPatch",
+        "type": "object"
+      },
+      "PlanViewSummary": {
+        "properties": {
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "shared_with": {
+            "items": {
+              "$ref": "#/components/schemas/PlanShareOut"
+            },
+            "title": "Shared With",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "owner",
+          "mine",
+          "can_edit",
+          "shared_with",
+          "updated_at"
+        ],
+        "title": "PlanViewSummary",
+        "type": "object"
+      },
+      "PlanViewsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanViewSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlanViewsOut",
         "type": "object"
       },
       "PlanningMilestone": {
@@ -15586,6 +17583,34 @@
         "title": "ProjectDetail",
         "type": "object"
       },
+      "ProjectGitHubOut": {
+        "properties": {
+          "host": {
+            "description": "github.com, or your GitHub Enterprise",
+            "title": "Host",
+            "type": "string"
+          },
+          "repos": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubRepoOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          },
+          "webhooks": {
+            "description": "False when only this computer reaches Radicle",
+            "title": "Webhooks",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "host",
+          "webhooks",
+          "repos"
+        ],
+        "title": "ProjectGitHubOut",
+        "type": "object"
+      },
       "ProjectOut": {
         "properties": {
           "archived": {
@@ -16435,6 +18460,162 @@
           "children"
         ],
         "title": "PublicPageOut",
+        "type": "object"
+      },
+      "PublicPlanOut": {
+        "properties": {
+          "columns": {
+            "items": {
+              "enum": [
+                "lead",
+                "start",
+                "end",
+                "progress",
+                "state",
+                "next"
+              ],
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPlanRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "columns",
+          "rows",
+          "updated_at"
+        ],
+        "title": "PublicPlanOut",
+        "type": "object"
+      },
+      "PublicPlanRow": {
+        "description": "A row for a stranger: only the view's columns, and names without handles.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_milestone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Milestone"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "project_key": {
+            "title": "Project Key",
+            "type": "string"
+          },
+          "project_name": {
+            "title": "Project Name",
+            "type": "string"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "on_track",
+                  "at_risk",
+                  "no_forecast",
+                  "done",
+                  "no_milestones"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          }
+        },
+        "required": [
+          "project_key",
+          "project_name",
+          "lead",
+          "start",
+          "end",
+          "percent",
+          "state",
+          "next_milestone",
+          "next_date"
+        ],
+        "title": "PublicPlanRow",
         "type": "object"
       },
       "PublicSpaceOut": {
@@ -17869,6 +20050,41 @@
         "title": "ShareOut",
         "type": "object"
       },
+      "SimilarOut": {
+        "description": "Closed tickets like this one.",
+        "properties": {
+          "by": {
+            "enum": [
+              "area",
+              "type",
+              "tag"
+            ],
+            "title": "By",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tickets": {
+            "title": "Tickets",
+            "type": "integer"
+          },
+          "times_normal": {
+            "description": "1.4: they took 1.4 times what is normal here",
+            "title": "Times Normal",
+            "type": "number"
+          }
+        },
+        "required": [
+          "by",
+          "name",
+          "tickets",
+          "times_normal"
+        ],
+        "title": "SimilarOut",
+        "type": "object"
+      },
       "SimilarityIn": {
         "additionalProperties": false,
         "properties": {
@@ -17973,6 +20189,20 @@
         "title": "SiteAnalyticsOut",
         "type": "object"
       },
+      "SkillAllowed": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "allowed"
+        ],
+        "title": "SkillAllowed",
+        "type": "object"
+      },
       "SkillCreate": {
         "additionalProperties": false,
         "properties": {
@@ -18039,6 +20269,11 @@
             "title": "Agents",
             "type": "array"
           },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -18066,6 +20301,18 @@
             "title": "Description",
             "type": "string"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
           "latest": {
             "anyOf": [
               {
@@ -18079,6 +20326,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
           },
           "project": {
             "anyOf": [
@@ -18121,6 +20380,9 @@
           "created_by",
           "approved_version",
           "agents",
+          "allowed",
+          "kind",
+          "pack",
           "latest",
           "updated_at",
           "versions"
@@ -18202,6 +20464,11 @@
             "title": "Agents",
             "type": "array"
           },
+          "allowed": {
+            "description": "Off, no agent loads it",
+            "title": "Allowed",
+            "type": "boolean"
+          },
           "approved_version": {
             "anyOf": [
               {
@@ -18229,6 +20496,18 @@
             "title": "Description",
             "type": "string"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is for: code, write, visual, security...",
+            "title": "Kind"
+          },
           "latest": {
             "anyOf": [
               {
@@ -18242,6 +20521,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "pack": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The package it came with",
+            "title": "Pack"
           },
           "project": {
             "anyOf": [
@@ -18277,10 +20568,212 @@
           "created_by",
           "approved_version",
           "agents",
+          "allowed",
+          "kind",
+          "pack",
           "latest",
           "updated_at"
         ],
         "title": "SkillOut",
+        "type": "object"
+      },
+      "SkillPackDetail": {
+        "properties": {
+          "about": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What it is for, by language",
+            "title": "About",
+            "type": "object"
+          },
+          "commit": {
+            "description": "The reviewed commit that gets installed",
+            "title": "Commit",
+            "type": "string"
+          },
+          "here": {
+            "description": "Its skills in this instance",
+            "items": {
+              "$ref": "#/components/schemas/InstalledSkill"
+            },
+            "title": "Here",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackInstalled"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What has to be installed apart",
+            "title": "Needs"
+          },
+          "off": {
+            "description": "Installed with every skill turned off",
+            "title": "Off",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "owner/name on GitHub",
+            "title": "Repo",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "commit",
+          "license",
+          "about",
+          "needs",
+          "off",
+          "reviewed_at",
+          "reviewer",
+          "skills",
+          "installed",
+          "here"
+        ],
+        "title": "SkillPackDetail",
+        "type": "object"
+      },
+      "SkillPackOut": {
+        "properties": {
+          "about": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What it is for, by language",
+            "title": "About",
+            "type": "object"
+          },
+          "commit": {
+            "description": "The reviewed commit that gets installed",
+            "title": "Commit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "installed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackInstalled"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What has to be installed apart",
+            "title": "Needs"
+          },
+          "off": {
+            "description": "Installed with every skill turned off",
+            "title": "Off",
+            "type": "boolean"
+          },
+          "repo": {
+            "description": "owner/name on GitHub",
+            "title": "Repo",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "reviewer": {
+            "title": "Reviewer",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PackSkillOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "commit",
+          "license",
+          "about",
+          "needs",
+          "off",
+          "reviewed_at",
+          "reviewer",
+          "skills",
+          "installed"
+        ],
+        "title": "SkillPackOut",
         "type": "object"
       },
       "SkillStatus": {
@@ -19016,7 +21509,8 @@
               "specs",
               "decisions",
               "guides",
-              "docs"
+              "docs",
+              "ui"
             ],
             "title": "Key",
             "type": "string"
@@ -19053,7 +21547,8 @@
               "specs",
               "decisions",
               "guides",
-              "docs"
+              "docs",
+              "ui"
             ],
             "title": "Key",
             "type": "string"
@@ -19958,6 +22453,22 @@
         "title": "SprintState",
         "type": "string"
       },
+      "StarterIn": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "default": "en",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "title": "StarterIn",
+        "type": "object"
+      },
       "StatusCategory": {
         "enum": [
           "todo",
@@ -20745,6 +23256,426 @@
         "title": "TagSuggestOut",
         "type": "object"
       },
+      "TeamRuleCaseOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when you can't see the ticket",
+            "title": "Title"
+          },
+          "what": {
+            "description": "What broke in that ticket",
+            "title": "What",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "what",
+          "title",
+          "status"
+        ],
+        "title": "TeamRuleCaseOut",
+        "type": "object"
+      },
+      "TeamRuleDraftOut": {
+        "properties": {
+          "missing": {
+            "description": "Metadata and sections it still needs to be published",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          }
+        },
+        "required": [
+          "node",
+          "missing"
+        ],
+        "title": "TeamRuleDraftOut",
+        "type": "object"
+      },
+      "TeamRuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to check it",
+            "title": "Check"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the rule itself if left out",
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose rule it is",
+            "title": "Project"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "tickets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One per ticket: \"PA-4: what broke there\"",
+            "title": "Tickets"
+          },
+          "title": {
+            "description": "What kept breaking",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "TeamRuleIn",
+        "type": "object"
+      },
+      "TeamRuleOut": {
+        "properties": {
+          "cases": {
+            "description": "The tickets where it happened",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleCaseOut"
+            },
+            "title": "Cases",
+            "type": "array"
+          },
+          "check": {
+            "description": "How to check it",
+            "title": "Check",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "submission_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set while it waits in To approve",
+            "title": "Submission Id"
+          },
+          "title": {
+            "description": "What kept breaking",
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "space",
+          "project",
+          "title",
+          "rule",
+          "why",
+          "check",
+          "cases",
+          "submission_id",
+          "updated_at"
+        ],
+        "title": "TeamRuleOut",
+        "type": "object"
+      },
+      "TeamRulePatch": {
+        "additionalProperties": false,
+        "description": "The sections to change; what is left out stays as it was written.",
+        "properties": {
+          "check": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How to check it",
+            "title": "Check"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the rule itself if left out",
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whose rule it is",
+            "title": "Project"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "tickets": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One per ticket: \"PA-4: what broke there\"",
+            "title": "Tickets"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why"
+          }
+        },
+        "title": "TeamRulePatch",
+        "type": "object"
+      },
+      "TeamRulesOut": {
+        "properties": {
+          "items": {
+            "description": "Published: the ones that happened most go first",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "waiting": {
+            "description": "Sent to To approve, for who decides or sent them",
+            "items": {
+              "$ref": "#/components/schemas/TeamRuleOut"
+            },
+            "title": "Waiting",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "waiting"
+        ],
+        "title": "TeamRulesOut",
+        "type": "object"
+      },
       "TemplateConfig": {
         "additionalProperties": false,
         "properties": {
@@ -21408,6 +24339,43 @@
           "project"
         ],
         "title": "TicketFromTextIn",
+        "type": "object"
+      },
+      "TicketGitHubOut": {
+        "properties": {
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GitHubDraftOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What an issue opened from here would say; null on a restricted ticket"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GitHubItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "repos": {
+            "description": "Where an issue can be opened",
+            "items": {
+              "$ref": "#/components/schemas/GitHubTargetOut"
+            },
+            "title": "Repos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "repos",
+          "draft"
+        ],
+        "title": "TicketGitHubOut",
         "type": "object"
       },
       "TicketOut": {
@@ -22879,6 +25847,34 @@
         "title": "TokenCreated",
         "type": "object"
       },
+      "TokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "dark": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Dark",
+            "type": "string"
+          },
+          "light": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Light",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TokenIn",
+        "type": "object"
+      },
       "TokenOut": {
         "properties": {
           "created_at": {
@@ -23493,6 +26489,614 @@
         "title": "TypeChangeIn",
         "type": "object"
       },
+      "UiCatalogOut": {
+        "properties": {
+          "categories": {
+            "description": "Before filtering by category",
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UiElementOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "categories"
+        ],
+        "title": "UiCatalogOut",
+        "type": "object"
+      },
+      "UiCodeOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "code"
+        ],
+        "title": "UiCodeOut",
+        "type": "object"
+      },
+      "UiElementDraftOut": {
+        "properties": {
+          "missing": {
+            "description": "Metadata and sections it still needs to be published",
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          }
+        },
+        "required": [
+          "node",
+          "missing"
+        ],
+        "title": "UiElementDraftOut",
+        "type": "object"
+      },
+      "UiElementIn": {
+        "additionalProperties": false,
+        "properties": {
+          "avoid": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When not to",
+            "title": "Avoid"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What people copy",
+            "title": "Code"
+          },
+          "code_language": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Language"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state=\"hover\"] in its CSS adds that state",
+            "title": "Preview"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TokenIn"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "use": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to use it",
+            "title": "Use"
+          },
+          "variants": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variants"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "UiElementIn",
+        "type": "object"
+      },
+      "UiElementOut": {
+        "properties": {
+          "avoid": {
+            "description": "When not to",
+            "items": {
+              "type": "string"
+            },
+            "title": "Avoid",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "other",
+                "type": "string"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "items": {
+              "$ref": "#/components/schemas/UiCodeOut"
+            },
+            "title": "Code",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRef"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The rest of the page (TipTap)",
+            "title": "Notes"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UiPreviewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "space": {
+            "title": "Space",
+            "type": "string"
+          },
+          "states": {
+            "description": "What the preview draws besides its normal state",
+            "items": {
+              "type": "string"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "tokens": {
+            "items": {
+              "$ref": "#/components/schemas/UiTokenOut"
+            },
+            "title": "Tokens",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use": {
+            "description": "When to use it",
+            "items": {
+              "type": "string"
+            },
+            "title": "Use",
+            "type": "array"
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Variants",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "node",
+          "space",
+          "category",
+          "description",
+          "language",
+          "version",
+          "updated_at",
+          "preview",
+          "states",
+          "code",
+          "variants",
+          "use",
+          "avoid",
+          "tokens",
+          "notes"
+        ],
+        "title": "UiElementOut",
+        "type": "object"
+      },
+      "UiElementPatch": {
+        "additionalProperties": false,
+        "description": "The sections to change; what is left out stays as it was written.",
+        "properties": {
+          "avoid": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When not to",
+            "title": "Avoid"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "actions",
+                  "containers",
+                  "forms",
+                  "data",
+                  "messages",
+                  "navigation",
+                  "tokens"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What people copy",
+            "title": "Code"
+          },
+          "code_language": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Language"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "es",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handle of the person it belongs to",
+            "title": "Owner"
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTML or SVG for the sandbox, with var(--rdc-*) colors. [data-state=\"hover\"] in its CSS adds that state",
+            "title": "Preview"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "tokens": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TokenIn"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens"
+          },
+          "use": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When to use it",
+            "title": "Use"
+          },
+          "variants": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variants"
+          }
+        },
+        "title": "UiElementPatch",
+        "type": "object"
+      },
+      "UiPreviewOut": {
+        "properties": {
+          "code": {
+            "description": "Shown in the Visual block's sandbox, in light and dark",
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "format": {
+            "enum": [
+              "svg",
+              "html"
+            ],
+            "title": "Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "code",
+          "description"
+        ],
+        "title": "UiPreviewOut",
+        "type": "object"
+      },
+      "UiTokenOut": {
+        "properties": {
+          "dark": {
+            "title": "Dark",
+            "type": "string"
+          },
+          "light": {
+            "title": "Light",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "light",
+          "dark"
+        ],
+        "title": "UiTokenOut",
+        "type": "object"
+      },
       "UnsplashPhotoOut": {
         "properties": {
           "author": {
@@ -23636,18 +27240,107 @@
             "type": "boolean"
           },
           "password": {
-            "description": "Temporary password the user should change",
-            "title": "Password",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Leave it out: `invite` lets them make their own",
+            "title": "Password"
           }
         },
         "required": [
           "handle",
           "display_name",
-          "email",
-          "password"
+          "email"
         ],
         "title": "UserCreate",
+        "type": "object"
+      },
+      "UserCreated": {
+        "properties": {
+          "auth_source": {
+            "default": "local",
+            "title": "Auth Source",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "invite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InviteOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When no password was sent"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_instance_admin": {
+            "title": "Is Instance Admin",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "mcp_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agents: the MCP tools it may call; null means all of them",
+            "title": "Mcp Tools"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "kind",
+          "email",
+          "is_instance_admin",
+          "is_active",
+          "auth_source",
+          "created_at",
+          "mcp_tools",
+          "invite"
+        ],
+        "title": "UserCreated",
         "type": "object"
       },
       "UserKind": {
@@ -23828,6 +27521,90 @@
           "kind"
         ],
         "title": "UserRef",
+        "type": "object"
+      },
+      "UserRow": {
+        "properties": {
+          "auth_source": {
+            "default": "local",
+            "title": "Auth Source",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "handle": {
+            "title": "Handle",
+            "type": "string"
+          },
+          "invite_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "They have a link and have not used it",
+            "title": "Invite Expires At"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "is_instance_admin": {
+            "title": "Is Instance Admin",
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UserKind"
+          },
+          "mcp_tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Agents: the MCP tools it may call; null means all of them",
+            "title": "Mcp Tools"
+          }
+        },
+        "required": [
+          "handle",
+          "display_name",
+          "kind",
+          "email",
+          "is_instance_admin",
+          "is_active",
+          "auth_source",
+          "created_at",
+          "mcp_tools",
+          "invite_expires_at"
+        ],
+        "title": "UserRow",
         "type": "object"
       },
       "ValidationError": {
@@ -25368,9 +29145,51 @@
         ]
       }
     },
+    "/api/v1/admin/embeddings/ollama": {
+      "put": {
+        "description": "Use the Ollama of this computer for search models, or stop using it. Radicle never\ndownloads a model there nor starts it.",
+        "operationId": "use_ollama_api_v1_admin_embeddings_ollama_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OllamaIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Use Ollama",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/v1/admin/embeddings/{model_id}": {
       "delete": {
-        "description": "Delete its files. Deleting the active model turns semantic search off.",
+        "description": "Delete its files; one of Ollama's only stops being used. Deleting the active model\nturns semantic search off.",
         "operationId": "delete_model_api_v1_admin_embeddings__model_id__delete",
         "parameters": [
           {
@@ -29197,6 +33016,94 @@
         "summary": "Desktop Enter",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/v1/desktop/network": {
+      "get": {
+        "description": "Whether others on this Mac's network can open Radicle, and where.",
+        "operationId": "get_network_api_v1_desktop_network_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalNetworkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Network",
+        "tags": [
+          "system"
+        ]
+      },
+      "put": {
+        "description": "Opens or closes it. Only a person in the app, on the Mac itself: not a token, and not\nsomeone who came in over the network.",
+        "operationId": "put_network_api_v1_desktop_network_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalNetworkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalNetworkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Network",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/estimate-proposals": {
+      "get": {
+        "description": "Proposed estimates that wait for you, newest first.",
+        "operationId": "list_estimate_proposals_api_v1_estimate_proposals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EstimateProposalOut"
+                  },
+                  "title": "Response List Estimate Proposals Api V1 Estimate Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Estimate Proposals",
+        "tags": [
+          "estimates"
         ]
       }
     },
@@ -33900,6 +37807,61 @@
         ]
       }
     },
+    "/api/v1/folio/nodes/{node_id}/rule": {
+      "patch": {
+        "description": "Changes only the sections you send, in the rule's draft.",
+        "operationId": "update_rule_api_v1_folio_nodes__node_id__rule_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamRulePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRuleDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Rule",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/nodes/{node_id}/share": {
       "post": {
         "description": "Send a page to people or groups with a message. Those who can't see it are left\nout, unless `grant_view` adds them to the page's own view restriction.",
@@ -34358,6 +38320,61 @@
           }
         },
         "summary": "Create Ticket From Text",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/nodes/{node_id}/ui-element": {
+      "patch": {
+        "description": "Changes only the sections you send, in the element's draft.",
+        "operationId": "update_ui_element_api_v1_folio_nodes__node_id__ui_element_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UiElementPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiElementDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Ui Element",
         "tags": [
           "folio",
           "folio"
@@ -35410,6 +39427,78 @@
         ]
       }
     },
+    "/api/v1/folio/rules": {
+      "get": {
+        "description": "The published rules you can read, and the ones that wait for you.",
+        "operationId": "list_rules_api_v1_folio_rules_get",
+        "parameters": [
+          {
+            "description": "Project key; every one if not",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project key; every one if not",
+              "title": "Project"
+            }
+          },
+          {
+            "description": "In its text or its tickets",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In its text or its tickets",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRulesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rules",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/search": {
       "get": {
         "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model it is text only.",
@@ -36407,6 +40496,60 @@
         ]
       }
     },
+    "/api/v1/folio/spaces/{key}/rules": {
+      "post": {
+        "description": "A new rule as a draft page of the space, to finish in the editor or publish.",
+        "operationId": "create_rule_api_v1_folio_spaces__key__rules_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamRuleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamRuleDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Rule",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
     "/api/v1/folio/spaces/{key}/sections": {
       "put": {
         "description": "Order the space's sections and show or hide each. Space admins only.",
@@ -36664,6 +40807,118 @@
           }
         },
         "summary": "Get Tree",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/ui-elements": {
+      "post": {
+        "description": "A new element as a draft page of the space, to finish in the editor or publish.",
+        "operationId": "create_ui_element_api_v1_folio_spaces__key__ui_elements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UiElementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiElementDraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Ui Element",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/spaces/{key}/ui-elements/starter": {
+      "post": {
+        "description": "Publishes Radicle's own elements in the space, as an example to change.",
+        "operationId": "add_starter_ui_elements_api_v1_folio_spaces__key__ui_elements_starter_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NodeRef"
+                  },
+                  "title": "Response Add Starter Ui Elements Api V1 Folio Spaces  Key  Ui Elements Starter Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Starter Ui Elements",
         "tags": [
           "folio",
           "folio"
@@ -37231,6 +41486,167 @@
           }
         },
         "summary": "Query Tickets",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/ui-elements": {
+      "get": {
+        "description": "The published UI elements you can read, with their preview, code and when to use them.",
+        "operationId": "list_ui_elements_api_v1_folio_ui_elements_get",
+        "parameters": [
+          {
+            "description": "Space key; all you can read if not",
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Space key; all you can read if not",
+              "title": "Space"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "actions",
+                    "containers",
+                    "forms",
+                    "data",
+                    "messages",
+                    "navigation",
+                    "tokens"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "const": "other",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "description": "In its name, uses or tokens",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "In its name, uses or tokens",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiCatalogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Ui Elements",
+        "tags": [
+          "folio",
+          "folio"
+        ]
+      }
+    },
+    "/api/v1/folio/ui-elements/{ref}": {
+      "get": {
+        "description": "One element, by its name (`button`) or its page id.",
+        "operationId": "get_ui_element_api_v1_folio_ui_elements__ref__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ref",
+            "required": true,
+            "schema": {
+              "title": "Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "space",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Space"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UiElementOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ui Element",
         "tags": [
           "folio",
           "folio"
@@ -37878,6 +42294,58 @@
         ]
       }
     },
+    "/api/v1/hooks/github/{connection_id}": {
+      "post": {
+        "description": "Where GitHub calls when something changes. No session: it checks GitHub's signature\nwith the webhook's secret, and then reads the repo.",
+        "operationId": "github_webhook_api_v1_hooks_github__connection_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-hub-signature-256",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "X-Hub-Signature-256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Github Webhook",
+        "tags": [
+          "github"
+        ]
+      }
+    },
     "/api/v1/integrations": {
       "get": {
         "operationId": "list_integrations_api_v1_integrations_get",
@@ -38164,6 +42632,100 @@
         "summary": "Test Integration",
         "tags": [
           "integrations"
+        ]
+      }
+    },
+    "/api/v1/invites/{token}": {
+      "get": {
+        "description": "Who the link is for. No account needed.",
+        "operationId": "get_invite_api_v1_invites__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteFor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Invite",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Makes the password and signs them in. The link works once.",
+        "operationId": "accept_invite_api_v1_invites__token__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Invite",
+        "tags": [
+          "auth"
         ]
       }
     },
@@ -39366,6 +43928,456 @@
         ]
       }
     },
+    "/api/v1/planning/people": {
+      "get": {
+        "description": "Who you can pick to lead a project or to share a view with: the people, agents and\ngroups of your projects, and your own groups.",
+        "operationId": "known_people_api_v1_planning_people_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberCandidates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Known People",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/pub/{token}": {
+      "get": {
+        "description": "A view by its public link, without an account.",
+        "operationId": "open_public_api_v1_planning_pub__token__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Public",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/table": {
+      "get": {
+        "description": "One row per project with its dates, progress, state and next milestone, before saving\nit as a view. Projects you cannot see never show.",
+        "operationId": "get_table_api_v1_planning_table_get",
+        "parameters": [
+          {
+            "description": "Comma-separated project keys, like RAD,VG; default: all yours",
+            "in": "query",
+            "name": "projects",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated project keys, like RAD,VG; default: all yours",
+              "title": "Projects"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanTableOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Table",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views": {
+      "get": {
+        "description": "The views you saved and the ones shared with you.",
+        "operationId": "list_views_api_v1_planning_views_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Views",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "description": "Save the table with a name. Its projects are fixed when you save it: a project made\nlater isn't added by itself.",
+        "operationId": "create_view_api_v1_planning_views_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanViewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}": {
+      "delete": {
+        "description": "Its owner deletes it; its public link stops opening.",
+        "operationId": "delete_view_api_v1_planning_views__view_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete View",
+        "tags": [
+          "planning"
+        ]
+      },
+      "get": {
+        "description": "A saved view with the rows of the projects you can see.",
+        "operationId": "get_view_api_v1_planning_views__view_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get View",
+        "tags": [
+          "planning"
+        ]
+      },
+      "patch": {
+        "description": "Change it: its owner, or someone it is shared with to change it. Rows of projects you\ncan't see stay as they were.",
+        "operationId": "update_view_api_v1_planning_views__view_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanViewPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}/link": {
+      "delete": {
+        "description": "The link stops opening now. A new one will have another address.",
+        "operationId": "revoke_link_api_v1_planning_views__view_id__link_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Link",
+        "tags": [
+          "planning"
+        ]
+      },
+      "post": {
+        "description": "A read-only link that opens without an account. It shows only the projects you\nadminister, with the view's columns.",
+        "operationId": "publish_view_api_v1_planning_views__view_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/api/v1/planning/views/{view_id}/shares": {
+      "put": {
+        "description": "Say who sees the view and who may change it. Sharing it never lets anyone into a\nproject: each person sees the rows of their own projects.",
+        "operationId": "share_view_api_v1_planning_views__view_id__shares_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "view_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "View Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSharesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanViewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Share View",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "description": "Projects where you are a member, with your role. Instance admins see all.",
@@ -39885,6 +44897,112 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/calibrated-estimate": {
+      "get": {
+        "description": "The same for a ticket that does not exist yet.",
+        "operationId": "calibrated_estimate_api_v1_projects__key__calibrated_estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The estimate, in hours of hand work",
+            "in": "query",
+            "name": "hours",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "description": "The estimate, in hours of hand work",
+              "title": "Hours"
+            }
+          },
+          {
+            "in": "query",
+            "name": "area",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Area"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TicketType",
+              "default": "task"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibratedEstimateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calibrated Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/context": {
       "get": {
         "description": "The project's description and its linked repos, with the files to read first.",
@@ -40219,6 +45337,282 @@
         "summary": "Patch Field",
         "tags": [
           "custom fields"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/fixes": {
+      "get": {
+        "description": "The project's bugs, and the tickets that repaired something by their tags, area, title\nor pull requests, newest first. Tickets with a security level are never here.",
+        "operationId": "list_fixes_api_v1_projects__key__fixes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Fixes",
+        "tags": [
+          "fixes"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/github": {
+      "get": {
+        "description": "The repos of the Context that live on GitHub, and which ones are connected.",
+        "operationId": "get_project_github_api_v1_projects__key__github_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Project Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/github/items": {
+      "get": {
+        "description": "The issues and pull requests of the connected repos, the last to change first.",
+        "operationId": "list_github_items_api_v1_projects__key__github_items_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "repo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Repo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GitHubKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/GitHubState"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "description": "With a ticket, or without one",
+            "in": "query",
+            "name": "linked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With a ticket, or without one",
+              "title": "Linked"
+            }
+          },
+          {
+            "description": "In the title, or a number",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "In the title, or a number",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_GitHubItemOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Github Items",
+        "tags": [
+          "github"
         ]
       }
     },
@@ -41439,6 +46833,274 @@
         ]
       }
     },
+    "/api/v1/projects/{key}/repos/{name}/github": {
+      "delete": {
+        "description": "Deletes the token and what Radicle kept of the repo. Nothing changes on GitHub.",
+        "operationId": "disconnect_github_api_v1_projects__key__repos__name__github_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Disconnect Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_github_api_v1_projects__key__repos__name__github_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "put": {
+        "description": "Checks the token with GitHub, keeps it encrypted and brings the issues and pull\nrequests. On a connected repo it changes the token.",
+        "operationId": "connect_github_api_v1_projects__key__repos__name__github_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubConnect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Connect Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/repos/{name}/github/sync": {
+      "post": {
+        "description": "Reads the repo now, without waiting for the next two minutes.",
+        "operationId": "sync_github_api_v1_projects__key__repos__name__github_sync_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sync Github",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/repos/{name}/github/webhook": {
+      "post": {
+        "description": "The URL and the secret to paste in the repo's webhooks on GitHub, so it tells Radicle at\nonce. A new secret replaces the one before.",
+        "operationId": "new_github_webhook_api_v1_projects__key__repos__name__github_webhook_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitHubWebhookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Github Webhook",
+        "tags": [
+          "github"
+        ]
+      }
+    },
     "/api/v1/projects/{key}/save-as-template": {
       "post": {
         "description": "New template with this project's workflows, fields, areas, tags and settings.\nTickets, milestones and members are not copied.",
@@ -42269,7 +47931,7 @@
     },
     "/api/v1/reports/{kind}": {
       "get": {
-        "description": "burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,\ndistribution, milestone_progress or time. Only tickets you can see count.",
+        "description": "burndown, burnup, velocity, cfd, control_chart, sprint, created_resolved,\ndistribution, milestone_progress, time or estimates. Only tickets you can see count.",
         "operationId": "report_api_v1_reports__kind__get",
         "parameters": [
           {
@@ -42434,13 +48096,13 @@
             }
           },
           {
-            "description": "time: ticket, milestone, area or assignee",
+            "description": "time and estimates: ticket, milestone, area...",
             "in": "query",
             "name": "by",
             "required": false,
             "schema": {
               "default": "ticket",
-              "description": "time: ticket, milestone, area or assignee",
+              "description": "time and estimates: ticket, milestone, area...",
               "title": "By",
               "type": "string"
             }
@@ -42939,6 +48601,264 @@
         ]
       }
     },
+    "/api/v1/skill-packs": {
+      "get": {
+        "description": "The packages Radicle offers, with their review, and which ones are installed.",
+        "operationId": "list_skill_packs_api_v1_skill_packs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillPackOut"
+                  },
+                  "title": "Response List Skill Packs Api V1 Skill Packs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Skill Packs",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}": {
+      "delete": {
+        "description": "Removes the package's skills, their versions and who loads them.",
+        "operationId": "uninstall_skill_pack_api_v1_skill_packs__pack_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRemoved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Uninstall Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      },
+      "get": {
+        "operationId": "get_skill_pack_api_v1_skill_packs__pack_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillPackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/changes": {
+      "get": {
+        "description": "Asks GitHub what the repository has now that the installed package doesn't.",
+        "operationId": "get_skill_pack_changes_api_v1_skill_packs__pack_id__changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Skill Pack Changes",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/install": {
+      "post": {
+        "description": "Downloads it from GitHub at its reviewed commit. Installed by a person, its skills are\napproved; what the review marks high arrives turned off.",
+        "operationId": "install_skill_pack_api_v1_skill_packs__pack_id__install_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackInstall"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillPackDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skill-packs/{pack_id}/update": {
+      "post": {
+        "description": "Sends the changes to To approve. Agents keep the approved versions until then.",
+        "operationId": "update_skill_pack_api_v1_skill_packs__pack_id__update_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pack_id",
+            "required": true,
+            "schema": {
+              "title": "Pack Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Skill Pack",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
     "/api/v1/skills": {
       "get": {
         "description": "Every skill, by name, with its newest version and the one agents load.",
@@ -43143,6 +49063,59 @@
           }
         },
         "summary": "Assign Skill",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/v1/skills/{slug}/allowed": {
+      "put": {
+        "description": "Turn a skill on or off for every agent, without changing who has it assigned.",
+        "operationId": "allow_skill_api_v1_skills__slug__allowed_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkillAllowed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Allow Skill",
         "tags": [
           "skills"
         ]
@@ -44671,6 +50644,49 @@
         ]
       }
     },
+    "/api/v1/tickets/{key}/calibrated-estimate": {
+      "get": {
+        "description": "The ticket's estimate in minutes with agents, from what closed tickets took.",
+        "operationId": "ticket_calibrated_estimate_api_v1_tickets__key__calibrated_estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalibratedEstimateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ticket Calibrated Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
     "/api/v1/tickets/{key}/checklist/{index}": {
       "patch": {
         "description": "Check or uncheck item `index` (0-based) of the description checklist.",
@@ -45066,6 +51082,112 @@
         ]
       }
     },
+    "/api/v1/tickets/{key}/estimate-proposal": {
+      "post": {
+        "description": "Propose another estimate. The ticket keeps its own until a person approves it.",
+        "operationId": "propose_estimate_api_v1_tickets__key__estimate_proposal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimatePropose"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/estimate-proposal/decide": {
+      "post": {
+        "description": "Approve or reject the estimate that waits on a ticket.",
+        "operationId": "decide_estimate_api_v1_tickets__key__estimate_proposal_decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateDecide"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Estimate",
+        "tags": [
+          "estimates"
+        ]
+      }
+    },
     "/api/v1/tickets/{key}/flow-run/answer": {
       "post": {
         "description": "A person answers the agent's question and the stage goes on.",
@@ -45458,6 +51580,206 @@
         "summary": "Start Flow Run",
         "tags": [
           "flow runs"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github": {
+      "get": {
+        "description": "The ticket's issues and pull requests, and where an issue can be opened from it.",
+        "operationId": "get_ticket_github_api_v1_tickets__key__github_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ticket Github",
+        "tags": [
+          "github"
+        ]
+      },
+      "post": {
+        "description": "Links an issue or a pull request that Radicle already read.",
+        "operationId": "link_github_item_api_v1_tickets__key__github_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Github Item",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github/issues": {
+      "post": {
+        "description": "Opens an issue on GitHub with the connected token and links it. On a public repo\nanyone reads it.",
+        "operationId": "open_github_issue_api_v1_tickets__key__github_issues_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitHubIssueIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketGitHubOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Open Github Issue",
+        "tags": [
+          "github"
+        ]
+      }
+    },
+    "/api/v1/tickets/{key}/github/{repo}/{number}": {
+      "delete": {
+        "operationId": "unlink_github_item_api_v1_tickets__key__github__repo___number__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "repo",
+            "required": true,
+            "schema": {
+              "title": "Repo",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlink Github Item",
+        "tags": [
+          "github"
         ]
       }
     },
@@ -46360,7 +52682,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_UserOut_"
+                  "$ref": "#/components/schemas/Page_UserRow_"
                 }
               }
             },
@@ -46383,6 +52705,7 @@
         ]
       },
       "post": {
+        "description": "A person's account. Without a password, `invite` is the link to send them.",
         "operationId": "create_user_api_v1_users_post",
         "requestBody": {
           "content": {
@@ -46399,7 +52722,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "$ref": "#/components/schemas/UserCreated"
                 }
               }
             },
@@ -46509,6 +52832,49 @@
           }
         },
         "summary": "Patch User",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/v1/users/{handle}/invite": {
+      "post": {
+        "description": "Another link, for someone who lost theirs or forgot their password. The one before\nstops working; their password stays until they make a new one.",
+        "operationId": "invite_user_api_v1_users__handle__invite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "handle",
+            "required": true,
+            "schema": {
+              "title": "Handle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Invite User",
         "tags": [
           "users"
         ]

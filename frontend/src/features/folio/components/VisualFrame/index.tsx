@@ -18,17 +18,21 @@ type Props = {
   description: string;
   /** Show it in this mode instead of the page's (the Visual editor's preview toggle). */
   mode?: ThemeMode;
+  /** Draw it in this state: the visual's CSS reads it as `[data-state="hover"]`. */
+  state?: string;
+  /** A small sample inside a link or a card: it loads when seen and takes no focus. */
+  thumbnail?: boolean;
 };
 
 /** A Visual block (Folio 3.3): SVG or HTML in a sandboxed iframe that follows the theme
  * without reloading and grows with its content, up to 2,000 px. */
-export function VisualFrame({ code, title, description, mode }: Props) {
+export function VisualFrame({ code, title, description, mode, state, thumbnail }: Props) {
   const pageTheme = useTheme();
   const reducedMotion = useReducedMotion();
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(150);
   const describedBy = useId();
-  const theme = visualTheme(mode ? themes[mode] : pageTheme, reducedMotion);
+  const theme = { ...visualTheme(mode ? themes[mode] : pageTheme, reducedMotion), state };
   const latest = useRef(theme);
   latest.current = theme;
 
@@ -52,7 +56,7 @@ export function VisualFrame({ code, title, description, mode }: Props) {
   }, []);
 
   return (
-    <S.Figure>
+    <S.Figure aria-hidden={thumbnail || undefined}>
       <S.Frame
         ref={frame}
         title={title || description}
@@ -61,9 +65,12 @@ export function VisualFrame({ code, title, description, mode }: Props) {
         srcDoc={srcDoc}
         referrerPolicy="no-referrer"
         onLoad={sendTheme}
-        style={{ height }}
+        loading={thumbnail ? 'lazy' : undefined}
+        tabIndex={thumbnail ? -1 : undefined}
+        // The same scheme inside and out, or Chrome paints the frame opaque.
+        style={{ height, colorScheme: theme.mode }}
       />
-      {title ? <S.Caption>{title}</S.Caption> : null}
+      {title && !thumbnail ? <S.Caption>{title}</S.Caption> : null}
       <S.Description id={describedBy}>{description}</S.Description>
     </S.Figure>
   );

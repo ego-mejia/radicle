@@ -15,22 +15,22 @@ from radicle.docket.api.schemas.users import (
 from radicle.docket.core.permissions import permissions_for
 from radicle.docket.db.models import User
 from radicle.docket.services import projects
-from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser
+from radicle.platform.api.deps import CurrentPrincipal, Db, HumanUser, OnThisMac
 from radicle.platform.api.schemas import Page
-from radicle.platform.config import get_settings
 from radicle.platform.services import audit, auth, users
 
 router = APIRouter(prefix="/me", tags=["me"])
 
 
-async def me_out(db: AsyncSession, user: User) -> MeOut:
+async def me_out(db: AsyncSession, user: User, *, on_mac: bool) -> MeOut:
+    """`on_mac` says they are in the Mac app and not over its network (ADR 0071)."""
     rows = await projects.list_projects(db, user)
     base = UserOut.model_validate(user).model_dump()
     return MeOut(
         **base,
         timezone=user.timezone,
         has_password=user.password_hash is not None,
-        desktop=bool(get_settings().desktop_key),
+        desktop=on_mac and await users.is_oldest_admin(db, user),
         projects=[
             MeProject(
                 key=r.project.key,
@@ -44,27 +44,28 @@ async def me_out(db: AsyncSession, user: User) -> MeOut:
 
 
 @router.get("", response_model=MeOut)
-async def get_me(principal: CurrentPrincipal, db: Db) -> MeOut:
+async def get_me(principal: CurrentPrincipal, db: Db, on_mac: OnThisMac) -> MeOut:
     """Current user or agent and the projects they belong to, with role."""
-    return await me_out(db, principal.user)
+    return await me_out(db, principal.user, on_mac=on_mac)
 
 
 @router.patch("", response_model=MeOut)
-async def patch_me(body: MePatch, user: HumanUser, db: Db) -> MeOut:
+async def patch_me(body: MePatch, user: HumanUser, db: Db, on_mac: OnThisMac) -> MeOut:
     if body.new_password is not None:
-        # The Mac app doesn't ask for the current one: forgetting it must not lock the owner
-        # out (ADR 0051, E3).
+        # The Mac app doesn't ask its owner for the current one: forgetting it must not lock
+        # them out (ADR 0051, E3). Anyone else gets a new link from an admin (ADR 0071).
+        owner = on_mac and await users.is_oldest_admin(db, user)
         await users.change_own_password(
             db,
             user,
             current_password=body.current_password,
             new_password=body.new_password,
-            require_current=not get_settings().desktop_key,
+            require_current=not owner,
         )
     if body.display_name is not None or body.timezone is not None:
         changes = users.UserChanges(display_name=body.display_name, timezone=body.timezone)
         await users.update_user(db, user, changes)
-    return await me_out(db, user)
+    return await me_out(db, user, on_mac=on_mac)
 
 
 @router.get("/tokens", response_model=Page[TokenOut])

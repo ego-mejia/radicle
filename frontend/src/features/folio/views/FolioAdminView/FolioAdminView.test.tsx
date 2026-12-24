@@ -69,7 +69,12 @@ describe('FolioAdminView', () => {
       'GET /api/v1/folio/admin/grants': { status: 200, body: { items: [everyone] } },
       'GET /api/v1/admin/embeddings': {
         status: 200,
-        body: { models: [], active: null, embedded: null },
+        body: {
+          models: [],
+          active: null,
+          embedded: null,
+          ollama: { enabled: false, url: 'http://127.0.0.1:11434', answers: false, error: null },
+        },
       },
     });
     const client = makeClient({ ...ME, is_instance_admin: true });

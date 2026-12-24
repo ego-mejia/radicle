@@ -47,6 +47,10 @@ export function Topbar({ project, onMenu }: Props) {
     <Link to="/tickets">{t('nav.tickets')}</Link>
   ) : ['agents', 'skills', 'prompts'].includes(first) ? (
     <Link to="/agents">{t('nav.agents')}</Link>
+  ) : first === 'flows' ? (
+    <Link to="/flows" search={{}}>
+      {t('nav.flows')}
+    </Link>
   ) : first === 'approvals' ? (
     <Link to="/approvals">{t('approvals.title')}</Link>
   ) : first === 'notebook' ? (

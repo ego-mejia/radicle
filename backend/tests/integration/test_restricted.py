@@ -8,6 +8,7 @@ from httpx import AsyncClient
 
 from radicle.main import create_app
 from tests.conftest import Actor, Team, bearer_for_new_human, make_project, new_ticket, patch_ticket
+from tests.fake_github_api import TOKEN, FakeGitHubAPI
 from tests.mcp.conftest import McpFor, error_text, payload
 from tests.mcp.conftest import mcp_for as mcp_for  # the fixture
 
@@ -29,9 +30,10 @@ async def restrict(client: AsyncClient, team: Team, key: str, level: str = "Lega
 
 
 @pytest.fixture
-async def world(client: AsyncClient, board: Team) -> dict:
+async def world(client: AsyncClient, board: Team, monkeypatch: pytest.MonkeyPatch) -> dict:
     """PA-1 visible; PA-2 restricted (SECRETO) child of PA-1, blocking it, with a comment,
-    a file and a worklog; PA-3 visible child of PA-2. A legal user sees PA-2 via the group."""
+    a file and a worklog; PA-3 visible child of PA-2. PA-1 and PA-2 share a GitHub issue. A
+    legal user sees PA-2 via the group."""
     team = board
     legal = await bearer_for_new_human(client, team.instance, "legal")
     await client.post(f"{API}/groups", headers=team.instance.headers, json={"name": "equipo-legal"})
@@ -103,6 +105,20 @@ async def world(client: AsyncClient, board: Team) -> dict:
         json={"minutes": 30, "description": SECRET},
     )
     worklog = r.json()["id"]
+    FakeGitHubAPI().install(monkeypatch).issue("The cart loses its coupon")
+    shop = {"name": "shop", "url": "https://github.com/monica/shop"}
+    await client.post(f"{API}/projects/PA/repos", headers=team.admin.headers, json=shop)
+    r = await client.put(
+        f"{API}/projects/PA/repos/shop/github", headers=team.admin.headers, json={"token": TOKEN}
+    )
+    assert r.status_code == 200, r.text
+    for key in ("PA-1", "PA-2"):
+        r = await client.post(
+            f"{API}/tickets/{key}/github",
+            headers=team.admin.headers,
+            json={"repo": "shop", "number": 1},
+        )
+        assert r.status_code == 200, r.text
     r = await restrict(client, team, "PA-2")
     assert r.status_code == 200 and r.json()["security_level"] == "Legal confidencial", r.text
 
@@ -163,6 +179,10 @@ COVERED: dict[str, list[str]] = {
     ],
     "/api/v1/tickets/{key}": ["/tickets/PA-1", "/tickets/PA-3"],
     "/api/v1/tickets/{key}/attachments": ["/tickets/PA-1/attachments"],
+    "/api/v1/tickets/{key}/calibrated-estimate": ["/tickets/PA-1/calibrated-estimate"],
+    "/api/v1/projects/{key}/calibrated-estimate": ["/projects/PA/calibrated-estimate?hours=2"],
+    "/api/v1/estimate-proposals": ["/estimate-proposals"],
+    "/api/v1/projects/{key}/fixes": ["/projects/PA/fixes"],
     "/api/v1/tickets/{key}/children": ["/tickets/PA-1/children"],
     "/api/v1/tickets/{key}/comments": ["/tickets/PA-1/comments"],
     "/api/v1/tickets/{key}/history": ["/tickets/PA-1/history", "/tickets/PA-3/history"],
@@ -186,6 +206,9 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/sprints/{sprint_id}/report": ["/sprints/{sprint}/report"],
     "/api/v1/projects/{key}/timeline": ["/projects/PA/timeline"],
     "/api/v1/planning": ["/planning", "/planning?projects=PA"],
+    "/api/v1/planning/table": ["/planning/table", "/planning/table?projects=PA"],
+    "/api/v1/planning/views": ["/planning/views"],
+    "/api/v1/planning/people": ["/planning/people"],
     "/api/v1/projects/{key}/milestones/{name}/waves": ["/projects/PA/milestones/V1/waves"],
     "/api/v1/projects/{key}/dashboard": ["/projects/PA/dashboard"],
     "/api/v1/dashboards": ["/dashboards"],
@@ -208,6 +231,9 @@ COVERED: dict[str, list[str]] = {
     "/api/v1/projects/{key}/milestones": ["/projects/PA/milestones"],
     "/api/v1/projects/{key}/context": ["/projects/PA/context"],
     "/api/v1/projects/{key}/repos": ["/projects/PA/repos"],
+    "/api/v1/projects/{key}/github": ["/projects/PA/github"],
+    "/api/v1/projects/{key}/github/items": ["/projects/PA/github/items"],
+    "/api/v1/tickets/{key}/github": ["/tickets/PA-1/github"],
     "/api/v1/projects/{key}/tag-catalog": ["/projects/PA/tag-catalog"],
     "/api/v1/projects/{key}/milestones/{name}": ["/projects/PA/milestones/V1"],
     "/api/v1/projects/{key}/milestones/{name}/recap": ["/projects/PA/milestones/V1/recap"],
@@ -224,6 +250,9 @@ COVERED: dict[str, list[str]] = {
 }
 # Routes that never show ticket content (configuration, people, the user's own data).
 EXEMPT = {
+    # Saved tables of projects: rows, never tickets. See test_planning_views.py.
+    "/api/v1/planning/views/{view_id}",
+    "/api/v1/planning/pub/{token}",
     "/api/v1/health",
     "/api/v1/version",
     "/api/v1/limits",
@@ -231,6 +260,8 @@ EXEMPT = {
     # Only the Mac app, with its launch key; it redirects and returns no data:
     # test_desktop_entry.py.
     "/api/v1/desktop/enter",
+    "/api/v1/desktop/network",
+    "/api/v1/invites/{token}",
     "/api/v1/me",
     "/api/v1/me/preferences",
     # Only your own notifications; each app's resolver already left out what you can't see.
@@ -270,6 +301,10 @@ EXEMPT = {
     "/api/v1/skills",
     "/api/v1/skills/{slug}",
     "/api/v1/skills/{slug}/versions/{number}",
+    # Packages of skills from public repositories, never ticket content.
+    "/api/v1/skill-packs",
+    "/api/v1/skill-packs/{pack_id}",
+    "/api/v1/skill-packs/{pack_id}/changes",
     "/api/v1/groups",
     "/api/v1/groups/{name}",
     "/api/v1/jobs/{job_id}",
@@ -343,6 +378,11 @@ EXEMPT = {
     "/api/v1/folio/page-list",
     "/api/v1/folio/spaces/{key}/specs",
     "/api/v1/folio/spaces/{key}/decisions",
+    # Pages of type ui-element, a restricted one too: test_folio_ui_elements.py.
+    "/api/v1/folio/ui-elements",
+    "/api/v1/folio/ui-elements/{ref}",
+    # Pages of type rule; the titles of their tickets are checked in test_folio_rules.py.
+    "/api/v1/folio/rules",
     "/api/v1/folio/glossary",
     "/api/v1/folio/admin/home/draft",
     "/api/v1/folio/admin/home/history",
@@ -576,8 +616,12 @@ READ_TOOLS = {
     "get_milestone_progress": {"project": "PA", "milestone": "V1"},
     "get_milestone_waves": {"project": "PA", "milestone": "V1"},
     "get_planning": {"projects": ["PA"]},
+    "list_planning_views": {},
+    "get_planning_table": {"projects": ["PA"]},
     "get_report": {"type": "time", "project": "PA"},
+    "get_calibrated_estimate": {"key": "PA-1"},
     "next_ticket": {"project": "PA"},
+    "list_fixes": {"project": "PA"},
     "list_inbox": {"project": "PA"},
     "list_approvals": {},
     "get_prompt": {"agent": "agent-backend"},
@@ -586,6 +630,8 @@ READ_TOOLS = {
     "export_bundle": {"kind": "agent", "ref": "agent-backend"},
     "run_prompt_eval": {"agent": "agent-backend", "number": 1},
     "list_skills": {},
+    "list_skill_packs": {},
+    "list_github_items": {"project": "PA"},
     "list_flows": {"project": "PA"},
     "get_flow": {"slug": "nope"},
     "get_flow_run": {"key": "PA-1"},

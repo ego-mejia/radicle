@@ -1097,6 +1097,147 @@ Del 23 de diciembre de 2026, con la ADR 0061 y las maquetas T1 y T2.
 - `uv run pytest -k "waves or agent_minutes"` y `pnpm vitest run milestones Waves AgentTime`.
 - En el chat: "muéstrame las olas de V1".
 
+## Buscar por significado con tu Ollama (RAD-216)
+
+Del 23 de diciembre de 2026, con la ADR 0063.
+
+- **Folio › Admin › Modelos para buscar**, tarjeta Con tu Ollama: se prende con una casilla, apagada por defecto, y ofrece Qwen3 Embedding 4B y EmbeddingGemma.
+- Si Ollama está cerrado o falta el modelo, dice qué hacer y da el comando para copiar. Radicle no descarga ni enciende nada ahí.
+- Solo acepta direcciones de esta computadora, y un modelo de la nube de Ollama no cuenta.
+- Cambiar de modelo recalcula los docs en segundo plano; lo publicado con Ollama cerrado se pone al día solo.
+- Probado con los dos modelos en la instancia de prueba, desde Docker.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k ollama` y `pnpm vitest run SearchModels`.
+
+## Tabla de proyectos que se comparte (RAD-188)
+
+Del 23 de diciembre de 2026, con la ADR 0064 y la maqueta S.
+
+- **Planeación › Tabla de proyectos**: una fila por proyecto. Sin vista guardada se eligen columnas y estados; con nombre se escriben también fechas y responsables, y cada cambio se guarda solo.
+- **Compartir**: personas y grupos de tus proyectos, para ver o editar; link público de solo lectura, que se copia y se revoca ahí mismo; CSV e imagen.
+- Quien no ve un proyecto no ve su fila ni sabe que existe. El link muestra solo proyectos que administra quien lo creó, y lo revisa cada vez que se abre.
+- Por MCP se lee, se guarda y se comparte. El link público solo lo crea una persona en la app.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k planning` y `pnpm vitest run planning`.
+- En el chat: "muéstrame la tabla de mis proyectos".
+
+## Editor de flujos (RAD-115)
+
+Del 23 de diciembre de 2026, con la ADR 0065 y la maqueta S.
+
+- **Agentes › Flujos**: los flujos de cada proyecto y las plantillas. Uno nuevo empieza en blanco, con uno ya armado (resolver un ticket, arreglar un bug, revisar un PR) o con la copia de una plantilla.
+- **Lienzo**: nodos con entrada y salidas, conexiones que se arrastran, condición, repetición con límite, zoom, minimapa, deshacer y acomodar. El agente, los skills y las instrucciones van dentro del nodo; lo demás, en el panel.
+- **Borrador que se guarda solo** y dice qué falta. Publicar lo hace una persona que administra el proyecto; probarlo pide un ticket y lo abre.
+- **Escribirle al flujo** arma el prompt para tu Claude, y su cambio aparece en el lienzo en unos segundos.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_flows.py` y `pnpm vitest run flows canvas`.
+- En la app: Agentes › Flujos › Nuevo flujo › Resolver un ticket.
+
+## Paquetes de skills (RAD-194)
+
+Del 24 de diciembre de 2026, con la ADR 0066 y la maqueta S.
+
+- **Skills › Paquetes**: 11 tarjetas con la foto del dueño, qué hace, licencia, tipos de skill y un ejemplo de antes y después.
+- **Instalar** todo o lo que elijas con casillas; las que dejaste fuera se agregan después. Cada skill se prende o apaga, y con un clic se dice qué agente la carga.
+- **Revisión honesta**: cada aviso dice qué encontró SkillSpector. Lo de riesgo alto llega apagado, y BugHunter completo.
+- **Buscar cambios** compara con GitHub sin escribir nada. Al mandarlos entran a Por aprobar, donde se ven todos los archivos que cambian.
+- **Desinstalar** quita el paquete con sus skills, después de confirmar.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "pack"` y `pnpm vitest run skills approvals`.
+- En la app: Skills › Paquetes › Ponytail › Instalar.
+
+## GitHub en el proyecto (RAD-198)
+
+Del 24 de diciembre de 2026, con la ADR 0067 y la maqueta S.
+
+- **Pestaña GitHub** en cada proyecto: conectar un repo del Contexto con los pasos para sacar el token, sus issues y PRs con filtros, y el aviso cuando algo falla. En Contexto, cada repo de GitHub tiene su botón para conectarlo.
+- **Ligas**: solas cuando el título o la rama nombran un ticket; con un clic desde la tabla o desde el ticket.
+- **En el ticket**, una tarjeta con sus issues y PRs, y Abrir issue en GitHub, que enseña el texto antes de publicarlo.
+- **Issues nuevos al Buzón** como borradores, con un switch por repo.
+- **Eventos** `github.*` para automatizaciones, chats y webhooks. Arrancar flujos con ellos es RAD-197.
+- Lee cada dos minutos; en un servidor también por webhook. La GitHub App queda para después.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k github` y `pnpm vitest run github GitHubPanel`.
+- En la app: un proyecto con un repo de GitHub en Contexto › GitHub › Conectar.
+
+## Catálogo de UI en Docs (RAD-193)
+
+Del 24 de diciembre de 2026, con la ADR 0068 y la maqueta S.
+
+- **Sección UI** en cada espacio: los elementos en mosaico, con chips por categoría y buscador. Vacía, ofrece empezar con los ocho de Radicle.
+- **La ficha de un elemento** es su página: vista previa de día y de noche y en cada estado, código con Copiar, variantes, cuándo usarlo y cuándo no, y tokens con su color.
+- **Nuevo elemento** abre el editor con las secciones puestas. Publicar sin vista previa o sin código dice qué falta.
+- **MCP de Docs**: `get_ui_catalog`, `get_ui_element` y `save_ui_element`. Lo que propone un agente pasa por Aprobaciones.
+- Publicar desde el editor ya no borra datos que el formulario no muestra.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k ui_element` y `pnpm vitest run Ui NewElementDialog PublishDialog`.
+- En la app: Docs › un espacio › UI › Empezar con los de Radicle.
+
+## Rayo, el agente de estimación (RAD-190)
+
+Del 24 de diciembre de 2026, con la ADR 0069 y la maqueta S.
+
+- **Estimado contra real**, en la página de Rayo y en Reportes: por área, tipo, tag o milestone, con los tickets que más se pasaron, los minutos que toma cada estimado y CSV.
+- **Al crear un ticket** con estimado, Rayo comenta los minutos con agentes, probable y máximo, en el idioma del ticket. La ventana los enseña mientras se escribe.
+- **Propuestas de estimado** en Por aprobar: cambiar o dejar como está. Aprobar guarda las horas y los minutos con agentes.
+- **Agente** `rayo`: su prompt, la skill `estimate-vs-real`, su tarea de los lunes y sus casos de prueba. Llega apagado.
+- **MCP**: `get_calibrated_estimate`, `propose_estimate` y `decide_estimate`; `get_report` acepta `estimates` y `list_approvals` trae los estimados.
+- Probado en local con los tickets cerrados de dos proyectos reales. Un proyecto que cierra sus tickets sin pasarlos a en curso usa el punto de partida de Radicle.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "estimate or calibration"` y `pnpm vitest run Estimate WorkTab CreateTicketModal ApprovalsView`.
+- En la app: Agentes › Rayo › prender, agregarlo a un proyecto en Ajustes › Miembros y crear un ticket con estimado.
+
+## Lupa, el agente de patrones de bugs (RAD-191)
+
+Del 24 de diciembre de 2026, con la ADR 0070 y la maqueta S.
+
+- **Bugs y arreglos** de un proyecto con lo que dice por qué pasó cada uno: `list_fixes`. Los tickets con nivel de seguridad no salen.
+- **Reglas del equipo**: páginas de Docs de tipo `rule`, con la regla, el porqué, cómo revisarla y los tickets donde pasó. Salen en Guías.
+- **Por aprobar** enseña cada regla por partes, con **Publicar la regla** y **Rechazar**.
+- **La página de Lupa** enseña lo que se repite en un proyecto, cuántas veces y su regla. **Copiar para CLAUDE.md** copia las publicadas.
+- **Agente** `lupa`: su prompt, la skill `bug-patterns`, su tarea de los viernes y sus casos de prueba. Llega apagado.
+- **MCP**: `list_fixes`, y en el de Docs `list_rules` y `save_rule`.
+- Probado en local con 17 bugs reales de un proyecto: salieron dos patrones, con dos casos cada uno.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "rule or fixes"` y `pnpm vitest run RulesWork RuleText SubmissionReview WorkTab`.
+- En la app: Agentes › Lupa › prender, agregarla a un proyecto y a un espacio de Docs, y pedirle a tu Claude, con su token, que haga la revisión de la semana.
+
+## Cuentas desde la app de Mac (RAD-182)
+
+Del 24 de diciembre de 2026, con la ADR 0071 y la maqueta S.
+
+- **Nueva cuenta** en Admin › Personas: nombre, usuario y email, y un link listo para mandar con el que la persona crea su contraseña y entra. Dura 7 días y sirve una vez.
+- **Nuevo link** para quien lo perdió u olvidó su contraseña. En la lista, **Sin entrar** marca a quien todavía no lo usa.
+- **Dejar entrar desde la red local**, solo en la app de Mac: apagado por defecto, con aviso al encenderlo, y se recuerda al volver a abrir. Lo cambia solo su dueño, en esa Mac.
+- **Quien entra por la red** tiene su cuenta normal: con Cerrar sesión y con su contraseña actual para cambiarla.
+- **MCP**: `invite_person`, solo para admins de instancia.
+- Probado con el servidor de la app de Mac y datos de prueba: la cuenta de Mónica, su link abierto en la dirección de la red, su contraseña y su entrada en la misma Mac, y la red que se recuerda al reiniciar y se apaga.
+
+**Falta**
+
+- Repetirlo en la app compilada de la 0.2.0 y entrar desde otro equipo de la red.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k "invite or local_network or lan_door or desktop"` y `pnpm vitest run UsersTab InviteView LocalNetworkCard`.
+- En la app: Admin › Personas › Nueva cuenta, encender la red desde ahí y abrir el link en otro equipo de la misma red.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
