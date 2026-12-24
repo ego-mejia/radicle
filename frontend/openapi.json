@@ -19485,6 +19485,14 @@
       },
       "TagCatalogEntryOut": {
         "properties": {
+          "checked": {
+            "description": "Per rule: Radicle checks it (an RQL condition like estimate_hours <= 4); the others are for people and agents to judge",
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Checked",
+            "type": "array"
+          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -19520,6 +19528,7 @@
           "tag",
           "description",
           "rules",
+          "checked",
           "source",
           "tickets"
         ],
@@ -19598,6 +19607,109 @@
         "title": "TagCatalogPut",
         "type": "object"
       },
+      "TagCheckOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/TagRuleCheckOut"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "suggested": {
+            "description": "It has checked rules and every one holds",
+            "title": "Suggested",
+            "type": "boolean"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tag",
+          "description",
+          "suggested",
+          "rules"
+        ],
+        "title": "TagCheckOut",
+        "type": "object"
+      },
+      "TagDraft": {
+        "additionalProperties": false,
+        "description": "The ticket being written or edited; only what the rules can look at.",
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area"
+          },
+          "description_md": {
+            "default": "",
+            "maxLength": 200000,
+            "title": "Description Md",
+            "type": "string"
+          },
+          "estimate_hours": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Hours"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Priority"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 255,
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TicketType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "TagDraft",
+        "type": "object"
+      },
       "TagEntry": {
         "additionalProperties": false,
         "description": "One catalog entry, exactly as it is imported and exported.",
@@ -19628,6 +19740,64 @@
           "tag"
         ],
         "title": "TagEntry",
+        "type": "object"
+      },
+      "TagRuleCheckOut": {
+        "properties": {
+          "checked": {
+            "description": "An RQL condition Radicle evaluates",
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "holds": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: not checked, or the ticket lacks that field",
+            "title": "Holds"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "checked",
+          "holds"
+        ],
+        "title": "TagRuleCheckOut",
+        "type": "object"
+      },
+      "TagSuggestOut": {
+        "properties": {
+          "suggested": {
+            "description": "Suggested tags the ticket does not have yet",
+            "items": {
+              "type": "string"
+            },
+            "title": "Suggested",
+            "type": "array"
+          },
+          "tags": {
+            "description": "Every catalog tag, in catalog order",
+            "items": {
+              "$ref": "#/components/schemas/TagCheckOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "suggested",
+          "tags"
+        ],
+        "title": "TagSuggestOut",
         "type": "object"
       },
       "TemplateConfig": {
@@ -40060,6 +40230,59 @@
           }
         },
         "summary": "Put Tag Catalog",
+        "tags": [
+          "tag catalog"
+        ]
+      }
+    },
+    "/api/v1/projects/{key}/tag-catalog/suggest": {
+      "post": {
+        "description": "Tags whose rules the ticket meets, without a model: a rule written as an RQL\ncondition (`estimate_hours <= 4`, `type = bug`, `title ~ error`) is checked; any\nother rule comes back unchecked, for whoever picks the tags to judge.",
+        "operationId": "suggest_tags_api_v1_projects__key__tag_catalog_suggest_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TagSuggestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest Tags",
         "tags": [
           "tag catalog"
         ]
