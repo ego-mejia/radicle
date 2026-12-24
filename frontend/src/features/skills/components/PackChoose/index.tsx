@@ -8,6 +8,7 @@ import { usePackActions } from '../../hooks/usePackActions';
 import type { Kind } from '../../lib/packs';
 import { KindFilter } from '../KindFilter';
 import { KindIcon } from '../KindIcon';
+import { RiskNote } from '../RiskNote';
 import * as S from './style';
 
 /** The skills of a package that aren't here, to choose which ones to install. */
@@ -81,6 +82,7 @@ export function PackChoose({ pack }: { pack: SkillPackDetail }) {
               <code>{skill.slug}</code>
             </label>
             <small>{t('skills.packs.files', { count: skill.files })}</small>
+            <RiskNote skill={skill} />
           </S.Item>
         ))}
       </S.Grid>

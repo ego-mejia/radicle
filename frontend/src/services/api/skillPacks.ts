@@ -31,3 +31,12 @@ export async function installSkillPack(id: string, skills?: string[]): Promise<S
     await api.POST('/api/v1/skill-packs/{pack_id}/install', { ...at(id), body: { skills } }),
   );
 }
+
+export async function allowSkill(slug: string, allowed: boolean) {
+  return unwrap(
+    await api.PUT('/api/v1/skills/{slug}/allowed', {
+      params: { path: { slug } },
+      body: { allowed },
+    }),
+  );
+}
