@@ -1,8 +1,10 @@
+from dataclasses import asdict
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, Field
 
 from radicle.docket.db.models import FlowVersion, FlowVersionStatus, Resolution, StatusCategory
+from radicle.docket.services.flow_costs import Basis, Cost
 from radicle.docket.services.flow_graph import Gate
 from radicle.docket.services.flow_workflow import FlowWorkflow
 from radicle.docket.services.flows import FlowView
@@ -123,6 +125,24 @@ class FlowCopy(Input):
 
 class FlowPromptOut(Output):
     text: str = Field(description="Paste it into Claude, Codex or your agent")
+
+
+class FlowCostOut(Output):
+    """What the next run may take: the likely, and what nine in ten stay under."""
+
+    basis: Basis = Field(
+        description="runs: the finished ones; ticket: its own estimate; budget: the limits of "
+        "its stages; none: nothing to go by yet"
+    )
+    runs: int = Field(description="How many earlier runs it comes from")
+    minutes: int | None
+    minutes_max: int | None
+    tokens: int | None
+    tokens_max: int | None
+
+    @classmethod
+    def build(cls, cost: Cost) -> "FlowCostOut":
+        return cls(**asdict(cost))
 
 
 class FlowStatusOut(Output):

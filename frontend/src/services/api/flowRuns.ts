@@ -10,6 +10,8 @@ export type FlowRunDetail = Omit<S['FlowRunDetail'], 'definition'> & { definitio
 export type StageChange = S['StageChange'];
 export type FlowStep = S['FlowStepOut'];
 export type FlowApproval = S['FlowApprovalOut'];
+/** What started a run. */
+export type FlowCause = S['FlowCauseOut'];
 
 export const flowRunKeys = {
   approvals: ['flow-approvals'] as const,

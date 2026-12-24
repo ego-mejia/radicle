@@ -3,7 +3,9 @@ from typing import Any
 from pydantic import Field
 
 from radicle.docket.db.models import FlowRunStatus, FlowStep, FlowStepStatus
+from radicle.docket.services import flow_costs
 from radicle.docket.services.flow_graph import Gate
+from radicle.docket.services.flow_history import RunRow
 from radicle.docket.services.flow_runs import RunView, Waiting
 from radicle.platform.api.schemas import Input, Output, UtcDatetime
 
@@ -36,6 +38,9 @@ class FinishStep(Input):
         "several ways out without a default",
     )
     summary: str = Field(default="", max_length=4000, description="What was delivered")
+    tokens: int | None = Field(
+        default=None, ge=0, le=1_000_000_000, description="The tokens it took, if you know them"
+    )
 
 
 class AskHuman(Input):
@@ -59,6 +64,23 @@ class FlowQuestionOut(Output):
     answered_at: str | None = None
 
 
+class FlowCauseOut(Output):
+    """What started a run: a person (manual), a time or something on GitHub."""
+
+    kind: str = Field(description="manual, schedule, or the event: github.push, ...")
+    every: str | None = None
+    at: str | None = None
+    repo: str | None = None
+    branch: str | None = None
+    number: int | None = Field(default=None, description="The issue's or pull request's")
+    url: str | None = None
+
+    @classmethod
+    def build(cls, trigger: dict[str, Any] | None) -> "FlowCauseOut":
+        said = trigger or {"kind": "manual"}
+        return cls(**{k: v for k, v in said.items() if k in cls.model_fields})
+
+
 class FlowStepOut(Output):
     number: int
     stage: str
@@ -69,6 +91,8 @@ class FlowStepOut(Output):
     notice: str = Field(description="Why nobody is assigned, if so")
     outcome: str | None
     summary: str
+    minutes: int | None = Field(description="How long its agent worked; null when it's unknown")
+    tokens: int | None = Field(description="What its agent said it used")
     questions: list[FlowQuestionOut]
     decided_by: str | None
     decision_note: str
@@ -90,6 +114,8 @@ class FlowStepOut(Output):
             notice=s.notice,
             outcome=s.outcome,
             summary=s.summary,
+            minutes=flow_costs.minutes([s]),
+            tokens=s.tokens,
             questions=[FlowQuestionOut(**q) for q in s.questions],
             decided_by=s.decided_by.handle if s.decided_by else None,
             decision_note=s.decision_note,
@@ -123,9 +149,12 @@ class FlowRunOut(Output):
     stage: str | None = Field(description="The current stage's key; null once the run ends")
     outcomes: list[str] = Field(description="What finish_step accepts as outcome now")
     brief: FlowStageBrief | None = Field(description="The current stage; null once it ends")
+    trigger: FlowCauseOut
     started_by: str | None
     created_at: UtcDatetime
     finished_at: UtcDatetime | None
+    minutes: int | None = Field(description="How long its agents worked, without the waits")
+    tokens: int | None = Field(description="What its agents said they used")
     steps: list[FlowStepOut]
 
     @classmethod
@@ -144,9 +173,12 @@ class FlowRunOut(Output):
             stage=run.stage,
             outcomes=view.outcomes(),
             brief=brief,
+            trigger=FlowCauseOut.build(run.trigger),
             started_by=run.started_by.handle if run.started_by else None,
             created_at=run.created_at,
             finished_at=run.finished_at,
+            minutes=flow_costs.minutes(run.steps),
+            tokens=flow_costs.tokens(run.steps),
             steps=[FlowStepOut.build(view, s) for s in run.steps],
         )
 
@@ -161,6 +193,60 @@ class FlowRunDetail(FlowRunOut):
     def detail(cls, view: RunView, title: str) -> "FlowRunDetail":
         return cls(
             **FlowRunOut.build(view).model_dump(), title=title, definition=view.definition.dump()
+        )
+
+
+class FlowRowStage(Output):
+    key: str
+    name: str
+
+
+class FlowRowStep(Output):
+    stage: str
+    status: FlowStepStatus
+
+
+class FlowRunRow(Output):
+    """A run in a list: what started it, how far it is and what it has taken."""
+
+    id: str
+    ticket: str
+    title: str
+    flow: str
+    flow_name: str
+    status: FlowRunStatus
+    stage: str | None = Field(description="The current stage's key; null once the run ends")
+    assignee: str | None = Field(description="Who has the current stage")
+    trigger: FlowCauseOut
+    started_by: str | None
+    created_at: UtcDatetime
+    finished_at: UtcDatetime | None
+    minutes: int | None = Field(description="How long its agents worked, without the waits")
+    tokens: int | None = Field(description="What its agents said they used")
+    stages: list[FlowRowStage]
+    steps: list[FlowRowStep]
+
+    @classmethod
+    def build(cls, row: RunRow) -> "FlowRunRow":
+        view, run = row.view, row.view.run
+        now = view.current
+        return cls(
+            id=str(run.id),
+            ticket=view.key,
+            title=row.title,
+            flow=view.flow.slug,
+            flow_name=view.flow.name,
+            status=run.status,
+            stage=run.stage,
+            assignee=now.assignee.handle if now and now.assignee else None,
+            trigger=FlowCauseOut.build(run.trigger),
+            started_by=run.started_by.handle if run.started_by else None,
+            created_at=run.created_at,
+            finished_at=run.finished_at,
+            minutes=flow_costs.minutes(run.steps),
+            tokens=flow_costs.tokens(run.steps),
+            stages=[FlowRowStage(key=s.key, name=s.name) for s in view.definition.stages],
+            steps=[FlowRowStep(stage=s.stage, status=s.status) for s in run.steps],
         )
 
 
