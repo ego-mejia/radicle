@@ -3999,7 +3999,13 @@
         "image": "Imagen",
         "chart": "Gráfica",
         "interactive": "Interactivo"
-      }
+      },
+      "found": "Encontré estos. ¿Es alguno?",
+      "told": "Le avisé a tu agente: elegiste {{title}}.",
+      "toldNone": "Le avisé a tu agente: ninguno es.",
+      "say": "Dile a tu agente: {{message}}",
+      "mine": "Es este visual: “{{title}}” ({{id}}).",
+      "noneOf": "Ninguno de esos visuales es el que busco."
     },
     "names": {
       "tiles": "Cifras",

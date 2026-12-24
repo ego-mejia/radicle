@@ -8,6 +8,7 @@ import type { Kit } from '../../services/api/viewBlocks';
 import { GlobalStyle } from '../../styles/GlobalStyle';
 import { themes } from '../../styles/theme';
 import { ChatView, type ChatViewData } from '../ChatView';
+import { ChatVisuals } from '../ChatVisuals';
 import { useHost } from '../useHost';
 import * as S from './style';
 
@@ -22,7 +23,7 @@ type View = { title?: string; blocks?: Block[] };
  * custom view can also be changed and saved, when the host lets it call tools. */
 export function ViewBlocksApp() {
   const { t, i18n } = useTranslation();
-  const { context, args, result, canCall } = useHost();
+  const { context, args, result, can } = useHost();
   const mode = context.theme ?? systemMode();
   const lang = typeof args.lang === 'string' ? args.lang : context.locale;
   useEffect(() => {
@@ -40,14 +41,18 @@ export function ViewBlocksApp() {
       <S.Root data-mode={mode}>
         {result?.isError ? (
           <S.Message role="alert">{result.content?.[0]?.text}</S.Message>
-        ) : canCall && view?.spec ? (
+        ) : can.tools && view?.spec ? (
           <ChatView start={view as ChatViewData} lang={lang} />
         ) : view ? (
           <S.View>
             {view.title ? <S.Title>{view.title}</S.Title> : null}
-            {view.blocks?.map((block, i) => (
-              <BlockView key={i} block={block} />
-            ))}
+            {view.blocks?.map((block, i) =>
+              block.type === 'visuals' ? (
+                <ChatVisuals key={i} items={block.items} can={can} />
+              ) : (
+                <BlockView key={i} block={block} />
+              ),
+            )}
           </S.View>
         ) : kit?.items ? (
           <BlockCatalog items={kit.items} groups={kit.groups} />
