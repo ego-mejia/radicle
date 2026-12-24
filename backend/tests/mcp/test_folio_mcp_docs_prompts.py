@@ -16,6 +16,7 @@ DOCS_ARGS = {
     "summarize_page": {"page": PAGE},
     "rewrite_page": {"page": PAGE, "mode": "translate", "language": "English"},
     "review_before_publishing": {"page": PAGE},
+    "build_glossary": {"space": "eng"},
 }
 
 
@@ -97,3 +98,31 @@ async def test_acceptance_a_summary_lands_in_the_draft_not_in_the_published_page
         )
         published = payload(await folio.call_tool("get_page", {"id": nid}))
         assert "Resumen" not in published["content_md"]
+
+
+async def test_acceptance_your_client_builds_the_glossary(client: AsyncClient, team: Team) -> None:
+    i = team.instance.headers
+    await client.post(f"{API}/spaces", headers=i, json={"key": "eng", "name": "Ingeniería"})
+    r = await client.post(
+        f"{API}/nodes", headers=i, json={"space": "eng", "kind": "page", "title": "Docket"}
+    )
+    nid = r.json()["id"]
+    await publish(client, team, nid, md="# Docket\n\nDocket es el tracker de Radicle.")
+    await client.patch(f"{API}/nodes/{nid}/status", headers=i, json={"status": "verified"})
+    await agent_can_write(client, team, "eng")
+    async with folio_mcp(client, team.agent) as folio:
+        prompt = _text(await folio.get_prompt("build_glossary", {"space": "eng"}))
+        assert "status = verified" in prompt and "suggest_glossary_terms" in prompt
+        found = payload(await folio.call_tool("query_docs", {"rql": "status = verified"}))
+        assert [d["id"] for d in found] == [nid]
+        terms = [{"term": "Docket", "definition": "El tracker de Radicle.", "source": nid}]
+        got = payload(await folio.call_tool("suggest_glossary_terms", {"terms": terms}))
+        assert got["suggested"][0]["term"] == "Docket" and got["skipped"] == []
+        assert got["suggested"][0]["source"] == "Docket"
+        again = payload(await folio.call_tool("suggest_glossary_terms", {"terms": terms}))
+        assert again == {"suggested": [], "skipped": ["Docket"]}
+        bad = [{"term": "", "definition": "x"}]
+        text = error_text(await folio.call_tool("suggest_glossary_terms", {"terms": bad}))
+        assert "Term 1" in text
+    pending = await client.get(f"{API}/glossary", params={"status": "suggested"}, headers=i)
+    assert [t["term"] for t in pending.json()["items"]] == ["Docket"]

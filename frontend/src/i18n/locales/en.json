@@ -2827,11 +2827,8 @@
     "glossary": {
       "source": "Source: {{title}}",
       "title": "Glossary",
-      "suggestions": "Suggested by the AI",
-      "suggestionsHelp": "Terms the AI found in Verified docs. Approve them to show their definition to readers.",
-      "suggest": "Suggest from Verified docs",
-      "suggested_one": "{{count}} new suggestion",
-      "suggested_other": "{{count}} new suggestions",
+      "suggestions": "Suggested terms",
+      "suggestionsHelp": "Terms your Claude, or any MCP client, found in Verified docs with the build_glossary prompt. Approve them to show their definition to readers.",
       "approve": "Approve {{term}}",
       "reject": "Reject {{term}}",
       "noSuggestions": "No suggestions waiting.",

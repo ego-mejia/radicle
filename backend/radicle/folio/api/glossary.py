@@ -44,6 +44,14 @@ class GlossaryTermIn(Input):
     source: uuid.UUID | None = Field(default=None, description="The id of the source page")
 
 
+class GlossarySuggestionsIn(Input):
+    terms: list[GlossaryTermIn] = Field(min_length=1, max_length=glossary.SUGGEST_MAX)
+
+
+class GlossarySuggestionsOut(GlossaryTermsOut):
+    skipped: list[str] = Field(description="Terms already in the glossary, in any status")
+
+
 class GlossaryTermPatch(Input):
     term: str | None = None
     definition: str | None = None
@@ -118,10 +126,19 @@ async def patch_glossary_term(
     return await _one(db, principal, row)
 
 
-@router.post("/glossary/suggestions", response_model=GlossaryTermsOut, status_code=201)
-async def suggest_glossary_terms(principal: CurrentPrincipal, db: Db) -> GlossaryTermsOut:
-    """Ask the AI for new terms from the newest Verified docs; they wait for approval."""
+@router.post("/glossary/suggestions", response_model=GlossarySuggestionsOut, status_code=201)
+async def suggest_glossary_terms(
+    body: GlossarySuggestionsIn, principal: CurrentPrincipal, db: Db
+) -> GlossarySuggestionsOut:
+    """Terms an MCP client wrote from the docs (prompt build_glossary). New ones wait for a
+    Folio admin's approval; those already in the glossary come back in `skipped`."""
     await _reader(db, principal)
-    made = await glossary.suggest(db, principal.user)
-    terms = await glossary.with_sources(db, principal.user, made)
-    return GlossaryTermsOut(items=[_out(t) for t in terms])
+    items = [
+        glossary.TermData(
+            term=t.term, definition=t.definition, aliases=t.aliases, source_node_id=t.source
+        )
+        for t in body.terms
+    ]
+    found = await glossary.suggest(db, principal.user, items)
+    terms = await glossary.with_sources(db, principal.user, found.made)
+    return GlossarySuggestionsOut(items=[_out(t) for t in terms], skipped=found.skipped)

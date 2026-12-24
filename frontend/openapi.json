@@ -9440,6 +9440,50 @@
         "title": "GlossarySource",
         "type": "object"
       },
+      "GlossarySuggestionsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermIn"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "terms"
+        ],
+        "title": "GlossarySuggestionsIn",
+        "type": "object"
+      },
+      "GlossarySuggestionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GlossaryTermOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "skipped": {
+            "description": "Terms already in the glossary, in any status",
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "skipped"
+        ],
+        "title": "GlossarySuggestionsOut",
+        "type": "object"
+      },
       "GlossaryTermIn": {
         "additionalProperties": false,
         "properties": {
@@ -32029,18 +32073,38 @@
     },
     "/api/v1/folio/glossary/suggestions": {
       "post": {
-        "description": "Ask the AI for new terms from the newest Verified docs; they wait for approval.",
+        "description": "Terms an MCP client wrote from the docs (prompt build_glossary). New ones wait for a\nFolio admin's approval; those already in the glossary come back in `skipped`.",
         "operationId": "suggest_glossary_terms_api_v1_folio_glossary_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlossarySuggestionsIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GlossaryTermsOut"
+                  "$ref": "#/components/schemas/GlossarySuggestionsOut"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Suggest Glossary Terms",
