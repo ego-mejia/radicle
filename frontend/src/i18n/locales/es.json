@@ -1721,6 +1721,28 @@
       "none": "Nadie tiene rol: Docs solo aparece para los admins de instancia.",
       "forbidden": "Solo los admins de Docs pueden gestionar los roles globales."
     },
+    "searchModels": {
+      "languages_one": "{{count}} idioma",
+      "languages_other": "{{count}} idiomas",
+      "notes": {
+        "multilingual-e5-small": "Rápido, bueno en español",
+        "multilingual-e5-base": "Más preciso, más pesado",
+        "paraphrase-multilingual-minilm": "El más ligero, mejor con textos cortos"
+      },
+      "download": "Descargar",
+      "queued": "En cola, empieza en un momento",
+      "downloading": "Descargando… {{percent}} %",
+      "try": "Probar",
+      "use": "Usar este",
+      "inUse": "En uso",
+      "delete": "Borrar {{name}}",
+      "deleteTitle": "¿Borrar {{name}}?",
+      "deleteMessage": "Sus archivos se borran de esta máquina. Puedes descargarlo otra vez después.",
+      "deleteActive": "Es el modelo en uso: la búsqueda por significado se apaga hasta que elijas otro.",
+      "downloadStarted": "Descargando {{name}}. Cada archivo se revisa antes de usarlo.",
+      "used": "La búsqueda ya usa {{name}}. Los docs se recalculan en segundo plano.",
+      "deleted": "{{name}} borrado."
+    },
     "homeEditor": {
       "title": "Home",
       "palette": "Agregar un bloque",
