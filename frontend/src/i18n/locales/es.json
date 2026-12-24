@@ -837,6 +837,19 @@
     "noPath": "Sin ruta",
     "noReads": "Ninguno todavía"
   },
+  "github": {
+    "problems": {
+      "github_token": "GitHub ya no acepta el token: venció, lo borraron o está incompleto. Crea otro y cámbialo.",
+      "github_access": "El token no puede leer este repo. Revisa que el repo exista, que el token lo incluya y que tenga los permisos de los pasos.",
+      "github_moved": "El repo tiene otro nombre en GitHub. Cambia su dirección en Contexto y conéctalo otra vez.",
+      "github_other_repo": "En Contexto, la dirección ya es de otro repo. Conéctalo con un token para ese.",
+      "github_limited": "GitHub está limitando cuánto contesta. Espera un poco.",
+      "github_unavailable": "GitHub no contestó.",
+      "github_no_issues": "El repo tiene los issues apagados en GitHub.",
+      "github_failed": "GitHub contestó con un error.",
+      "github_restricted": "Este ticket es restringido y no puede ir a GitHub, donde lo leerían otras personas."
+    }
+  },
   "tagCatalog": {
     "title": "Catálogo de tags",
     "help": "Cada tag dice qué es y cuándo va. Un ticket puede llevar varios. Radi y los agentes leen estas reglas por MCP.",
