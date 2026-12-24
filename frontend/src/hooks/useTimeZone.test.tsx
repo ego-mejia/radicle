@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeClient, ME, mockFetch, renderWithProviders } from '../test/renderWithProviders';
+import { notebookKeys } from '../services/api/notebook';
 import { useTimeZone } from './useTimeZone';
 
 function Shell() {
@@ -43,5 +45,26 @@ describe('useTimeZone', () => {
     const refused = setup(null, 500);
     await waitFor(() => expect(refused()).toHaveLength(1));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks for the notebook again when the first answer was on its way', async () => {
+    setup(null);
+    const answers = [
+      () => new Promise<string>((r) => setTimeout(() => r('counted in UTC'), 150)),
+      () => Promise.resolve('counted here'),
+    ];
+    let asked = 0;
+    function Notebook() {
+      useTimeZone();
+      const { data } = useQuery({
+        queryKey: notebookKeys.summary('en'),
+        queryFn: () => answers[Math.min(asked++, 1)]!(),
+      });
+      return <p>{data ?? 'loading'}</p>;
+    }
+    renderWithProviders(<Notebook />, makeClient({ ...ME, timezone: null }));
+    expect(await screen.findByText('counted here')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 200));
+    expect(screen.queryByText('counted in UTC')).not.toBeInTheDocument();
   });
 });
