@@ -1,10 +1,15 @@
-"""RAD-195 (ADR 0077): what is deleted from a space can be put back."""
+"""RAD-195 (ADR 0077): a plan to tidy a space, from what stands out to what it may say."""
 
+from datetime import timedelta
 from typing import Any
 
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from radicle.folio.db.models import FolioDraft, FolioNode
+from radicle.platform.db.models import utcnow
 from tests.conftest import Actor, Team
 from tests.integration.folio_helpers import API, agent_can_write, publish
 
@@ -30,6 +35,25 @@ class Space:
             await publish(self.client, self.team, self.ids[title], md=md)
         return self.ids[title]
 
+    async def propose(self, *changes: dict[str, Any], who: Actor | None = None) -> dict[str, Any]:
+        r = await self.send(*changes, who=who)
+        assert r.status_code == 201, r.text
+        plan: dict[str, Any] = r.json()
+        return plan
+
+    async def send(self, *changes: dict[str, Any], who: Actor | None = None) -> Any:
+        named = [
+            {"reason": "Sobra"}
+            | {
+                k: self.ids.get(v, v) if k in ("page", "into", "parent") else v
+                for k, v in c.items()
+            }
+            for c in changes
+        ]
+        headers = (who or self.team.agent).headers
+        body = {"summary": "Limpieza", "changes": named}
+        return await self.client.post(f"{API}/spaces/eng/cleanups", headers=headers, json=body)
+
     async def get(self, path: str, who: Actor | None = None) -> Any:
         r = await self.client.get(f"{API}{path}", headers=(who or self.team.instance).headers)
         assert r.status_code == 200, r.text
@@ -54,6 +78,63 @@ async def eng(client: AsyncClient, team: Team) -> Space:
     await space.page("Directivas de Docker", f"{LONG} Y no uses latest.")
     await space.page("notas mtg", "Se habló del lanzamiento con el equipo.")
     return space
+
+
+async def test_what_stands_out(client: AsyncClient, db: AsyncSession, eng: Space) -> None:
+    old = utcnow() - timedelta(days=90)
+    await db.execute(
+        update(FolioNode).where(FolioNode.title == "Untitled (2)").values(updated_at=old)
+    )
+    await db.execute(update(FolioDraft).values(updated_at=old))
+    await db.commit()
+    found = await eng.get("/spaces/eng/cleanup-scan", eng.team.agent)
+    signals = {i["title"]: i["signals"] for i in found["items"]}
+    assert signals == {
+        "Archivo": ["empty"],
+        "Directivas de Docker": ["alike"],
+        "Guía de Docker": ["alike"],
+        "notas mtg": [],
+        "Untitled (2)": ["empty", "untitled", "forgotten_draft"],
+    }
+    docker = next(i for i in found["items"] if i["title"] == "Guía de Docker")
+    assert docker["alike"][0]["title"] == "Directivas de Docker" and docker["words"] > 50
+    guess = found["estimate"]
+    assert (found["pages"], found["flagged"]) == (4, 3)  # the folder is not a page
+    assert 0 < guess["minutes"] < guess["minutes_max"] and guess["tokens"] <= guess["tokens_max"]
+    r = await client.get(f"{API}/spaces/eng/cleanup-scan", headers=eng.team.viewer.headers)
+    assert r.status_code == 403  # drafts and reads are for who writes there
+
+
+async def test_what_a_plan_may_not_say(client: AsyncClient, eng: Space) -> None:
+    await eng.page("Adentro", "Algo", parent="Guía de Docker")
+    await eng.page("Verificada", "Algo")
+    r = await client.patch(
+        f"{API}/nodes/{eng.ids['Verificada']}/status",
+        headers=eng.team.instance.headers,
+        json={"status": "verified"},
+    )
+    assert r.status_code == 200, r.text
+    into = {"into": "Directivas de Docker"}
+    for said, *changes in (
+        ("1 to 100",),
+        ("pages inside", {"action": "trash", "page": "Guía de Docker"}),
+        ("verified", {"action": "archive", "page": "Verificada"}),
+        ("which page stays", {"action": "merge", "page": "notas mtg", "into": None}),
+        ("new title", {"action": "rename", "page": "notas mtg", "title": "notas mtg"}),
+        ("already there", {"action": "move", "page": "notas mtg", "parent": None}),
+        ("Say why", {"action": "trash", "page": "notas mtg", "reason": " "}),
+        (
+            "another change",
+            {"action": "trash", "page": "notas mtg"},
+            {"action": "merge", "page": "notas mtg", **into},
+        ),
+        (
+            "isn't published",
+            {"action": "merge", "page": "notas mtg", "into": "Untitled (2)", "content_md": "Hola"},
+        ),
+    ):
+        r = await eng.send(*changes)
+        assert r.status_code == 422 and said in r.json()["detail"], r.text
 
 
 async def test_the_trash_gives_pages_back(client: AsyncClient, eng: Space) -> None:

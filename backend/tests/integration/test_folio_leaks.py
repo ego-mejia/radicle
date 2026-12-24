@@ -76,6 +76,11 @@ def _urls(s: dict) -> dict[str, list[str]]:
         "/api/v1/folio/submissions": [f"{API}/submissions"],
         "/api/v1/folio/spaces/{key}/archived": [f"{API}/spaces/docs/archived"],
         "/api/v1/folio/spaces/{key}/trash": [f"{API}/spaces/docs/trash"],
+        # test_folio_cleanups.py checks a plan that names a hidden page.
+        "/api/v1/folio/spaces/{key}/cleanup-scan": [f"{API}/spaces/docs/cleanup-scan"],
+        "/api/v1/folio/cleanups": [f"{API}/cleanups", f"{API}/cleanups?space=docs"],
+        "/api/v1/folio/cleanups/{plan_id}": [f"{API}/cleanups/{p}"],
+        "/api/v1/folio/cleanups/{plan_id}/changes/{index}": [f"{API}/cleanups/{p}/changes/0"],
         "/api/v1/folio/watch/{target_type}/{target_id}": [f"{API}/watch/node/{p}"],
         "/api/v1/folio/reactions/{target_type}/{target_id}": [f"{API}/reactions/node/{p}"],
         "/api/v1/folio/me/recents": [f"{API}/me/recents"],
