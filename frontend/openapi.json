@@ -14779,8 +14779,16 @@
             "title": "Statuses",
             "type": "array"
           },
+          "tag_descriptions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "What each catalog tag means, by tag",
+            "title": "Tag Descriptions",
+            "type": "object"
+          },
           "tags": {
-            "description": "Most used tags first",
+            "description": "The tag catalog's, then the most used",
             "items": {
               "type": "string"
             },
@@ -14795,6 +14803,7 @@
           "milestones",
           "handles",
           "tags",
+          "tag_descriptions",
           "custom_fields"
         ],
         "title": "ProjectValues",

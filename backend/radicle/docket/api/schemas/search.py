@@ -33,7 +33,10 @@ class ProjectValues(Output):
     areas: list[str]
     milestones: list[str]
     handles: list[str]
-    tags: list[str] = Field(description="Most used tags first")
+    tags: list[str] = Field(description="The tag catalog's, then the most used")
+    tag_descriptions: dict[str, str] = Field(
+        default_factory=dict, description="What each catalog tag means, by tag"
+    )
     custom_fields: list[FieldInfo] = Field(
         default_factory=list, description="cf.<key> fields of the project"
     )

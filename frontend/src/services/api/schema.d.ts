@@ -11920,8 +11920,15 @@ export interface components {
             /** Statuses */
             statuses: string[];
             /**
+             * Tag Descriptions
+             * @description What each catalog tag means, by tag
+             */
+            tag_descriptions: {
+                [key: string]: string;
+            };
+            /**
              * Tags
-             * @description Most used tags first
+             * @description The tag catalog's, then the most used
              */
             tags: string[];
         };
