@@ -99,6 +99,7 @@ TOOLS = {
     "create_skill",
     "update_skill_file",
     "submit_skill_version",
+    "list_corrections",
     "run_skill_test",
     "approve_skill_version",
     "assign_skill",

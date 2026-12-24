@@ -9,11 +9,12 @@ from radicle.docket.api.schemas.skills import (
     SkillDetail,
     SkillDraft,
     SkillOut,
+    SkillSubmit,
     SkillTestResult,
     SkillVersionDetail,
     SkillVersionOut,
 )
-from radicle.docket.services import agents, skills
+from radicle.docket.services import agents, corrections, skills
 from radicle.platform.api.deps import CurrentPrincipal, Db, InstanceAdmin
 from radicle.platform.services import audit
 
@@ -79,11 +80,13 @@ async def save_skill_draft(
 
 @router.post("/skills/{slug}/versions/{number}/submit", response_model=SkillVersionOut)
 async def submit_skill_version(
-    slug: str, number: int, principal: CurrentPrincipal, db: Db
+    slug: str, number: int, principal: CurrentPrincipal, db: Db, body: SkillSubmit | None = None
 ) -> SkillVersionOut:
-    """Send a draft to To approve."""
+    """Send a draft to To approve, with the corrections its rules come from if any."""
     view = await skills.get_skill(db, slug)
     version = await skills.submit(db, skills.get_version(view, number))
+    if body and (body.corrections or body.left_out):
+        await corrections.came_from(db, principal.user, version, body.corrections, body.left_out)
     audit.record(
         db, principal.user, "skill.submit", target_type="skill", target_id=slug, version=number
     )

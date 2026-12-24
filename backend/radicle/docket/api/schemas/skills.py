@@ -26,6 +26,7 @@ class SkillVersionOut(Output):
     tests_passed: int | None
     tests_total: int | None
     tested_at: UtcDatetime | None
+    corrections: int = Field(description="How many corrections of people its rules come from")
 
     @classmethod
     def build(cls, v: SkillVersion) -> "SkillVersionOut":
@@ -40,6 +41,7 @@ class SkillVersionOut(Output):
             tests_passed=v.tests_passed,
             tests_total=v.tests_total,
             tested_at=v.tested_at,
+            corrections=len(v.corrections),
         )
 
 
@@ -114,6 +116,19 @@ class SkillCreate(Input):
 class SkillDraft(Input):
     files: list[SkillFile] = Field(max_length=50)
     note: str = Field(default="", max_length=200, description="What changes in this version")
+
+
+class SkillSubmit(Input):
+    corrections: list[str] = Field(
+        default_factory=list,
+        max_length=200,
+        description="Ids from GET /corrections its rules come from",
+    )
+    left_out: list[str] = Field(
+        default_factory=list,
+        max_length=200,
+        description="Ids that were read and leave no rule: they are not offered again",
+    )
 
 
 class SkillAllowed(Input):

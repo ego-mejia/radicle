@@ -1122,6 +1122,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Corrections
+         * @description Texts an agent wrote and a person changed, and pages sent back with a comment: only what
+         *     you can see, newest first, with what it costs to learn from them.
+         */
+        get: operations["list_corrections_api_v1_corrections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboards": {
         parameters: {
             query?: never;
@@ -6640,6 +6661,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/skills/{slug}/versions/{number}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Version Corrections
+         * @description The corrections a version's rules come from, of the ones you can see.
+         */
+        get: operations["list_version_corrections_api_v1_skills__slug__versions__number__corrections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/skills/{slug}/versions/{number}/reject": {
         parameters: {
             query?: never;
@@ -6668,7 +6709,7 @@ export interface paths {
         put?: never;
         /**
          * Submit Skill Version
-         * @description Send a draft to To approve.
+         * @description Send a draft to To approve, with the corrections its rules come from if any.
          */
         post: operations["submit_skill_version_api_v1_skills__slug__versions__number__submit_post"];
         delete?: never;
@@ -9903,6 +9944,76 @@ export interface components {
              * @description Target space; default the same
              */
             space?: string | null;
+        };
+        /**
+         * CorrectionEstimate
+         * @description What it costs the agent of whoever asks. Approximate.
+         */
+        CorrectionEstimate: {
+            /** Minutes */
+            minutes: number;
+            /** Minutes Max */
+            minutes_max: number;
+            /** Tokens */
+            tokens: number;
+            /** Tokens Max */
+            tokens_max: number;
+        };
+        /** CorrectionList */
+        CorrectionList: {
+            estimate: components["schemas"]["CorrectionEstimate"];
+            /** Items */
+            items: components["schemas"]["CorrectionOut"][];
+            /** Total */
+            total: number;
+        };
+        /** CorrectionOut */
+        CorrectionOut: {
+            /** At */
+            at: string;
+            /** By */
+            by: string;
+            /** Id */
+            id: string;
+            /** Key */
+            key: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ticket" | "page" | "review";
+            /**
+             * Left Out
+             * @description Read for a skill version, and it left no rule
+             */
+            left_out: boolean;
+            /** Link */
+            link: string;
+            /** Rewrites */
+            rewrites: components["schemas"]["CorrectionRewrite"][];
+            /** Said */
+            said: string | null;
+            /** Title */
+            title: string;
+            /** Used In */
+            used_in: components["schemas"]["CorrectionUse"][];
+        };
+        /** CorrectionRewrite */
+        CorrectionRewrite: {
+            /** After */
+            after: string;
+            /** Before */
+            before: string;
+            /** Sentence */
+            sentence: string;
+        };
+        /** CorrectionUse */
+        CorrectionUse: {
+            /** Skill */
+            skill: string;
+            status: components["schemas"]["SkillStatus"];
+            /** Version */
+            version: number;
         };
         /** Count */
         Count: {
@@ -17087,6 +17198,19 @@ export interface components {
          * @enum {string}
          */
         SkillStatus: "draft" | "in_review" | "approved" | "rejected";
+        /** SkillSubmit */
+        SkillSubmit: {
+            /**
+             * Corrections
+             * @description Ids from GET /corrections its rules come from
+             */
+            corrections?: string[];
+            /**
+             * Left Out
+             * @description Ids that were read and leave no rule: they are not offered again
+             */
+            left_out?: string[];
+        };
         /** SkillTestResult */
         SkillTestResult: {
             /**
@@ -17102,6 +17226,11 @@ export interface components {
         };
         /** SkillVersionDetail */
         SkillVersionDetail: {
+            /**
+             * Corrections
+             * @description How many corrections of people its rules come from
+             */
+            corrections: number;
             /** Created At */
             created_at: string;
             /** Created By */
@@ -17128,6 +17257,11 @@ export interface components {
         };
         /** SkillVersionOut */
         SkillVersionOut: {
+            /**
+             * Corrections
+             * @description How many corrections of people its rules come from
+             */
+            corrections: number;
             /** Created At */
             created_at: string;
             /** Created By */
@@ -22514,6 +22648,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_corrections_api_v1_corrections_get: {
+        parameters: {
+            query?: {
+                /** @description How far back */
+                days?: number;
+                /** @description Also the ones already read for a skill version */
+                used?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionList"];
                 };
             };
             /** @description Validation Error */
@@ -33835,6 +34004,38 @@ export interface operations {
             };
         };
     };
+    list_version_corrections_api_v1_skills__slug__versions__number__corrections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     reject_skill_version_api_v1_skills__slug__versions__number__reject_post: {
         parameters: {
             query?: never;
@@ -33877,7 +34078,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SkillSubmit"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

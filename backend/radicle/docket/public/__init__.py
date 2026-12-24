@@ -3,6 +3,7 @@ apps use (`interface`, re-exported here). Folio imports only this package."""
 
 from radicle.docket.public.interface import (
     MAX_KEYS,
+    Correction,
     MilestoneSummary,
     NewTicket,
     SearchResult,
@@ -15,11 +16,13 @@ from radicle.docket.public.interface import (
     get_tickets_by_id,
     list_milestones,
     parse_key,
+    register_corrections,
     search,
 )
 
 __all__ = [
     "MAX_KEYS",
+    "Correction",
     "MilestoneSummary",
     "NewTicket",
     "SearchResult",
@@ -32,5 +35,6 @@ __all__ = [
     "get_tickets_by_id",
     "list_milestones",
     "parse_key",
+    "register_corrections",
     "search",
 ]

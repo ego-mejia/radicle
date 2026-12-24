@@ -79,6 +79,7 @@ from radicle.folio.services import (
     visual_sample,
 )
 from radicle.folio.services import chat_commands as folio_commands
+from radicle.folio.services import corrections as folio_corrections
 from radicle.platform import authz, mcp_tools
 from radicle.platform.api import automation as automation_api
 from radicle.platform.api import embeddings as embeddings_api
@@ -130,6 +131,7 @@ def create_app() -> FastAPI:
     flow_events.register()
     github_events.register()
     folio_commands.register()
+    folio_corrections.register()
     automation_actions.register()
     plugin_blocks.register()
     visual_sample.register()
