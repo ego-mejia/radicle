@@ -9,7 +9,6 @@ from httpx import AsyncClient
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.docket.core import skill_packs
 from radicle.docket.db.models import SkillVector
 from radicle.platform.db.models import EmbeddingModel
 from radicle.platform.services import embeddings
@@ -21,12 +20,10 @@ from tests.mcp.conftest import McpFor, payload
 from tests.mcp.conftest import mcp_for as mcp_for
 
 API = "/api/v1"
-ABOUT = {"tdd": "Writes the failing test first.", "scan": "Finds secrets in a repository."}
 
 
 @pytest.fixture(autouse=True)
 def packs(monkeypatch: pytest.MonkeyPatch) -> FakeGitHub:
-    monkeypatch.setattr(skill_packs, "about", lambda _, slug: ABOUT[slug])
     return FakeGitHub().install(monkeypatch)
 
 
