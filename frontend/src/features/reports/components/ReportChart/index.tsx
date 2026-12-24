@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../../../lib/format';
 import type { ReportData } from '../../../../services/api/types';
+import { EstimateReport } from '../EstimateReport';
 import { BarReport } from './components/BarReport';
 import { ControlReport } from './components/ControlReport';
 import { FlowReport } from './components/FlowReport';
@@ -117,6 +118,8 @@ export function ReportChart({ report }: { report: ReportData }) {
           ]}
         />
       );
+    case 'estimates':
+      return <EstimateReport report={report} />;
     case 'milestone_progress':
       return <SummaryCards cards={progressCards(s, t)} />;
     case 'sprint': {
