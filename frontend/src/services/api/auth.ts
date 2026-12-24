@@ -23,6 +23,20 @@ export async function login(email: string, password: string) {
   return unwrap(await api.POST('/api/v1/auth/login', { body: { email, password } }));
 }
 
+export async function fetchInvite(token: string) {
+  return unwrap(await api.GET('/api/v1/invites/{token}', { params: { path: { token } } }));
+}
+
+/** Makes the password of the person the link is for, and signs them in. */
+export async function acceptInvite(token: string, password: string) {
+  return unwrap(
+    await api.POST('/api/v1/invites/{token}', {
+      params: { path: { token } },
+      body: { password },
+    }),
+  );
+}
+
 export async function logout() {
   const result = await api.POST('/api/v1/auth/logout');
   if (!result.response.ok && result.response.status !== 401) unwrap(result);
