@@ -2,7 +2,7 @@ import { assert, beforeEach, test } from 'orca/testing';
 import type { Approval, Branches, BranchRow, Milestone, Waves, WaveTicket } from '../protocol';
 import { setLocale } from '../ui/i18n';
 import { ago } from '../ui/pieces';
-import { branchesSmall } from '../views/branches';
+import { branchesSmall, projectOnScreen, rowsByTicket } from '../views/branches';
 import { blocks, columns, waveId } from '../views/waves';
 import { approvalsSection } from './approvals';
 import { branchesSection } from './branches';
@@ -47,6 +47,8 @@ const WAVES: Waves = {
   ],
 };
 
+const NOWHERE = { ok: true as const, data: { kind: 'nowhere' as const } };
+
 beforeEach(() => setLocale('es'));
 
 test('opens the milestone with work left and its wave under way', () => {
@@ -62,7 +64,7 @@ test('opens the milestone with work left and its wave under way', () => {
 
   const answer = { ok: true as const, data: all };
   const waves = { ok: true as const, data: WAVES };
-  const { text } = wavesSection(state(), answer, () => waves);
+  const { text } = wavesSection(state(), answer, () => waves, NOWHERE);
   assert.match(text, /1 de 2.*40 min con agentes, hasta 90.*Para el 28 feb 2027/s);
   assert.match(text, /Ola 1.*Hecha.*Ola 2.*En curso/s);
   assert.match(text, /title="Ticket PA-2 · Espera a PA-1"/);
@@ -71,21 +73,29 @@ test('opens the milestone with work left and its wave under way', () => {
   const wave = WAVES.waves[0];
   assert.ok(wave);
   const closed = { [waveId(WAVES, wave)]: false };
-  assert.ok(wavesSection(state({ closed }), answer, () => waves).text.includes('Ticket PA-1'));
+  assert.ok(
+    wavesSection(state({ closed }), answer, () => waves, NOWHERE).text.includes('Ticket PA-1'),
+  );
 });
 
 test('says what to do without milestones or without tickets in one', () => {
   const none = { ok: true as const, data: [] };
-  assert.match(wavesSection(state(), none, () => undefined).text, /No hay milestones abiertos/);
+  assert.match(
+    wavesSection(state(), none, () => undefined, NOWHERE).text,
+    /No hay milestones abiertos/,
+  );
   const empty = { ok: true as const, data: { ...WAVES, waves: [] } };
   const one = { ok: true as const, data: [milestone('V2', 1)] };
-  assert.match(wavesSection(state(), one, () => empty).text, /todavía no tiene tickets/);
+  assert.match(wavesSection(state(), one, () => empty, NOWHERE).text, /todavía no tiene tickets/);
   const offline = { ok: false as const, problem: { kind: 'offline' as const, url: 'http://x' } };
-  assert.match(wavesSection(state(), one, () => offline).text, /no responde en http:\/\/x/);
+  assert.match(
+    wavesSection(state(), one, () => offline, NOWHERE).text,
+    /no responde en http:\/\/x/,
+  );
 });
 
 test('draws the milestone small and wide', () => {
-  assert.match(blocks(WAVES).text, /class="done" style="height:74px".*class="todo"/s);
+  assert.match(blocks(WAVES).text, /class="done"\s+style="height:74px".*class="todo"/s);
   assert.match(columns(WAVES).text, /class="current".*Ola 2.*Ticket PA-2/s);
 });
 
@@ -127,6 +137,23 @@ test('draws each ticket with the branches it has, under the one they go into', (
   assert.match(branchesSection({ ok: true, data: { kind: 'none' } }).text, /no tiene git/);
   const none = { ...BRANCHES, groups: [] };
   assert.match(branchesSection({ ok: true, data: none }).text, /No hay ramas recientes/);
+});
+
+test('a ticket in a wave shows how much of it is written', () => {
+  const rows = rowsByTicket({ ok: true, data: BRANCHES });
+  assert.deepEqual([...rows.keys()], ['PA-2', 'PA-1']);
+  assert.equal(projectOnScreen({ ok: true, data: BRANCHES }), 'PA');
+  assert.equal(projectOnScreen(NOWHERE), null);
+  const { text } = columns(WAVES, rows);
+  assert.match(text, /Ticket PA-2.*1 de 2 listas.*class="ready".*class="working"/s);
+  assert.ok(!text.includes('class="merged"'));
+
+  const [first, second] = WAVES.waves;
+  assert.ok(first && second);
+  const working = { ...ticket('PA-2', 'todo', 5), status: { name: '', category: 'in_progress' } };
+  const waves = { ...WAVES, waves: [first, { ...second, tickets: [working] }] } as Waves;
+  assert.match(blocks(waves, rows).text, /class="some".*<b style="width:50%">/s);
+  assert.equal(rowsByTicket({ ok: true, data: { kind: 'nowhere' } }).size, 0);
 });
 
 const SKILL: Approval = {

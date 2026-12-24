@@ -16,7 +16,28 @@ export function rowState(row: BranchRow): string {
   return ready ? t('branches.some', { ready, total: row.parts.length }) : t('branches.working');
 }
 
-const pieces = (row: BranchRow): Html =>
+/** How much of a ticket is written, from 0 to 1. */
+export const ready = ({ parts }: BranchRow): number =>
+  parts.filter(isReady).length / Math.max(1, parts.length);
+
+/** The branches by ticket, for the views that are not about branches. */
+export function rowsByTicket(answer: Answer<Repository> | undefined): Map<string, BranchRow> {
+  if (!answer?.ok || answer.data.kind !== 'branches') return new Map();
+  return new Map(rowsOf(answer.data).flatMap((row) => (row.key ? [[row.key, row]] : [])));
+}
+
+/** The Radicle project that the repository on screen works on: the one of most of its branches. */
+export function projectOnScreen(answer: Answer<Repository> | undefined): string | null {
+  const count = new Map<string, number>();
+  for (const key of rowsByTicket(answer).keys()) {
+    const project = key.split('-')[0] ?? '';
+    count.set(project, (count.get(project) ?? 0) + 1);
+  }
+  const [first] = [...count].sort(([, a], [, b]) => b - a);
+  return first?.[0] ?? null;
+}
+
+export const pieces = (row: BranchRow): Html =>
   html`<span class="parts" role="img" aria-label="${rowState(row)}"
     >${row.parts.map(({ state, name }) => html`<i class="${state}" title="${name}"></i>`)}</span
   >`;

@@ -132,7 +132,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  max-width: 60px;
+  max-width: 84px;
 }
 .blocks i {
   display: block;
@@ -143,13 +143,27 @@
 .blocks i.in_progress {
   background: var(--fg);
 }
+.blocks i.some {
+  overflow: hidden;
+}
+.blocks i b {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
 .blocks i.done {
   background: var(--lime);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) 75%, transparent);
 }
 .blocks small {
+  margin-top: 3px;
   color: var(--mut);
-  text-align: center;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.wave-ticket .parts {
+  grid-column: 2;
+  margin: 3px 0 1px;
 }
 .columns {
   display: grid;
@@ -308,8 +322,11 @@ th {
   stroke: var(--edge);
 }
 .map .ok rect {
-  fill: color-mix(in srgb, var(--lime) 32%, var(--bg));
+  fill: var(--lime);
   stroke: var(--edge);
+}
+.map .ok text {
+  fill: var(--ink);
 }
 .map .me rect {
   fill: var(--fg);
