@@ -5620,6 +5620,158 @@
         "title": "DuplicateIn",
         "type": "object"
       },
+      "EmbeddedOut": {
+        "properties": {
+          "done": {
+            "description": "Vectors the active model has made",
+            "title": "Done",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Vectors there are to make",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "total"
+        ],
+        "title": "EmbeddedOut",
+        "type": "object"
+      },
+      "EmbeddingModelOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "dims": {
+            "title": "Dims",
+            "type": "integer"
+          },
+          "downloaded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Downloaded At"
+          },
+          "downloaded_bytes": {
+            "title": "Downloaded Bytes",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "languages": {
+            "title": "Languages",
+            "type": "integer"
+          },
+          "license": {
+            "title": "License",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "repo": {
+            "description": "Where the files come from, on Hugging Face",
+            "title": "Repo",
+            "type": "string"
+          },
+          "size_bytes": {
+            "description": "What it takes on disk once downloaded",
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "state": {
+            "description": "available, queued, downloading, ready or failed",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "repo",
+          "license",
+          "languages",
+          "dims",
+          "size_bytes",
+          "default",
+          "state",
+          "downloaded_bytes",
+          "error",
+          "active",
+          "downloaded_at"
+        ],
+        "title": "EmbeddingModelOut",
+        "type": "object"
+      },
+      "EmbeddingModelsOut": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The model Docs search uses; null: search by words",
+            "title": "Active"
+          },
+          "embedded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Re-embedding progress of the active model"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/EmbeddingModelOut"
+            },
+            "title": "Models",
+            "type": "array"
+          }
+        },
+        "required": [
+          "models",
+          "active",
+          "embedded"
+        ],
+        "title": "EmbeddingModelsOut",
+        "type": "object"
+      },
       "EntryIn": {
         "additionalProperties": false,
         "properties": {
@@ -16238,6 +16390,48 @@
         "title": "ShareOut",
         "type": "object"
       },
+      "SimilarityIn": {
+        "additionalProperties": false,
+        "properties": {
+          "passage": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Passage",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "passage"
+        ],
+        "title": "SimilarityIn",
+        "type": "object"
+      },
+      "SimilarityOut": {
+        "properties": {
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "similarity": {
+            "description": "From -1 to 1; closer to 1 means closer meaning",
+            "title": "Similarity",
+            "type": "number"
+          }
+        },
+        "required": [
+          "similarity",
+          "latency_ms"
+        ],
+        "title": "SimilarityOut",
+        "type": "object"
+      },
       "SiteAnalyticsOut": {
         "properties": {
           "active_users": {
@@ -23162,6 +23356,202 @@
         "summary": "Test Assistant",
         "tags": [
           "assistant"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings": {
+      "get": {
+        "operationId": "list_models_api_v1_admin_embeddings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Models",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}": {
+      "delete": {
+        "description": "Delete its files. Deleting the active model turns semantic search off.",
+        "operationId": "delete_model_api_v1_admin_embeddings__model_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/activate": {
+      "post": {
+        "description": "Docs search embeds with this model from now on; documents are re-embedded.",
+        "operationId": "activate_model_api_v1_admin_embeddings__model_id__activate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Activate Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/download": {
+      "post": {
+        "description": "The worker downloads the files and checks them; poll the list for progress.",
+        "operationId": "download_model_api_v1_admin_embeddings__model_id__download_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingModelsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Model",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
+    "/api/v1/admin/embeddings/{model_id}/test": {
+      "post": {
+        "description": "Embed two phrases on this machine and say how close they are.",
+        "operationId": "try_model_api_v1_admin_embeddings__model_id__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimilarityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimilarityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Try Model",
+        "tags": [
+          "ai"
         ]
       }
     },
