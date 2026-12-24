@@ -21,7 +21,7 @@ export const Expander = styled.button<{ $open: boolean }>`
 
   &:hover {
     background: ${({ theme }) => theme.color.accentSoft};
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 
   &:focus-visible {

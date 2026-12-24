@@ -51,7 +51,7 @@ export const Icon = styled.span`
   flex: none;
   border-radius: 50%;
   background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 `;
 
 export const Text = styled.span`

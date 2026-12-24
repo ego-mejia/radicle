@@ -17,7 +17,7 @@ export const Pill = styled.span<{ $tone: Tone; $mono: boolean }>`
     $tone === 'accent' ? theme.color.accentSoft : theme.color.surface2};
   color: ${({ theme, $tone }) =>
     $tone === 'accent'
-      ? theme.color.accent
+      ? theme.color.accentText
       : $tone === 'danger'
         ? theme.color.danger
         : $tone === 'warning'
@@ -34,6 +34,6 @@ export const Key = styled.span`
   font-family: ${({ theme }) => theme.fonts.mono};
   font-size: ${({ theme }) => theme.fontSize.sm};
   font-weight: 500;
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
   white-space: nowrap;
 `;

@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { accentLink } from '../../../../../../styles/marks';
 
 export const Divider = styled.hr`
   border: 0;
@@ -27,6 +28,6 @@ export const Check = styled.input`
 `;
 
 export const Open = styled.a`
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   text-decoration: none;
 `;

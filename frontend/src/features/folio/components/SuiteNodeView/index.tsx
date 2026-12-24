@@ -6,9 +6,8 @@ import { incomplete } from '../../editor/schema';
 import { BlockPanel } from '../BlockPanel';
 import { BlockFields } from '../BlockPanel/components/BlockFields';
 import { type VisualAttrs, VisualFields } from '../BlockPanel/components/VisualFields';
-import { ChartBlock } from '../ChartBlock';
-import type { ChartKind } from '../ChartBlock/components/ChartView';
-import { tableData } from '../ChartBlock/tableData';
+import { ChartBlock, type ChartKind } from '../../../../components/blocks/ChartBlock';
+import { tableData } from '../DocContent/tableData';
 import { DocContent } from '../DocContent';
 import type { DocNode } from '../DocContent/anchors';
 import { Formula } from '../Formula';
@@ -78,6 +77,7 @@ export function SuiteNodeView({ node, selected, editor, getPos, updateAttributes
             kind={String(node.attrs.kind) as ChartKind}
             title={node.attrs.title as string | null}
             data={tableData(previous())}
+            empty={t('folio.reader.chartEmpty')}
           />
         ) : (
           <DocContent doc={{ type: 'doc', content: [json] }} />

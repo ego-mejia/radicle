@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import styled, { css } from 'styled-components';
+import { accentLink } from '../../../../styles/marks';
 
 export const Bento = styled.div`
   display: grid;
@@ -61,7 +62,7 @@ export const Start = styled(Link)`
 export const Cover = styled.div`
   height: 200px;
   background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.accent};
+  color: ${({ theme }) => theme.color.accentText};
 
   svg {
     width: 100%;
@@ -118,7 +119,7 @@ export const More = styled(Link)`
   margin-left: auto;
   font-size: ${({ theme }) => theme.fontSize.md};
   font-weight: 600;
-  color: ${({ theme }) => theme.color.accent};
+  ${accentLink}
   text-decoration: none;
 `;
 
@@ -145,7 +146,7 @@ export const Title = styled(Link)`
   text-decoration: none;
 
   &:hover {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
   }
 `;
 
@@ -167,7 +168,7 @@ export const Row = styled(Link)`
     font-weight: 400;
   }
   &:hover {
-    color: ${({ theme }) => theme.color.accent};
+    ${accentLink}
   }
 `;
 

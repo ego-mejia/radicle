@@ -25,7 +25,7 @@ export const Trigger = styled.button`
   svg {
     width: 16px;
     height: 16px;
-    color: ${({ theme }) => theme.color.accent};
+    color: ${({ theme }) => theme.color.accentText};
   }
 `;
 
