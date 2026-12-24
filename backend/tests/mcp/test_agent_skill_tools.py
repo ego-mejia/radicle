@@ -134,3 +134,27 @@ async def test_skill_tools(client: AsyncClient, admin: Actor, mcp_for: McpFor) -
         skill = payload(await mcp.call_tool("get_skill", {"slug": "import-jira"}))
         assert skill["version"] == 1 and len(skill["files"]) == 2
         assert "no skill" in error_text(await mcp.call_tool("get_skill", {"slug": "x"})).lower()
+
+
+async def test_export_agent_tool(client: AsyncClient, admin: Actor, mcp_for: McpFor) -> None:
+    bolt = await new_agent(client, admin, "bolt")
+    async with mcp_for(bolt) as mcp:
+        args = {"agent": "bolt", "body": "Be brief.", "note": "First"}
+        payload(await mcp.call_tool("propose_prompt_version", args))
+        folder = payload(await mcp.call_tool("export_agent", {"agent": "bolt"}))
+        assert folder["root"] == "bolt" and folder["next"].startswith("Write each file under bolt/")
+        files = {f["path"]: f["content"] for f in folder["files"]}
+        assert "prompt/versions/v01.md" in files and "agent.json" in files
+        assert "ghost" in error_text(await mcp.call_tool("export_agent", {"agent": "ghost"}))
+
+    # An agent limited to other tools cannot export.
+    r = await client.patch(
+        "/api/v1/users/bolt", headers=admin.headers, json={"mcp_tools": ["whoami"]}
+    )
+    assert r.status_code == 200, r.text
+    async with mcp_for(bolt) as mcp:
+        refused = await mcp.call_tool("export_agent", {"agent": "bolt"})
+        assert "'export_agent' tool is turned off" in error_text(refused)
+    r = await client.get("/api/v1/agents/bolt/folder", headers=admin.headers)
+    permissions = next(f for f in r.json()["files"] if f["path"] == "permissions.md")
+    assert "Only these MCP tools:\n\n- `whoami`" in permissions["content"]
