@@ -1,4 +1,4 @@
-import type { PackSkill } from '../../../services/api/skillPacks';
+import type { PackSkill, SkillPack } from '../../../services/api/skillPacks';
 
 /** The picture each owner has on GitHub, kept in Radicle so the page asks nobody for it. */
 const PICTURES = import.meta.glob<string>('../art/packs/*.jpg', {
@@ -23,6 +23,9 @@ export function kindsOf(skills: PackSkill[]): { kind: Kind; count: number }[] {
 export function inLanguage(text: Record<string, string> | null | undefined, language = 'en') {
   return text?.[language.slice(0, 2)] ?? text?.en ?? '';
 }
+
+export const commitUrl = (pack: SkillPack, commit = pack.commit) =>
+  `https://github.com/${pack.repo}/tree/${commit}`;
 
 /** The skill each package shows in its example, and whether its answer is code or a tree. */
 export const SAMPLES: Record<string, { skill: string; look?: 'code' | 'phone' }> = {
