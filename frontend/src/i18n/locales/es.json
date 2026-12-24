@@ -203,6 +203,7 @@
     "docs": {
       "title": "Docs",
       "none": "Ningún doc liga este ticket.",
+      "waiting": "Su reporte está por aprobar",
       "kinds": {
         "mention": "lo menciona",
         "created_from_text": "lo creó",
@@ -3074,6 +3075,26 @@
       "none": "Todavía no hay planes para {{space}}",
       "noneText": "Pide una revisión y pégale el prompt a tu Claude. El plan llega a Por aprobar y su resultado se queda aquí.",
       "noSpaces": "Necesitas poder escribir en un espacio de Docs para revisarlo."
+    },
+    "reports": {
+      "write": "Escribir un reporte",
+      "document": "Documentar",
+      "prompt": "Trabaja como Pixel, el agente de Radicle que escribe reportes. Lee sus instrucciones con get_prompt(\"pixel\") y sus skills direct-reports y clear-writing con get_skill.",
+      "decide": "No apruebes nada: yo decido en Por aprobar.",
+      "note": "Lo corre tu Claude conectado, no Radicle. La página llega a Por aprobar con de dónde sale cada número, y nadie más la ve hasta que la apruebes.",
+      "project": {
+        "title": "Escribir cómo va {{project}}",
+        "intro": "Pixel escribe una página que empieza con cómo va el proyecto y sigue con lo que lo frena. Radicle comprueba cada número antes de guardarla.",
+        "about_one": "ticket cerrado en esos días",
+        "about_other": "tickets cerrados en esos días",
+        "prompt": "Después escribe cómo va {{project}} del {{start}} al {{end}}: los números con get_report_numbers y la página con save_report, en español y a nombre de @{{owner}}."
+      },
+      "ticket": {
+        "title": "Documentar {{ticket}}",
+        "intro": "Pixel lee el ticket y sus comentarios y escribe en unas cinco líneas qué quedó: qué se puede hacer ahora, qué se decidió y qué se quedó fuera.",
+        "about": "cerrado, sin página todavía",
+        "prompt": "Después escribe qué dejó hecho {{ticket}}: léelo con get_ticket y list_comments y escribe la página con save_report, en español y a nombre de @{{owner}}."
+      }
     },
     "shortcuts": {
       "favorites": "Favoritos",

@@ -20,6 +20,7 @@ import { useProject } from '../../../projects/hooks/useProject';
 import { DataTable } from '../../components/DataTable';
 import { ReportChart } from '../../components/ReportChart';
 import { type Filters, ReportFilters } from '../../components/ReportFilters';
+import { WriteReport } from '../../components/WriteReport';
 import * as S from './style';
 
 const AGILE: ReportType[] = ['burndown', 'burnup', 'velocity', 'cfd', 'control_chart', 'sprint'];
@@ -133,12 +134,15 @@ export function ReportsView() {
               <h1>{t(`reports.types.${type}`)}</h1>
               <p>{t(`reports.help.${type}`)}</p>
             </div>
-            {report.data && (
-              <S.Csv href={reportCsvUrl(type, params)} download>
-                <Download size={16} />
-                {t('reports.csv')}
-              </S.Csv>
-            )}
+            <S.Actions>
+              <WriteReport project={projectKey} />
+              {report.data && (
+                <S.Csv href={reportCsvUrl(type, params)} download>
+                  <Download size={16} />
+                  {t('reports.csv')}
+                </S.Csv>
+              )}
+            </S.Actions>
           </S.Head>
           <ReportFilters
             type={type}

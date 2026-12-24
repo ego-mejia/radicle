@@ -88,7 +88,7 @@ export function TicketDetail({ ticketKey }: { ticketKey: string }) {
         />
         <Subtickets ticket={ticket} canEdit={may('ticket.create')} />
         <Links ticket={ticket} actions={actions} canEdit={may('link.manage')} />
-        <DocsPanel ticketKey={ticket.key} />
+        <DocsPanel ticketKey={ticket.key} closed={ticket.status.category === 'done'} />
         <FlowRunPanel ticketKey={ticket.key} />
         <S.Activity>
           <Tabs
