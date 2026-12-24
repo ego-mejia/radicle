@@ -2533,7 +2533,8 @@
               "agent",
               "prompt",
               "skill",
-              "view"
+              "view",
+              "tour"
             ],
             "title": "Kind",
             "type": "string"
@@ -2615,7 +2616,8 @@
               "agent",
               "prompt",
               "skill",
-              "view"
+              "view",
+              "tour"
             ],
             "title": "Kind",
             "type": "string"
@@ -5415,6 +5417,216 @@
         ],
         "title": "CustomFieldType",
         "type": "string"
+      },
+      "CustomTourIn": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "default": "",
+            "description": "What it teaches, in a line",
+            "title": "Description",
+            "type": "string"
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Everyone sees it in Help. By default only you do; an agent's is for everyone",
+            "title": "Shared"
+          },
+          "steps": {
+            "description": "In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)",
+            "items": {},
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "CustomTourIn",
+        "type": "object"
+      },
+      "CustomTourOut": {
+        "properties": {
+          "can_change": {
+            "description": "Its owner; an instance admin too when it is shared",
+            "title": "Can Change",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/PersonOut"
+          },
+          "shared": {
+            "description": "Everyone in this Radicle sees it in Help",
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "steps": {
+            "description": "As Radi plays them",
+            "items": {
+              "$ref": "#/components/schemas/CustomTourStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "steps",
+          "owner",
+          "mine",
+          "shared",
+          "can_change",
+          "updated_at"
+        ],
+        "title": "CustomTourOut",
+        "type": "object"
+      },
+      "CustomTourPatch": {
+        "additionalProperties": false,
+        "description": "Only what changes.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In order, up to 12: {target, action, text}. `target` is one of GET /assistant/tour-targets, `action` is point or click, and `text` is what Radi says there (**bold** works)",
+            "title": "Steps"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "CustomTourPatch",
+        "type": "object"
+      },
+      "CustomTourStep": {
+        "properties": {
+          "action": {
+            "enum": [
+              "point",
+              "click"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Route it lives on; {project} is the current one",
+            "title": "Page"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "action",
+          "page",
+          "text"
+        ],
+        "title": "CustomTourStep",
+        "type": "object"
+      },
+      "CustomToursOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomTourOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CustomToursOut",
+        "type": "object"
       },
       "CustomViewOut": {
         "properties": {
@@ -29926,6 +30138,73 @@
         "title": "TourStepOut",
         "type": "object"
       },
+      "TourTargetOut": {
+        "properties": {
+          "about": {
+            "description": "What it is on the screen",
+            "title": "About",
+            "type": "string"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "It is in a dialog: click this one in a step before",
+            "title": "After"
+          },
+          "can_click": {
+            "description": "False for what saves: a tour only points at it",
+            "title": "Can Click",
+            "type": "boolean"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it lives; {project} is the one the person is in. Null: on every page or in a dialog",
+            "title": "Page"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "about",
+          "page",
+          "can_click",
+          "after"
+        ],
+        "title": "TourTargetOut",
+        "type": "object"
+      },
+      "TourTargetsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TourTargetOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "TourTargetsOut",
+        "type": "object"
+      },
       "TransitionConf": {
         "additionalProperties": false,
         "properties": {
@@ -35249,6 +35528,259 @@
         ]
       }
     },
+    "/api/v1/assistant/tour-targets": {
+      "get": {
+        "description": "The parts of the screen a tour can point at. Nothing outside this list exists for one.",
+        "operationId": "list_tour_targets_api_v1_assistant_tour_targets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourTargetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Tour Targets",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/tours": {
+      "get": {
+        "description": "The tours you made and the ones shared with everyone.",
+        "operationId": "list_custom_tours_api_v1_assistant_tours_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomToursOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Custom Tours",
+        "tags": [
+          "assistant"
+        ]
+      },
+      "post": {
+        "description": "Save a tour. A step that can't be played says why and what exists instead.",
+        "operationId": "create_custom_tour_api_v1_assistant_tours_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomTourIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTourOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Custom Tour",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/tours/{tour_id}": {
+      "delete": {
+        "operationId": "delete_custom_tour_api_v1_assistant_tours__tour_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Custom Tour",
+        "tags": [
+          "assistant"
+        ]
+      },
+      "get": {
+        "operationId": "get_custom_tour_api_v1_assistant_tours__tour_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTourOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Custom Tour",
+        "tags": [
+          "assistant"
+        ]
+      },
+      "patch": {
+        "description": "Its owner changes it, or an instance admin when everyone sees it.",
+        "operationId": "update_custom_tour_api_v1_assistant_tours__tour_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomTourPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTourOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Custom Tour",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/tours/{tour_id}/bundle": {
+      "get": {
+        "description": "A tour of Help as a .radicle file: only its steps.",
+        "operationId": "export_tour_bundle_api_v1_assistant_tours__tour_id__bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tour_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Tour Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.radicle+zip": {}
+            },
+            "description": "The .radicle file (a zip)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Tour Bundle",
+        "tags": [
+          "bundles"
+        ]
+      }
+    },
     "/api/v1/attachments/{attachment_id}": {
       "delete": {
         "description": "The uploader or a project admin.",
@@ -36751,7 +37283,7 @@
     },
     "/api/v1/bundles/import": {
       "post": {
-        "description": "Import the file: every skill and prompt version waits in To approve, and a view is yours\nat once. Importing it twice changes nothing the second time.",
+        "description": "Import the file: every skill and prompt version waits in To approve, and a view or a tour\nis yours at once. Importing it twice changes nothing the second time.",
         "operationId": "import_bundle_api_v1_bundles_import_post",
         "requestBody": {
           "content": {

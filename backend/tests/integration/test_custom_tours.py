@@ -1,14 +1,17 @@
 """Tours someone made for the Help page (RAD-211, ADR 0082): only steps that can be played, who
 sees each one and who changes it."""
 
+import io
+import json
+import zipfile
 from typing import Any
 
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.db.models import CustomTour, User
-from radicle.docket.services import custom_tours
+from radicle.docket.services import bundle_format, custom_tours
 from tests.conftest import Actor, Team
 
 API = "/api/v1"
@@ -117,3 +120,47 @@ async def test_a_limit_per_person(client: AsyncClient, team: Team, monkeypatch: 
     r = await client.post(TOURS, headers=team.member.headers, json=body)
     assert r.status_code == 422 and "Delete one first" in r.json()["detail"]
     await make(client, team.viewer)
+
+
+async def send(client: AsyncClient, who: Actor, step: str, data: bytes) -> Response:
+    files = {"file": ("t.radicle", data, "application/octet-stream")}
+    return await client.post(f"{API}/bundles/{step}", headers=who.headers, files=files)
+
+
+async def test_a_tour_travels_as_a_file(client: AsyncClient, team: Team) -> None:
+    made = await make(client, team.member, description="From zero", shared=True)
+    url = f"{TOURS}/{made['id']}/bundle"
+    r = await client.get(url, headers=team.viewer.headers)
+    assert r.status_code == 200 and "start-a-project.radicle" in r.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(r.content)) as z:
+        inside = json.loads(z.read("tour/tour.json"))
+        everything = b"".join(z.read(n) for n in z.namelist()).decode()
+    assert inside == {"title": "Start a project", "description": "From zero", "steps": STEPS}
+    assert made["owner"]["handle"] not in everything, "it doesn't say whose it is"
+
+    data = r.content
+    r = await send(client, team.viewer, "preview", data)
+    assert r.status_code == 200 and r.json()["items"][0]["action"] == "create", r.text
+    r = await send(client, team.viewer, "import", data)
+    assert r.status_code == 200 and r.json()["kind"] == "tour", r.text
+    ref = r.json()["items"][0]["ref"]
+    mine = (await client.get(f"{TOURS}/{ref}", headers=team.viewer.headers)).json()
+    assert mine["mine"] and not mine["shared"] and mine["steps"] == made["steps"]
+    r = await send(client, team.viewer, "import", data)
+    assert r.json()["items"][0] == r.json()["items"][0] | {"action": "unchanged", "ref": ref}
+
+    r = await client.get(f"{TOURS}/{ref}/bundle", headers=team.member.headers)
+    assert r.status_code == 404
+
+
+async def test_a_file_with_a_broken_tour(client: AsyncClient, team: Team) -> None:
+    entry = {"kind": "tour", "ref": "x", "name": "X", "description": ""}
+    meta = bundle_format.manifest("tour", "X", None, [entry])
+    bad = [STEPS[0] | {"target": "nav.gone"}]
+    for content in ("nope", "[]", '{"title": "X"}', json.dumps({"title": 3, "steps": STEPS})):
+        data = bundle_format.pack(meta, [("tour/tour.json", content)])
+        r = await send(client, team.member, "import", data)
+        assert r.status_code == 422 and "tour/tour.json" in r.json()["detail"], r.text
+    data = bundle_format.pack(meta, [("tour/tour.json", json.dumps({"title": "X", "steps": bad}))])
+    r = await send(client, team.member, "import", data)
+    assert r.status_code == 422 and "Step 1" in r.json()["detail"], r.text

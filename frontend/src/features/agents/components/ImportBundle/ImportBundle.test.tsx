@@ -65,8 +65,11 @@ describe('ImportBundle', () => {
     );
   });
 
-  it('takes a view to your Views, with nothing to approve', async () => {
-    const body = plan('view', [item('view', 'my-week', 'create', null)], { version: null });
+  it.each([
+    ['view', 'Views'],
+    ['tour', 'Help'],
+  ])('takes a %s to your %s, with nothing to approve', async (kind, place) => {
+    const body = plan(kind, [item(kind, 'my-week', 'create', null)], { version: null });
     const calls = mockFetch({
       'POST /api/v1/bundles/preview': { status: 200, body },
       'POST /api/v1/bundles/import': { status: 200, body: { ...body, imported: true } },
@@ -76,7 +79,7 @@ describe('ImportBundle', () => {
     expect(row.getByRole('listitem')).toHaveTextContent('My-week' + 'It arrives as yours');
     expect(screen.queryByText(/importing approves nothing/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Import' }));
-    expect(await screen.findByText('Rayo is in Views')).toBeInTheDocument();
+    expect(await screen.findByText(`Rayo is in ${place}`)).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/api/v1/bundles/import')).toBe(true);
   });
 

@@ -4541,16 +4541,18 @@
         "agent": "Download {{name}} as a .radicle file, with its prompt and skills, to import it in another Radicle",
         "skill": "Download this skill as a .radicle file to import it in another Radicle",
         "view": "Download {{name}} as a .radicle file, with its blocks but none of your data",
+        "tour": "Download {{name}} as a .radicle file, with its steps",
         "prompt": "Download {{name}}'s prompt in use as a .radicle file to import it in another Radicle"
       },
       "open": "Import .radicle",
       "drop": "Drop the .radicle file to import it",
-      "openHint": "Import an agent, a skill, a prompt or a view from another Radicle. You can also drop the file on the app.",
+      "openHint": "Import an agent, a skill, a prompt, a view or a tour from another Radicle. You can also drop the file on the app.",
       "title": "Import {{file}}",
       "kind": {
         "agent": "Agent",
         "skill": "Skill",
         "view": "View",
+        "tour": "Tour",
         "prompt": "Prompt"
       },
       "from": "made with Radicle {{version}}",
@@ -4573,6 +4575,7 @@
         "too_many_tasks": "{{items}} standing tasks don't fit (30 at most) and are left out."
       },
       "viewNote": "It arrives as yours, and only you see it. It asks this Radicle for its figures.",
+      "tourNote": "It arrives as yours, and only you see it. It is in Help.",
       "note": "Everything it brings waits in To approve: importing approves nothing.",
       "files_one": "{{count}} file",
       "files_other": "{{count}} files",
@@ -4581,7 +4584,10 @@
       "pick": "Choose an agent",
       "import": "Import",
       "nothing": "Nothing new",
-      "importedView": "{{name}} is in Views",
+      "arrived": {
+        "view": "{{name}} is in Views",
+        "tour": "{{name}} is in Help"
+      },
       "imported": "{{name}} is in To approve"
     },
     "tabs": {

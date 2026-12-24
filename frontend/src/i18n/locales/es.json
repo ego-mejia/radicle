@@ -4541,16 +4541,18 @@
         "agent": "Descarga a {{name}} como archivo .radicle, con su prompt y sus skills, para importarlo en otro Radicle",
         "skill": "Descarga este skill como archivo .radicle para importarlo en otro Radicle",
         "view": "Descarga {{name}} como archivo .radicle, con sus bloques y sin tus datos",
+        "tour": "Descarga {{name}} como archivo .radicle, con sus pasos",
         "prompt": "Descarga el prompt en uso de {{name}} como archivo .radicle para importarlo en otro Radicle"
       },
       "open": "Importar .radicle",
       "drop": "Suelta el archivo .radicle para importarlo",
-      "openHint": "Importa un agente, un skill, un prompt o una vista de otro Radicle. También puedes soltar el archivo en la app.",
+      "openHint": "Importa un agente, un skill, un prompt, una vista o un recorrido de otro Radicle. También puedes soltar el archivo en la app.",
       "title": "Importar {{file}}",
       "kind": {
         "agent": "Agente",
         "skill": "Skill",
         "view": "Vista",
+        "tour": "Recorrido",
         "prompt": "Prompt"
       },
       "from": "hecho con Radicle {{version}}",
@@ -4573,6 +4575,7 @@
         "too_many_tasks": "{{items}} tareas fijas no caben (máximo 30) y se quedan fuera."
       },
       "viewNote": "Llega como tuya y solo tú la ves. Sus cifras salen de este Radicle.",
+      "tourNote": "Llega como tuyo y solo tú lo ves. Está en Ayuda.",
       "note": "Todo lo que trae espera en Por aprobar: importar no aprueba nada.",
       "files_one": "{{count}} archivo",
       "files_other": "{{count}} archivos",
@@ -4581,7 +4584,10 @@
       "pick": "Elige un agente",
       "import": "Importar",
       "nothing": "Nada nuevo",
-      "importedView": "{{name}} ya está en Vistas",
+      "arrived": {
+        "view": "{{name}} ya está en Vistas",
+        "tour": "{{name}} ya está en Ayuda"
+      },
       "imported": "{{name}} ya está en Por aprobar"
     },
     "tabs": {
