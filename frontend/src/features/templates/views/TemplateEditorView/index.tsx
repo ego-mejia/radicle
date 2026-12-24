@@ -31,11 +31,12 @@ import { ConfigFieldsEditor } from '../../components/ConfigFieldsEditor';
 import { MappingDialog, type Removed } from '../../components/MappingDialog';
 import { type ScreenConf, ScreensEditor } from '../../components/ScreensEditor';
 import { SyncRuns } from '../../components/SyncRuns';
+import { TagCatalogEditor } from '../../../tags/components/TagCatalogEditor';
 import { WorkflowEditor } from '../../components/WorkflowEditor';
 import * as S from './style';
 
-type Tab = 'general' | 'workflows' | 'fields' | 'screens' | 'sync';
-const TABS: Tab[] = ['general', 'workflows', 'fields', 'screens', 'sync'];
+type Tab = 'general' | 'workflows' | 'fields' | 'screens' | 'tags' | 'sync';
+const TABS: Tab[] = ['general', 'workflows', 'fields', 'screens', 'tags', 'sync'];
 
 export function TemplateEditorView() {
   const { t } = useTranslation();
@@ -212,6 +213,11 @@ function Editor({ template }: { template: TemplateDetail }) {
                 setConfig({ ...config, screens: screens as TemplateConfig['screens'] })
               }
             />
+          </S.Panel>
+        )}
+        {current === 'tags' && (
+          <S.Panel>
+            <TagCatalogEditor rows={config.tag_catalog ?? []} />
           </S.Panel>
         )}
         {current === 'sync' && (
