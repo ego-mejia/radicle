@@ -11157,6 +11157,13 @@ export interface components {
         /** MilestoneWavesOut */
         MilestoneWavesOut: {
             /**
+             * Blocks
+             * @description The same, as blocks of the UI kit
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /**
              * Current
              * @description The first wave with work left; null when done
              */
@@ -26170,7 +26177,9 @@ export interface operations {
     };
     get_milestone_waves_api_v1_projects__key__milestones__name__waves_get: {
         parameters: {
-            query?: never;
+            query?: {
+                lang?: "en" | "es";
+            };
             header?: never;
             path: {
                 key: string;

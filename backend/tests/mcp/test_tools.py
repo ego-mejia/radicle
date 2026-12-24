@@ -60,6 +60,7 @@ TOOLS = {
     "start_sprint",
     "complete_sprint",
     "get_milestone_progress",
+    "get_milestone_waves",
     "get_planning",
     "get_report",
     "list_inbox",

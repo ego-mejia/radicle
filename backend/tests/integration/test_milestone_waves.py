@@ -110,3 +110,37 @@ async def test_waves_need_the_project_and_a_milestone_that_exists(
     assert r.status_code == 404 and "V9" in r.json()["detail"]
     r = await client.get(WAVES, headers=board.outsider.headers)
     assert r.status_code == 404
+
+
+async def test_the_same_plan_as_blocks_of_the_kit(
+    client: AsyncClient, board: Team, plan: list[str]
+) -> None:
+    first, second, _ = plan
+    await patch(client, board, second, wave=1)
+    r = await client.get(WAVES, headers=board.member.headers, params={"lang": "es"})
+    tiles, tabs = r.json()["blocks"]
+    assert [i["value"] for i in tiles["items"]] == ["0 de 3", "13 h", "20 min", "45 min"]
+    waves, load = (tab["blocks"] for tab in tabs["tabs"])
+    column = waves[0]["waves"][0]
+    assert column["label"] == "Ola 1" and column["detail"] == "20 min (hasta 45 min)"
+    cards = {t["key"]: t for t in column["tickets"]}
+    assert cards[first]["size"] == 8 and cards[first]["size_label"] == "8 h · 20 min"
+    assert cards[second]["warning"] == f"Espera a {first}, que no va antes"
+    per_ticket, by_type, note = load
+    assert [(i["value"], i["most"]) for i in per_ticket["items"]] == [(20, 45), (10, 10)]
+    assert by_type["items"][0]["label"] == "Tareas (2)" and by_type["items"][0]["value"] == 30
+    assert note["text"].startswith("1 sin estimación")
+
+
+async def test_blocks_without_minutes_or_tickets(client: AsyncClient, board: Team) -> None:
+    headers = board.member.headers
+    empty = (await client.get(WAVES, headers=headers)).json()
+    assert empty["blocks"][0]["text"] == "This milestone has no tickets yet."
+    ticket = await new_ticket(client, board.member, milestone="V1")
+    tabs = (await client.get(WAVES, headers=headers)).json()["blocks"][1]["tabs"]
+    assert tabs[1]["blocks"][0]["text"] == "No ticket has an estimate yet."
+    await patch(client, board, ticket["key"], estimate_hours=2.5)
+    tiles, body = (await client.get(WAVES, headers=headers)).json()["blocks"]
+    assert [i["value"] for i in tiles["items"]] == ["0 of 1", "2.5 h", 1]
+    assert body["tabs"][0]["blocks"][0]["waves"][0]["detail"] == "2.5 h by hand"
+    assert body["tabs"][1]["blocks"][0]["unit"] == "h"
