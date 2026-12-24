@@ -1053,3 +1053,17 @@ Del 23 de diciembre de 2026, con la ADR 0057.
 - **En su lugar,** cinco prompts del MCP de Docs para que tu Claude pregunte, resuma, reescriba, revise y arme el glosario (`docs/folio/preguntar.md`). `get_page` puede leer el borrador.
 - **Buscar por significado** usa solo el modelo local de RAD-203.
 - **Una prueba lo vigila:** `tests/unit/test_no_llm_clients.py` falla si alguien agrega un cliente o la dirección de un proveedor.
+
+## Portadas de Docs (RAD-186)
+
+Del 23 de diciembre de 2026, con la ADR 0060 y la maqueta S.
+
+- **Elegir portada:** ocho colores, ocho degradados, seis imágenes dibujadas en Radicle, una imagen propia o una foto de Unsplash. Sirve en la tarjeta Empieza aquí del espacio (admins del espacio) y en cada página (quien la edita). Migración 0082.
+- **Sin portada queda limpio:** se fue el dibujo de raíces de la tarjeta, de la lectura y de los links públicos.
+- **Unsplash** se enciende con su llave en Admin › Integraciones. La foto se enlaza y lleva el crédito del autor; Radicle no guarda una copia porque las reglas de Unsplash no lo permiten.
+- **MCP:** `list_covers` y `set_cover` en el servidor de Docs.
+
+**Cómo verificarlo**
+
+- `uv run pytest tests/integration/test_folio_covers.py tests/integration/test_folio_unsplash_covers.py tests/integration/test_unsplash.py tests/mcp/test_folio_mcp_covers.py`.
+- En la app: Docs, un espacio, Agregar portada en la tarjeta Empieza aquí.

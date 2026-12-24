@@ -23,6 +23,7 @@ READ = (
     "get_search_gaps",
     "list_calendar_events",
     "export_page",
+    "list_covers",
 )
 
 WRITE = (
@@ -47,6 +48,7 @@ WRITE = (
     "create_tickets_from_build_spec",
     "add_calendar_event",
     "suggest_glossary_terms",
+    "set_cover",
 )
 
 CATALOG: tuple[Tool, ...] = (

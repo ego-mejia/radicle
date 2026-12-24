@@ -74,6 +74,7 @@ COVERED = {
     "get_versions",
     "update_draft",
     "submit_for_publication",
+    "set_cover",
     "list_comments",
     "add_comment",
     "resolve_comment",
@@ -114,6 +115,7 @@ EXEMPT = {
     # Events, not pages; a space you can't see is not found: test_folio_mcp_calendars.py
     "list_calendar_events",
     "add_calendar_event",
+    "list_covers",  # the catalog and Unsplash photos; test_folio_mcp_covers.py
 }
 
 
@@ -145,6 +147,7 @@ async def test_restricted_pages_never_show_up(
         writes = {
             "update_draft": {"content_md": "x"},
             "submit_for_publication": {"change_note": "x"},
+            "set_cover": {"cover": "color-lime"},
             "add_comment": {"body": "x"},
             "append_to_live_doc": {"content_md": "x"},
             "add_database_rows": {"rows": [{"name": "x"}]},
@@ -232,6 +235,8 @@ async def test_every_tool_explains_missing_access(
             "end_at": "2026-12-01T11:00:00Z",
         },
         "suggest_glossary_terms": {"terms": [{"term": "x", "definition": "y"}]},
+        "list_covers": {},
+        "set_cover": {"id": some_id},
         **{tool: {"id": some_id} | args for tool, args in VISUAL_CALLS.items()},
     }
     async with folio_mcp(client, team.agent) as folio:
