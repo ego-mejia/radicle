@@ -188,6 +188,24 @@ const SCENES: Record<string, ReactNode> = {
       <Line x={160} y={79} w={38} k="ink" />
     </>
   ),
+  // Not a feature: the tours people make (RAD-211).
+  tour: (
+    <>
+      <path className="dash" d="M44 80C64 80 62 34 92 34s26 44 56 44 24-38 44-40" />
+      {[
+        [44, 80, 'blue'],
+        [92, 34, 'violet'],
+        [148, 78, 'amber'],
+      ].map(([x, y, tone]) => (
+        <g key={tone}>
+          <circle className="stop" cx={x} cy={y} r="13" />
+          <circle className={String(tone)} cx={x} cy={y} r="9" />
+        </g>
+      ))}
+      <rect className="card" x="168" y="22" width="44" height="26" rx="7" />
+      <path className="hand" d="M190 38v18l4.6-4.2 3.6 8 3-1.4-3.5-7.6h6z" />
+    </>
+  ),
   people: (
     <>
       <circle className="blue" cx="84" cy="44" r="17" />
