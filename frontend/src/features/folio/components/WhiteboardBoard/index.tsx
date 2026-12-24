@@ -58,15 +58,18 @@ export function WhiteboardBoard({ elements, collab, onExport }: Props) {
   useEffect(() => {
     if (!api || !doc) return;
     const map = elementsOf(doc);
-    const onRemote = (_: unknown, tx: { origin: unknown }) => {
-      if (tx.origin === 'local') return;
+    const pull = () => {
       const local = api.getSceneElementsIncludingDeleted() as unknown as SceneElement[];
       api.updateScene({
         elements: merge(local, map.values()) as unknown as Elements,
         captureUpdate: CaptureUpdateAction.NEVER,
       });
     };
+    const onRemote = (_: unknown, tx: { origin: unknown }) => {
+      if (tx.origin !== 'local') pull();
+    };
     map.observe(onRemote);
+    pull(); // what others drew while the canvas was opening
     return () => map.unobserve(onRemote);
   }, [api, doc]);
 
