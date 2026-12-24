@@ -1154,6 +1154,22 @@ Del 24 de diciembre de 2026, con la ADR 0066 y la maqueta S.
 - `uv run pytest -k "pack"` y `pnpm vitest run skills approvals`.
 - En la app: Skills › Paquetes › Ponytail › Instalar.
 
+## GitHub en el proyecto (RAD-198)
+
+Del 24 de diciembre de 2026, con la ADR 0067 y la maqueta S.
+
+- **Pestaña GitHub** en cada proyecto: conectar un repo del Contexto con los pasos para sacar el token, sus issues y PRs con filtros, y el aviso cuando algo falla. En Contexto, cada repo de GitHub tiene su botón para conectarlo.
+- **Ligas**: solas cuando el título o la rama nombran un ticket; con un clic desde la tabla o desde el ticket.
+- **En el ticket**, una tarjeta con sus issues y PRs, y Abrir issue en GitHub, que enseña el texto antes de publicarlo.
+- **Issues nuevos al Buzón** como borradores, con un switch por repo.
+- **Eventos** `github.*` para automatizaciones, chats y webhooks. Arrancar flujos con ellos es RAD-197.
+- Lee cada dos minutos; en un servidor también por webhook. La GitHub App queda para después.
+
+**Cómo verificarlo**
+
+- `uv run pytest -k github` y `pnpm vitest run github GitHubPanel`.
+- En la app: un proyecto con un repo de GitHub en Contexto › GitHub › Conectar.
+
 ## Plugin de Orca (RAD-215 y RAD-218)
 
 Del 23 de diciembre de 2026, con la ADR 0062 y la maqueta U1. Vive en `integrations/orca`.
