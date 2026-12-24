@@ -11,9 +11,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from radicle.folio.db.models import FolioNode, FolioRole
+from radicle.folio.db.models import FolioNode, FolioRole, FolioSpace
 from radicle.folio.services import access, roles, social
-from radicle.platform.db.models import OutboxEvent, User
+from radicle.platform.db.models import OutboxEvent, User, UserKind
 from radicle.platform.services import events
 
 APP = "folio"
@@ -138,3 +138,26 @@ async def _pending(db: AsyncSession, event: OutboxEvent) -> list[events.Notice]:
     return [
         events.Notice(u.id, "folio_admin", title, "", "/folio/approvals", params) for u in readers
     ]
+
+
+async def cleanup_pending(
+    db: AsyncSession, agent: User, space: FolioSpace, plan_id: uuid.UUID
+) -> None:
+    """The space's admins hear about a plan to tidy it (RAD-195)."""
+    payload = {"space_id": str(space.id), "cleanup_id": str(plan_id)}
+    await events.emit(db, APP, "cleanup_pending", actor=agent, payload=payload)
+
+
+@events.resolver(APP, "cleanup_pending", label="A plan to tidy a space waits for approval")
+async def _cleanup(db: AsyncSession, event: OutboxEvent) -> list[events.Notice]:
+    space = await db.get(FolioSpace, uuid.UUID(event.payload["space_id"]))
+    if space is None or space.deleted_at is not None:
+        return []
+    people = await db.scalars(
+        select(User).where(User.is_active.is_(True), User.kind == UserKind.human)
+    )
+    admins = [u.id for u in people if "admin" in await access.space_permissions(db, u, space)]
+    who = await _actor_name(db, event)
+    title = f"{who or 'Someone'} sent a plan to tidy {space.name}"
+    params = {"space": space.name, **({"actor": who} if who else {})}
+    return [events.Notice(u, "folio_admin", title, "", "/approvals", params) for u in admins]
