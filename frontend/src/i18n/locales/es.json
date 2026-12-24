@@ -3395,6 +3395,23 @@
       "remove": "Quitar {{label}}",
       "clear": "Limpiar"
     },
+    "ui": {
+      "category": "Categoría",
+      "categories": {
+        "actions": "Acciones",
+        "containers": "Contenedores",
+        "forms": "Formularios",
+        "data": "Datos",
+        "messages": "Mensajes",
+        "navigation": "Navegación",
+        "tokens": "Tokens",
+        "other": "Sin categoría"
+      },
+      "needs": {
+        "preview": "Falta su vista previa: edita el bloque de Vista previa y pega su HTML o SVG.",
+        "code": "Falta su código: pega en Código lo que se debe copiar."
+      }
+    },
     "sectionDocs": {
       "error": "No cargaron las páginas de esta sección",
       "empty": "Todavía no hay páginas aquí",
