@@ -3180,7 +3180,7 @@
       "showChart": "Ver gráfica"
     },
     "barlist": {
-      "label": "Ranking"
+      "label": "Clasificación"
     },
     "timeline": {
       "label": "Línea de tiempo",
@@ -3221,6 +3221,64 @@
     },
     "tabs": {
       "label": "Pestañas"
+    },
+    "groups": {
+      "all": "Todos",
+      "numbers": "Números",
+      "charts": "Gráficas",
+      "lists": "Listas",
+      "flows": "Flujos",
+      "actions": "Acciones"
+    },
+    "names": {
+      "tiles": "Cifras",
+      "bars": "Barras",
+      "line": "Línea",
+      "barlist": "Clasificación",
+      "table": "Tabla",
+      "list": "Lista de tickets",
+      "timeline": "Línea de tiempo",
+      "stepper": "Pasos",
+      "tree": "Árbol",
+      "diff": "Cambios",
+      "pipeline": "Flujo",
+      "note": "Nota",
+      "confirm": "Confirmar",
+      "tabs": "Pestañas"
+    },
+    "about": {
+      "tiles": "Hasta cuatro cifras clave, cada una con su cambio y una pista.",
+      "bars": "Barras por etiqueta, lado a lado o apiladas, con una meta opcional.",
+      "line": "Una tendencia en el tiempo, con una meta opcional.",
+      "barlist": "Una clasificación, de la barra más larga a la más corta.",
+      "table": "Filas y columnas que quien lee puede ordenar.",
+      "list": "Tickets con clave, estado, responsable y fecha límite.",
+      "timeline": "Hitos en orden, cada uno con su fecha y su estado.",
+      "stepper": "En qué paso va un proceso: hecho, en curso, sigue o bloqueado.",
+      "tree": "Una jerarquía, como una épica y sus tickets.",
+      "diff": "Dos versiones de un texto, línea por línea.",
+      "pipeline": "Lo que entra, los pasos por los que pasa y lo que sale.",
+      "note": "Un comentario corto: información, buena noticia o aviso.",
+      "confirm": "Pregunta antes de una acción; nada pasa hasta que dices que sí.",
+      "tabs": "Otros bloques en pestañas, una pestaña a la vez."
+    },
+    "catalog": {
+      "label": "Bloques",
+      "groups": "Grupos",
+      "pick": "Elige un bloque para ver sus campos y su ejemplo.",
+      "rule": "Regla:",
+      "ruleText": "los agentes solo envían datos que pasan estos esquemas, nunca HTML ni código.",
+      "close": "Cerrar",
+      "fields": "Campos",
+      "field": "Campo",
+      "type": "Tipo",
+      "required": "Obligatorio",
+      "yes": "Sí",
+      "example": "Ejemplo",
+      "data": "Datos del ejemplo",
+      "usedIn": "Se usa en",
+      "docs": "Páginas de Docs",
+      "chat": "Vistas en el chat"
     }
   },
   "notifications": {
