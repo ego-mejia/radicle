@@ -25,6 +25,15 @@ Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
+def on_this_mac(request: Request, settings: AppSettings) -> bool:
+    """In the Mac app, on the Mac itself and not over its network (ADR 0071)."""
+    host = request.client.host if request.client else ""
+    return bool(settings.desktop_key) and host in ("127.0.0.1", "::1")
+
+
+OnThisMac = Annotated[bool, Depends(on_this_mac)]
+
+
 def set_session_cookies(response: Response, token: str, settings: Settings) -> None:
     max_age = settings.session_days * 86400
     response.set_cookie(

@@ -6,6 +6,7 @@ from radicle.platform.api.deps import (
     AppSettings,
     CurrentPrincipal,
     Db,
+    OnThisMac,
     clear_session_cookies,
     set_session_cookies,
 )
@@ -18,7 +19,12 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=MeOut)
 async def login(
-    body: LoginIn, request: Request, response: Response, db: Db, settings: AppSettings
+    body: LoginIn,
+    request: Request,
+    response: Response,
+    db: Db,
+    settings: AppSettings,
+    on_mac: OnThisMac,
 ) -> MeOut:
     """Sign in with email (or handle) and password. Agents cannot sign in; they use API tokens."""
     ip = request.client.host if request.client else "unknown"
@@ -49,7 +55,7 @@ async def login(
         user_agent=request.headers.get("user-agent"),
     )
     set_session_cookies(response, issued.token, settings)
-    return await me_out(db, user)
+    return await me_out(db, user, on_mac=on_mac)
 
 
 @router.post("/logout", status_code=204)
