@@ -100,14 +100,14 @@ Three containers start: `app` (web app, REST API and MCP), `worker` (background 
 
 Radicle also comes as a Mac app (Apple Silicon, macOS 13 or later; searching your docs and skills by meaning needs macOS 14). It brings its own PostgreSQL and keeps your data in `~/Library/Application Support/Radicle/`. If you used it while it was called Gumball Factory, its first launch moves your data there.
 
-1. Download `Radicle_0.1.0_aarch64.dmg` from the [latest release](https://github.com/ego-mejia/radicle/releases/latest) and drag **Radicle** to Applications. The release notes list its SHA-256 if you want to check it: `shasum -a 256 Radicle_0.1.0_aarch64.dmg`.
+1. Download `Radicle_0.2.0_aarch64.dmg` from the [latest release](https://github.com/ego-mejia/radicle/releases/latest) and drag **Radicle** to Applications. The release notes list its SHA-256 if you want to check it: `shasum -a 256 Radicle_0.2.0_aarch64.dmg`.
 2. The app is not signed with an Apple Developer ID yet, so the first time you open it macOS blocks it. Go to **System Settings → Privacy & Security**, find the message about Radicle and click **Open Anyway**. On macOS 14 or earlier, right-clicking the app and choosing **Open** also works. You only do this once.
 
 To build it yourself instead, you need Xcode's command line tools, Rust ([rustup](https://rustup.rs)), uv and Node:
 
 ```bash
 desktop/scripts/build-mac.sh
-open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
+open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.2.0_aarch64.dmg"
 ```
 
 Radi hops on the start screen while it opens. There is no sign-in: the first launch creates the database and your account from your macOS user, and the app opens **To approve**. A password is optional. Set one in your profile only to sign in from a browser with your handle or email; the Mac app never asks for the current one, so forgetting it locks nobody out. Closing the window keeps Radicle in the Dock, and clicking the icon brings it back at once; ⌘Q quits and stops the database. While the app is open it lives at <http://127.0.0.1:47800>, so your Claude reaches its MCP at `http://127.0.0.1:47800/mcp`. PDF export works only with Docker for now. See [ADR 0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) and [ADR 0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).

@@ -81,14 +81,14 @@ Se levantan tres contenedores: `app` (web, API REST y MCP), `worker` (trabajos e
 
 Radicle también viene como app de Mac (Apple Silicon, macOS 13 o más nuevo; buscar docs y skills por significado pide macOS 14). Trae su propio PostgreSQL y guarda tus datos en `~/Library/Application Support/Radicle/`. Si la usaste cuando se llamaba Gumball Factory, al abrirla por primera vez mueve tus datos ahí.
 
-1. Descarga `Radicle_0.1.0_aarch64.dmg` de la [última versión](https://github.com/ego-mejia/radicle/releases/latest) y arrastra **Radicle** a Aplicaciones. Las notas de la versión traen su SHA-256 por si quieres revisarlo: `shasum -a 256 Radicle_0.1.0_aarch64.dmg`.
+1. Descarga `Radicle_0.2.0_aarch64.dmg` de la [última versión](https://github.com/ego-mejia/radicle/releases/latest) y arrastra **Radicle** a Aplicaciones. Las notas de la versión traen su SHA-256 por si quieres revisarlo: `shasum -a 256 Radicle_0.2.0_aarch64.dmg`.
 2. La app todavía no está firmada con un Developer ID de Apple, así que la primera vez que la abres macOS la bloquea. Ve a **Configuración del Sistema → Privacidad y seguridad**, busca el aviso de Radicle y da clic en **Abrir de todas formas**. En macOS 14 o anterior también sirve dar clic derecho en la app y elegir **Abrir**. Solo lo haces una vez.
 
 Si prefieres compilarla tú, necesitas las herramientas de línea de comandos de Xcode, Rust ([rustup](https://rustup.rs)), uv y Node:
 
 ```bash
 desktop/scripts/build-mac.sh
-open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.1.0_aarch64.dmg"
+open "desktop/src-tauri/target/release/bundle/dmg/Radicle_0.2.0_aarch64.dmg"
 ```
 
 Mientras abre, Radi brinca en la pantalla. No hay que iniciar sesión: la primera vez crea la base y tu cuenta con tu usuario de macOS, y la app abre en **Por aprobar**. La contraseña es opcional. Ponla en tu perfil solo si quieres entrar desde un navegador con tu usuario o tu email; la app de Mac nunca pide la actual, así que olvidarla no te deja fuera. Cerrar la ventana deja a Radicle en el Dock, y al dar clic en el ícono vuelve al instante; ⌘Q la cierra y apaga la base. Mientras la app está abierta vive en <http://127.0.0.1:47800>, así que tu Claude llega a su MCP en `http://127.0.0.1:47800/mcp`. Exportar a PDF por ahora solo funciona con Docker. Ver las ADR [0048](docs/decisions/0048-app-de-mac-con-tauri-y-postgres-incluido.md) y [0051](docs/decisions/0051-app-de-mac-sin-iniciar-sesion-y-arranque-rapido.md).
