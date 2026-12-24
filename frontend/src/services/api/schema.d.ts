@@ -1008,8 +1008,8 @@ export interface paths {
         put?: never;
         /**
          * Import Bundle
-         * @description Import the file: every skill and prompt version waits in To approve. Importing it twice
-         *     changes nothing the second time.
+         * @description Import the file: every skill and prompt version waits in To approve, and a view is yours
+         *     at once. Importing it twice changes nothing the second time.
          */
         post: operations["import_bundle_api_v1_bundles_import_post"];
         delete?: never;
@@ -7564,6 +7564,27 @@ export interface paths {
         patch: operations["update_custom_view_api_v1_views__view_id__patch"];
         trace?: never;
     };
+    "/api/v1/views/{view_id}/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export View Bundle
+         * @description A saved view you can open as a .radicle file: its blocks and what each one asks for,
+         *     never its numbers nor who sees it.
+         */
+        get: operations["export_view_bundle_api_v1_views__view_id__bundle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/views/{view_id}/copy": {
         parameters: {
             query?: never;
@@ -8678,7 +8699,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill";
+            kind: "agent" | "prompt" | "skill" | "view";
             /** Name */
             name: string;
             /** New Cases */
@@ -8707,7 +8728,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "agent" | "prompt" | "skill";
+            kind: "agent" | "prompt" | "skill" | "view";
             /** Name */
             name: string;
             /** Radicle Version */
@@ -35151,6 +35172,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomViewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_view_bundle_api_v1_views__view_id__bundle_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The .radicle file (a zip) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.radicle+zip": unknown;
                 };
             };
             /** @description Validation Error */
