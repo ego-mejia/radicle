@@ -7,6 +7,7 @@ import { useMe } from '../../../../hooks/useMe';
 import {
   type Box,
   cardPlace,
+  closeOver,
   findTarget,
   pageFor,
   projectInPath,
@@ -51,6 +52,12 @@ export function TourPlayer({ steps, index, onIndex, onDone }: Props) {
   const target = useRef<HTMLElement | null>(null);
   const project = useRef(projectInPath(pathname) ?? me.projects[0]?.key ?? null);
   const step = steps[index];
+  const written = useRef(new Set<EventTarget>());
+  useEffect(() => {
+    const note = (e: Event) => e.target && written.current.add(e.target);
+    window.addEventListener('input', note, true);
+    return () => window.removeEventListener('input', note, true);
+  }, []);
 
   // Keep the highlight on the element while the page scrolls or resizes.
   useEffect(() => {
@@ -93,6 +100,7 @@ export function TourPlayer({ steps, index, onIndex, onDone }: Props) {
         setMissing(!menu);
         return;
       }
+      closeOver(el, written.current);
       // What is taller than the screen stays where it is: its start is what explains it.
       const tall = el.getBoundingClientRect().height > window.innerHeight * 0.8;
       el.scrollIntoView({ block: tall ? 'nearest' : 'center', behavior: 'smooth' });
