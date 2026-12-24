@@ -45,11 +45,13 @@ Esta es la versión en español del README. La versión principal, en inglés, e
 | | |
 | --- | --- |
 | 🤖 **Los agentes son parte del equipo** | Trae un servidor MCP (Model Context Protocol) adentro. Claude, Cursor o cualquier cliente MCP toma un ticket, lo mueve, marca su checklist, registra tiempo y comenta, y todo queda en el historial como hecho por ese agente. |
+| 🌿 **Tú decides, ellos hacen el trabajo** | Agentes con sus propias skills, prompts y flujos, que le das a tu Claude o a Codex. Lo que proponen espera en **Por aprobar**. Radicle nunca llama a un modelo de lenguaje, así que no hay ninguna llave de IA que pegar. |
+| 🔀 **Ves cómo va** | Milestones en olas, un mapa de qué bloquea a qué, un plan que tu Claude ejecuta y las ramas de cada ticket con su etapa. En la app y dibujado en tu chat. |
 | 📮 **Escucha a tus usuarios** | Cada proyecto puede abrir un formulario público. Quejas e ideas llegan a un **Buzón**, las calificas en una matriz de impacto por esfuerzo y conviertes las buenas en tareas o bugs. Quien las mandó las sigue con un código. |
 | 🔒 **Control de acceso en serio** | Grupos, matriz de permisos por proyecto, tickets restringidos que no aparecen en ningún lado (búsqueda, boards, reportes, MCP), SSO con OpenID Connect y un audit log que nadie puede modificar. |
 | 🗺️ **Planea y ve** | Boards Kanban y Scrum, sprints, timeline con pronóstico, once reportes agile y generales, y dashboards que armas arrastrando. |
 | 🟢 **Una guía adentro** | Radi, la mascota, responde cómo hacer las cosas con la guía de uso y te enseña dónde está cada una, paso a paso. |
-| 📚 **Docs junto a los tickets** | **Folio**, la segunda app, guarda la documentación del equipo: spaces, un editor por bloques, versiones, permisos por página, búsqueda y un chat que responden con citas, edición en tiempo real, templates, bloques visuales, whiteboards y databases, ligas a tickets de Docket, páginas públicas, importar desde Confluence y Notion, exportar a PDF, Slack y Teams, webhooks, calendarios, analytics y un MCP para que los agentes lean y propongan docs que un admin aprueba. |
+| 📚 **Docs junto a los tickets** | **Folio**, la segunda app, guarda la documentación del equipo: spaces, un editor por bloques, versiones, permisos por página, búsqueda por palabras o por significado, edición en tiempo real, templates, bloques visuales, whiteboards y databases, ligas a tickets de Docket, páginas públicas, importar desde Confluence y Notion, exportar a PDF, Slack y Teams, webhooks, calendarios, analytics y un MCP para que los agentes lean y propongan docs que un admin aprueba. |
 | ⚡ **Rápido para trabajar** | Lenguaje de queries (RQL), paleta de comandos, atajos para todo y temas claro y oscuro. En inglés y en español. |
 | 🏠 **Tuyo** | Un `docker compose up`. PostgreSQL, tu servidor, tus datos. |
 
@@ -77,7 +79,7 @@ Se levantan tres contenedores: `app` (web, API REST y MCP), `worker` (trabajos e
 
 ### En una Mac, sin Docker
 
-Radicle también viene como app de Mac (Apple Silicon, macOS 13 o más nuevo). Trae su propio PostgreSQL y guarda tus datos en `~/Library/Application Support/Radicle/`. Si la usaste cuando se llamaba Gumball Factory, al abrirla por primera vez mueve tus datos ahí.
+Radicle también viene como app de Mac (Apple Silicon, macOS 13 o más nuevo; buscar docs y skills por significado pide macOS 14). Trae su propio PostgreSQL y guarda tus datos en `~/Library/Application Support/Radicle/`. Si la usaste cuando se llamaba Gumball Factory, al abrirla por primera vez mueve tus datos ahí.
 
 1. Descarga `Radicle_0.1.0_aarch64.dmg` de la [última versión](https://github.com/ego-mejia/radicle/releases/latest) y arrastra **Radicle** a Aplicaciones. Las notas de la versión traen su SHA-256 por si quieres revisarlo: `shasum -a 256 Radicle_0.1.0_aarch64.dmg`.
 2. La app todavía no está firmada con un Developer ID de Apple, así que la primera vez que la abres macOS la bloquea. Ve a **Configuración del Sistema → Privacidad y seguridad**, busca el aviso de Radicle y da clic en **Abrir de todas formas**. En macOS 14 o anterior también sirve dar clic derecho en la app y elegir **Abrir**. Solo lo haces una vez.
@@ -109,6 +111,8 @@ Radi responde preguntas sobre cómo usar Radicle y te enseña dónde están las 
   <img src="docs/images/radi-chat.png" alt="Radi respondiendo en el chat" width="49%">
   <img src="docs/images/radi-tour.png" alt="El recorrido de Radi explicando el diálogo de crear proyecto" width="49%">
 </p>
+
+<p align="center"><img src="docs/images/help.png" alt="Ayuda, con una tarjeta por función" width="820"></p>
 
 Radi solo puede señalar un catálogo fijo de lugares de la app. La guía con la que responde vive en `backend/radicle/docket/services/assistant/guide/`.
 
@@ -367,20 +371,6 @@ claude mcp add --transport http radicle http://localhost:8000/mcp \
 
 **Componentes UI** enseña estos pasos con la dirección de tu propio Radicle. En Orca se agrega en **Settings → Skills & MCP → MCP servers**.
 
-**Tu libreta.** Dile a tu Claude lo que tienes pendiente ("apunta que mañana reviso PA-4, te paso el link y una captura") y, cuando confirmas, queda en **Libreta** con su fecha. "¿Dónde me quedé?" trae el resumen del día al chat. Lo que validas pasa a **Cerrado**, y al empezar algo puedes crear su ticket. Tu libreta solo la ves tú.
-
-**GitHub.** Conecta un repo del Contexto en la pestaña **GitHub** del proyecto y ve sus issues y PRs junto a tus tickets. El que nombra un ticket en su título o su rama (`PA-7`, `feat/pa-7-tarjeta`) se liga solo; los demás, con un clic. Abre un issue desde un ticket después de leer qué se va a publicar, y deja que los issues nuevos entren al Buzón como borradores. La pestaña te lleva paso a paso para sacar un token que solo abre ese repo y no puede cambiar tu código; Radicle lo guarda cifrado, no lo vuelve a mostrar y lo borra al desconectar. Lee GitHub cada dos minutos, o al momento con un webhook si tu Radicle tiene dirección pública. Los push, los PRs y los issues nuevos también son eventos para las automatizaciones, los chats y los webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
-
-**Ramas.** La pestaña **Ramas** dibuja las que tienen trabajo: de la principal sale la de cada ola y de ella una fila por ticket con sus entregables, integrados, listos o en curso. Cada rama dice de cuál sale, cuántos commits va adelante y atrás, si pasan sus pruebas y su etapa: planeación, desarrollo, revisión, pruebas o lista para unir. Desde ahí la pones al día con su base o abres su PR, siempre con confirmación y solo si le diste a Radicle un token que escribe. Pregunta en tu chat "¿qué ramas hay?" y sale el mismo dibujo. Los agentes avisan cómo van las suyas con `report_branches`, desde antes del primer push y aunque no uses GitHub ([ADR 0084](docs/decisions/0084-las-ramas-se-leen-y-los-agentes-avisan.md)).
-
-**Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
-
-**Un plan que tu Claude ejecuta.** La pestaña **Plan** de un milestone dice para qué es, qué trae, qué se decidió y cómo se verifica, con las olas de sus tickets. Pídeselo a tu Claude, escríbelo tú o usa una página de Docs que ya tengas. Es un borrador hasta que una persona da clic en **Validar**. Entonces **Copiar como prompt** te da el texto para que tu Claude vaya ola por ola y te deje al final lo que solo tú decides. Un cambio posterior te espera, y la versión que validaste sigue contando ([ADR 0083](docs/decisions/0083-el-plan-de-un-milestone-es-una-pagina-que-validas.md)).
-
-**Componentes UI.** Los bloques con los que tu agente dibuja en el chat, llenos con los datos del proyecto que elijas: cifras, gráficas, tablas, olas, ramas, un árbol, pasos y más. Cada uno dice qué tool lo arma y te da un prompt para copiar, con los nombres de tu milestone, tu ticket o tu flujo. Pégalo en Orca o en Claude y el bloque se dibuja ahí mismo.
-
-**Vistas a tu medida.** Pídele a tu Claude lo que quieres ver, como "mi progreso de la semana: qué cerramos, quién lo hizo y qué se atrasó", y arma la vista con los bloques de Radicle: cifras, barras, una línea, una clasificación, una tabla, tickets, olas o una nota. En el chat cambias entre semana y mes, agregas o quitas bloques y la guardas. Queda en **Vistas**, siempre con los datos del día, y "muéstrame mi progreso" la vuelve a traer. Compártela con personas o con todo un proyecto (cada quien la ve con los tickets que puede ver), pégala en una página de Docs, o llévala a otro Radicle en un archivo `.radicle` sin tus datos ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
-
 Hay 146 tools, agrupadas en contexto, búsqueda de trabajo, tickets, colaboración, archivos y tiempo, planeación, Buzón, agentes y prompts, skills, flujos, GitHub y ramas, libreta, vistas y recorridos. La lista completa está en el [README en inglés](README.md#13-ai-agents-over-mcp). Los agentes siguen la misma matriz de permisos y los mismos niveles de seguridad que las personas, y se pueden limitar a algunas tools.
 
 **Folio** tiene su propio servidor MCP en `/mcp/folio`, con los mismos tokens; sus tools están en [MCP de Folio](#15-folio-los-docs-de-tu-equipo). Nueve de ellas también están en `/mcp`, así tu chat no necesita otra conexión: `search_visuals`, `get_visual` y `save_visual` para los visuales, `scan_space`, `get_page` y `propose_cleanup` para ordenar tus docs, `save_report` para los reportes, y `get_milestone_plan` y `save_milestone_plan` para el plan de un milestone.
@@ -521,35 +511,113 @@ claude mcp add --transport http radicle-folio https://radicle.example.com/mcp/fo
   --header "Authorization: Bearer rdc_el_token_del_agente"
 ```
 
-### 16. Agentes, skills y prompts
+### 16. Agentes, skills y flujos
 
 > <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Los agentes hacen el trabajo; tú decides qué sale. Todo lo que proponen te espera en **Por aprobar**.
 
-El sidebar empieza con **Por aprobar**, **Planeación**, **Tickets** y **Docs**; luego el grupo **Agentes** (Agentes, Skills y Prompts), tus proyectos y tus vistas guardadas. Los contadores dicen qué te espera. Al iniciar sesión, al tocar el logo y al abrir la app de Mac llegas a **Por aprobar**. En el teléfono, una barra abajo tiene Por aprobar, Planeación, Tickets y **Más**, que abre el sidebar. Radi no está en el sidebar: abre su chat con su botón abajo a la derecha, o con **Hablar con Radi** en ⌘K.
+El sidebar empieza con **Por aprobar**, **Libreta**, **Planeación**, **Tickets** y **Docs**; luego el grupo **Agentes** (Agentes, Skills, Prompts, Flujos y Componentes UI), tus proyectos y tus vistas guardadas, con **Ayuda** abajo. Los contadores dicen qué te espera. Al iniciar sesión, al tocar el logo y al abrir la app de Mac llegas a **Por aprobar**. En el teléfono, una barra abajo tiene Por aprobar, Planeación, Tickets y **Más**, que abre el sidebar. Radi no está en el sidebar: abre su chat con su botón abajo a la derecha, o con **Hablar con Radi** en ⌘K.
 
-- **Planeación.** El roadmap, una tabla, los milestones y los sprints de todos tus proyectos o de los que elijas. La **Tabla de proyectos** tiene una fila por proyecto: responsable, inicio, fin, avance, estado y siguiente milestone. Guárdala con un nombre para escribir fechas y responsables, y compártela con personas y grupos para ver o editar, con un link público de solo lectura que puedes revocar, o bájala en CSV o como imagen. Cada quien ve solo las filas de sus proyectos, y el link muestra solo los que administras.
-- **Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión, páginas de Docs que los agentes mandaron a publicar, estimados nuevos y etapas de flujos que esperan tu decisión (aprobar o regresar, o contestar la pregunta de un agente). Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
+**Por aprobar.** Una sola bandeja para lo que espera a una persona: versiones de prompts propuestas, versiones de skills en revisión, páginas de Docs que los agentes mandaron a publicar, estimados nuevos y etapas de flujos que esperan tu decisión (aprobar o regresar, o contestar la pregunta de un agente). Cada una muestra su cambio contra lo que está en uso, línea por línea. Muévete con <kbd>j</kbd> y <kbd>k</kbd>, aprueba con <kbd>a</kbd> y rechaza con <kbd>c</kbd>. Los agentes leen la misma lista con `list_approvals`.
+
+<p align="center"><img src="docs/images/approvals.png" alt="Por aprobar, con el cambio línea por línea" width="820"></p>
+
+#### Tus agentes
+
+<p align="center">
+  <img src="docs/images/agents.png" alt="Los agentes de un Radicle" width="49%">
+  <img src="docs/images/agent-skills.png" alt="Elegir las skills de un agente" width="49%">
+</p>
+
 - **Agentes.** Todos los agentes en una fila, con lo que están haciendo, dibujados como Radi con su color y su propio brote: dos hojas, un rayo, pixeles, una lupa, una pluma o un abanico. Su rol sugiere uno y un admin de la instancia elige otro en la página del agente. La página de cada uno tiene sus tickets, su prompt, sus permisos del MCP y sus tareas fijas. **Skills** enseña cada skill como tarjeta, con buscador y filtro por tipo: un clic se la da al agente o se la quita, y su carpeta la trae al momento. **Historial** dice qué cambió en el agente, cuándo y quién lo hizo. **Nuevo agente** crea uno con su token.
-- **Skills.** Una skill es un `SKILL.md` con sus archivos: instrucciones que un agente carga para un tipo de trabajo. El catálogo filtra por estado y proyecto. El buscador también entiende lo que debe hacer una skill, como "revisar pull requests", y trae las más parecidas, tuyas o de un paquete sin instalar, con las palabras que coinciden marcadas. Usa el modelo de búsqueda local, o solo palabras si no hay uno ([ADR 0080](docs/decisions/0080-las-skills-se-buscan-por-lo-que-hacen.md)). La página de una skill muestra sus instrucciones, archivos, agentes, versiones y su última corrida de pruebas. **Editar** guarda un borrador; **Mandar a aprobación** lo pone en Por aprobar, y un admin de la instancia lo aprueba o lo rechaza. Un switch por agente se la asigna. **Nueva skill** empieza de una plantilla.
-- **Paquetes de skills.** **Skills › Paquetes** tiene 11 repositorios públicos listos para instalar, con 212 skills: Matt Pocock, gstack, Superpowers, Ponytail y más. Cada tarjeta dice para qué sirve, su licencia y un ejemplo de lo que cambia con ella. Instala el paquete completo o solo las skills que elijas; después prendes o apagas cada una y das clic en los agentes que la cargan. Radicle las baja de GitHub solo cuando instalas, en el commit que se revisó con SkillSpector, y compara cada archivo con su hash; lo que la revisión marcó con riesgo alto llega apagado. **Buscar cambios** dice qué hay nuevo, qué cambió y qué ya no está, y al mandarlo entra una versión por skill a Por aprobar: tus agentes siguen con la aprobada hasta que decidas. Por MCP: `list_skill_packs`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` y `allow_skill` ([ADR 0066](docs/decisions/0066-paquetes-de-skills.md)).
-- **Un paquete de cualquier link.** Pega el link de un repositorio público de GitHub, de una rama o de una de sus carpetas. Radicle lo lee en su commit de ese momento y enseña su licencia, su imagen y qué hace cada skill, y no instala nada hasta que elijas. Si [SkillSpector](https://github.com/NVIDIA/SkillSpector) está en la computadora donde corre Radicle (`uv tool install --python 3.13 skillspector`), también revisa cada skill, sin llamar a ningún modelo. Sin licencia, sin revisión completa o con avisos, Radicle lo dice y pregunta antes de instalar. Por MCP: `add_skill_pack` ([ADR 0081](docs/decisions/0081-paquetes-con-un-link-de-github.md)).
-- **Prompts.** El laboratorio de prompts: elige un agente y compara su prompt propuesto con el que está en uso, y apruébalo o recházalo. **Casos de prueba** guarda un set de evaluación por agente (una entrada y qué hace una buena respuesta) y muestra el puntaje de cada versión, caso por caso.
-- **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 28 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
 - **Un agente es una carpeta.** Radicle nunca llama a un modelo ni corre un agente: Claude, Codex o cualquier cliente MCP hace el trabajo. `export_agent`, `GET /api/v1/agents/{handle}/folder` y `GET /api/v1/agents/{handle}/folder.zip` entregan el agente como carpeta ICM: `AGENTS.md`, `CONTEXT.md`, el prompt aprobado y todas sus versiones, las skills aprobadas, los permisos, las tareas fijas, el set de evaluación y `agent.json`. Nunca incluye un token.
-- **Agentes que vienen con Radicle.** Una instalación nueva y una que se actualiza reciben los agentes que vienen con Radicle, apagados. Un admin de la instancia prende o apaga cualquier agente con el switch de su tarjeta o de su página; apagado, sus tokens dejan de servir. Solo leen, comentan y proponen: lo que proponen (versiones de prompt, versiones de skills, páginas de Docs, reglas, estimados, planes de limpieza) espera en **Por aprobar**, y un admin les puede quitar tools pero no darles otras (`builtin_agent_tools`). Radicle nunca los corre: prende uno, agrégalo a los proyectos que debe leer en **Settings → Members**, dale a tu Claude o Codex un token de **Admin → Agents** y tu cliente hace el trabajo con su propio modelo ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Cada uno es una carpeta en `backend/radicle/docket/builtin_agents/` con la forma de la carpeta exportada: agregar un agente es agregar una carpeta. Un prompt o una skill nuevos en una versión posterior llegan como versión por aprobar, nunca en uso.
+- **Por MCP.** Los grupos **Agentes y prompts** y **Skills** suman 28 tools: los agentes proponen versiones de prompt (`propose_prompt_version`), escriben y prueban skills (`update_skill_file`, `run_skill_test`, `submit_skill_version`) y registran corridas de evaluación (`run_prompt_eval`). Aprobar necesita a un admin humano de la instancia; un agente nunca aprueba su propio trabajo.
+- **Compartir como archivo .radicle.** **Compartir** en un agente, un skill o en Prompts descarga un archivo `.radicle`: un zip con `manifest.json` y los archivos tal cual (ADR 0054). Otro Radicle lo importa con **Importar .radicle** en Agentes o en Skills, o soltando el archivo en cualquier parte de la app. Primero muestra qué trae y qué va a crear, actualizar o dejar igual; luego cada versión de prompt y de skill espera en Por aprobar, e importar dos veces el mismo archivo no cambia nada. Por MCP: `export_bundle` e `import_bundle`. Un archivo nunca lleva tokens, llaves, emails ni datos de tickets, y al leerlo se rechazan las bombas zip y las rutas que salen del archivo.
+
+#### Los agentes que vienen con Radicle
+
+**Agentes que vienen con Radicle.** Una instalación nueva y una que se actualiza reciben los agentes que vienen con Radicle, apagados. Un admin de la instancia prende o apaga cualquier agente con el switch de su tarjeta o de su página; apagado, sus tokens dejan de servir. Solo leen, comentan y proponen: lo que proponen (versiones de prompt, versiones de skills, páginas de Docs, reglas, estimados, planes de limpieza) espera en **Por aprobar**, y un admin les puede quitar tools pero no darles otras (`builtin_agent_tools`). Radicle nunca los corre: prende uno, agrégalo a los proyectos que debe leer en **Settings → Members**, dale a tu Claude o Codex un token de **Admin → Agents** y tu cliente hace el trabajo con su propio modelo ([ADR 0056](docs/decisions/0056-agentes-que-vienen-con-radicle.md)). Cada uno es una carpeta en `backend/radicle/docket/builtin_agents/` con la forma de la carpeta exportada: agregar un agente es agregar una carpeta. Un prompt o una skill nuevos en una versión posterior llegan como versión por aprobar, nunca en uso.
+
 - **Rayo, el agente de estimación.** Compara lo que se estimó en cada ticket cerrado con lo que tardó. Su pestaña **Lo que hace** (también **Reportes → Estimado contra real**) enseña las áreas, tipos, tags y milestones que toman más o menos de lo normal, los tickets que más se pasaron y cuántos minutos toma un estimado con agentes. Con Rayo prendido y en el proyecto, cada ticket nuevo con estimado recibe su comentario: `Con agentes: ~48 min (hasta 1 h 16 min)`. Cuando los tickets parecidos toman claramente más o menos, propone otro estimado en **Por aprobar**. Los números salen de tus propios tickets cerrados, o de un punto de partida mientras no haya ocho con tiempo medido, y Radicle no llama a ningún modelo para esto ([ADR 0069](docs/decisions/0069-estimado-contra-real.md)). Pasa el ticket a en curso cuando empieces: ese es el tiempo que mide.
 - **Lupa, el agente de patrones de bugs.** Tu Claude, trabajando como Lupa, lee los bugs y arreglos de un proyecto con `list_fixes`, los junta por causa y propone una regla corta (`save_rule`) para cada una que se repite: qué hacer, por qué, cómo revisarla y los tickets donde pasó. Una regla es una página de Docs de tipo `rule` que espera en **Por aprobar**. La pestaña **Lo que hace** de Lupa enseña lo que se repite en cada proyecto y copia las reglas aprobadas para tu `CLAUDE.md`; cualquier agente las lee con `list_rules` antes de cambiar código. Los tickets con nivel de seguridad nunca salen en `list_fixes` ([ADR 0070](docs/decisions/0070-reglas-del-equipo.md)). Di la causa al cerrar un bug, en el ticket o en un comentario: eso es lo que lee Lupa.
 - **Atlas, el agente que ordena tus docs.** **Revisar mis docs**, en cualquier espacio, dice cuántas páginas tiene, cuántas llaman la atención y más o menos cuántos minutos y tokens toma revisarlas, y copia el prompt. Tu Claude, trabajando como Atlas, ve los hechos con `scan_space` (vacías, sin título, borradores olvidados, sin lecturas, parecidas), lee lo que importa y manda un plan con `propose_cleanup`: a la papelera, archivar, juntar, mover o renombrar, cada cambio con su razón. En **Por aprobar** dejas marcado lo que quieras y Radicle lo hace con tus permisos. **Deshacer el plan** lo regresa todo, y las ligas a una página que se juntó llevan a la que se quedó ([ADR 0077](docs/decisions/0077-atlas-propone-un-plan-de-limpieza.md)).
 - **Pluma, el agente que aprende de lo que corriges.** Su página enseña lo que la gente cambió hace poco de lo que escribieron los agentes, en tickets y en Docs, y lo que dijo al regresar una página. **Mejorar la escritura** dice cuántas correcciones hay y más o menos cuántos minutos y tokens toma, y copia el prompt. Tu Claude, trabajando como Pluma, las vuelve reglas de la skill `clear-writing`, cada una con su caso de prueba, y manda la versión nueva a **Por aprobar**: de qué correcciones salió, cuántos casos pasaba y cuántos pasa, y el cambio línea por línea. Cualquier agente puede cargar la skill, así nadie corrige lo mismo dos veces ([ADR 0078](docs/decisions/0078-pluma-aprende-de-lo-que-corriges.md)).
 - **Pixel, el agente de los reportes.** Escribe cómo va un proyecto, o qué dejó hecho un ticket cerrado, con la respuesta primero. Radicle le da los números (`get_report_numbers`) y comprueba cada número del texto antes de que exista la página: cada uno necesita una fuente, que es algo que Radicle cuenta, una búsqueda que vuelve a contar o un ticket que lo dice. Uno equivocado, o sin fuente, detiene el reporte y dice cuál es. La página termina con una tabla de dónde sale cada número y siempre espera en **Por aprobar**. Se pide en la página de Pixel, con **Documentar** en un ticket cerrado o con **Escribir un reporte** en los Reportes del proyecto ([ADR 0079](docs/decisions/0079-los-reportes-solo-dicen-numeros-comprobados.md)).
-- **Compartir como archivo .radicle.** **Compartir** en un agente, un skill o en Prompts descarga un archivo `.radicle`: un zip con `manifest.json` y los archivos tal cual (ADR 0054). Otro Radicle lo importa con **Importar .radicle** en Agentes o en Skills, o soltando el archivo en cualquier parte de la app. Primero muestra qué trae y qué va a crear, actualizar o dejar igual; luego cada versión de prompt y de skill espera en Por aprobar, e importar dos veces el mismo archivo no cambia nada. Por MCP: `export_bundle` e `import_bundle`. Un archivo nunca lleva tokens, llaves, emails ni datos de tickets, y al leerlo se rechazan las bombas zip y las rutas que salen del archivo.
+
+#### Skills y prompts
+
+<p align="center">
+  <img src="docs/images/skills.png" alt="El catálogo de skills" width="49%">
+  <img src="docs/images/skill-packs.png" alt="Paquetes de skills listos para instalar" width="49%">
+</p>
+
+- **Skills.** Una skill es un `SKILL.md` con sus archivos: instrucciones que un agente carga para un tipo de trabajo. El catálogo filtra por estado y proyecto. El buscador también entiende lo que debe hacer una skill, como "revisar pull requests", y trae las más parecidas, tuyas o de un paquete sin instalar, con las palabras que coinciden marcadas. Usa el modelo de búsqueda local, o solo palabras si no hay uno ([ADR 0080](docs/decisions/0080-las-skills-se-buscan-por-lo-que-hacen.md)). La página de una skill muestra sus instrucciones, archivos, agentes, versiones y su última corrida de pruebas. **Editar** guarda un borrador; **Mandar a aprobación** lo pone en Por aprobar, y un admin de la instancia lo aprueba o lo rechaza. Un switch por agente se la asigna. **Nueva skill** empieza de una plantilla.
+- **Paquetes de skills.** **Skills › Paquetes** tiene 11 repositorios públicos listos para instalar, con 212 skills: Matt Pocock, gstack, Superpowers, Ponytail y más. Cada tarjeta dice para qué sirve, su licencia y un ejemplo de lo que cambia con ella. Instala el paquete completo o solo las skills que elijas; después prendes o apagas cada una y das clic en los agentes que la cargan. Radicle las baja de GitHub solo cuando instalas, en el commit que se revisó con SkillSpector, y compara cada archivo con su hash; lo que la revisión marcó con riesgo alto llega apagado. **Buscar cambios** dice qué hay nuevo, qué cambió y qué ya no está, y al mandarlo entra una versión por skill a Por aprobar: tus agentes siguen con la aprobada hasta que decidas. Por MCP: `list_skill_packs`, `install_skill_pack`, `update_skill_pack`, `uninstall_skill_pack` y `allow_skill` ([ADR 0066](docs/decisions/0066-paquetes-de-skills.md)).
+- **Un paquete de cualquier link.** Pega el link de un repositorio público de GitHub, de una rama o de una de sus carpetas. Radicle lo lee en su commit de ese momento y enseña su licencia, su imagen y qué hace cada skill, y no instala nada hasta que elijas. Si [SkillSpector](https://github.com/NVIDIA/SkillSpector) está en la computadora donde corre Radicle (`uv tool install --python 3.13 skillspector`), también revisa cada skill, sin llamar a ningún modelo. Sin licencia, sin revisión completa o con avisos, Radicle lo dice y pregunta antes de instalar. Por MCP: `add_skill_pack` ([ADR 0081](docs/decisions/0081-paquetes-con-un-link-de-github.md)).
+- **Prompts.** El laboratorio de prompts: elige un agente y compara su prompt propuesto con el que está en uso, y apruébalo o recházalo. **Casos de prueba** guarda un set de evaluación por agente (una entrada y qué hace una buena respuesta) y muestra el puntaje de cada versión, caso por caso.
+
+#### Flujos
+
+<p align="center">
+  <img src="docs/images/flow-editor.png" alt="El editor de flujos" width="49%">
+  <img src="docs/images/flow-live.png" alt="Un flujo corriendo que espera una decisión" width="49%">
+</p>
+
 - **Editor de flujos.** Arma un flujo en un lienzo, como en n8n: agrega pasos, revisiones, aprobaciones, condiciones y repeticiones, conéctalos, y escribe el agente, los skills y las instrucciones dentro de cada nodo. El borrador se guarda solo y dice qué le falta; lo publicas y lo pruebas con un ticket. Pídele un cambio a tu Claude con el prompt que arma la página y míralo aparecer en el lienzo ([ADR 0065](docs/decisions/0065-editor-de-flujos.md)).
-- **Corridas de flujos.** Un ticket corre la versión publicada de un flujo y Radicle guarda cada paso; nunca corre al agente ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Tu Claude lo mueve por MCP: `start_flow`, `start_step`, `finish_step` (con la salida cuando la etapa tiene varias), `ask_human`, `review_step`, `get_flow_run` y `cancel_flow_run`. Al terminar una etapa se toma la arista que corresponde, se respeta `max_loops` y se aplica el gate de la etapa: automático le pasa la siguiente al agente de su rol (nunca a una persona), de agente espera la revisión de otro agente y de persona espera en **Por aprobar**. Las preguntas de un agente también esperan ahí. Cada etapa lista, cada espera y cada fin salen por el outbox: un aviso despierta al siguiente agente o a los admins del proyecto, y webhooks, chat y reglas reciben `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`. El ticket muestra su corrida, solo de lectura.
 - **Flujos como prompt y en vivo.** **Copiar como prompt** escribe el flujo con tu ticket para Claude, Codex o tu agente: los pasos, quién hace cada uno, con qué skills y dónde parar. Mientras trabaja, el lienzo se pinta de verde paso por paso, y lo que te espera a ti se aprueba o se responde ahí mismo. Usa un flujo con otro agente u otros skills solo para un ticket, o guárdalo como plantilla para el siguiente ([ADR 0072](docs/decisions/0072-un-flujo-como-prompt-y-en-vivo.md)).
 - **Flujos que arrancan solos.** El bloque **Inicio** de un flujo dice qué lo arranca en cada proyecto: una persona, un horario, o un push, un PR o un issue nuevo en GitHub ([ADR 0073](docs/decisions/0073-que-arranca-un-flujo-y-cuanto-toma.md)). Radicle deja el ticket con el primer paso asignado y tu Claude lo toma. **Correr ahora** dice antes cuánto tiempo y cuántos tokens puede tomar, y **Corridas** guarda qué arrancó cada una, cada paso y lo que tomó.
-- **Un mapa de los tickets.** **Planeación › Canvas** dibuja un milestone como un mapa: una columna por ola, una flecha de cada ticket al que lo espera y en qué paso va cada uno ([ADR 0074](docs/decisions/0074-el-canvas-de-tickets-y-crear-desde-un-plan.md)). Arrastra un ticket a otra ola, dale clic para ver sus pasos, o pega tu planeación para crear todos sus tickets de una vez.
+- **Corridas de flujos.** Un ticket corre la versión publicada de un flujo y Radicle guarda cada paso; nunca corre al agente ([ADR 0055](docs/decisions/0055-corridas-de-flujos.md)). Tu Claude lo mueve por MCP: `start_flow`, `start_step`, `finish_step` (con la salida cuando la etapa tiene varias), `ask_human`, `review_step`, `get_flow_run` y `cancel_flow_run`. Al terminar una etapa se toma la arista que corresponde, se respeta `max_loops` y se aplica el gate de la etapa: automático le pasa la siguiente al agente de su rol (nunca a una persona), de agente espera la revisión de otro agente y de persona espera en **Por aprobar**. Las preguntas de un agente también esperan ahí. Cada etapa lista, cada espera y cada fin salen por el outbox: un aviso despierta al siguiente agente o a los admins del proyecto, y webhooks, chat y reglas reciben `flow.step_ready`, `flow.step_waiting` y `flow.run_finished`. El ticket muestra su corrida, solo de lectura.
 
-### 17. Radicle en Orca
+### 17. Planea el trabajo con tus agentes
+
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Qué va primero, qué espera y cuánto toma. Tú validas el plan y tu Claude lo ejecuta.
+
+**Planeación.** El roadmap, una tabla, los milestones y los sprints de todos tus proyectos o de los que elijas. La **Tabla de proyectos** tiene una fila por proyecto: responsable, inicio, fin, avance, estado y siguiente milestone. Guárdala con un nombre para escribir fechas y responsables, y compártela con personas y grupos para ver o editar, con un link público de solo lectura que puedes revocar, o bájala en CSV o como imagen. Cada quien ve solo las filas de sus proyectos, y el link muestra solo los que administras.
+
+<p align="center"><img src="docs/images/roadmap.png" alt="El roadmap de los milestones" width="820"></p>
+
+**Olas y carga.** Cada milestone muestra sus tickets en olas, según qué bloquea a qué: qué se puede hacer al mismo tiempo, qué espera y cuánto toma cada ola, a mano y con agentes. Arrastra un ticket a otra ola, pídele a tu Claude "muéstrame las olas de V1" en el chat, o pon la misma vista en una página de Docs.
+
+**Un mapa de los tickets.** **Planeación › Canvas** dibuja un milestone como un mapa: una columna por ola, una flecha de cada ticket al que lo espera y en qué paso va cada uno ([ADR 0074](docs/decisions/0074-el-canvas-de-tickets-y-crear-desde-un-plan.md)). Arrastra un ticket a otra ola, dale clic para ver sus pasos, o pega tu planeación para crear todos sus tickets de una vez.
+
+<p align="center">
+  <img src="docs/images/milestone-waves.png" alt="Un milestone en olas" width="49%">
+  <img src="docs/images/canvas.png" alt="El mapa de un milestone" width="49%">
+</p>
+
+**Un plan que tu Claude ejecuta.** La pestaña **Plan** de un milestone dice para qué es, qué trae, qué se decidió y cómo se verifica, con las olas de sus tickets. Pídeselo a tu Claude, escríbelo tú o usa una página de Docs que ya tengas. Es un borrador hasta que una persona da clic en **Validar**. Entonces **Copiar como prompt** te da el texto para que tu Claude vaya ola por ola y te deje al final lo que solo tú decides. Un cambio posterior te espera, y la versión que validaste sigue contando ([ADR 0083](docs/decisions/0083-el-plan-de-un-milestone-es-una-pagina-que-validas.md)).
+
+<p align="center"><img src="docs/images/milestone-plan.png" alt="El plan de un milestone, por validar" width="820"></p>
+
+### 18. Ramas y GitHub
+
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Qué ramas hay, de cuál sale cada una y qué le falta para unirse.
+
+**Ramas.** La pestaña **Ramas** dibuja las que tienen trabajo: de la principal sale la de cada ola y de ella una fila por ticket con sus entregables, integrados, listos o en curso. Cada rama dice de cuál sale, cuántos commits va adelante y atrás, si pasan sus pruebas y su etapa: planeación, desarrollo, revisión, pruebas o lista para unir. Desde ahí la pones al día con su base o abres su PR, siempre con confirmación y solo si le diste a Radicle un token que escribe. Pregunta en tu chat "¿qué ramas hay?" y sale el mismo dibujo. Los agentes avisan cómo van las suyas con `report_branches`, desde antes del primer push y aunque no uses GitHub ([ADR 0084](docs/decisions/0084-las-ramas-se-leen-y-los-agentes-avisan.md)).
+
+<p align="center"><img src="docs/images/branches.png" alt="Las ramas de un proyecto con su etapa" width="820"></p>
+
+**GitHub.** Conecta un repo del Contexto en la pestaña **GitHub** del proyecto y ve sus issues y PRs junto a tus tickets. El que nombra un ticket en su título o su rama (`PA-7`, `feat/pa-7-tarjeta`) se liga solo; los demás, con un clic. Abre un issue desde un ticket después de leer qué se va a publicar, y deja que los issues nuevos entren al Buzón como borradores. La pestaña te lleva paso a paso para sacar un token que solo abre ese repo y no puede cambiar tu código; Radicle lo guarda cifrado, no lo vuelve a mostrar y lo borra al desconectar. Lee GitHub cada dos minutos, o al momento con un webhook si tu Radicle tiene dirección pública. Los push, los PRs y los issues nuevos también son eventos para las automatizaciones, los chats y los webhooks ([ADR 0067](docs/decisions/0067-github-en-el-proyecto.md)).
+
+<p align="center"><img src="docs/images/github.png" alt="Los issues y PRs de un repo" width="820"></p>
+
+### 19. Vistas, componentes UI y tu libreta
+
+> <img src="docs/images/radi.svg" alt="Radi" width="22" align="top"> **Radi:** Lo que tu agente dibuja en el chat también está aquí, para que lo vuelvas a ver.
+
+**Vistas a tu medida.** Pídele a tu Claude lo que quieres ver, como "mi progreso de la semana: qué cerramos, quién lo hizo y qué se atrasó", y arma la vista con los bloques de Radicle: cifras, barras, una línea, una clasificación, una tabla, tickets, olas o una nota. En el chat cambias entre semana y mes, agregas o quitas bloques y la guardas. Queda en **Vistas**, siempre con los datos del día, y "muéstrame mi progreso" la vuelve a traer. Compártela con personas o con todo un proyecto (cada quien la ve con los tickets que puede ver), pégala en una página de Docs, o llévala a otro Radicle en un archivo `.radicle` sin tus datos ([ADR 0075](docs/decisions/0075-vistas-a-la-medida-con-bloques-del-kit.md)).
+
+**Componentes UI.** Los bloques con los que tu agente dibuja en el chat, llenos con los datos del proyecto que elijas: cifras, gráficas, tablas, olas, ramas, un árbol, pasos y más. Cada uno dice qué tool lo arma y te da un prompt para copiar, con los nombres de tu milestone, tu ticket o tu flujo. Pégalo en Orca o en Claude y el bloque se dibuja ahí mismo.
+
+<p align="center">
+  <img src="docs/images/view-week.png" alt="Una vista con la semana" width="49%">
+  <img src="docs/images/components.png" alt="Los bloques con los que dibuja un agente" width="49%">
+</p>
+
+**Tu libreta.** Dile a tu Claude lo que tienes pendiente ("apunta que mañana reviso PA-4, te paso el link y una captura") y, cuando confirmas, queda en **Libreta** con su fecha. "¿Dónde me quedé?" trae el resumen del día al chat. Lo que validas pasa a **Cerrado**, y al empezar algo puedes crear su ticket. Tu libreta solo la ves tú.
+
+<p align="center"><img src="docs/images/notebook.png" alt="La libreta" width="820"></p>
+
+### 20. Radicle en Orca
 
 Si corres tus agentes en [Orca](https://github.com/stablyai/orca), un plugin pone Radicle junto a ellos: tus proyectos, tickets, olas, ramas y Por aprobar en la barra derecha, y un Pizarrón para las vistas que quieres tener a la mano, que también se abre como pestaña en el centro.
 
@@ -639,14 +707,13 @@ Las etapas 1 a 4 están completas: core y MCP, configuración y trabajo diario, 
 
 **Etapa 5: integraciones**
 
-- [ ] Notificaciones (en la app y por email), watchers y suscripciones a filtros, incluido el email a quien mandó algo por el formulario público cuando cambia.
-- [ ] Reglas de automatización ("cuando pase X, haz Y") y webhooks salientes.
-- [ ] Integración con Git: un PR mergeado mueve su ticket a Done.
-- [ ] Integraciones de chat (Slack, Microsoft Teams) y links a documentos.
+- [x] Avisos en la app y por email, reglas de automatización, webhooks salientes, Slack y Teams, y plugins.
+- [x] GitHub: issues, PRs y ramas junto a los tickets.
+- [ ] Watchers y suscripciones a filtros, y un email a quien mandó algo por el formulario público cuando cambia.
+- [ ] Un PR integrado mueve su ticket a Done.
 - [ ] Importar y exportar (Jira, CSV, JSON).
-- [ ] Sistema de plugins.
 - [ ] App móvil nativa con notificaciones push.
-- [ ] Más ayudas de IA: resúmenes, detección de duplicados, sugerencias de triage. (Radi, la guía dentro de la app, ya está.)
+- [ ] Más agentes que vienen con Radicle: detectar duplicados y sugerir triage, con tu propio Claude.
 
 **Más adelante, quizá**
 
