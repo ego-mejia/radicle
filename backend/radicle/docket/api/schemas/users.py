@@ -69,7 +69,7 @@ class MeOut(UserOut):
     )
     desktop: bool = Field(
         default=False,
-        description="This is the Mac app: the owner enters without a password (ADR 0051)",
+        description="The owner in the Mac app: they enter without a password (ADR 0051)",
     )
 
 
