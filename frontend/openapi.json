@@ -33542,7 +33542,7 @@
     },
     "/api/v1/folio/search": {
       "get": {
-        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without an AI provider it is text only.",
+        "description": "Pages you can see, one result per page at its best section. Hybrid fuses text and\nsemantic search; without a search model or an AI provider it is text only.",
         "operationId": "search_api_v1_folio_search_get",
         "parameters": [
           {
@@ -33671,6 +33671,24 @@
                 }
               ],
               "title": "Owner"
+            }
+          },
+          {
+            "description": "A Docket project key, e.g. PA",
+            "in": "query",
+            "name": "project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A Docket project key, e.g. PA",
+              "title": "Project"
             }
           },
           {
