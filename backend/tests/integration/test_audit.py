@@ -18,6 +18,7 @@ from tests.conftest import (
     run_jobs,
 )
 from tests.fake_github import FIRST, FakeGitHub
+from tests.fake_github_api import TOKEN, FakeGitHubAPI
 from tests.folio_import_fixtures import zipped
 from tests.integration.folio_helpers import agent_can_write, agent_submits, publish
 from tests.integration.plugin_helpers import manifest, test_hook
@@ -35,8 +36,9 @@ async def logged(client: AsyncClient, team: Team, **params: object) -> list[dict
 
 @pytest.fixture(autouse=True)
 def github(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The skill packages install from a GitHub of the tests."""
+    """The skill packages and a project's repos answer from a GitHub of the tests."""
     FakeGitHub().install(monkeypatch)
+    FakeGitHubAPI().install(monkeypatch)
 
 
 async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> None:
@@ -259,6 +261,12 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
     await client.post(f"{API}/projects/PZ/repos", headers=i, json=repo)
     await client.patch(f"{API}/projects/PZ/repos/app", headers=i, json={"note": "Web app"})
     await client.delete(f"{API}/projects/PZ/repos/app", headers=i)
+    shop = {"name": "shop", "url": "https://github.com/monica/shop"}
+    await client.post(f"{API}/projects/PA/repos", headers=a, json=shop)
+    on_github = f"{API}/projects/PA/repos/shop/github"
+    await client.put(on_github, headers=a, json={"token": TOKEN})
+    await client.patch(on_github, headers=a, json={"issues_to_inbox": False})
+    await client.delete(on_github, headers=a)
     tags = {"entries": [{"tag": "quick-fix"}]}
     await client.put(f"{API}/projects/PZ/tag-catalog", headers=i, json=tags)
     r = await client.post(f"{API}/tickets/PA-1/move", headers=i, json={"target_project": "PZ"})

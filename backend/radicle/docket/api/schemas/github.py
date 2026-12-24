@@ -1,0 +1,70 @@
+from pydantic import Field
+
+from radicle.docket.db.models import GitHubConnection
+from radicle.docket.services import github, github_api, github_sync
+from radicle.platform.api.schemas import Input, Output, UtcDatetime
+
+
+class GitHubConnectionOut(Output):
+    full_name: str = Field(description="owner/repo on GitHub")
+    private: bool
+    login: str = Field(description="Whose token it is, on GitHub")
+    broad: bool = Field(description="A classic token that opens every repo of its owner")
+    issues_to_inbox: bool
+    webhook: bool = Field(description="GitHub calls Radicle when something changes")
+    synced_at: UtcDatetime | None
+    problem: str | None = Field(description="Code of what failed in the last reading")
+    problem_detail: str | None
+
+    @classmethod
+    def build(cls, c: GitHubConnection) -> "GitHubConnectionOut":
+        return cls(
+            full_name=c.full_name,
+            private=c.private,
+            login=c.login,
+            broad=c.broad,
+            issues_to_inbox=c.issues_to_inbox,
+            webhook=c.webhook_secret_encrypted is not None,
+            synced_at=c.synced_at,
+            problem=c.problem,
+            problem_detail=github_sync.PROBLEMS.get(c.problem) if c.problem else None,
+        )
+
+
+class GitHubRepoOut(Output):
+    name: str = Field(description="Its name in the project's Context")
+    full_name: str
+    connection: GitHubConnectionOut | None
+
+
+class ProjectGitHubOut(Output):
+    host: str = Field(description="github.com, or your GitHub Enterprise")
+    webhooks: bool = Field(description="False when only this computer reaches Radicle")
+    repos: list[GitHubRepoOut]
+
+    @classmethod
+    def build(cls, repos: list[github.RepoView]) -> "ProjectGitHubOut":
+        return cls(
+            host=github_api.host(),
+            webhooks=not github.is_local(),
+            repos=[
+                GitHubRepoOut(
+                    name=r.repo.name,
+                    full_name=r.full_name,
+                    connection=GitHubConnectionOut.build(r.connection) if r.connection else None,
+                )
+                for r in repos
+            ],
+        )
+
+
+class GitHubConnect(Input):
+    token: str = Field(
+        repr=False,
+        max_length=255,
+        description="Fine-grained: Issues read and write; Pull requests and Contents read",
+    )
+
+
+class GitHubPatch(Input):
+    issues_to_inbox: bool = Field(description="New issues become drafts in the Inbox")
