@@ -68,7 +68,8 @@
     "agentsGroup": "Agents",
     "radiMcp": "Radi and MCP",
     "mobileNav": "Bottom navigation",
-    "more": "More"
+    "more": "More",
+    "notebook": "Notebook"
   },
   "theme": {
     "label": "Theme",
@@ -546,7 +547,82 @@
     "closedOn": "Validated {{day}}",
     "closedToday": "Validated today",
     "closedYesterday": "Validated yesterday",
-    "started": "In progress"
+    "started": "In progress",
+    "title": "Notebook",
+    "subtitle": "Your pending things and what you already closed. Only you see it.",
+    "tab": {
+      "pending": "Pending",
+      "closed": "Closed"
+    },
+    "order": {
+      "label": "Order",
+      "due": "By date",
+      "added": "As I wrote them"
+    },
+    "group": {
+      "started": "In progress",
+      "late": "Late",
+      "today": "Today",
+      "week": "This week",
+      "later": "Later",
+      "none": "No date"
+    },
+    "add": {
+      "label": "New entry",
+      "placeholder": "Write something pending, for example: tomorrow review PA-4",
+      "button": "Add",
+      "links_one": "{{count}} link",
+      "links_other": "{{count}} links"
+    },
+    "validate": "Mark as validated",
+    "isClosed": "Validated",
+    "validated": "Moved to Closed",
+    "reopen": "Reopen",
+    "reopened": "Back in Pending",
+    "postpone": "Postpone",
+    "postponed": "Postponed to {{day}}",
+    "undated": "It has no date now",
+    "addImage": "Add image",
+    "options": "Options for: {{text}}",
+    "saidOn": "You said it on {{day}} from the chat:",
+    "writtenOn": "Written on {{day}}",
+    "deleted": "Entry deleted",
+    "more": "Show older ones",
+    "delete": {
+      "title": "Delete entry",
+      "message": "\"{{text}}\" is deleted for good. If it is done, mark it as validated instead."
+    },
+    "start": {
+      "button": "Start",
+      "title": "Start this",
+      "project": "Create its ticket in",
+      "noTicket": "No ticket, only mark it in progress",
+      "area": "Area",
+      "pickArea": "Choose an area",
+      "type": "Type",
+      "task": "Task",
+      "bug": "Bug",
+      "branch": "Branch",
+      "branchHint": "Optional. The branch you will work on, to find it later.",
+      "withTicket": "Create ticket and start",
+      "created": "{{key}} created and assigned to you",
+      "done": "In progress"
+    },
+    "edit": {
+      "title": "Edit entry",
+      "text": "Text",
+      "due": "For when",
+      "links": "Links",
+      "linksHint": "One per line, starting with https://",
+      "tags": "Tags",
+      "tagsHint": "Separated by commas",
+      "ticket": "Ticket"
+    },
+    "empty": {
+      "pending": "Nothing pending",
+      "closed": "Nothing closed yet",
+      "hint": "Write above, or tell your Claude: \"note that tomorrow I review PA-4\"."
+    }
   },
   "ticketsView": {
     "title": "Tickets",
