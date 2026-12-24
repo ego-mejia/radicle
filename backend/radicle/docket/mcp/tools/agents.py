@@ -225,6 +225,14 @@ def register(server: MCPServer) -> None:
         ]
 
     @server.tool()
+    async def get_agent_history(ctx: Context, agent: Agent) -> list[dict[str, Any]]:
+        """What changed in an agent and who did it, newest first: the skills it got or lost, its
+        prompt versions, permissions, look and tasks."""
+        async with api(ctx) as client:
+            changes = await client.call("GET", f"/agents/{agent}/history")
+        return [{k: v for k, v in c.items() if k != "id" and v} for c in changes]
+
+    @server.tool()
     async def export_agent(ctx: Context, agent: Agent) -> dict[str, Any]:
         """An agent as an ICM folder: AGENTS.md, CONTEXT.md, its approved prompt and every
         version, its approved skills, permissions, tasks, eval set and agent.json. Write the
