@@ -21,9 +21,14 @@ CHOICES: dict[str, tuple[Any, ...]] = {
 }
 
 
+def _shown(prefs: dict[str, Any]) -> dict[str, Any]:
+    """Without what other parts of the app keep there, like what you have seen in Help."""
+    return {**DEFAULTS, **{k: v for k, v in prefs.items() if k in CHOICES}}
+
+
 async def get_preferences(db: AsyncSession, user: User) -> dict[str, Any]:
     row = await db.get(UserPreferences, user.id)
-    return {**DEFAULTS, **(row.prefs if row else {})}
+    return _shown(row.prefs if row else {})
 
 
 async def update_preferences(
@@ -46,4 +51,4 @@ async def update_preferences(
         db.add(row)
     row.prefs = {**row.prefs, **changes}
     await db.flush()
-    return {**DEFAULTS, **row.prefs}
+    return _shown(row.prefs)
