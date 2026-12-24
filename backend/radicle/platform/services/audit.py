@@ -21,6 +21,8 @@ ACTIONS = (
     "user.make_admin",
     "user.login",
     "user.login_failed",
+    "user.invite",
+    "user.invite_accept",
     "token.create",
     "token.revoke",
     "agent.create",

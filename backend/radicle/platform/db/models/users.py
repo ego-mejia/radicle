@@ -65,6 +65,23 @@ class ApiToken(Base):
     user: Mapped[User] = relationship(lazy="joined")
 
 
+class UserInvite(Base):
+    """The open link with which a person makes their password, one per person (ADR 0071)."""
+
+    __tablename__ = "user_invites"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    token_hash: Mapped[str] = mapped_column(Text, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, server_default=func.now()
+    )
+
+    user: Mapped[User] = relationship(lazy="joined")
+
+
 class Session(Base):
     __tablename__ = "sessions"
 

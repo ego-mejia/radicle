@@ -60,6 +60,10 @@ async def every_action(client: AsyncClient, db: AsyncSession, team: Team) -> Non
             "password": "temporary-pass",
         },
     )
+    r = await client.post(f"{API}/users/nora/invite", headers=i)
+    await other.post(
+        f"{API}/invites/{r.json()['url'].rsplit('/', 1)[1]}", json={"password": "huerto-2026"}
+    )
     await client.patch(f"{API}/users/nora", headers=i, json={"display_name": "Nora R."})
     await client.patch(f"{API}/users/nora", headers=i, json={"is_instance_admin": True})
     await client.patch(f"{API}/users/nora", headers=i, json={"is_active": False})

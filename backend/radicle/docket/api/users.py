@@ -1,22 +1,26 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Response
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from radicle.docket.api.schemas.users import (
     AgentCreate,
     AgentCreated,
+    InviteOut,
     McpToolOut,
     TokenCreate,
     TokenCreated,
     TokenOut,
     UserCreate,
+    UserCreated,
     UserOut,
     UserPatch,
+    UserRow,
 )
 from radicle.docket.db.models import User, UserKind
 from radicle.docket.services import builtin_agents
 from radicle.platform import mcp_tools
-from radicle.platform.api.deps import AppSettings, Db, InstanceAdmin
+from radicle.platform.api.deps import AppSettings, Db, InstanceAdmin, LinkBase
 from radicle.platform.api.pagination import (
     DEFAULT_LIMIT,
     Limit,
@@ -25,7 +29,7 @@ from radicle.platform.api.pagination import (
 )
 from radicle.platform.api.schemas import Page
 from radicle.platform.errors import ValidationFailed
-from radicle.platform.services import audit, auth, users
+from radicle.platform.services import audit, auth, invites, users
 
 router = APIRouter(tags=["users"])
 
@@ -34,19 +38,27 @@ def _token_created(issued: auth.IssuedToken) -> TokenCreated:
     return TokenCreated.from_issued(issued)
 
 
-@router.get("/users", response_model=Page[UserOut])
+@router.get("/users", response_model=Page[UserRow])
 async def list_users(
     _: InstanceAdmin, db: Db, limit: Limit = DEFAULT_LIMIT, cursor: str | None = None
-) -> Page[UserOut]:
+) -> Page[UserRow]:
     """Humans and agents, oldest first."""
     rows = await users.list_users(db, limit=limit + 1, after=decode_cursor(cursor))
     page, more = rows[:limit], len(rows) > limit
     next_cursor = encode_cursor(page[-1].created_at, page[-1].id) if more else None
-    return Page(items=[UserOut.model_validate(u) for u in page], next_cursor=next_cursor)
+    links = await invites.waiting(db, page)
+    items = [
+        UserRow.model_validate(u).model_copy(update={"invite_expires_at": links.get(u.id)})
+        for u in page
+    ]
+    return Page(items=items, next_cursor=next_cursor)
 
 
-@router.post("/users", response_model=UserOut, status_code=201)
-async def create_user(body: UserCreate, admin: InstanceAdmin, db: Db) -> UserOut:
+@router.post("/users", response_model=UserCreated, status_code=201)
+async def create_user(
+    body: UserCreate, admin: InstanceAdmin, db: Db, base: LinkBase
+) -> UserCreated:
+    """A person's account. Without a password, `invite` is the link to send them."""
     user = await users.create_human(
         db,
         handle=body.handle,
@@ -60,7 +72,24 @@ async def create_user(body: UserCreate, admin: InstanceAdmin, db: Db) -> UserOut
     )
     if user.is_instance_admin:
         audit.record(db, admin, "user.make_admin", target_type="user", target_id=user.handle)
-    return UserOut.model_validate(user)
+    created = UserCreated.model_validate(user)
+    if body.password is None:
+        created.invite = await _invite(db, admin, user, base)
+    return created
+
+
+async def _invite(db: AsyncSession, admin: User, user: User, base: str) -> InviteOut:
+    issued = await invites.issue(db, user)
+    audit.record(db, admin, "user.invite", target_type="user", target_id=user.handle)
+    return InviteOut(url=base + issued.path, expires_at=issued.expires_at)
+
+
+@router.post("/users/{handle}/invite", response_model=InviteOut, status_code=201)
+async def invite_user(handle: str, admin: InstanceAdmin, db: Db, base: LinkBase) -> InviteOut:
+    """Another link, for someone who lost theirs or forgot their password. The one before
+    stops working; their password stays until they make a new one."""
+    user = await users.get_by_handle(db, handle)
+    return await _invite(db, admin, user, base)
 
 
 def _user_view(user: User) -> dict[str, object]:
